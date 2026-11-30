@@ -64,11 +64,13 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
         try {
             $newValuesArray = explode(',', $newValues);
             $result = [];
+
             foreach ($newValuesArray as $i => $newValue) {
                 $id = $moduleModel->addPickListValues($fieldModel, trim($newValue), $rolesSelected, $selectedColor);
                 $result['id' . $i] = $id['id'];
             }
-            $moduleModel->handleLabels($moduleName, $newValuesArray, [], 'add');
+
+            $moduleModel->handleLabels($pickListName, $newValuesArray, [], 'add');
             $response->setResult($result);
         } catch (Exception $e) {
             $response->setError($e->getCode(), $e->getMessage());
@@ -94,7 +96,7 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
         $response = new Vtiger_Response();
         try {
             $status = $moduleModel->renamePickListValues($pickListFieldName, $oldValue, $newValue, $moduleName, $id, $rolesList, $color);
-            $moduleModel->handleLabels($moduleName, $newValue, $oldValue, 'rename');
+            $moduleModel->handleLabels($pickListFieldName, $newValue, $oldValue, 'rename');
             $response->setResult(['success', $status]);
         } catch (Exception $e) {
             $response->setError($e->getCode(), $e->getMessage());
@@ -114,7 +116,7 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
         $response = new Vtiger_Response();
         try {
             $status = $moduleModel->remove($pickListFieldName, $valueToDelete, $replaceValue, $moduleName);
-            $moduleModel->handleLabels($moduleName, [], $pickListDeleteValue, 'delete');
+            $moduleModel->handleLabels($pickListFieldName, [], $pickListDeleteValue, 'delete');
             $response->setResult(['success', $status]);
         } catch (Exception $e) {
             $response->setError($e->getCode(), $e->getMessage());
