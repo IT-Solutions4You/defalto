@@ -2,6 +2,16 @@
 
 Administrators create and maintain CRM users in Settings, under Users: names, contact details, role, profile, language, time zone, currency, calendar preferences, signature and account status. Changes to role, profile, status and preferences take effect through the normal access and privilege flows.
 
+## Editing a user from the list
+
+In **Settings → Users**, open the **⋮** menu beside an active user and choose **Edit** to open that user's edit form when editing is permitted. The Edit link also supports opening the form in a new browser tab.
+
+The menu follows the user's account status in every interface language. Active users have editing and password actions, subject to permissions. Inactive users have restoration and deletion actions when permitted.
+
+## Changing the CRM owner
+
+Administrators can open **Settings → Users → Settings → Change CRM owner** to choose another active administrator as the CRM owner. This changes the CRM owner designation, not the assigned owner of customer records. If no other active administrator is available, the dialog explains why and offers only Close. When a recipient is available, select the administrator and save to confirm the change.
+
 ## Who can change what
 
 - Regular users can update their own personal details and preferences.

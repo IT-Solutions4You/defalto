@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'CRM sahibini değiştir',
+    'LBL_TRANSFER_OWNERSHIP' => 'CRM sahipliğini aktar',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Yeni CRM sahibi',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Başka etkin yönetici bulunmuyor. CRM sahipliğini aktarmak için başka bir yönetici ekleyin veya etkinleştirin.',
     'LBL_ADD_RECORD'                      => 'Add User',
     'LBL_MY_PREFERENCES'                  => 'Ayarlarim',
     'LBL_MORE_INFORMATION'                => 'Detayli Bilgi',
@@ -211,10 +215,6 @@ $languageStrings = [
     'ListView'                            => 'Liste Görünümü',
     'MyCalendar'                          => 'Benim Takvim',
     'SharedCalendar'                      => 'Paylaşılan Takvim',
-
-    'LBL_CHANGE_OWNER'                       => 'Sahibi Değiştir',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Sahipliğini Transferi',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Kullanıcıya Sahipliğini transfer',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Sahibi başarıyla değiştirildi',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Başarısız değişen CRM sahibi',
     'Account Owner'                          => 'Hesap Sahibi',

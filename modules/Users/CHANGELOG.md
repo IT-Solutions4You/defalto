@@ -2,6 +2,9 @@
 
 ## 1.12 - 2026-11-17
 
+- The Change CRM owner menu and dialog use translated labels and explain when no other active administrator is available, without offering an empty save.
+- User list menus now show editing and password actions for active users correctly in translated interfaces, and reserve restoration for inactive users.
+- Editing an active user from the Users list menu now opens the edit form instead of an invalid page.
 - Large reports open faster for users with restricted access while respecting their record visibility.
 
 ## 1.10 - 2026-10-27

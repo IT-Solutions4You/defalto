@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'CRM-tulajdonos módosítása',
+    'LBL_TRANSFER_OWNERSHIP' => 'CRM-tulajdonjog átadása',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Új CRM-tulajdonos',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Nincs másik aktív adminisztrátor. A CRM tulajdonjogának átadásához adjon hozzá vagy aktiváljon egy másik adminisztrátort.',
     'LBL_ADD_RECORD'                      => 'Add User',
     'LBL_MY_PREFERENCES'                  => 'Beállításaim',
     'LBL_MORE_INFORMATION'                => 'További adatok',
@@ -211,10 +215,6 @@ $languageStrings = [
     'ListView'                            => 'Listanézet',
     'MyCalendar'                          => 'Saját naptár',
     'SharedCalendar'                      => 'Megosztott naptár',
-
-    'LBL_CHANGE_OWNER'                       => 'Tulajdonos módosítása',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Átruházza a tulajdonjogot',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Tulajdonjogát másra átruházni a felhasználói',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Tulajdonos megváltozott sikeresen',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Nem sikerült a változó CRM tulajdonos',
     'Account Owner'                          => 'Számla tulajdonosa',
