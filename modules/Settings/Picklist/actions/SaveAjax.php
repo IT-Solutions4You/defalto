@@ -44,11 +44,14 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
         $moduleModel = Settings_Picklist_Module_Model::getInstance($moduleName);
         $fieldModel = Settings_Picklist_Field_Model::getInstance($pickListName, $moduleModel);
         $rolesSelected = [];
+
         if ($fieldModel->isRoleBased()) {
             $userSelectedRoles = $request->get('rolesSelected', []);
+
             //selected all roles option
             if (in_array('all', $userSelectedRoles)) {
-                $roleRecordList = Settings_Roles_Record_Model::getAll();
+                $roleRecordList = Settings_Roles_Record_Model::getAll(true);
+
                 foreach ($roleRecordList as $roleRecord) {
                     $rolesSelected[] = $roleRecord->getId();
                 }
@@ -56,6 +59,7 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
                 $rolesSelected = $userSelectedRoles;
             }
         }
+
         $response = new Vtiger_Response();
         try {
             $newValuesArray = explode(',', $newValues);
@@ -130,9 +134,11 @@ class Settings_Picklist_SaveAjax_Action extends Settings_Vtiger_Basic_Action
         $userSelectedRoles = $request->get('rolesSelected');
 
         $roleIdList = [];
+
         //selected all roles option
         if (in_array('all', $userSelectedRoles)) {
-            $roleRecordList = Settings_Roles_Record_Model::getAll();
+            $roleRecordList = Settings_Roles_Record_Model::getAll(true);
+
             foreach ($roleRecordList as $roleRecord) {
                 $roleIdList[] = $roleRecord->getId();
             }
