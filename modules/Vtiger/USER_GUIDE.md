@@ -10,6 +10,10 @@ Checklist fields enabled in Quick Create open with the new record's draft items.
 
 When opening a record from a filtered list, previous and next record navigation retains the list's conditions, including calendar date ranges. Changing filter values refreshes the available navigation records.
 
+# Exporting records
+
+Export links without a selected file format download CSV, including Export in the Users list settings menu. Explicit CSV and Excel exports keep their selected format.
+
 # Header menu
 
 The header menu contains Defalto settings available to administrators, the current user's preferences and sign-out action, and links registered by installed extensions. It does not show links to upstream vtiger feedback, documentation, videos, or marketing pages. Defalto website and help links use the application's redirect page so their destinations stay centrally managed.

@@ -303,7 +303,7 @@ class Vtiger_ExportData_Action extends Vtiger_Mass_Action
         $exportType = strtoupper($request->get('export_type'));
         $function = 'output' . $exportType;
 
-        if (method_exists($this, $function)) {
+        if ('' !== $exportType && method_exists($this, $function)) {
             $this->$function($request, $headers, $entries);
 
             return;
