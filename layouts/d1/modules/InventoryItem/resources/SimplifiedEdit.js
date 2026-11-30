@@ -584,8 +584,3 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         this.recalculateAll();
     },
 });
-
-// Registered with the edit view of the record, the same way as the other edit view events
-app.event.on('post.editView.load', function () {
-    new InventoryItem_SimplifiedEdit_Js().registerEvents();
-});
