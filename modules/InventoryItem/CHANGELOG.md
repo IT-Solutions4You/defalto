@@ -1,7 +1,9 @@
 # Changelog
 
-## 1.9 - 2026-11-06
+## 1.9 - 2026-11-30
 
+- A line with a selected 0 % tax, such as an exemption or reverse charge, keeps that tax also when it is saved by a user whose number format has no decimals or through the API with the tax named (`tax_id`), so the VAT summary lists the 0 % group.
+- An API line sent with 0 % and without a tax id is saved without tax; a 0 % tax is no longer guessed for it, and a 0 % tax already on the line is kept.
 - Discounts in the items block and in the item dialog now follow the profile permissions of the Inventory Items fields: a discount can be hidden completely, shown read-only, or left editable for each profile.
 - The Overall Discount button is hidden or disabled for profiles without permission, and changing the overall discount is refused on the server without it.
 - Changing the quantity or price of a line keeps its existing discount and recalculates the totals, even when the user cannot edit discounts.
