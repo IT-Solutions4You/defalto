@@ -19,6 +19,8 @@
     {assign var=CURRENCY_FIELD value=$RECORD_STRUCTURE['LBL_ITEM_DETAILS']['currency_id']}
     {assign var=REGION_FIELD value=$RECORD_STRUCTURE['LBL_ITEM_DETAILS']['region_id']}
     {assign var=PRICEBOOK_FIELD value=$RECORD_STRUCTURE['LBL_ITEM_DETAILS']['pricebookid']}
+    {assign var=SIMPLIFIED_CURRENCY_SYMBOL value=''}
+    {if $CURRENCY_FIELD}{assign var=SIMPLIFIED_CURRENCY_SYMBOL value=$SIMPLIFIED_CURRENCY_SYMBOLS[$CURRENCY_FIELD->get('fieldvalue')]|default:''}{/if}
     {* The same buttons as the header of the standard block. The values are kept in the hidden selects (they are posted), the buttons only change them *}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-4">
         <h4 class="fieldBlockHeader fw-bold m-0 p-0">{vtranslate($BLOCK_LABEL, $MODULE)}</h4>
@@ -51,7 +53,7 @@
                     <button type="button" class="btn btn-primary" tabindex="-1">{vtranslate($CURRENCY_FIELD->get('label'), $MODULE)}</button>
                     <select class="d-none" id="simplifiedCurrency" name="currency_id" data-original="{$CURRENCY_VALUE}">
                         {foreach item=CURRENCY_LABEL key=CURRENCY_ID from=$CURRENCY_INFO['currencyList']}
-                            <option value="{$CURRENCY_ID}" {if $CURRENCY_ID eq $CURRENCY_VALUE}selected{/if}>{$CURRENCY_LABEL|escape}</option>
+                            <option value="{$CURRENCY_ID}" data-symbol="{$SIMPLIFIED_CURRENCY_SYMBOLS[$CURRENCY_ID]|default:''|escape}" {if $CURRENCY_ID eq $CURRENCY_VALUE}selected{/if}>{$CURRENCY_LABEL|escape}</option>
                         {/foreach}
                     </select>
                     <div class="btn-group" role="group">
@@ -118,56 +120,66 @@
                 {/foreach}
                 <tfoot>
                 {assign var=ADJUSTMENT_FIELD value=$RECORD_STRUCTURE['LBL_ITEM_DETAILS']['adjustment']}
-                {if empty($SIMPLIFIED_TAXES)}
-                    <tr class="border-top">
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold simplifiedItemsGrandTotal">0</td>
+                {* The buttons which add a row are under the item names, on the left of the totals, which take the rest of the width *}
+                {* Total and Grand Total, the tax and the total with the tax, the adjustment *}
+                {assign var=FOOTER_ROWS value=2}
+                {if !empty($SIMPLIFIED_TAXES)}{assign var=FOOTER_ROWS value=$FOOTER_ROWS + 2}{/if}
+                {if $ADJUSTMENT_FIELD}{assign var=FOOTER_ROWS value=$FOOTER_ROWS + 1}{/if}
+                <tr class="border-top">
+                    <td rowspan="{$FOOTER_ROWS}" class="align-top pt-3">
+                        {* The same buttons and the same rule as the standard product block, but they add a row instead of opening a popup *}
+                        <div class="btn-toolbar simplifiedItemAddButtons{if isset($ITEMS_EDITABLE) && !$ITEMS_EDITABLE} d-none{/if}">
+                            <div class="recordLabel verticalAlignMiddle me-2 mb-2 font-bold">{vtranslate('Add', 'InventoryItem')}: </div>
+                            <button type="button" class="btn btn-primary active mb-2 me-2 addSimplifiedItem" id="addSimplifiedText" data-modulename="" data-label="{vtranslate('TEXT', 'InventoryItem')}">
+                                <i class="fa fa-i-cursor me-2"></i>
+                                <span>{vtranslate('TEXT', 'InventoryItem')}</span>
+                            </button>
+                            {foreach from=$ITEM_MODULES item=ITEM_MODULE_NAME}
+                                <button type="button" class="btn btn-primary active mb-2 me-2 addSimplifiedItem" id="addSimplified{$ITEM_MODULE_NAME}" data-modulename="{$ITEM_MODULE_NAME}" data-label="{vtranslate($ITEM_MODULE_NAME, $ITEM_MODULE_NAME)}">
+                                    {Vtiger_Module_Model::getModuleIconPath($ITEM_MODULE_NAME)}&nbsp;&nbsp;{vtranslate($ITEM_MODULE_NAME, $ITEM_MODULE_NAME)}
+                                </button>
+                            {/foreach}
+                        </div>
+                    </td>
+                    {if empty($SIMPLIFIED_TAXES)}
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold"><span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
-                    </tr>
-                {else}
-                    <tr class="border-top">
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold simplifiedItemsNetTotal">0</td>
+                    {else}
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold"><span class="simplifiedItemsNetTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                        <td></td>
+                    {/if}
+                </tr>
+                {if !empty($SIMPLIFIED_TAXES)}
+                    <tr>
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('VAT', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold"><span class="simplifiedItemsTaxTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     </tr>
                     <tr>
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('VAT', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold simplifiedItemsTaxTotal">0</td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('Total with VAT', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold simplifiedItemsGrandTotal">0</td>
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total with VAT', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold"><span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     </tr>
                 {/if}
                 {if $ADJUSTMENT_FIELD}
                     <tr>
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('Adjustment', 'InventoryItem')}</td>
-                        <td class="simplifiedItemsAdjustmentCell">{include file=vtemplate_path($ADJUSTMENT_FIELD->getUITypeModel()->getTemplateName(),$MODULE) FIELD_MODEL=$ADJUSTMENT_FIELD FIELD_NAME='adjustment'}</td>
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Adjustment', 'InventoryItem')}</td>
+                        <td class="simplifiedItemsAdjustmentCell">
+                            {* The field has the symbol of the currency in front of the input, the number is aligned to the right *}
+                            {include file=vtemplate_path($ADJUSTMENT_FIELD->getUITypeModel()->getTemplateName(),$MODULE) FIELD_MODEL=$ADJUSTMENT_FIELD FIELD_NAME='adjustment'}
+                        </td>
                         <td></td>
                     </tr>
                 {/if}
                 <tr>
-                    <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="text-end fw-bold">{vtranslate('Grand Total', 'InventoryItem')}</td>
-                    <td class="text-end fw-bold simplifiedItemsFinalTotal">0</td>
+                    <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Grand Total', 'InventoryItem')}</td>
+                    <td class="text-end fw-bold"><span class="simplifiedItemsFinalTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                     <td></td>
                 </tr>
                 </tfoot>
             </table>
-        </div>
-        {* The same buttons and the same rule as the standard product block, but they add a row instead of opening a popup *}
-        <div class="btn-toolbar simplifiedItemAddButtons{if isset($ITEMS_EDITABLE) && !$ITEMS_EDITABLE} d-none{/if}">
-            <div class="recordLabel verticalAlignMiddle me-2 font-bold">{vtranslate('Add', 'InventoryItem')}: </div>
-            <button type="button" class="btn btn-primary active mb-2 me-2 addSimplifiedItem" id="addSimplifiedText" data-modulename="" data-label="{vtranslate('TEXT', 'InventoryItem')}">
-                <i class="fa fa-i-cursor me-2"></i>
-                <span>{vtranslate('TEXT', 'InventoryItem')}</span>
-            </button>
-            {foreach from=$ITEM_MODULES item=ITEM_MODULE_NAME}
-                <button type="button" class="btn btn-primary active mb-2 me-2 addSimplifiedItem" id="addSimplified{$ITEM_MODULE_NAME}" data-modulename="{$ITEM_MODULE_NAME}" data-label="{vtranslate($ITEM_MODULE_NAME, $ITEM_MODULE_NAME)}">
-                    {Vtiger_Module_Model::getModuleIconPath($ITEM_MODULE_NAME)}&nbsp;&nbsp;{vtranslate($ITEM_MODULE_NAME, $ITEM_MODULE_NAME)}
-                </button>
-            {/foreach}
         </div>
         {* Text row: only the text. Product or service row: the module is set when the row is added *}
         <template id="simplifiedTextRowTemplate">

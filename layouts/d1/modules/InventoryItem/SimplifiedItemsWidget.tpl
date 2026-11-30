@@ -33,11 +33,11 @@
                     <td class="font-bold">{$ROW['item_text']|escape}</td>
                     <td class="textAlignRight">{$ROW['quantity']}</td>
                     <td>{$SIMPLIFIED_UNITS[$ROW['unit']]|default:$ROW['unit']|escape}</td>
-                    <td class="textAlignRight">{$ROW['price']}</td>
+                    <td class="textAlignRight">{$ROW['price']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                     {if !empty($SIMPLIFIED_TAXES)}
                         <td class="textAlignRight">{if (float)$ROW['tax'] > 0}{$ROW['tax']}%{/if}</td>
                     {/if}
-                    <td class="textAlignRight">{$ROW['total']}</td>
+                    <td class="textAlignRight">{$ROW['total']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                 </tr>
                 {if !empty($ROW['description'])}
                     <tr class="border-bottom">
@@ -55,25 +55,25 @@
             <tfoot>
             <tr>
                 <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="font-bold textAlignRight">{vtranslate('Total', 'InventoryItem')}</td>
-                <td class="font-bold textAlignRight">{$PRICE_WITHOUT_VAT_DISPLAY}</td>
+                <td class="font-bold textAlignRight">{$PRICE_WITHOUT_VAT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
             </tr>
             {if !empty($SIMPLIFIED_TAXES)}
                 <tr>
                     <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="font-bold textAlignRight">{vtranslate('VAT', 'InventoryItem')}</td>
-                    <td class="font-bold textAlignRight">{$VAT_DISPLAY}</td>
+                    <td class="font-bold textAlignRight">{$VAT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                 </tr>
                 <tr>
                     <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="font-bold textAlignRight">{vtranslate('Total with VAT', 'InventoryItem')}</td>
-                    <td class="font-bold textAlignRight">{$PRICE_TOTAL_DISPLAY}</td>
+                    <td class="font-bold textAlignRight">{$PRICE_TOTAL_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                 </tr>
             {/if}
             <tr>
                 <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="font-bold textAlignRight">{vtranslate('Adjustment', 'InventoryItem')}</td>
-                <td class="font-bold textAlignRight">{$ADJUSTMENT_DISPLAY}</td>
+                <td class="font-bold textAlignRight">{$ADJUSTMENT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
             </tr>
             <tr>
                 <td colspan="{$SIMPLIFIED_COLUMNS - 1}" class="font-bold textAlignRight">{vtranslate('Grand Total', 'InventoryItem')}</td>
-                <td class="font-bold textAlignRight">{$GRAND_TOTAL_DISPLAY}</td>
+                <td class="font-bold textAlignRight">{$GRAND_TOTAL_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
             </tr>
             </tfoot>
         {/if}

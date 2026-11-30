@@ -139,6 +139,40 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         $viewer->assign('PRICE_TOTAL_DISPLAY', $recordModel ? (string)$recordModel->getCurrencyDisplayValue('price_total', $user) : '');
         $viewer->assign('ADJUSTMENT_DISPLAY', $recordModel ? (string)$recordModel->getCurrencyDisplayValue('adjustment', $user, true) : '');
         $viewer->assign('GRAND_TOTAL_DISPLAY', $recordModel ? (string)$recordModel->getCurrencyDisplayValue('grand_total', $user) : '');
+        self::assignCurrency($viewer, $recordModel);
+    }
+
+    /**
+     * Symbol of the currency of the document, it is shown next to the amounts of the read-only views
+     *
+     * @param Vtiger_Viewer            $viewer
+     * @param Vtiger_Record_Model|null $recordModel the document
+     *
+     * @return void
+     */
+    public static function assignCurrency(Vtiger_Viewer $viewer, ?Vtiger_Record_Model $recordModel): void
+    {
+        $symbols = self::getCurrencySymbols();
+        $currencyId = $recordModel ? (int)$recordModel->get('currency_id') : 0;
+
+        $viewer->assign('SIMPLIFIED_CURRENCY_SYMBOL', $symbols[$currencyId] ?? '');
+    }
+
+    /**
+     * @return array currency id => symbol, the edit view shows the symbol of the selected currency and changes it with the currency
+     */
+    public static function getCurrencySymbols(): array
+    {
+        $adb = PearDatabase::getInstance();
+        $symbols = [];
+        $result = $adb->pquery('SELECT id, currency_symbol FROM vtiger_currency_info', []);
+
+        while ($row = $adb->fetchByAssoc($result)) {
+            // The symbol is stored as an HTML entity (&euro;)
+            $symbols[(int)$row['id']] = html_entity_decode((string)$row['currency_symbol'], ENT_QUOTES, 'UTF-8');
+        }
+
+        return $symbols;
     }
 
     /**
@@ -183,6 +217,7 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         $viewer->assign('SIMPLIFIED_UNITS', self::getUnits());
         $viewer->assign('SIMPLIFIED_UNITS_BY_MODULE', self::getUnitsByModule());
         $viewer->assign('SIMPLIFIED_TAXES', $taxes);
+        $viewer->assign('SIMPLIFIED_CURRENCY_SYMBOLS', self::getCurrencySymbols());
         // Name, quantity, unit, price, [tax], total
         $viewer->assign('SIMPLIFIED_COLUMNS', empty($taxes) ? 5 : 6);
     }

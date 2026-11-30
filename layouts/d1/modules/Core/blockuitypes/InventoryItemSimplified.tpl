@@ -44,11 +44,11 @@
                             </td>
                             <td class="text-end">{$ROW['quantity']}</td>
                             <td>{$SIMPLIFIED_UNITS[$ROW['unit']]|default:$ROW['unit']|escape}</td>
-                            <td class="text-end">{$ROW['price']}</td>
+                            <td class="text-end">{$ROW['price']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                             {if !empty($SIMPLIFIED_TAXES)}
                                 <td class="text-end">{if (float)$ROW['tax'] > 0}{$ROW['tax']}%{/if}</td>
                             {/if}
-                            <td class="text-end">{$ROW['total']}</td>
+                            <td class="text-end">{$ROW['total']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         </tr>
                         {if !empty($ROW['description'])}
                             <tr class="border-bottom">
@@ -71,7 +71,7 @@
                     <tr class="border-bottom bg-light-subtle">
                         <td class="fw-semibold">{vtranslate('Total', 'InventoryItem')}</td>
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}"></td>
-                        <td class="text-end fw-semibold">{if empty($SIMPLIFIED_TAXES)}{$PRICE_WITHOUT_VAT_DISPLAY}{else}{$PRICE_TOTAL_DISPLAY}{/if}</td>
+                        <td class="text-end fw-semibold">{if empty($SIMPLIFIED_TAXES)}{$PRICE_WITHOUT_VAT_DISPLAY}{else}{$PRICE_TOTAL_DISPLAY}{/if}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                     </tr>
                     </tfoot>
                 {/if}
@@ -85,25 +85,25 @@
                         <tbody>
                         <tr>
                             <td class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
-                            <td class="text-end fw-bold">{$PRICE_WITHOUT_VAT_DISPLAY}</td>
+                            <td class="text-end fw-bold">{$PRICE_WITHOUT_VAT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         </tr>
                         {if !empty($SIMPLIFIED_TAXES)}
                             <tr>
                                 <td class="text-end fw-bold">{vtranslate('VAT', 'InventoryItem')}</td>
-                                <td class="text-end fw-bold">{$VAT_DISPLAY}</td>
+                                <td class="text-end fw-bold">{$VAT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                             </tr>
                             <tr>
                                 <td class="text-end fw-bold">{vtranslate('Total with VAT', 'InventoryItem')}</td>
-                                <td class="text-end fw-bold">{$PRICE_TOTAL_DISPLAY}</td>
+                                <td class="text-end fw-bold">{$PRICE_TOTAL_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                             </tr>
                         {/if}
                         <tr>
                             <td class="text-end fw-bold">{vtranslate('Adjustment', 'InventoryItem')}</td>
-                            <td class="text-end fw-bold">{$ADJUSTMENT_DISPLAY}</td>
+                            <td class="text-end fw-bold">{$ADJUSTMENT_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         </tr>
                         <tr>
                             <td class="text-end fw-bold">{vtranslate('Grand Total', 'InventoryItem')}</td>
-                            <td class="text-end fw-bold">{$GRAND_TOTAL_DISPLAY}</td>
+                            <td class="text-end fw-bold">{$GRAND_TOTAL_DISPLAY}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         </tr>
                         </tbody>
                     </table>

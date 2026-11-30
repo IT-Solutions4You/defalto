@@ -153,6 +153,7 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
         // Before the totals
         this.container.find('tfoot').before(row);
+        this.updateCurrencySymbols();
         this.updatePositions();
         this.registerSelect2(row);
         this.registerAutoComplete(row);
@@ -385,6 +386,7 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
                 const apply = function () {
                     select.data('original', select.val());
+                    self.updateCurrencySymbols();
                     self.filterPriceBooks();
                     self.reloadItems();
                 };
@@ -405,6 +407,20 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         onChange(currency, 'JS_CONFIRM_CURRENCY_CHANGE');
         onChange(region, 'JS_CONFIRM_TAXES_AND_CHARGES_REPLACE');
         onChange(priceBook, 'JS_CONFIRM_PRICEBOOK_CHANGE');
+    },
+
+    /**
+     * The symbol of the currency of the document is shown next to the prices and the totals, it is the one of the selected currency
+     */
+    updateCurrencySymbols: function () {
+        const symbol = jQuery('#simplifiedCurrency option:selected').data('symbol');
+
+        if (symbol === undefined) {
+            return;
+        }
+
+        // The symbol in front of the adjustment is the one of the field
+        this.container.find('.simplifiedCurrencySymbol, .simplifiedItemsAdjustmentCell .currencyUITypeSymbol').text(symbol);
     },
 
     /**
@@ -532,6 +548,10 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
             self.recalculateRow(jQuery(this).closest('.simplifiedItemRow'));
             self.recalculateTotal();
         });
+
+        // The adjustment is a number, so it is aligned to the right like the other amounts
+        this.container.find('.simplifiedItemsAdjustmentCell [name="adjustment"]').addClass('text-end');
+        this.updateCurrencySymbols();
 
         this.container.on('input change', '[name="adjustment"]', function () {
             self.recalculateTotal();

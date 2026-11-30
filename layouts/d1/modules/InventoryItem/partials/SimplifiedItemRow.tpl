@@ -30,7 +30,7 @@
         <input type="hidden" class="simplifiedItemPosition" name="simplified_items[{$ROW_INDEX}][position]" value="{$ROW_INDEX}">
         <div class="d-flex align-items-center gap-2">
             <a class="simplifiedItemHandle text-secondary" style="cursor: move;" title="{vtranslate('LBL_DRAG', 'InventoryItem')}"><i class="fa fa-arrows-v fa-fw"></i></a>
-            <input type="text" class="form-control simplifiedItemText" placeholder="{if !$IS_TEXT_ROW}{vtranslate($ROW['module'], $ROW['module'])}{else}{vtranslate('TEXT', 'InventoryItem')}{/if}" name="simplified_items[{$ROW_INDEX}][item_text]" value="{$ROW['item_text']|escape}" data-rule-required="true" autocomplete="off">
+            <input type="text" class="form-control fw-bold simplifiedItemText" placeholder="{if !$IS_TEXT_ROW}{vtranslate($ROW['module'], $ROW['module'])}{else}{vtranslate('TEXT', 'InventoryItem')}{/if}" name="simplified_items[{$ROW_INDEX}][item_text]" value="{$ROW['item_text']|escape}" data-rule-required="true" autocomplete="off">
         </div>
     </td>
     {if !$IS_TEXT_ROW}
@@ -42,7 +42,11 @@
             <input type="text" class="form-control simplifiedItemUnit" name="simplified_items[{$ROW_INDEX}][unit]" value="{if isset($ROW_UNITS[$ROW['unit']])}{$ROW_UNITS[$ROW['unit']]|escape}{else}{$ROW['unit']|escape}{/if}" autocomplete="off">
         </td>
         <td>
-            <input type="text" inputmode="decimal" class="form-control text-end simplifiedItemPrice" name="simplified_items[{$ROW_INDEX}][price]" value="{$ROW['price']}" autocomplete="off">
+            {* The symbol of the currency of the document, it is changed together with the currency *}
+            <div class="input-group">
+                <input type="text" inputmode="decimal" class="form-control text-end simplifiedItemPrice" name="simplified_items[{$ROW_INDEX}][price]" value="{$ROW['price']}" autocomplete="off">
+                <span class="input-group-text simplifiedCurrencySymbol">{$SIMPLIFIED_CURRENCY_SYMBOL|escape}</span>
+            </div>
         </td>
         {if !empty($SIMPLIFIED_TAXES)}
             <td>
@@ -64,7 +68,7 @@
         {/if}
         <td class="text-end">
             {* Total of the row with the tax *}
-            <span class="simplifiedItemTotal" data-total="{$ROW['total']|default:0}">{$ROW['total']}</span>
+            <span class="simplifiedItemTotal" data-total="{$ROW['total']|default:0}">{$ROW['total']}</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}
         </td>
     {/if}
     <td class="text-end">
@@ -73,10 +77,12 @@
 </tr>
 {if !$IS_TEXT_ROW}
     <tr class="simplifiedItemDescriptionRow">
-        <td colspan="{$SIMPLIFIED_COLUMNS}">
+        {* The description ends at the tax, the total and the remove button are not under it *}
+        <td colspan="{$SIMPLIFIED_COLUMNS - 1}">
             {* One line, 4 lines while the user writes in it *}
             <textarea class="form-control simplifiedItemDescription" rows="1" placeholder="{vtranslate('Description', 'InventoryItem')}" name="simplified_items[{$ROW_INDEX}][description]">{$ROW['description']|default:''|escape}</textarea>
         </td>
+        <td colspan="2"></td>
     </tr>
 {/if}
 </tbody>

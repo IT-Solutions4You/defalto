@@ -48,6 +48,7 @@ class InventoryItem_Widget_View extends Core_Widget_View
         if (InventoryItem_Module_Model::isSimplifiedBlock()) {
             $viewer->assign('SIMPLIFIED_ITEMS', InventoryItem_SimplifiedItems_Model::getRows($recordId));
             InventoryItem_SimplifiedItems_Model::assignCommon($viewer);
+            InventoryItem_SimplifiedItems_Model::assignCurrency($viewer, $entityRecordModel);
 
             return $viewer->view('SimplifiedItemsWidget.tpl', 'InventoryItem', true);
         }
