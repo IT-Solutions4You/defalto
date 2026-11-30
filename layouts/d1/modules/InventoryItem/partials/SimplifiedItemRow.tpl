@@ -17,7 +17,7 @@
 {/if}
 <tbody class="simplifiedItemRow{if $IS_TEXT_ROW} simplifiedTextRow{/if}" data-row-index="{$ROW_INDEX}" data-module="{$ROW['module']|default:''}" data-discount-type="{$ROW['discount_type']|default:''}" data-discount="{$ROW['discount']|default:0}" data-discount-amount="{$ROW['discount_amount']|default:0}">
 <tr class="simplifiedItemMainRow">
-    <td{if $IS_TEXT_ROW} colspan="{$SIMPLIFIED_COLUMNS}"{/if}>
+    <td{if $IS_TEXT_ROW} colspan="{$SIMPLIFIED_COLUMNS - 1}"{/if}>
         <input type="hidden" name="simplified_items[{$ROW_INDEX}][id]" value="{$ROW['id']}">
         <input type="hidden" class="simplifiedItemProductId" name="simplified_items[{$ROW_INDEX}][productid]" value="{$ROW['productid']|default:0}">
         <input type="hidden" class="simplifiedItemDeleted" name="simplified_items[{$ROW_INDEX}][deleted]" value="0">
@@ -70,6 +70,9 @@
             {* Total of the row with the tax *}
             <span class="simplifiedItemTotal" data-total="{$ROW['total']|default:0}">{$ROW['total']}</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}
         </td>
+    {else}
+        {* The text ends at the Tax column like the description, the Total column is empty *}
+        <td></td>
     {/if}
     <td class="text-end">
         <button type="button" class="btn btn-sm btn-outline-secondary removeSimplifiedItem" title="{vtranslate('LBL_REMOVE', 'Vtiger')}"><i class="fa fa-trash"></i></button>
@@ -80,7 +83,11 @@
         {* The description ends at the tax, the total and the remove button are not under it *}
         <td colspan="{$SIMPLIFIED_COLUMNS - 1}">
             {* One line, 4 lines while the user writes in it *}
-            <textarea class="form-control simplifiedItemDescription" rows="1" placeholder="{vtranslate('Description', 'InventoryItem')}" name="simplified_items[{$ROW_INDEX}][description]">{$ROW['description']|default:''|escape}</textarea>
+            {* Starts under the item name: the invisible icon has the width of the drag handle in front of the name *}
+            <div class="d-flex align-items-start gap-2">
+                <i class="fa fa-arrows-v fa-fw invisible mt-2"></i>
+                <textarea class="form-control flex-grow-1 simplifiedItemDescription" style="min-width: 0;" rows="1" placeholder="{vtranslate('Description', 'InventoryItem')}" name="simplified_items[{$ROW_INDEX}][description]">{$ROW['description']|default:''|escape}</textarea>
+            </div>
         </td>
         <td colspan="2"></td>
     </tr>

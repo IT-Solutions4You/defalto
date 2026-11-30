@@ -21,6 +21,16 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         return app.convertCurrencyToUserFormat(value.toFixed(app.getNumberOfDecimals()));
     },
 
+    /**
+     * The adjustment is saved with 4 decimal places and it is empty when nothing is saved: show it as a number with the decimal places
+     * of the user (0.00 when empty). The value stays a plain number (dot as the decimal separator), as the field posts it
+     */
+    formatAdjustment: function () {
+        const input = this.container.find('.simplifiedItemsAdjustmentCell [name="adjustment"]');
+
+        input.val(this.parseNumber(input.val()).toFixed(app.getNumberOfDecimals()));
+    },
+
     recalculateRow: function (row) {
         // A text row has no quantity, price or total
         if (!row.attr('data-module')) {
@@ -551,10 +561,16 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
         // The adjustment is a number, so it is aligned to the right like the other amounts
         this.container.find('.simplifiedItemsAdjustmentCell [name="adjustment"]').addClass('text-end');
+        this.formatAdjustment();
         this.updateCurrencySymbols();
 
         this.container.on('input change', '[name="adjustment"]', function () {
             self.recalculateTotal();
+        });
+
+        // An empty adjustment is 0 and the number has the decimal places of the user, not the 4 of the database
+        this.container.on('change', '[name="adjustment"]', function () {
+            self.formatAdjustment();
         });
 
         this.container.on('change', '.simplifiedItemTax', function () {

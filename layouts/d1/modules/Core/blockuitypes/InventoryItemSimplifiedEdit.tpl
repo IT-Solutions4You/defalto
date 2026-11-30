@@ -24,7 +24,7 @@
     {* The same buttons as the header of the standard block. The values are kept in the hidden selects (they are posted), the buttons only change them *}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-4">
         <h4 class="fieldBlockHeader fw-bold m-0 p-0">{vtranslate($BLOCK_LABEL, $MODULE)}</h4>
-        <div class="d-flex flex-wrap justify-content-end gap-2 simplifiedItemsSettings">
+        <div class="d-flex flex-wrap justify-content-end gap-4 simplifiedItemsSettings">
             {if $PRICEBOOK_FIELD}
                 {assign var=PRICEBOOK_VALUE value=$PRICEBOOK_FIELD->get('fieldvalue')}
                 <div class="btn-group" role="group">
