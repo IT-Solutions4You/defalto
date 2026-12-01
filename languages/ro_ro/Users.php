@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Schimbă proprietarul CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'Transferă proprietatea CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Noul proprietar CRM',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Nu este disponibil niciun alt administrator activ. Adăugați sau activați un alt administrator pentru a transfera proprietatea CRM.',
     'LBL_ADD_RECORD'                      => 'Add User',
     'LBL_MY_PREFERENCES'                  => 'Preferintele mele',
     'LBL_MORE_INFORMATION'                => 'Mai multa info',
@@ -211,10 +215,6 @@ $languageStrings = [
     'ListView'                            => 'Vizualizare listă',
     'MyCalendar'                          => 'Calendarul meu',
     'SharedCalendar'                      => 'Calendar comun',
-
-    'LBL_CHANGE_OWNER'                       => 'Schimbare Proprietar',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Transfer de proprietate',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Transfer de proprietate a utilizatorului',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Proprietar schimbat cu succes',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Nu a reușit schimbarea proprietar CRM',
     'Account Owner'                          => 'Cont Proprietarul',

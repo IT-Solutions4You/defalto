@@ -1,0 +1,48 @@
+/**
+ * This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * Copyright (c) IT-Solutions4You s.r.o.
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+.project-gantt {
+    min-width: 0;
+}
+
+.project-gantt-canvas {
+    width: 100%;
+    height: 65vh;
+    min-height: 360px;
+}
+
+.project-gantt .gantt_container {
+    border: 0;
+}
+
+.project-gantt .gantt_cell_tree .gantt_tree_content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    white-space: nowrap;
+}
+
+.project-gantt .gantt_tree_content > span[role="img"] {
+    flex: 0 0 auto;
+}
+
+.project-gantt .gantt_tree_content > a {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.project-gantt .gantt_task_line.project-gantt-unscheduled {
+    border-style: dashed;
+    opacity: 0.65;
+}
+
+.project-gantt .gantt_task_line.project-gantt-invalid-dates {
+    outline: 2px solid var(--bs-danger);
+}

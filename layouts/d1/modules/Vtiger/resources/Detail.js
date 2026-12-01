@@ -1485,6 +1485,12 @@ Vtiger.Class("Vtiger_Detail_Js", {
                         });
                     }
                 };
+                if (self.getQuickPreviewDetailMode()) {
+                    const fieldInfo = contentHolder.data('quickPreviewFieldInfo');
+
+                    params.validationMeta = {field: {get: (name) => fieldInfo[name]}};
+                }
+
                 validateAndSubmitForm(form, params);
             }
         });

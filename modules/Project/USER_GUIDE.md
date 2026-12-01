@@ -1,4 +1,33 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Projects
+
+## Gantt view across projects
+
+Open **Gantt View** from the project list actions. Select a saved project list to use its conditions, for example active projects or projects from a recent period. Create or edit these lists in the ordinary project list screen. The Mine and Shared List sections appear only when they contain lists you can access. The diagram respects your access to projects, tasks, milestones and their fields.
+
+The number of projects per page follows the standard record-list setting. Use Previous/Next to browse. Only the selected project page and its related chart records are loaded. Expand a project to see its milestones and tasks. Choose Day, Week or Month to change the timeline scale. List selection and paging update the diagram without reloading the page.
+
+A blue vertical line marks today in your CRM time zone. The timeline includes today and brings it into view when a project page loads. The line follows the selected Day, Week or Month scale and remains available after changing pages or lists.
+
+Use the table button at the start of the toolbar to hide or show the left record table, just as in an individual project's chart. Hiding it gives the timeline more room; records remain available through their bars and Quick Preview. The table visibility stays the same when switching pages, lists or timeline scales in this screen. The button is disabled when there is no chart to show.
+
+A yellow warning triangle beside a project name and on its bar indicates a missing start date, end date or both. Invalid project dates, including an end before the start, show a red warning triangle and a red outline around the project bar. The warning icon stays before the project name on the same line; long names are shortened to fit. Hover over the icon or bar to see the date warning. This warning uses the stored project fields, so it remains visible even when the diagram displays dates derived from tasks, milestones or today. Dates you do not have permission to view are not included in the warning.
+
+The view uses the same content panel, spacing and paging buttons as the project list. Choose the saved list beside Projects in the top bar, just as in the ordinary list. Its dropdown offers a search field and your own/shared lists. The table button, timeline scale and help sit at the start of the paging row above the diagram, with paging on the right. The selected scale stays unchanged when switching pages or lists. Hover over or focus the help icon for guidance.
+
+The top action bar offers Add Project, Import, List View and More according to your permissions. List View returns to the last successfully selected project list; the ordinary list retains its Gantt View button. Paging shows the range of loaded projects. Click the range to reveal the total, or open the three-dot menu to enter a page number and choose GO or press Enter. Invalid page numbers leave the diagram unchanged. Changing the saved list returns to its first page.
+
+Click a record name or its bar to open the standard Quick Preview for the project, task or milestone without leaving Gantt. This also works for one-day and unscheduled bars when the left table is hidden. Tree arrows still expand or collapse records, and warning icons retain their date explanations. Ctrl/Cmd-click a name to open its full detail separately; project links open the Chart tab. Deleting a record through the standard preview refreshes the current Gantt page. The combined diagram is read-only. Use the existing record/detail chart to edit dates or dependencies. When both project dates are absent, its Start Date and End Date dynamically show today in your time zone and its project bar lasts one day, even if its children have dates. The children retain their own displayed dates. When a project has an end date but lacks a start, its display range still comes from visible dated tasks, then milestones; with neither, it uses the available project date for one day. The displayed today is recalculated when the diagram loads and is never saved to the record.
+
+Unscheduled projects and tasks appear directly in the diagram with muted dashed bars and an Unscheduled label. Expand the project or milestone to see its tasks. Tasks without usable dates appear for one day at the displayed project start. The separate Unscheduled panel is removed from this combined view. These display dates do not fill or change stored dates. List View returns to the selected project list.
 
 The record header shows Progress as a compact bar matching the task widget. Hover over or focus it to see the percentage. Zero shows an empty track; an unset value stays blank. Use the pencil when available to edit the percentage; the bar refreshes after saving.
 
@@ -44,7 +73,7 @@ Date ranges hide repeated months and years to save space, using your selected da
 
 The task widget follows the active Defalto theme, with the same header, action buttons and compact table styling as other application widgets.
 
-Priority appears before the task name: a solid red flag for High, a gray outline flag for Low, and an empty slot for Normal so task names stay aligned. Hover over this slot to see the priority name.
+High priority appears as a solid red flag after the task name, and Low as a gray outline flag. Normal priority leaves the full space available for the name. Hover over a flag to see the priority name.
 
 The Summary tab shows all project tasks you may view in the standard side-column widget, organized into status tabs above the table. Select a tab to view tasks in that status. Configured closed statuses appear last, with muted, crossed-out task names. The widget header shows creation actions. Task counts appear in the status tabs. Hidden fields and records are excluded from the display.
 

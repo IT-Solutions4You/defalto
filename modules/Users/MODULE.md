@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Users ownership
 
 - `Users` owns user records in `vtiger_users`; `Users_Install_Model` owns field and schema setup, and `Users::$moduleVersion` is the install/update version.
@@ -18,6 +27,12 @@
 - `Users_Field_Model::$htmlFields` contains only `signature`. The inherited `isHtmlField()` makes `Vtiger_Text_UIType::getDisplayValue()` return the stored HTML unchanged, so workflow substitution (`VTSimpleTemplate`) keeps the full value including wrappers, styles and breaks. `ITS4YouEmails_Record_Model::getSignature()` separately returns the decoded signature for automatic appending to emails.
 
 ## Validation
+
+- `layouts/d1/modules/Users/ModuleLinks.tpl` reuses the shared module links with the `Users` translation domain; the Settings shell otherwise supplies `Settings:Users`, which does not own Users labels. Keep link identifiers unchanged.
+- `Users_TransferOwnership_View` offers active administrators except the current CRM owner. `TransferOwnership.tpl` must show an explanatory, close-only state when that list is empty. This operation changes `vtiger_users.is_owner`, not ownership of CRM records; do not submit it during UI verification.
+
+- The Settings user list renders row actions through `layouts/d1/modules/Users/ListViewRecordActions.tpl`. Its `.editLink` must provide the edit URL, including `parentblock=LBL_USER_MANAGEMENT`, in both `data-url` (consumed by inherited `Vtiger_List_Js::registerEditLink()`) and `href` (native link navigation). The handler appends list return parameters; retain the active-user and module-editability conditions.
+- List row models hold translated display values in `get('status')` and database values in `getRaw('status')`, populated by `Vtiger_ListView_Model::getListViewEntries()`. Row action conditions must compare the raw status with `Active`; translated labels must never decide whether to offer edit/password actions or restoration.
 
 - Lint changed PHP. Manually check initial setup acceptance for the first administrator, preference-only setup acceptance for a new non-administrator, rejection of non-administrator currency changes and completed-setup replays, the encoding fallback, editable-field rejection for a non-admin, signature rendering, and workflow HTML preservation (final spacing in a delivered workflow email on a configured instance).
 

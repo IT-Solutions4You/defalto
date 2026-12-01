@@ -137,13 +137,15 @@ jQuery.validator.addMethod("greaterThanDependentField", function (value, element
         if (recordEditViewForm.length > 0) {
             var closestForm = sourceField.closest('form.recordEditView').first();
         } else {
-            var closestForm = sourceField.closest('form#detailView');
+            var closestForm = sourceField.closest('form#detailView, form#headerForm');
         }
         if (closestForm.length > 0) {
             var depFieldVal = closestForm.find('[name="' + depFieldName + '"]').val();
             if (typeof depFieldVal === 'undefined') {
-                var controller = app.controller();
-                depFieldVal = jQuery('.fieldBasicData').filter('[data-name="' + depFieldName + '"]').data('displayvalue');
+                const preview = sourceField.closest('.quickPreview'),
+                    recordScope = preview.length ? preview : closestForm;
+
+                depFieldVal = recordScope.find('.fieldBasicData').filter('[data-name="' + depFieldName + '"]').first().data('displayvalue');
             }
         } else {
             var controller = app.controller();

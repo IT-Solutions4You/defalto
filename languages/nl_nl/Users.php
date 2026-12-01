@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'CRM-eigenaar wijzigen',
+    'LBL_TRANSFER_OWNERSHIP' => 'CRM-eigendom overdragen',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Nieuwe CRM-eigenaar',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Er is geen andere actieve beheerder beschikbaar. Voeg een andere beheerder toe of activeer deze om het CRM-eigendom over te dragen.',
     'LBL_ADD_RECORD'                      => 'Add User',
     'LBL_MY_PREFERENCES'                  => 'Mijn voorkeuren',
     'LBL_MORE_INFORMATION'                => 'Meer informatie',
@@ -211,10 +215,6 @@ $languageStrings = [
     'ListView'                            => 'Lijstweergave',
     'MyCalendar'                          => 'Mijn agenda',
     'SharedCalendar'                      => 'Gedeelde agenda',
-
-    'LBL_CHANGE_OWNER'                       => 'Eigenaar wijzigen',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Transfer Ownership',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Transfer Ownership voor gebruiker',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Eigenaar succesvol gewijzigd',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Mislukt veranderende CRM eigenaar',
     'Account Owner'                          => 'Account eigenaar',

@@ -101,6 +101,7 @@ class Project_Install_Model extends Core_Install_Model
             ['path' => 'modules/Project/models/RelationListView.php', 'class' => 'Project_RelationListView_Model', 'method' => 'isCreateLinkPermitted']
         ],
         ['Project', 'DETAILVIEWTAB', 'LBL_CHART', 'index.php?module=Project&view=Detail&record=$RECORD$&mode=showChart', '<i class="fa-solid fa-chart-gantt"></i>', 0],
+        ['Project', 'LISTVIEWBASIC', 'LBL_GANTT_VIEW', 'index.php?module=Project&view=Gantt', 'fa-solid fa-chart-gantt'],
         [
             'Project',
             'LISTVIEWQUICK',

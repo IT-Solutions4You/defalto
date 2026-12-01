@@ -9,6 +9,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'Projekt má nesprávne nastavené dátumy. Skontrolujte začiatok a koniec.',
+    'LBL_GANTT_VIEW' => 'Ganttov diagram',
+    'LBL_GANTT_LIST_HELP' => 'Vyberte uložený zoznam na obmedzenie projektov, napríklad na aktívne alebo nedávne projekty. Rozbaľte projekt a zobrazte jeho úlohy a míľniky.',
     'Add Project Milestone' => 'Pridať míľnik projektu',
     'Add Project Team' => 'Pridať projektový tím',
     'Add Ticket' => 'Pridať novú požiadavku',

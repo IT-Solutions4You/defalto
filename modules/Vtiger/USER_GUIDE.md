@@ -1,4 +1,15 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Navigation from filtered lists
+
+Date fields can be edited and saved directly in a record's Quick Preview header, including previews opened from a project Gantt chart. End dates are checked against the start date of that same record; an earlier end date must be corrected before saving.
 
 Progress in Project and Project Task record headers appears as a compact bar with the percentage available on hover or keyboard focus. Inline percentage edits refresh the bar after saving; field and record permissions still control editing.
 
@@ -9,6 +20,10 @@ Checklist fields use the normal field label and value layout in Details and Edit
 Checklist fields enabled in Quick Create open with the new record's draft items. Add, edit or remove item texts before saving the record; completion checkboxes become available after the first save.
 
 When opening a record from a filtered list, previous and next record navigation retains the list's conditions, including calendar date ranges. Changing filter values refreshes the available navigation records.
+
+# Exporting records
+
+Export links without a selected file format download CSV, including Export in the Users list settings menu. Explicit CSV and Excel exports keep their selected format.
 
 # Header menu
 

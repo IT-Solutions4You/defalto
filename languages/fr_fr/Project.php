@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'Les dates du projet sont incorrectes. Vérifiez les dates de début et de fin.',
+    'LBL_GANTT_VIEW' => 'Vue Gantt',
+    'LBL_GANTT_LIST_HELP' => 'Sélectionnez une liste enregistrée pour limiter les projets, par exemple aux projets actifs ou récents. Développez un projet pour voir ses tâches et jalons.',
     'Add Project Milestone' => 'Ajouter un jalon de projet',
     'Add Project Team' => 'Ajouter une équipe de projet',
     'Add Ticket' => 'Ajouter un ticket',

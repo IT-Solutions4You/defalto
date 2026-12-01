@@ -18,6 +18,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'تغيير مالك CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'نقل ملكية CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'مالك CRM الجديد',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'لا يوجد مسؤول نشط آخر متاح. أضف مسؤولاً آخر أو فعّله لنقل ملكية CRM.',
     'LBL_ADD_RECORD'                 => 'Add User',
 
     //MyPreference Blocks
@@ -203,10 +207,6 @@ $languageStrings = [
     'ListView'                       => 'عرض قائمة',
     'MyCalendar'                     => 'بلدي التقويم',
     'SharedCalendar'                 => 'التقويم المشترك',
-
-    'LBL_CHANGE_OWNER'                       => 'تغيير المالك',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'نقل ملكية',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'نقل الملكية إلى العضو',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'تغيرت CRM المالك بنجاح',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'فشل تغيير مالك CRM',
     'Account Owner'                          => 'المالك حساب',

@@ -94,8 +94,6 @@
 .project-summary-task-progress progress { width: 56px; flex: 0 0 56px; }
 .project-summary-column-dates .text-nowrap { white-space: normal !important; }
 .project-summary-milestone { display: inline-flex; align-items: center; gap: .6rem; }
-.project-summary-task-label { display: flex; align-items: flex-start; gap: .5rem; min-width: 0; }
-.project-summary-priority { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; flex: 0 0 16px; }
 .project-summary-milestone { color: var(--bs-primary-color); }
 .project-summary-milestone > span:first-child { color: var(--bs-primary-color); font-size: .8rem; }
 .project-summary-avatar {

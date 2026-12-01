@@ -25,6 +25,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Cambiar propietario del CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'Transferir la propiedad del CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Nuevo propietario del CRM',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'No hay otro administrador activo disponible. Añada o active otro administrador para transferir la propiedad del CRM.',
     'LBL_ADD_RECORD'                => 'Añadir Usuario',
     'LBL_MY_PREFERENCES'            => 'Mis Preferencias',
     'LBL_MORE_INFORMATION'          => 'Más Información',
@@ -228,10 +232,6 @@ $languageStrings = [
     'ListView'                            => 'Lista Vista',
     'MyCalendar'                          => 'Mi calendario',
     'SharedCalendar'                      => 'Calendario compartido',
-
-    'LBL_CHANGE_OWNER'                       => 'Cambiar propietario',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Transferencia de la propiedad',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Transferir la propiedad al usuario',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Propietario cambia correctamente',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Error propietario CRM cambiar',
     'Account Owner'                          => 'Titular de la cuenta',

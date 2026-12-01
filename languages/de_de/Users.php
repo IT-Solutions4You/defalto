@@ -18,6 +18,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'CRM-Inhaber ändern',
+    'LBL_TRANSFER_OWNERSHIP' => 'CRM-Inhaberschaft übertragen',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Neuer CRM-Inhaber',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Es ist kein anderer aktiver Administrator verfügbar. Fügen Sie einen weiteren Administrator hinzu oder aktivieren Sie ihn, um die CRM-Inhaberschaft zu übertragen.',
     ' Receive Incoming Calls' => 'empfange eingehende Anrufe',
     'Account Owner' => 'Kontoinhaber',
     'Admin' => 'Administratorrechte',
@@ -142,7 +146,6 @@ $languageStrings = [
     'LBL_ALMOST_THERE' => 'Fast geschafft!',
     'LBL_BASE_CURRENCY' => 'Standardwährung',
     'LBL_CHANGE_ACCESS_KEY' => 'Zugriffsschlüssel ändern',
-    'LBL_CHANGE_OWNER' => 'Besitzer ändern',
     'LBL_CHANGE_PASSWORD' => 'Passwort ändern',
     'LBL_CHANGE_USERNAME' => 'Benutzername ändern',
     'LBL_CHOOSE_BASE_CURRENCY' => 'Standardwährung wählen',
@@ -199,8 +202,6 @@ $languageStrings = [
     'LBL_TEMPLATES' => 'Vorlagen',
     'LBL_TO_CRM' => 'Anmeldung zu Defalto CRM',
     'LBL_TRANSFER_GROUP' => 'Übertrage die Gruppe an:',
-    'LBL_TRANSFER_OWNERSHIP' => 'Eigentümer übertragen',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Übereignung an Benutzer',
     'LBL_TRANSFER_RECORDS_TO_USER' => 'Datensätze zum Benutzer übertragen',
     'LBL_TRANSFER_ROLES_TO_PROFILE' => 'Übertrage Rollen zu Profile',
     'LBL_TRANSFER_USER' => 'Übertrage Nutzerdaten zu',

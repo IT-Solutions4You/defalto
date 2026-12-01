@@ -1,4 +1,15 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Vtiger shared runtime
+
+- Inline Quick Preview saves pass the preview's own field metadata to vtValidate through validationMeta. Date dependency validation recognizes both detailView and headerForm, reads edited dependent values from that form first, then displayvalue metadata within the same preview (or form on full detail). Never resolve a preview header date through app.controller(): the underlying screen may be a Gantt or list controller without getFieldValue(). Compare user-formatted calendar dates, not raw database dates, and do not read another open record's fields.
 
 - Header field rendering calls the UI-type model's `getHeaderViewTemplateName()` directly. The base implementation returns the detail template; specialized types override it. SaveAjax supplies an optional formatted header value alongside the existing display value. Detail.js updates existing header progress nodes for both header edits and synchronization from ordinary inline edits; Smarty alone owns header markup.
 
@@ -100,7 +111,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 ## List view
 
 - `ListViewSession::setSessionQuery()` stores the SQL and its ordered bound parameters together. Standard list retrieval must pass `getQueryParameters()` as the fourth argument; detail navigation replays those parameters unchanged. Changes to either SQL or parameters invalidate cached navigation. Legacy three-argument callers reset the stored parameters to an empty array so another query's bindings cannot leak into them.
-- `Vtiger_ExportData_Action` is the shared export query boundary for entity modules. A requested field must resolve to module field metadata, and its sort direction is normalized and restricted to `ASC` or `DESC` before it is appended to `ORDER BY`; malformed directions raise an `Exception` and never reach SQL.
+- `Vtiger_ExportData_Action` is the shared export query boundary for entity modules. A requested field must resolve to module field metadata, and its sort direction is normalized and restricted to `ASC` or `DESC` before it is appended to `ORDER BY`; malformed directions raise an `Exception` and never reach SQL. Output dispatch must fall back to CSV when `export_type` is empty: constructing the method name from an empty format resolves to `output()` itself and causes recursion. Preserve case-insensitive format dispatch and the CSV fallback for unknown formats.
 - The column configuration dialog in `List.js` allows any number of fields with a minimum of one, and submits the complete ordered `columnslist` through the existing save flow.
 - Standard `ListViewContents.tpl` uses the Core-owned Bootstrap filter toolbar instead of the column search row. `List.php` assigns untouched `LIST_FILTER_PARAMS` before adding legacy field-name keys to `SEARCH_DETAILS`, and `Vtiger_List_View::setListFilterData()` (call it first, for the base list and initializers such as Documents) supplies toolbar state, the flat `LIST_FILTER_FIELDS` and the Core-owned block-grouped `LIST_FILTER_FIELD_GROUPS`. `List.js::getListSearchParams()` reads the toolbar state when present and keeps the legacy path for specialized list templates; resetting a saved view clears both, and post-load rendering restores chips from the server response.
 - The filter dropdown toggle sits beside `listColumnFilterContainer` in the first header cell and applied conditions stay inside the dropdown. Its empty owner form is outside `listedit`, with HTML `form` attributes associating the header controls, which also keeps form ownership when floatThead moves the header.

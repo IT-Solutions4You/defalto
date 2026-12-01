@@ -69,6 +69,8 @@
                             <a class="col fs-4 text-truncate text-secondary" href="{$RECORD->getDetailViewUrl()}" title="{$RECORD->get('label')}">{$RECORD->get('label')}</a>
                         {elseif $REQUEST_INSTANCE.view eq 'Edit'}
                             <a class="col-auto fs-4 text-secondary">{vtranslate('LBL_ADD_RECORD', $MODULE)}</a>
+                        {elseif !empty($MODULE_BREADCRUMB_TEMPLATE)}
+                            {include file=$MODULE_BREADCRUMB_TEMPLATE|vtemplate_path:$MODULE}
                         {elseif $REQUEST_INSTANCE.view eq 'List' and isset($MODULE_MODEL) and $MODULE_MODEL->isEntityModule()}
                             {include file="partials/CustomView.tpl"|vtemplate_path:$MODULE}
                         {else}

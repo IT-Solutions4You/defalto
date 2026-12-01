@@ -18,6 +18,25 @@
 
 class Project_Module_Model extends Vtiger_Module_Model
 {
+    public function getModuleBasicLinks(): array
+    {
+        $links = parent::getModuleBasicLinks();
+
+        if (($_REQUEST['view'] ?? '') !== 'Gantt') {
+            return $links;
+        }
+
+        foreach ($links as $index => $link) {
+            if ($link['linklabel'] === 'LBL_GANTT_VIEW') {
+                $links[$index]['linklabel'] = 'LBL_LIST_VIEW';
+                $links[$index]['linkicon'] = 'fa-solid fa-bars';
+                $links[$index]['linkurl'] = 'javascript:app.controller().showListView()';
+            }
+        }
+
+        return $links;
+    }
+
     public function getSideBarLinks($linkParams)
     {
         $userPrivilegesModel = Users_Privileges_Model::getCurrentUserPrivilegesModel();
