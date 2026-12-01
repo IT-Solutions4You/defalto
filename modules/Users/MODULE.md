@@ -14,6 +14,10 @@ See LICENSE-AGPLv3.txt for more details.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.
 - `getDetailViewPermissions()` evaluates the same rules as individual DetailView checks. It loads explicit grants, action rules, and ownership for the supplied batch. Keep decisions scoped to the call and preserve custom related-sharing rules.
 
+## Calendar preference defaults
+
+- `Users_Record_Model::getDefaultValues()` supplies missing preferences in `Users::saveentity()`. The reminder interval defaults to `15 Minutes`, the first option installed by `Users_Install_Model`; the start hour remains `07:00`. Explicit non-empty preferences are preserved. Normal saves regenerate the user's privilege file; changing defaults does not repair existing stored values.
+
 ## Login completion
 
 - `Users_Authentication_Model::completeLogin()` completes password login after all authentication factors succeed and records login history before selecting a destination. Session `return_params` takes precedence. The first login opens Tour only when `Core_Utils_Helper::isModuleActive('Tour')` permits it; otherwise `index.php` delegates landing-page selection to WebUI. Keep this activity check consistent with the welcome-guides link in Core's TopbarUser partial.

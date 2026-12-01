@@ -11,6 +11,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 Administrators create and maintain CRM users in Settings, under Users: names, contact details, role, profile, language, time zone, currency, calendar preferences, signature and account status. Changes to role, profile, status and preferences take effect through the normal access and privilege flows.
 
+## Calendar preferences
+
+New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
+
 ## First login
 
 New users open the welcome guides on their first login when the Tour module is active. If an administrator disables Tour in Module Manager, users go directly to their configured landing page, or Home when that page is unavailable. A page requested before login still takes priority.
