@@ -45,3 +45,7 @@ Use the signature editor to format email signatures. The signature is appended t
 # Restricted record actions
 
 Actions restricted on a single record (editing, deleting and others, usually set by a workflow) apply to every user, administrators included. Administrators can remove a restriction in the **Restricted actions** box of the record.
+
+## Number separators
+
+In the user's currency preferences, choose the decimal and digit grouping separators. The **Space** choice uses the current interface language in full editing and quick editing. After saving, the detail view displays its translated name, including for previously saved non-breaking spaces. Other separator symbols keep their usual display.

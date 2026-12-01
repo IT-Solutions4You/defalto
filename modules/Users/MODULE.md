@@ -43,3 +43,8 @@ See LICENSE-AGPLv3.txt for more details.
 # Record action permissions
 
 - `Users_Privileges_Model::getPermission()` asks `Core_RecordActionPermission_Model::isPermissionActionPermitted()` right after `Core_Readonly_Model::isPermitted()` and before the administrator shortcut, so a record rule narrows edit and delete permissions for every user, administrators included. See `modules/Core/MODULE.md` (Record action permissions).
+
+## Currency separators
+
+- Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
+- Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.

@@ -244,7 +244,7 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Format daty',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Wybierz format daty',
     'LBL_PHONE'                           => 'Telefon',
-    'Space'                               => 'Miejsce',
+    'Space'                               => 'Spacja',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Widok listy',
     'MyCalendar'                          => 'Mój Kalendarz',
