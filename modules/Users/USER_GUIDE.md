@@ -11,6 +11,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 Administrators create and maintain CRM users in Settings, under Users: names, contact details, role, profile, language, time zone, currency, calendar preferences, signature and account status. Changes to role, profile, status and preferences take effect through the normal access and privilege flows.
 
+## First login
+
+New users open the welcome guides on their first login when the Tour module is active. If an administrator disables Tour in Module Manager, users go directly to their configured landing page, or Home when that page is unavailable. A page requested before login still takes priority.
+
 ## Editing a user from the list
 
 In **Settings → Users**, open the **⋮** menu beside an active user and choose **Edit** to open that user's edit form when editing is permitted. The Edit link also supports opening the form in a new browser tab.

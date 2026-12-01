@@ -14,6 +14,10 @@ See LICENSE-AGPLv3.txt for more details.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.
 - `getDetailViewPermissions()` evaluates the same rules as individual DetailView checks. It loads explicit grants, action rules, and ownership for the supplied batch. Keep decisions scoped to the call and preserve custom related-sharing rules.
 
+## Login completion
+
+- `Users_Authentication_Model::completeLogin()` completes password login after all authentication factors succeed and records login history before selecting a destination. Session `return_params` takes precedence. The first login opens Tour only when `Core_Utils_Helper::isModuleActive('Tour')` permits it; otherwise `index.php` delegates landing-page selection to WebUI. Keep this activity check consistent with the welcome-guides link in Core's TopbarUser partial.
+
 ## Persistence encoding
 
 - The shared raw/encoded persistence contract lives in `modules/Core/MODULE.md`. `Users::retrieve_entity_info()` keeps the encoded values runtime callers expect and registers raw database values via `TrackableObject::setRetrievedValue()`; `Users::insertIntoEntityTable()` restores a raw value through `getValueForSave()` only when its field is unchanged.

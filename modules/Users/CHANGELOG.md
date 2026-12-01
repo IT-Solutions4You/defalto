@@ -11,6 +11,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.12 - 2026-11-17
 
+- First login now opens the user's landing page when Tour is disabled, avoiding an access-denied screen.
 - The Change CRM owner menu and dialog use translated labels and explain when no other active administrator is available, without offering an empty save.
 - User list menus now show editing and password actions for active users correctly in translated interfaces, and reserve restoration for inactive users.
 - Editing an active user from the Users list menu now opens the edit form instead of an invalid page.
