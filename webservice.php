@@ -56,6 +56,13 @@ function setResponseHeaders()
     header('Content-type: application/json');
 }
 
+/**
+ * Writes a webservice error response.
+ *
+ * @param OperationManager|null $operationManager Manager of the requested operation, null when the operation is unknown.
+ * @param WebServiceException $error Error to return.
+ * @return void
+ */
 function writeErrorOutput($operationManager, $error)
 {
     setResponseHeaders();
@@ -63,7 +70,7 @@ function writeErrorOutput($operationManager, $error)
     $state->success = false;
     $state->error = $error;
     unset($state->result);
-    $output = $operationManager->encode($state);
+    $output = $operationManager ? $operationManager->encode($state) : json_encode($state);
     echo $output;
 }
 
@@ -85,9 +92,12 @@ $sessionId = vtws_getParameter($_REQUEST, "sessionName");
 
 $sessionManager = new SessionManager();
 $db = PearDatabase::getInstance();
-$operationManager = new OperationManager($db, $operation, $format, $sessionManager);
+$operationManager = null;
 
 try {
+    // Created inside the try block so that an unknown operation returns a JSON error instead of an HTTP 500 page.
+    $operationManager = new OperationManager($db, $operation, $format, $sessionManager);
+
     if (!$sessionId || strcasecmp($sessionId, "null") === 0) {
         $sessionId = null;
     }
