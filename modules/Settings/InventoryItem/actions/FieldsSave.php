@@ -12,6 +12,13 @@ class Settings_InventoryItem_FieldsSave_Action extends Settings_Vtiger_Index_Act
 {
     public function process(Vtiger_Request $request): void
     {
+        // The simplified product block has fixed columns, the fields cannot be changed while it is on
+        if (InventoryItem_Module_Model::isSimplifiedBlock()) {
+            header('Location: index.php?module=InventoryItem&parent=Settings&view=Index');
+
+            return;
+        }
+
         $db = PearDatabase::getInstance();
         $selectedFields = array_values(array_filter((array)$request->get('columnslist'), static function ($fieldName) {
             return !in_array($fieldName, InventoryItem_Field_Model::preventDisplay, true);
