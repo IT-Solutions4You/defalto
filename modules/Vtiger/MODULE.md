@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Vtiger shared runtime
 
 - Inline Quick Preview saves pass the preview's own field metadata to vtValidate through validationMeta. Date dependency validation recognizes both detailView and headerForm, reads edited dependent values from that form first, then displayvalue metadata within the same preview (or form on full detail). Never resolve a preview header date through app.controller(): the underlying screen may be a Gantt or list controller without getFieldValue(). Compare user-formatted calendar dates, not raw database dates, and do not read another open record's fields.

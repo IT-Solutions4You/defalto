@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Project runtime ownership
 
 - `Project_Gantt_View` owns the cross-project `view=Gantt` screen and view-loaded Gantt.js/Gantt.css. Its LISTVIEWBASIC link is declared in Project_Install_Model::registerCustomLinks, matching the Potentials Kanban registration pattern. `Project_Gantt_Model` validates the selected Project custom view against accessible module lists and uses the ordinary list model/query generator with the standard Vtiger_Paging_Model page size (list_max_entries_per_page, falling back to PAGE_LIMIT). There is no module-specific limit or request override. Do not load all historical projects. List conditions and sharing remain authoritative; the view has no record writes or schema lifecycle.

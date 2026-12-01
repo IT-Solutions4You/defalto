@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Record header progress
 
 Screens with saved-list navigation can show the selected list beside the module name in the top bar. Open that dropdown to search and switch lists while staying in the current screen; Project Gantt uses this navigation. Mine and Shared List appear only when they contain available lists. In the standard List menu, Tags appears only when there are available tags.

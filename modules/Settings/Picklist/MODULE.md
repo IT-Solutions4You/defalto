@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Picklist settings
 
 - Shared system settings; no independent installable module version. `SaveAjax::add()` and `assignValueToRole()` resolve the special `all` selection with `Settings_Roles_Record_Model::getAll(true)`, including the depth-zero root role. Persistence and cache invalidation belong to `Settings_Picklist_Module_Model`.

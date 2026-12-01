@@ -1,3 +1,11 @@
+{**
+ * This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * Copyright (c) IT-Solutions4You s.r.o.
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ *}
 <div class="dropdown col project-gantt-lists">
     <button type="button" class="btn p-0 border-0 overflow-hidden w-25vw-max text-secondary" data-bs-toggle="dropdown" title="{$GANTT_LIST_LABEL|escape:'html'}" aria-expanded="false">
         <span class="d-flex align-items-center">

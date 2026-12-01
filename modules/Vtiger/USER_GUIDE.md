@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Navigation from filtered lists
 
 Date fields can be edited and saved directly in a record's Quick Preview header, including previews opened from a project Gantt chart. End dates are checked against the start date of that same record; an earlier end date must be corrected before saving.

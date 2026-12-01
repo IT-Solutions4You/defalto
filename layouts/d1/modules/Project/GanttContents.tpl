@@ -1,3 +1,11 @@
+{**
+ * This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * Copyright (c) IT-Solutions4You s.r.o.
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ *}
 <div class="project-gantt-page project-chart" data-page="{$GANTT_PAGE.page}" data-locale="{$GANTT_LOCALE|escape:'html'}" data-date-format="{$GANTT_DATE_FORMAT|escape:'html'}" data-start-monday="{if $GANTT_START_MONDAY}true{else}false{/if}" data-today-label="{vtranslate('LBL_TODAY', 'Core')|escape:'html'}"
      data-name-label="{vtranslate('LBL_NAME', $MODULE)|escape:'html'}" data-start-label="{vtranslate('LBL_START_DATE', $MODULE)|escape:'html'}" data-end-label="{vtranslate('LBL_END_DATE', $MODULE)|escape:'html'}" data-unscheduled-label="{vtranslate('LBL_UNSCHEDULED_TASKS', $MODULE)|escape:'html'}">
     <input type="hidden" class="project-gantt-data" value="{$GANTT_JSON|escape:'html'}">
