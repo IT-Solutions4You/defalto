@@ -19,9 +19,9 @@
                 <div class="project-task-summary-actions">
                     {foreach item=ACTION key=ACTION_MODULE from=$CREATE_ACTIONS}
                         {if $ACTION['quick_url']}
-                            <button type="button" class="btn btn-sm text-secondary fw-bold project-summary-add project-summary-create" data-module="{$ACTION_MODULE|escape:'html'}" data-url="{$ACTION['quick_url']|escape:'html'}"><i class="fa fa-plus" aria-hidden="true"></i><span>{$ACTION['label']|escape:'html'}</span></button>
+                            <button type="button" class="btn btn-sm text-secondary fw-bold project-summary-add project-summary-create" data-module="{$ACTION_MODULE|escape:'html'}" data-url="{$ACTION['quick_url']|escape:'html'}"><i class="fa fa-plus me-2" aria-hidden="true"></i><span>{$ACTION['label']|escape:'html'}</span></button>
                         {else}
-                            <a class="btn btn-sm text-secondary fw-bold project-summary-add" href="{$ACTION['url']|escape:'html'}"><i class="fa fa-plus" aria-hidden="true"></i><span>{$ACTION['label']|escape:'html'}</span></a>
+                            <a class="btn btn-sm text-secondary fw-bold project-summary-add" href="{$ACTION['url']|escape:'html'}"><i class="fa fa-plus me-2" aria-hidden="true"></i><span>{$ACTION['label']|escape:'html'}</span></a>
                         {/if}
                     {/foreach}
                 </div>

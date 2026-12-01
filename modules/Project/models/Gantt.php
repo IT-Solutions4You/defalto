@@ -29,6 +29,20 @@ class Project_Gantt_Model extends Vtiger_Base_Model
         throw new Exception(vtranslate('LBL_PERMISSION_DENIED'));
     }
 
+    public function getAssigneeOptions(): array
+    {
+        $selector = new Core_AssigneeSelect_Model();
+        $options = $selector->getOptions('ProjectTask');
+        $projectOptions = $selector->getOptions('Project');
+
+        foreach (['users', 'groups'] as $type) {
+            $owners = array_column($options[$type], null, 'id') + array_column($projectOptions[$type], null, 'id');
+            $options[$type] = array_values($owners);
+        }
+
+        return $options;
+    }
+
     public function getPage(int $listId, int $page): array
     {
         $paging = new Vtiger_Paging_Model();
@@ -55,6 +69,7 @@ class Project_Gantt_Model extends Vtiger_Base_Model
             $today = $projectChart['today'];
             $rootId = 'project_' . $id;
             $nameField = $project->getModule()->getField('projectname');
+            $ownerField = $project->getModule()->getField('assigned_user_id');
             $name = $nameField && $nameField->isViewable() ? decode_html((string)$project->get('projectname')) : vtranslate('SINGLE_Project', 'Project');
             $rows = $projectChart['data'];
             $hasRoot = in_array($rootId, array_column($rows, 'id'), true);
@@ -86,6 +101,7 @@ class Project_Gantt_Model extends Vtiger_Base_Model
                 if ($row['id'] === $rootId) {
                     $row['date_warning'] = $dateWarning;
                     $row['has_invalid_dates'] = $hasInvalidDates;
+                    $row['owner_id'] = $ownerField && $ownerField->isViewable() ? (string)$project->get('assigned_user_id') : '';
                 }
 
                 $row['open'] = false;
