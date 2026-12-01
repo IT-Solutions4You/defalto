@@ -81,16 +81,9 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
     },
 
     retrieveSelectedPage() {
-        const value = this.container.find('#pageToJump').val().trim(),
-            page = Number(value);
+        const page = Vtiger_Pagination_Js.getPageJumpTarget(this.container, this.pageData.page);
 
-        if (!/^\d+$/.test(value) || !Number.isSafeInteger(page) || page < 1 || page > this.pageData.page_count) {
-            app.helper.showErrorNotification({message: app.vtranslate('JS_PAGE_NOT_EXIST')});
-            return;
-        }
-
-        if (page === this.pageData.page) {
-            app.helper.showAlertNotification({message: app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + ' ' + page});
+        if (page === null) {
             return;
         }
 

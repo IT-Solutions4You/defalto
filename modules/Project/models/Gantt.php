@@ -63,7 +63,7 @@ class Project_Gantt_Model extends Vtiger_Base_Model
             }
 
             $project = Vtiger_Record_Model::getInstanceById($id, 'Project');
-            $projectChart = $chart->getChartData($project);
+            $projectChart = $chart->getChartRows($project);
             $dateWarning = $this->getProjectDateWarning($project);
             $hasInvalidDates = $this->hasInvalidProjectDates($project);
             $today = $projectChart['today'];
