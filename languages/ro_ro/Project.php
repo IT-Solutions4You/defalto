@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'Datele proiectului sunt incorecte. Verificați data de început și de sfârșit.',
+    'LBL_GANTT_VIEW' => 'Vizualizare Gantt',
+    'LBL_GANTT_LIST_HELP' => 'Selectați o listă salvată pentru a limita proiectele, de exemplu la cele active sau recente. Extindeți un proiect pentru a vedea sarcinile și etapele.',
     'Add Project Milestone' => 'Adăugați etapă a proiectului',
     'Add Project Team' => 'Adăugați echipă de proiect',
     'Add Ticket' => 'Adăugați tichet',

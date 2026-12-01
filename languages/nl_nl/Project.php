@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'De projectdatums zijn ongeldig. Controleer de begin- en einddatum.',
+    'LBL_GANTT_VIEW' => 'Gantt-weergave',
+    'LBL_GANTT_LIST_HELP' => 'Selecteer een opgeslagen lijst om projecten te beperken, bijvoorbeeld tot actieve of recente projecten. Vouw een project uit om taken en mijlpalen te zien.',
     'Add Project Milestone' => 'Projectmijlpaal toevoegen',
     'Add Project Team' => 'Projectteam toevoegen',
     'Add Ticket' => 'Ticket toevoegen',

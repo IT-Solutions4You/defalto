@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'A projekt dátumai érvénytelenek. Ellenőrizze a kezdő és a záró dátumot.',
+    'LBL_GANTT_VIEW' => 'Gantt-nézet',
+    'LBL_GANTT_LIST_HELP' => 'Válasszon mentett listát a projektek szűkítéséhez, például az aktív vagy friss projektekre. Nyissa le a projektet a feladatok és mérföldkövek megtekintéséhez.',
     'Add Project Milestone' => 'Projektmérföldkő hozzáadása',
     'Add Project Team' => 'Projektcsapat hozzáadása',
     'Add Ticket' => 'Kérés hozzáadása',

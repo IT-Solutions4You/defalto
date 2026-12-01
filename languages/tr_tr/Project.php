@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_GANTT_INVALID_PROJECT_DATES' => 'Proje tarihleri geçersiz. Başlangıç ve bitiş tarihlerini kontrol edin.',
+    'LBL_GANTT_VIEW' => 'Gantt görünümü',
+    'LBL_GANTT_LIST_HELP' => 'Projeleri etkin veya son projelerle sınırlamak için kayıtlı bir liste seçin. Görevleri ve kilometre taşlarını görmek için projeyi genişletin.',
     'Add Project Milestone' => 'Proje kilometre taşı ekle',
     'Add Project Team' => 'Proje ekibi ekle',
     'Add Ticket' => 'Destek talebi ekle',
