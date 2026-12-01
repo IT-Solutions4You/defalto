@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Spațiu',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Legătură implicită instalată',
     'LBL_LINK_DEFAULT_MISSING' => 'Legătură implicită încă neinstalată',
     'View History' => 'Vizualizare istoric',

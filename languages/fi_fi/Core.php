@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Välilyönti',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Oletuslinkki asennettu',
     'LBL_LINK_DEFAULT_MISSING' => 'Oletuslinkkiä ei ole vielä asennettu',
     'View History' => 'Näytä historia',

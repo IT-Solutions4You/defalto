@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Mellanslag',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Standardlänk installerad',
     'LBL_LINK_DEFAULT_MISSING' => 'Standardlänk ännu inte installerad',
     'View History' => 'Visa historik',

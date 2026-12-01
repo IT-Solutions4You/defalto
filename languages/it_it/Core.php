@@ -18,6 +18,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Spazio',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Collegamento predefinito installato',
     'LBL_LINK_DEFAULT_MISSING' => 'Collegamento predefinito non ancora installato',
     'View History' => 'Visualizza cronologia',

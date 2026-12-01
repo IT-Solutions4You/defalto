@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Szóköz',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Alapértelmezett hivatkozás telepítve',
     'LBL_LINK_DEFAULT_MISSING' => 'Alapértelmezett hivatkozás még nincs telepítve',
     'View History' => 'Előzmények megtekintése',

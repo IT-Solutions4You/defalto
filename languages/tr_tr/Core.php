@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Boşluk',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Varsayılan bağlantı kurulu',
     'LBL_LINK_DEFAULT_MISSING' => 'Varsayılan bağlantı henüz kurulu değil',
     'View History' => 'Geçmişi görüntüle',

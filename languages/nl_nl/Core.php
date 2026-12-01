@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Spatie',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Standaardlink geïnstalleerd',
     'LBL_LINK_DEFAULT_MISSING' => 'Standaardlink nog niet geïnstalleerd',
     'View History' => 'Geschiedenis bekijken',

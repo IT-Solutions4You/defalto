@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Space',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Default link installed',
     'LBL_LINK_DEFAULT_MISSING' => 'Default link not yet installed',
     'View History' => 'View History',

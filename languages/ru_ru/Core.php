@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'Пробел',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Ссылка по умолчанию установлена',
     'LBL_LINK_DEFAULT_MISSING' => 'Ссылка по умолчанию ещё не установлена',
     'View History' => 'Просмотреть историю',
