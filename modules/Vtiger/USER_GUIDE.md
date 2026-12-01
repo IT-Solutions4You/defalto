@@ -1,5 +1,7 @@
 # Navigation from filtered lists
 
+Date fields can be edited and saved directly in a record's Quick Preview header, including previews opened from a project Gantt chart. End dates are checked against the start date of that same record; an earlier end date must be corrected before saving.
+
 Progress in Project and Project Task record headers appears as a compact bar with the percentage available on hover or keyboard focus. Inline percentage edits refresh the bar after saving; field and record permissions still control editing.
 
 Hovering over a header field reveals its pencil without moving or resizing the value or progress bar. The same stable spacing applies to keyboard focus and while an inline edit is open.

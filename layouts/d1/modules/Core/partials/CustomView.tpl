@@ -28,15 +28,13 @@
                 <input type="text" class="form-control" data-search="1">
             </div>
             <div class="overflow-auto h-25vh-max customViewsContainer">
-                {include file="partials/CustomViewRecords.tpl"|vtemplate_path:$MODULE CUSTOM_VIEWS=$CUSTOM_VIEWS['Default']}
-                <div class="dropdown-header">{vtranslate('LBL_MINE', $MODULE)}</div>
-                {include file="partials/CustomViewRecords.tpl"|vtemplate_path:$MODULE CUSTOM_VIEWS=$CUSTOM_VIEWS['Mine']}
-                <div class="dropdown-header">{vtranslate('LBL_SHARED_LIST', $MODULE)}</div>
-                {include file="partials/CustomViewRecords.tpl"|vtemplate_path:$MODULE CUSTOM_VIEWS=$CUSTOM_VIEWS['Shared']}
-                <div class="dropdown-header">{vtranslate('LBL_TAGS', $MODULE)}</div>
-                {foreach from=$TAGS item=TAG}
-                    <div class="dropdown-item ps-4 cursorPointer {if $REQUEST_INSTANCE.tag eq $TAG->getId()}text-primary bg-body-secondary fw-bold{/if}" data-search-element="1" data-search-value="{$TAG->get('tag')}" data-open-url="{$TAG->getListViewUrl()}">{$TAG->get('tag')}</div>
-                {/foreach}
+                {include file="partials/CustomViewGroups.tpl"|vtemplate_path:$MODULE VIEW_GROUPS=$CUSTOM_VIEWS VIEW_RECORDS_TEMPLATE="partials/CustomViewRecords.tpl"}
+                {if $TAGS}
+                    <div class="dropdown-header">{vtranslate('LBL_TAGS', $MODULE)}</div>
+                    {foreach from=$TAGS item=TAG}
+                        <div class="dropdown-item ps-4 cursorPointer {if $REQUEST_INSTANCE.tag eq $TAG->getId()}text-primary bg-body-secondary fw-bold{/if}" data-search-element="1" data-search-value="{$TAG->get('tag')}" data-open-url="{$TAG->getListViewUrl()}">{$TAG->get('tag')}</div>
+                    {/foreach}
+                {/if}
             </div>
             <div class="dropdown-divider"></div>
             <div>

@@ -1,5 +1,7 @@
 # Record header progress
 
+Screens with saved-list navigation can show the selected list beside the module name in the top bar. Open that dropdown to search and switch lists while staying in the current screen; Project Gantt uses this navigation. Mine and Shared List appear only when they contain available lists. In the standard List menu, Tags appears only when there are available tags.
+
 Project and Project Task headers show Progress as a bar with the percentage visible beside it. Together they occupy 80% of the header field width, leaving space around the indicator. The bar uses the same appearance as the task widget. Zero progress shows an empty track with 0%; an unset value stays blank. Where inline editing is allowed, the pencil still edits the percentage and the bar updates after saving.
 
 # Checklists

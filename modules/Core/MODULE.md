@@ -1,5 +1,9 @@
 # Core UI ownership
 
+- Topbar.tpl accepts an optional controller-owned MODULE_BREADCRUMB_TEMPLATE, resolved through the ordinary module template lookup. It replaces only the final breadcrumb content; absent the variable, ordinary List custom views and other existing header branches remain unchanged. The supplying view owns its selection data, authorization and JavaScript. Project Gantt uses this for saved-list navigation without loading the full List controller.
+
+- CustomViewGroups.tpl renders nonempty Default, Mine and Shared groups in order for the standard List and Project Gantt breadcrumb menus. Each caller supplies accessible groups and its record item template. The standard List owns tag rendering and omits the Tags heading when there are no tags.
+
 ## Header field templates
 
 - The shared skin retains header action columns during hover and reveals them through visibility only; progress width must not depend on whether the edit pencil is visible.
