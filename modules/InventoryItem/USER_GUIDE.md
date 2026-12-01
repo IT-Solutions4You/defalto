@@ -4,6 +4,12 @@ Inventory items are the product and service lines of inventory documents (Quotes
 
 The unit of an item (for example Hours, Carton or Pieces) comes from the product or service and is shown in your language in the item block, in the item window and in the review window. Units are translated with the translations of the product and the service.
 
+## Taxes at 0 %
+
+A line can use a tax with 0 %, for example an exemption, reverse charge or export. Create such a tax with 0 % in **Settings > Tax Management > Taxes**. If a product or service has its own taxes, enable the 0 % tax on it as well, because the item window offers only those taxes. Then select the tax on the line. The line keeps the selected tax also at 0 %: it stays selected when you edit the line, it is copied when another document is created from this one, and the VAT summary (for example in the PDF) lists it as its own 0 % group. To save a line without tax, choose no tax. A tax that is deactivated later is removed from a 0 % line the next time the line is saved.
+
+Through the API, a line keeps a 0 % tax when the request names the tax (`tax_id`). A line sent with 0 % and no `tax_id` gets no tax; on an existing line this removes a standard tax, while a 0 % tax already on the line is kept.
+
 ## Read-only documents
 
 When a document is read-only (or you are not allowed to edit it), its items are locked as well. The items block shows the lines and totals, but you cannot add, edit, duplicate, delete or reorder lines, nor change the overall discount, adjustment, price book, currency or region.
