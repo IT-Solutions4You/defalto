@@ -32,46 +32,13 @@
             {if !$PROJECT_CHART['preferences_ready'] && !$CHART_PRINT}<p class="text-secondary">{vtranslate('LBL_CHART_SETTINGS_SETUP', 'Project')}</p>{/if}
         </div>
         {if !empty($PROJECT_CHART['data']) || !empty($PROJECT_CHART['unscheduled'])}
-            <div class="project-chart-toolbar d-flex flex-wrap align-items-end gap-3 mb-3">
-                {if !empty($PROJECT_CHART['has_records']) && !$CHART_PRINT}
-                    <div class="project-chart-filters d-flex flex-wrap gap-3 me-auto">
-                        <div class="input-group w-auto">
-                            <span class="input-group-text"><i class="fa fa-search" aria-hidden="true"></i></span>
-                            <input type="search" class="project-chart-filter-search form-control" placeholder="{vtranslate('LBL_SEARCH')|escape:'html'}" aria-label="{vtranslate('LBL_SEARCH')|escape:'html'}" />
-                        </div>
-                        {include file='AssigneeSelect.tpl'|vtemplate_path:'Core' ASSIGNEE_OPTIONS=$PROJECT_CHART['assignees'] ASSIGNEE_CLASS='project-chart-filter-owner'}
-                        <div class="input-group w-auto">
-                            <span class="input-group-text"><i class="fa fa-filter" aria-hidden="true"></i></span>
-                            <select class="project-chart-filter-status form-select" aria-label="{vtranslate('LBL_STATUS')|escape:'html'}"><option value="">{vtranslate('LBL_STATUS')}: {vtranslate('LBL_ALL')}</option></select>
-                        </div>
-                    </div>
-                {/if}
-                <div class="d-flex gap-2 ms-auto">
-                    {if !$CHART_PRINT}
-                        <div class="dropdown">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{vtranslate('LBL_HELP', 'Core')|escape:'html'}" title="{vtranslate('LBL_HELP', 'Core')|escape:'html'}"><i class="fa fa-circle-info" aria-hidden="true"></i></button>
-                            <div class="dropdown-menu dropdown-menu-end p-3 text-body project-chart-help">
-                                <h6 class="fw-bold mb-2">{vtranslate('SINGLE_ProjectMilestone', 'ProjectMilestone')}</h6>
-                                <p class="small mb-3">{vtranslate('LBL_MILESTONE_RANGE_HELP', 'Project')}</p>
-                                <hr class="my-3" />
-                                <h6 class="fw-bold mb-2">{vtranslate('LBL_HELP', 'Core')}</h6>
-                                <p class="small mb-0">{vtranslate('LBL_DEPENDENCY_HELP', 'Project')}</p>
-                            </div>
-                        </div>
-                    {/if}
-                    {if !empty($PROJECT_CHART['data'])}
-                        <button type="button" class="btn btn-outline-secondary project-chart-zoom-out" aria-label="−">−</button>
-                        <button type="button" class="btn btn-outline-secondary project-chart-zoom-in" aria-label="+">+</button>
-                    {/if}
-                    {if $CHART_PRINT}
-                        <button type="button" class="project-chart-print btn btn-outline-secondary">{vtranslate('LBL_PRINT')}</button>
-                    {else}
-                        {if !empty($PROJECT_CHART['data'])}
-                            <button type="button" class="project-chart-grid-toggle btn btn-outline-secondary" aria-expanded="true" aria-label="{vtranslate('LBL_CHART_TABLE', 'Project')|escape:'html'}" title="{vtranslate('LBL_CHART_TABLE', 'Project')|escape:'html'}"><i class="fa fa-list" aria-hidden="true"></i></button>
-                        {/if}
-                        <a href="index.php?module=Project&amp;view=ExportChart&amp;record={$PARENT_ID}" target="_blank" rel="noopener" class="project-chart-print-link btn btn-outline-secondary">{vtranslate('LBL_PRINT')}</a>
-                    {/if}
-                </div>
+            <div class="project-chart-toolbar d-flex flex-wrap align-items-center gap-2 mb-3">
+                {include file='partials/ChartToolbar.tpl'|vtemplate_path:'Project'
+                    CHART_TOOLBAR_FILTERS=(!empty($PROJECT_CHART['has_records']) && !$CHART_PRINT)
+                    CHART_TOOLBAR_SCALE=!empty($PROJECT_CHART['data'])
+                    CHART_TOOLBAR_GRID=(!empty($PROJECT_CHART['data']) && !$CHART_PRINT)
+                    CHART_TOOLBAR_PRINT=$CHART_PRINT CHART_TOOLBAR_PORTFOLIO=false
+                    ASSIGNEE_OPTIONS=$PROJECT_CHART['assignees']}
             </div>
         {/if}
         {if !empty($PROJECT_CHART['data'])}

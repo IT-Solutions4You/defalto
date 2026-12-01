@@ -48,6 +48,7 @@ class Project_Gantt_View extends Vtiger_Index_View
             ->assign('PAGE_COUNT', $page['page_count'])
             ->assign('GANTT_LIST_ID', $listId)
             ->assign('GANTT_PAGE', $page)
+            ->assign('GANTT_ASSIGNEES', $page['data'] ? $model->getAssigneeOptions() : [])
             ->assign('GANTT_JSON', json_encode($page, JSON_THROW_ON_ERROR))
             ->assign('GANTT_LOCALE', $user->get('language'))
             ->assign('GANTT_DATE_FORMAT', $user->get('date_format'))
@@ -59,6 +60,7 @@ class Project_Gantt_View extends Vtiger_Index_View
     {
         return array_merge(parent::getHeaderScripts($request), $this->checkAndConvertJsScripts([
             '~/vendor/dhtmlx/gantt/codebase/dhtmlxgantt.js',
+            'modules.Project.resources.Chart',
             'modules.Project.resources.Gantt',
         ]));
     }

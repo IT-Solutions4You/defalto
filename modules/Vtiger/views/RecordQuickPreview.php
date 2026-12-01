@@ -94,11 +94,17 @@ class Vtiger_RecordQuickPreview_View extends Vtiger_Detail_View
         $detailViewLinks = $this->record->getDetailViewLinks($detailViewLinkParams);
 
         $viewer->assign('DETAILVIEW_LINKS', $detailViewLinks);
+        $viewer->assign('QUICK_PREVIEW_STYLES', $this->getQuickPreviewHeaderCss($request));
         $viewer->assign('SCRIPTS', $this->getQuickPreviewHeaderScripts($request));
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 
         $viewer->view('ListViewQuickPreview.tpl', $moduleName);
+    }
+
+    public function getQuickPreviewHeaderCss(Vtiger_Request $request): array
+    {
+        return [];
     }
 
     public function assignNavigationRecordIds($viewer, $recordId)

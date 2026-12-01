@@ -27,15 +27,18 @@
     white-space: nowrap;
 }
 
-.project-gantt .gantt_tree_content > span[role="img"] {
+.project-gantt .gantt_tree_content > .project-gantt-date-warning {
     flex: 0 0 auto;
 }
 
-.project-gantt .gantt_tree_content > a {
+.project-gantt .gantt_tree_content > .project-chart-task-name {
+    color: inherit;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+
+.project-gantt .project-chart-task-name:hover,
+.project-gantt .project-chart-task-name:focus {
+    text-decoration: underline;
 }
 
 .project-gantt .gantt_task_line.project-gantt-unscheduled {

@@ -20,7 +20,7 @@
         <input type="hidden" id="pageEndRange" value="{$PAGING_MODEL->getRecordEndRange()}" />
         <input type="hidden" id="previousPageExist" value="{$PAGING_MODEL->isPrevPageExists()}" />
         <input type="hidden" id="nextPageExist" value="{$PAGING_MODEL->isNextPageExists()}" />
-        <input type="hidden" id="totalCount" value="{$LISTVIEW_ENTRIES_COUNT}" />
+        <input type="hidden" id="totalCount" value="{$LISTVIEW_COUNT|default:''}" />
 		{if isset($GETURL)}<input type="hidden" id="getUrl" value="{$GETURL}" />{/if}
         {if isset($SEARCH_DETAILS)}<input type="hidden" value="{Vtiger_Util_Helper::toSafeHTML(Zend_JSON::encode($SEARCH_DETAILS))}" id="currentSearchParams" />{/if}
         <div class="contents-topscroll">
