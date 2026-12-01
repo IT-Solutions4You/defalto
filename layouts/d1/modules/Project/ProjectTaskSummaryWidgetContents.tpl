@@ -76,7 +76,7 @@
                                         <td class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if}>
                                             {if $NAME eq 'projecttaskname'}
                                                 <div class="project-summary-task-label">
-                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
+                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}" title="{$ROW['name']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
                                                     {if $ROW['priority'] && $ROW['priority_type'] neq 'normal'}
                                                         <span class="project-summary-priority ms-1 text-{if $ROW['priority_type'] eq 'high'}danger{else}secondary{/if}" title="{$ROW['priority']|escape:'html'}" role="img" aria-label="{$ROW['priority']|escape:'html'}">
                                                             <svg width="14" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 22V3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 3C9 0 14 6 20 3V15C14 18 9 12 4 15Z" fill="{if $ROW['priority_type'] eq 'high'}currentColor{else}none{/if}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
