@@ -1,0 +1,165 @@
+<?php
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
+/**
+ * Context of one operation call: the channel (kind of client), the CRM user the operation runs as,
+ * the language of the response and the record scope that limits the data.
+ *
+ * A signed-in portal context must always have a record scope; getInstance() refuses to build one without it,
+ * so a portal operation can never run with plain CRM permissions of the technical user.
+ */
+class Core_OperationContext_Model
+{
+    protected string $channel;
+    protected ?Users $user;
+    protected string $language;
+    protected ?Core_RecordScope_Model $recordScope;
+    protected array $clientInfo = [];
+
+    /**
+     * Builds the context of one call.
+     *
+     * @param string                      $channel     Core_Operation_Model::CHANNEL_* constant
+     * @param Users|null                  $user        Run-as CRM user, null before sign-in
+     * @param string                      $language    Language prefix of the response, e.g. sk_sk
+     * @param Core_RecordScope_Model|null $recordScope Limit of records, required for a signed-in portal call
+     * @return self
+     * @throws Exception INTERNAL for an unknown channel or a signed-in portal context without a record scope
+     */
+    public static function getInstance(string $channel, ?Users $user, string $language, ?Core_RecordScope_Model $recordScope = null): self
+    {
+        if (!in_array($channel, [Core_Operation_Model::CHANNEL_PORTAL, Core_Operation_Model::CHANNEL_USER], true)) {
+            throw new Exception('Unknown operation channel: ' . $channel, Core_OperationError_Helper::INTERNAL);
+        }
+
+        if ($channel === Core_Operation_Model::CHANNEL_PORTAL && $user !== null && $recordScope === null) {
+            throw new Exception('A portal operation context requires a record scope', Core_OperationError_Helper::INTERNAL);
+        }
+
+        $instance = new self();
+        $instance->channel = $channel;
+        $instance->user = $user;
+        $instance->language = $language;
+        $instance->recordScope = $recordScope;
+
+        return $instance;
+    }
+
+    /**
+     * Returns the channel of the call.
+     *
+     * @return string Core_Operation_Model::CHANNEL_* constant
+     */
+    public function getChannel(): string
+    {
+        return $this->channel;
+    }
+
+    /**
+     * Tells whether the call comes from the customer portal channel.
+     *
+     * @return bool True for the portal channel
+     */
+    public function isPortal(): bool
+    {
+        return $this->channel === Core_Operation_Model::CHANNEL_PORTAL;
+    }
+
+    /**
+     * Tells whether the context has a signed-in run-as user.
+     *
+     * @return bool True after sign-in
+     */
+    public function hasUser(): bool
+    {
+        return $this->user !== null;
+    }
+
+    /**
+     * Returns the CRM user the operation runs as.
+     *
+     * @return Users Run-as user
+     * @throws Exception AUTH_REQUIRED before sign-in
+     */
+    public function getUser(): Users
+    {
+        if ($this->user === null) {
+            throw new Exception('Authentication required', Core_OperationError_Helper::AUTH_REQUIRED);
+        }
+
+        return $this->user;
+    }
+
+    /**
+     * Returns the language prefix of the response.
+     *
+     * @return string Language prefix, e.g. en_us
+     */
+    public function getLanguage(): string
+    {
+        return $this->language;
+    }
+
+    /**
+     * Returns the record scope, or null when only CRM permissions apply.
+     *
+     * @return Core_RecordScope_Model|null Record scope
+     */
+    public function getRecordScope(): ?Core_RecordScope_Model
+    {
+        return $this->recordScope;
+    }
+
+    /**
+     * Stores information about the client, e.g. the IP address or the portal contact id.
+     *
+     * @param string $key   Information name
+     * @param mixed  $value Information value
+     * @return self
+     */
+    public function setClientInfo(string $key, mixed $value): self
+    {
+        $this->clientInfo[$key] = $value;
+
+        return $this;
+    }
+
+    /**
+     * Returns information about the client stored by the entry point.
+     *
+     * @param string $key Information name
+     * @return mixed Value, or null when it is not set
+     */
+    public function getClientInfo(string $key): mixed
+    {
+        return $this->clientInfo[$key] ?? null;
+    }
+
+    /**
+     * Makes the run-as user the current CRM user with the response language, so record models,
+     * permission checks and translations work as for this user. Call it once per request before
+     * the operation runs.
+     *
+     * @return void
+     */
+    public function activate(): void
+    {
+        global $current_user;
+
+        if ($this->user === null) {
+            return;
+        }
+
+        $this->user->language = $this->language;
+        $this->user->column_fields['language'] = $this->language;
+        $current_user = $this->user;
+        vglobal('current_user', $this->user);
+    }
+}
