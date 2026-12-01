@@ -7,7 +7,81 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 /** @var Vtiger_Pagination_Js */
-Vtiger.Class('Vtiger_Pagination_Js', {}, {
+Vtiger.Class('Vtiger_Pagination_Js', {
+    showTotalCount(container, total) {
+        container.find('.totalNumberOfRecords [data-page-total]').text(total);
+    },
+
+    updateRange(container) {
+        const hasRecords = Number(container.find('#noOfEntries').val()) > 0,
+            range = container.find('.pageNumbersText'),
+            total = Number(container.find('#totalCount').val()),
+            totalDisplay = container.find('[data-page-total]');
+
+        container.find('#PageJump').prop('disabled', !hasRecords);
+        container.find('.totalNumberOfRecords').toggleClass('hide', !hasRecords);
+
+        if (hasRecords) {
+            const start = container.find('#pageStartRange').val(),
+                end = container.find('#pageEndRange').val();
+            range.text([start, range.attr('data-range-separator'), end].join('\u00a0'));
+        } else {
+            range.text('0');
+        }
+
+        if (total <= 0 || !Number.isFinite(total)) {
+            totalDisplay.text('?');
+            container.find('#totalPageCount').empty();
+        } else {
+            if (totalDisplay.text() !== '?') {
+                totalDisplay.text(total);
+            }
+
+            container.find('#totalPageCount').text(Math.ceil(total / (Number(container.find('#pageLimit').val()) || 1)));
+        }
+    },
+
+    retrieveTotals(container, requestTotals) {
+        const totalField = container.find('#totalCount'),
+            pageCount = container.find('#totalPageCount'),
+            total = Number(totalField.val());
+
+        if (total > 0) {
+            const page = Number(pageCount.text()) || Math.ceil(total / (Number(container.find('#pageLimit').val()) || 1));
+            pageCount.text(page);
+            this.showTotalCount(container, total);
+            return jQuery.Deferred().resolve({page, numberOfRecords: total}).promise();
+        }
+
+        const pending = totalField.data('paginationTotalsRequest');
+
+        if (pending) {
+            return pending;
+        }
+
+        const result = jQuery.Deferred();
+
+        if (!requestTotals) {
+            return result.reject().promise();
+        }
+
+        totalField.data('paginationTotalsRequest', result.promise());
+        requestTotals().then(data => {
+            if (!data || !Number.isSafeInteger(Number(data.numberOfRecords)) || totalField[0] !== container.find('#totalCount')[0]) {
+                result.reject();
+                return;
+            }
+
+            const page = Math.max(1, Number(data.page) || 0);
+            totalField.val(data.numberOfRecords);
+            pageCount.text(page);
+            this.showTotalCount(container, data.numberOfRecords);
+            result.resolve({page, numberOfRecords: data.numberOfRecords});
+        }, error => result.reject(error));
+        result.always(() => totalField.removeData('paginationTotalsRequest'));
+        return result.promise();
+    }
+}, {
 
     container: jQuery('body'),
 
@@ -52,16 +126,24 @@ Vtiger.Class('Vtiger_Pagination_Js', {}, {
 
     registerPageJumpButtonClickEvent: function () {
         var thisInstance = this;
-        thisInstance.container.on('click', '#PageJump', function (e) {
-            var currentEle = jQuery(e.currentTarget);
+        thisInstance.container.on('show.bs.dropdown', '#PageJump', function (e) {
+            const currentEle = jQuery(e.currentTarget),
+                pagination = currentEle.closest('.pagination-container'),
+                page = thisInstance.container.find('#pageNumber').val();
+
+            if (page) {
+                pagination.find('.pagination-current-page').text(page);
+                pagination.find('#pageToJump').val(page);
+            }
+
             app.event.trigger(thisInstance.pageJumpButtonClickEventName, currentEle);
         });
     },
 
     registerNumOfRecordsButtonClickEvent: function () {
         var thisInstance = this;
-        thisInstance.container.on('click', '.totalNumberOfRecords', function (e) {
-            var currentEle = jQuery(e.currentTarget);
+        thisInstance.container.on('click', '#PageNumbers', function (e) {
+            const currentEle = jQuery(e.currentTarget).find('.totalNumberOfRecords');
             app.event.trigger(thisInstance.totalNumOfRecordsButtonClickEventName, currentEle);
         });
     },

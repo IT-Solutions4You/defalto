@@ -55,6 +55,9 @@
         </div>
     </div>
 </div>
+{foreach item=cssModel from=$QUICK_PREVIEW_STYLES|default:[]}
+    <link type="text/css" rel="{$cssModel->getRel()}" href="{vresource_url($cssModel->getHref())}" media="{$cssModel->getMedia()}">
+{/foreach}
 {foreach item=jsModel from=$SCRIPTS}
     <script type="{$jsModel->getType()}" src="{vresource_url($jsModel->getSrc())}"></script>
 {/foreach}

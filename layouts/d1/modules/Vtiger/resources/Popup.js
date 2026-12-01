@@ -361,33 +361,18 @@ jQuery.Class("Vtiger_Popup_Js", {
         var nextPageExist = jQuery('#nextPageExist', popupContainer).val();
         var previousPageButton = jQuery('#PreviousPageButton', popupContainer);
         var nextPageButton = jQuery('#NextPageButton', popupContainer);
-        var listViewEntriesCount = jQuery('#noOfEntries', popupContainer).val();
-        var pageStartRange = jQuery('#pageStartRange', popupContainer).val();
-        var pageEndRange = jQuery('#pageEndRange', popupContainer).val();
-        var totalNumberOfRecords = jQuery('.totalNumberOfRecords', popupContainer);
-        var pageNumbersTextElem = jQuery('.pageNumbersText', popupContainer);
+        Vtiger_Pagination_Js.updateRange(popupContainer);
 
         if (previousPageExist !== "") {
-            previousPageButton.removeClass('disabled');
+            previousPageButton.removeClass('disabled').prop('disabled', false);
         } else if (previousPageExist === "") {
-            previousPageButton.addClass('disabled');
+            previousPageButton.addClass('disabled').prop('disabled', true);
         }
 
         if ((nextPageExist !== "")) {
-            nextPageButton.removeClass('disabled');
+            nextPageButton.removeClass('disabled').prop('disabled', false);
         } else if ((nextPageExist === "")) {
-            nextPageButton.addClass('disabled');
-        }
-
-        if (listViewEntriesCount !== 0) {
-            var pageNumberText = pageStartRange + " " + app.vtranslate('to') + " " + pageEndRange;
-            pageNumbersTextElem.html(pageNumberText);
-            totalNumberOfRecords.removeClass('hide');
-        } else {
-            pageNumbersTextElem.html("<span>&nbsp;</span>");
-            if (!totalNumberOfRecords.hasClass('hide')) {
-                totalNumberOfRecords.addClass('hide');
-            }
+            nextPageButton.addClass('disabled').prop('disabled', true);
         }
 
         this.registerPostPopupLoadEvents();
@@ -556,35 +541,7 @@ jQuery.Class("Vtiger_Popup_Js", {
     },
 
     pageJump: function () {
-        var thisInstance = this;
-        var popupContainer = thisInstance.getPopupPageContainer();
-        var element = popupContainer.find('#totalPageCount');
-        var totalPageNumber = element.text();
-        var pageCount;
-
-        if (totalPageNumber === "") {
-            var totalCountElem = popupContainer.find('#totalCount');
-            var totalRecordCount = parseInt(totalCountElem.val(), 10);
-            if (!isNaN(totalRecordCount) && totalRecordCount > 0) {
-                var recordPerPage = popupContainer.find('#pageLimit').val();
-                if (recordPerPage === '0') recordPerPage = 1;
-                pageCount = Math.ceil(totalRecordCount / recordPerPage);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-                return;
-            }
-
-            thisInstance.getPageCount().then(function (data) {
-                var pageCount = data.page;
-                totalCountElem.val(data.numberOfRecords);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-            });
-        }
+        return Vtiger_Pagination_Js.retrieveTotals(this.getPopupPageContainer(), () => this.getPageCount());
     },
 
     pageJumpOnSubmit: function (element) {
@@ -643,6 +600,11 @@ jQuery.Class("Vtiger_Popup_Js", {
 
         app.request.get(params).then(
             function (err, data) {
+                if (err) {
+                    aDeferred.reject(err);
+                    return;
+                }
+
                 var response;
                 if (typeof data !== "object") {
                     response = JSON.parse(data);
@@ -655,39 +617,13 @@ jQuery.Class("Vtiger_Popup_Js", {
         return aDeferred.promise();
     },
 
-    totalNumOfRecords: function (currentEle) {
-        const thisInstance = this;
-        const popupContainer = thisInstance.getPopupPageContainer();
-        const totalRecordsElement = popupContainer.find('#totalCount');
-        let totalNumberOfRecords = totalRecordsElement.val();
-        currentEle.addClass('hide');
-
-        if (totalNumberOfRecords === '' || totalNumberOfRecords == 0) {
-            thisInstance.getPageCount().then(function (data) {
-                totalNumberOfRecords = data.numberOfRecords;
-                totalRecordsElement.val(totalNumberOfRecords);
-                popupContainer.find('ul#PageJumpDropDown #totalPageCount').text(data.page);
-                thisInstance.showPagingInfo();
-            });
-        } else {
-            thisInstance.showPagingInfo();
-        }
+    totalNumOfRecords: function () {
+        return this.pageJump();
     },
 
     showPagingInfo: function () {
-        var thisInstance = this;
-        var popupContainer = thisInstance.getPopupPageContainer();
-        var totalNumberOfRecords = jQuery('#totalCount', popupContainer).val();
-        var pageNumberElement = jQuery('.pageNumbersText', popupContainer);
-        var pageRange = pageNumberElement.text();
-        var newPagingInfo = pageRange.trim() + " " + app.vtranslate('of') + " " + totalNumberOfRecords;
-        var listViewEntriesCount = parseInt(jQuery('#noOfEntries', popupContainer).val());
-
-        if (listViewEntriesCount !== 0) {
-            jQuery('.pageNumbersText', popupContainer).html(newPagingInfo);
-        } else {
-            jQuery('.pageNumbersText', popupContainer).html("");
-        }
+        const container = this.getPopupPageContainer();
+        Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
 
     initializePaginationEvents: function () {

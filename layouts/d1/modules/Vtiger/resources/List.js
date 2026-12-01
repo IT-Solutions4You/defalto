@@ -709,36 +709,7 @@ Vtiger.Class("Vtiger_List_Js", {
         return listSearchParams;
     },
     pageJump: function () {
-        var thisInstance = this;
-        var listViewContainer = thisInstance.getListViewContainer();
-        var element = listViewContainer.find('#totalPageCount');
-        var totalPageNumber = element.text();
-        var pageCount;
-
-        if (totalPageNumber === "") {
-            var totalCountElem = listViewContainer.find('#totalCount');
-            var totalRecordCount = parseInt(totalCountElem.val(), 10);
-            if (!isNaN(totalRecordCount) && totalRecordCount > 0) {
-                var recordPerPage = listViewContainer.find('#pageLimit').val();
-                if (recordPerPage === '0')
-                    recordPerPage = 1;
-                pageCount = Math.ceil(totalRecordCount / recordPerPage);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-                return;
-            }
-
-            thisInstance.getPageCount().then(function (data) {
-                var pageCount = data.page;
-                totalCountElem.val(data.numberOfRecords);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-            });
-        }
+        return Vtiger_Pagination_Js.retrieveTotals(this.getListViewContainer(), () => this.getPageCount());
     },
     pageJumpOnSubmit: function (element) {
         var thisInstance = this;
@@ -1951,6 +1922,11 @@ Vtiger.Class("Vtiger_List_Js", {
 
         app.request.get(params).then(
             function (err, data) {
+                if (err) {
+                    aDeferred.reject(err);
+                    return;
+                }
+
                 var response;
                 if (typeof data !== "object") {
                     response = JSON.parse(data);
@@ -2028,47 +2004,13 @@ Vtiger.Class("Vtiger_List_Js", {
             thisInstance._deleteRecord(recordId, extraParams);
         });
     },
-    totalNumOfRecords_performingAsyncAction: false,
-    totalNumOfRecords: function (currentEle) {
-        var thisInstance = this;
-        var listViewContainer = thisInstance.getListViewContainer();
-        var totalRecordsElement = listViewContainer.find('#totalCount');
-        var totalNumberOfRecords = totalRecordsElement.val();
-        totalNumberOfRecords = app.helper.purifyContent(totalNumberOfRecords);
-
-        if (thisInstance.totalNumOfRecords_performingAsyncAction) {
-            return;
-        }
-        currentEle.find('.showTotalCountIcon').addClass('hide');
-        if (totalNumberOfRecords == 0) {
-            thisInstance.totalNumOfRecords_performingAsyncAction = true;
-            thisInstance.getPageCount().then(function (data) {
-                currentEle.addClass('hide');
-                totalNumberOfRecords = data.numberOfRecords;
-                totalRecordsElement.val(totalNumberOfRecords);
-                listViewContainer.find('ul#PageJumpDropDown #totalPageCount').text(data.page);
-                thisInstance.showPagingInfo();
-                thisInstance.totalNumOfRecords_performingAsyncAction = false;
-            });
-        } else {
-            currentEle.addClass('hide');
-            thisInstance.showPagingInfo();
-        }
+    totalNumOfRecords: function () {
+        return this.pageJump();
     },
-    showPagingInfo: function () {
-        let thisInstance = this,
-            listViewContainer = thisInstance.getListViewContainer(),
-            totalNumberOfRecords = jQuery('#totalCount', listViewContainer).val(),
-            pageNumberElement = jQuery('.pageNumbersText', listViewContainer),
-            pageRange = pageNumberElement.text(),
-            newPagingInfo = pageRange.trim() + " " + app.vtranslate('of') + " " + app.helper.purifyContent(totalNumberOfRecords),
-            listViewEntriesCount = parseInt(jQuery('#noOfEntries', listViewContainer).val());
 
-        if (listViewEntriesCount !== 0) {
-            jQuery('.pageNumbersText', listViewContainer).html(newPagingInfo);
-        } else {
-            jQuery('.pageNumbersText', listViewContainer).html("");
-        }
+    showPagingInfo: function () {
+        const container = this.getListViewContainer();
+        Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
     registerEventToShowQuickPreview: function () {
         var self = this;
@@ -2168,19 +2110,11 @@ Vtiger.Class("Vtiger_List_Js", {
         var nextPageExist = jQuery('#nextPageExist', listViewContainer).val();
         var previousPageButton = jQuery('#PreviousPageButton', listViewContainer);
         var nextPageButton = jQuery('#NextPageButton', listViewContainer);
-        var pageJumpButton = jQuery('#PageJump', listViewContainer);
-        var listViewEntriesCount = parseInt(jQuery('#noOfEntries', listViewContainer).val());
-        var pageStartRange = parseInt(jQuery('#pageStartRange', listViewContainer).val());
-        var pageEndRange = parseInt(jQuery('#pageEndRange', listViewContainer).val());
-        var pages = jQuery('#totalPageCount', listViewContainer).text();
-        var totalNumberOfRecords = jQuery('.totalNumberOfRecords', listViewContainer);
-        var pageNumbersTextElem = jQuery('.pageNumbersText', listViewContainer);
         var currentPageNumber = jQuery('#pageNumber', listViewContainer).val();
         jQuery('#pageToJump', listViewContainer).val(currentPageNumber);
 
-        if (pages > 1) {
-            pageJumpButton.removeAttr('disabled');
-        }
+        Vtiger_Pagination_Js.updateRange(listViewContainer);
+
         if (previousPageExist !== "") {
             previousPageButton.removeAttr('disabled');
         } else if (previousPageExist === "") {
@@ -2189,19 +2123,8 @@ Vtiger.Class("Vtiger_List_Js", {
 
         if ((nextPageExist !== "")) {
             nextPageButton.removeAttr('disabled');
-        } else if ((nextPageExist === "") || (pages === 1)) {
-            nextPageButton.attr("disabled", "disabled");
-        }
-
-        if (listViewEntriesCount !== 0) {
-            var pageNumberText = pageStartRange + " " + app.vtranslate('to') + " " + pageEndRange;
-            pageNumbersTextElem.html(pageNumberText);
-            totalNumberOfRecords.removeClass('hide');
         } else {
-            pageNumbersTextElem.html("<span>&nbsp;</span>");
-            if (!totalNumberOfRecords.hasClass('hide')) {
-                totalNumberOfRecords.addClass('hide');
-            }
+            nextPageButton.attr("disabled", "disabled");
         }
 
     },

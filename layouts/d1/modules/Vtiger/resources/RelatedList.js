@@ -407,107 +407,28 @@ jQuery.Class("Vtiger_RelatedList_Js", {
     },
 
     pageJump: function () {
-        var thisInstance = this,
-            aDeferred = jQuery.Deferred(),
-            params = this.getPageJumpParams(),
-            relatedContainer = this.relatedContentContainer.find('.relatedContainer'),
-            element = relatedContainer.find('#totalPageCount'),
-            totalCountElem = relatedContainer.find('#totalCount'),
-            totalPageNumber = element.text();
-
-        if (totalPageNumber === "") {
-            app.request.post(params).then(
-                function (err, data) {
-                    var response;
-                    if (typeof data !== "object") {
-                        response = JSON.parse(data);
-                    } else {
-                        response = data;
-                    }
-
-                    var pageCount = data.page;
-                    var numberOfRecords = data.numberOfRecords;
-                    totalCountElem.val(numberOfRecords);
-                    element.text(pageCount);
-                    aDeferred.resolve(response);
+        const container = this.relatedContentContainer.find('.relatedContainer');
+        return Vtiger_Pagination_Js.retrieveTotals(container, () => {
+            const result = jQuery.Deferred();
+            app.request.post(this.getPageJumpParams()).then((error, data) => {
+                if (error) {
+                    result.reject(error);
+                    return;
                 }
-            );
-        } else {
-            aDeferred.resolve();
-        }
-        return aDeferred.promise();
+
+                result.resolve(typeof data === 'string' ? JSON.parse(data) : data);
+            });
+            return result.promise();
+        });
     },
 
-    totalNumOfRecords: function (curEle) {
-        let thisInstance = this,
-            relatedContainer = this.relatedContentContainer.find('.relatedContainer'),
-            element = relatedContainer.find('#totalCount'),
-            totalPageNumber = element.text(),
-            pageCount;
-
-        if (curEle.attr('id') !== 'relatedViewPageJump') curEle.addClass('hide');
-
-        if (totalPageNumber === '') {
-            let totalCountElem = relatedContainer.find('#totalCount'),
-                totalRecordCount = totalCountElem.val();
-
-            if (!totalRecordCount) {
-                let recordPerPage = relatedContainer.find('#pageLimit').val();
-
-                if (recordPerPage === '0') {
-                    recordPerPage = 1;
-                }
-
-                pageCount = Math.ceil(totalRecordCount / recordPerPage);
-
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-
-                element.text(pageCount);
-
-                if (curEle.attr('id') !== 'PageJump') {
-                    thisInstance.showPagingInfo();
-                }
-
-                return;
-            }
-
-            thisInstance.pageJump().then(function (data) {
-                let pageCount = data.page,
-                    numOfrecords = data.numberOfRecords;
-
-                if (numOfrecords === 0) {
-                    numOfrecords = 1;
-                }
-
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-
-                element.text(pageCount);
-                totalCountElem.val();
-
-                if (curEle.attr('id') !== 'PageJump') {
-                    thisInstance.showPagingInfo();
-                }
-            });
-        }
+    totalNumOfRecords: function () {
+        return this.pageJump();
     },
 
     showPagingInfo: function () {
-        var relatedContainer = this.relatedContentContainer.find('.relatedContainer'),
-            totalNumberOfRecords = relatedContainer.find('#totalCount').val(),
-            pageNumberElement = relatedContainer.find('.pageNumbersText'),
-            pageRange = pageNumberElement.text(),
-            newPagingInfo = pageRange.trim() + " " + app.vtranslate('of') + " " + totalNumberOfRecords + "  ",
-            listViewEntriesCount = parseInt(relatedContainer.find('#noOfEntries').val());
-
-        if (listViewEntriesCount !== 0) {
-            pageNumberElement.html(newPagingInfo);
-        } else {
-            pageNumberElement.html("");
-        }
+        const container = this.relatedContentContainer.find('.relatedContainer');
+        Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
 
     pageJumpOnSubmit: function (element) {

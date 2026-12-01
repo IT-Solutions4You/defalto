@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- RecordQuickPreview::getQuickPreviewHeaderCss() returns only the target module styles needed by that preview. The default is empty. ListViewQuickPreview.tpl renders those versioned styles with the overlay response so they do not depend on the originating page.
+
+- Pagination.tpl groups Previous, record range and Next for all shared list consumers. With SHOWPAGEJUMP, the range is the centre dropdown trigger without a caret. On open, Vtiger_Pagination_Js synchronizes the current page and shares lazy total retrieval across list, popup, related list and extension controllers. A count response is tied to its source total field so it cannot overwrite a refreshed list. PopupContents uses LISTVIEW_COUNT for the known total and LISTVIEW_ENTRIES_COUNT for the current page only. Gantt passes its server-provided total directly. Without SHOWPAGEJUMP, the middle control displays the range and respects the total-count setting.
+
 - Inline Quick Preview saves pass the preview's own field metadata to vtValidate through validationMeta. Date dependency validation recognizes both detailView and headerForm, reads edited dependent values from that form first, then displayvalue metadata within the same preview (or form on full detail). Never resolve a preview header date through app.controller(): the underlying screen may be a Gantt or list controller without getFieldValue(). Compare user-formatted calendar dates, not raw database dates, and do not read another open record's fields.
 
 - Header field rendering calls the UI-type model's `getHeaderViewTemplateName()` directly. The base implementation returns the detail template; specialized types override it. SaveAjax supplies an optional formatted header value alongside the existing display value. Detail.js updates existing header progress nodes for both header edits and synchronization from ordinary inline edits; Smarty alone owns header markup.
