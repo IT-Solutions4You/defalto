@@ -9,7 +9,154 @@
 Vtiger.Class('Project_Chart_Js', {
     pendingTasks: new Set(),
     preferenceQueues: new Map(),
-    active: null
+    active: null,
+
+    registerFilterControls(container, tasks, filters, selectedStatusLabel = '') {
+        const search = container.querySelector('.project-chart-filter-search'),
+            owner = container.querySelector('.project-chart-filter-owner'),
+            status = container.querySelector('.project-chart-filter-status');
+
+        if (!search || !owner || !status) {
+            return false;
+        }
+
+        Vtiger_AssigneeSelect_Js.register(container);
+        const statuses = new Map(tasks.filter(task => task.status_value).map(task => [task.status_value, task.status]));
+
+        if (filters.status && selectedStatusLabel && !statuses.has(filters.status)) {
+            statuses.set(filters.status, selectedStatusLabel);
+        }
+
+        for (const [value, label] of statuses) {
+            status.add(new Option(label, value));
+        }
+
+        search.value = filters.search;
+        owner.closest('.core-assignee-select').assigneeController.setValues(filters.owner.split(',').filter(Boolean));
+        status.value = statuses.has(filters.status) ? filters.status : '';
+        return true;
+    },
+
+    getFilters(container) {
+        return {
+            search: container.querySelector('.project-chart-filter-search').value,
+            owner: Array.from(container.querySelector('.project-chart-filter-owner').selectedOptions, option => option.value).join(','),
+            status: container.querySelector('.project-chart-filter-status').value,
+        };
+    },
+
+    matchesFilters(task, filters, chart, keepProjectRow = false) {
+        if (keepProjectRow && task.is_project_range) {
+            return true;
+        }
+
+        const matches = String(task.text || '').toLocaleLowerCase().includes(filters.search.toLocaleLowerCase())
+            && (!filters.owner || filters.owner.split(',').includes(task.owner_id))
+            && (!filters.status || task.status_value === filters.status);
+
+        if (matches) {
+            return true;
+        }
+
+        return Boolean(chart && (task.is_project_range || task.module === 'ProjectMilestone')
+            && chart.getChildren(task.id).some(id => this.matchesFilters(chart.getTask(id), filters, chart, keepProjectRow)));
+    },
+
+    renderFilteredChart(chart, filters, matches, expandMatches = true) {
+        if (expandMatches && (filters.search || filters.owner || filters.status)) {
+            chart.batchUpdate(() => {
+                chart.eachTask(task => {
+                    if (chart.getChildren(task.id).some(id => matches(chart.getTask(id)))) {
+                        chart.open(task.id);
+                    }
+                });
+            }, true);
+        }
+
+        const selected = chart.getSelectedId();
+
+        if (selected && !matches(chart.getTask(selected))) {
+            chart.unselectTask();
+        }
+
+        chart.render();
+    },
+
+    configurePresentation(chart) {
+        Object.assign(chart.config, {row_height: 42, scale_height: 52, grid_width: 520, min_column_width: 42});
+        chart.templates.progress_text = () => '';
+        chart.templates.grid_row_class = (start, end, task) => task.is_project_range ? 'project-chart-range-row' : '';
+        chart.templates.grid_folder = chart.templates.grid_file = chart.templates.grid_blank = chart.templates.grid_indent = () => '';
+    },
+
+    getScales(scale, getPeriodClass) {
+        const scales = [
+            [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'day', step: 1, format: '%d'}],
+            [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'week', step: 1, format: '%d %M'}],
+            [{unit: 'year', step: 1, format: '%Y'}, {unit: 'month', step: 1, format: '%M'}]
+        ];
+        return scales[scale].map(row => ({...row, css: date => getPeriodClass(date, row.unit)}));
+    },
+
+    getPeriodClass(date, unit, today, chart) {
+        const classes = [];
+
+        if (unit === 'day' && (date.getDay() === 0 || date.getDay() === 6)) {
+            classes.push('project-chart-weekend');
+        }
+
+        if (date <= today && today < chart.date.add(date, 1, unit)) {
+            classes.push('project-chart-current-period');
+        }
+
+        return classes.join(' ');
+    },
+
+    getOwnerAvatar(task) {
+        if (task.module !== 'ProjectTask' || !task.owner) {
+            return '';
+        }
+
+        const avatar = document.createElement('span');
+        avatar.className = 'core-assignee-avatar project-chart-owner-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-1';
+        avatar.title = task.owner;
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = Vtiger_AssigneeSelect_Js.getInitials(task.owner);
+        return avatar.outerHTML;
+    },
+
+    getTaskStatusLabel(task) {
+        return (task.status || '') + (task.progress_visible ? ' · ' + Math.round(task.progress * 100) + '%' : '');
+    },
+
+    setGridVisibility(chart, button, visible) {
+        chart.config.show_grid = visible;
+        button.setAttribute('aria-expanded', String(visible));
+        chart.render();
+    },
+
+    formatDate(date, format = 'yyyy-mm-dd') {
+        const parts = {yyyy: date.getFullYear(), mm: String(date.getMonth() + 1).padStart(2, '0'), dd: String(date.getDate()).padStart(2, '0')};
+        return format.replace(/yyyy|mm|dd/g, token => parts[token]);
+    },
+
+    getCalendarDayCount(task, end) {
+        if (task.type === 'milestone') {
+            return 0;
+        }
+
+        const start = task.start_date,
+            first = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()),
+            last = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+        return Math.max(1, Math.round((last - first) / 86400000) + 1);
+    },
+
+    getDayCountLabel(task, end, formatDate) {
+        const label = document.createElement('span');
+        label.title = formatDate(task.start_date) + ' – ' + formatDate(end);
+        label.textContent = this.getCalendarDayCount(task, end);
+        return label.outerHTML;
+    }
 }, {
     registerEvents(container, viewState = {}) {
         if (!container || (this.container === container && !this.destroyed)) {
@@ -77,19 +224,6 @@ Vtiger.Class('Project_Chart_Js', {
         return task.type === 'milestone' ? task.start_date : this.chart.date.add(task.end_date, -1, 'day');
     },
 
-    getCalendarDayCount(task) {
-        if (task.type === 'milestone') {
-            return 0;
-        }
-
-        const start = task.start_date,
-            end = this.getEndDate(task),
-            first = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()),
-            last = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
-
-        return Math.max(1, Math.round((last - first) / 86400000) + 1);
-    },
-
     getInitialScale(start, end) {
         if (!start || !end) {
             return 2;
@@ -150,13 +284,10 @@ Vtiger.Class('Project_Chart_Js', {
         chart.config.auto_types = false;
         chart.config.round_dnd_dates = false;
         chart.config.auto_scheduling = false;
-        chart.config.row_height = 42;
-        chart.config.scale_height = 52;
-        chart.config.grid_width = 520;
+        Project_Chart_Js.configurePresentation(chart);
         chart.config.show_grid = this.printView || this.viewState.show_grid !== false;
         chart.config.start_date = this.printView && container.dataset.printFrom ? this.getDate(container.dataset.printFrom) : undefined;
         chart.config.end_date = this.printView && container.dataset.printTo ? chart.date.add(this.getDate(container.dataset.printTo), 1, 'day') : undefined;
-        chart.config.min_column_width = 42;
         chart.config.autosize = this.printView ? 'xy' : false;
         chart.config.smart_rendering = !this.printView;
         chart.config.columns = [
@@ -165,25 +296,21 @@ Vtiger.Class('Project_Chart_Js', {
             {name: 'start', label: container.dataset.startLabel, width: 125,
                 template: task => this.escape(this.formatDate(task.start_date))},
             {name: 'days', label: container.dataset.daysLabel, width: 100, align: 'center',
-                template: task => '<span title="' + this.escape(this.formatDate(task.start_date) + ' – '
-                    + this.formatDate(this.getEndDate(task))).replaceAll('"', '&quot;') + '">'
-                    + this.getCalendarDayCount(task) + '</span>' + this.getWarningIcon(task)}
+                template: task => Project_Chart_Js.getDayCountLabel(task, this.getEndDate(task), date => this.formatDate(date))
+                    + this.getWarningIcon(task)}
         ];
         chart.templates.task_text = (start, end, task) => this.escape(task.text) + this.getWarningIcon(task);
-        chart.templates.progress_text = () => '';
         chart.templates.tooltip_text = (start, end, task) => this.escape(task.text) + '<br>' +
             this.escape(this.formatDate(start) + ' – ' + this.formatDate(this.getEndDate(task))) + '<br>' +
-            this.escape(task.status || '') + (task.progress_visible ? ' · ' + Math.round(task.progress * 100) + '%' : '');
+            this.escape(Project_Chart_Js.getTaskStatusLabel(task));
         chart.templates.task_class = (start, end, task) =>
             [task.readonly ? 'project-chart-readonly' : '', task.outside_project ? 'project-chart-outside' : '',
                 task.dependency_violation ? 'project-chart-conflict' : '', task.is_project_range ? 'project-chart-range' : '',
                 task.overdue ? 'project-chart-overdue' : '', task.is_milestone_range ? 'project-chart-milestone-range' : '',
                 task.milestone_violation ? 'project-chart-conflict' : ''].join(' ');
-        chart.templates.grid_row_class = (start, end, task) => task.is_project_range ? 'project-chart-range-row' : '';
         chart.templates.scale_cell_class = date => this.getPeriodClass(date, ['day', 'week', 'month'][this.scale]);
         chart.templates.timeline_cell_class = (task, date) => this.getPeriodClass(date, ['day', 'week', 'month'][this.scale]);
         chart.templates.link_class = link => link.violated ? 'project-chart-link-conflict' : '';
-        chart.templates.grid_folder = chart.templates.grid_file = chart.templates.grid_blank = chart.templates.grid_indent = () => '';
         this.setScale(this.printView ? Number(container.dataset.printScale || 1) : this.viewState.scale ?? 1, false);
 
         for (const task of data.data) {
@@ -262,32 +389,13 @@ Vtiger.Class('Project_Chart_Js', {
 
     getTaskLabel(task) {
         const title = this.escape(task.text).replaceAll('"', '&quot;'),
-            owner = this.escape(task.owner || '').replaceAll('"', '&quot;'),
-            avatar = task.module === 'ProjectTask' && task.owner && !this.printView
-                ? '<span class="core-assignee-avatar project-chart-owner-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-1" title="'
-                    + owner + '" aria-hidden="true">' + this.escape(Vtiger_AssigneeSelect_Js.getInitials(task.owner)) + '</span>' : '';
+            avatar = this.printView ? '' : Project_Chart_Js.getOwnerAvatar(task);
 
         return '<span class="project-chart-task-name" title="' + title + '">' + avatar + this.escape(task.text) + '</span>';
     },
 
-    isWeekend(date) {
-        return this.scale === 0 && (date.getDay() === 0 || date.getDay() === 6);
-    },
-
     getPeriodClass(date, unit) {
-        const today = this.getDate(this.today),
-            end = this.chart.date.add(date, 1, unit),
-            classes = [];
-
-        if (unit === 'day' && this.isWeekend(date)) {
-            classes.push('project-chart-weekend');
-        }
-
-        if (date <= today && today < end) {
-            classes.push('project-chart-current-period');
-        }
-
-        return classes.join(' ');
+        return Project_Chart_Js.getPeriodClass(date, unit, this.getDate(this.today), this.chart);
     },
 
     getViewState() {
@@ -316,15 +424,9 @@ Vtiger.Class('Project_Chart_Js', {
                     event.preventDefault();
                     event.stopPropagation();
                     this.showWarnings(button.dataset.taskId, button);
-                } else if (button.matches('.project-chart-zoom-in')) {
-                    this.setScale(this.scale - 1);
-                } else if (button.matches('.project-chart-zoom-out')) {
-                    this.setScale(this.scale + 1);
                 } else if (button.matches('.project-chart-grid-toggle')) {
                     this.viewState.show_grid = !this.chart.config.show_grid;
-                    this.chart.config.show_grid = this.viewState.show_grid;
-                    button.setAttribute('aria-expanded', String(this.viewState.show_grid));
-                    this.chart.render();
+                    Project_Chart_Js.setGridVisibility(this.chart, button, this.viewState.show_grid);
                     this.schedulePreferenceSave();
                 } else if (button.matches('.project-chart-print')) {
                     window.print();
@@ -350,7 +452,9 @@ Vtiger.Class('Project_Chart_Js', {
                 }
             },
             change: event => {
-                if (event.target.matches('.project-chart-filter-owner, .project-chart-filter-status')) {
+                if (event.target.matches('.project-chart-scale')) {
+                    this.setScale(event.target.selectedIndex);
+                } else if (event.target.matches('.project-chart-filter-owner, .project-chart-filter-status')) {
                     this.updateFilters();
                 }
             }
@@ -577,39 +681,20 @@ Vtiger.Class('Project_Chart_Js', {
     },
 
     registerFilters(tasks) {
-        const container = this.container,
-            search = container.querySelector('.project-chart-filter-search'),
-            owner = container.querySelector('.project-chart-filter-owner'),
-            status = container.querySelector('.project-chart-filter-status');
-
-        if (!search || !owner || !status) {
+        if (!Project_Chart_Js.registerFilterControls(this.container, tasks, this.filters)) {
             return;
         }
-
-        Vtiger_AssigneeSelect_Js.register(container);
-        this.addFilterOptions(status, tasks, 'status_value', 'status');
-        search.value = this.filters.search;
-        owner.closest('.core-assignee-select').assigneeController.setValues(this.filters.owner.split(',').filter(Boolean));
-        status.value = this.filters.status;
 
         this.filterTasks = tasks;
         this.updateFilters();
     },
 
     updateFilters() {
-        this.filters = {search: this.container.querySelector('.project-chart-filter-search').value,
-            owner: Array.from(this.container.querySelector('.project-chart-filter-owner').selectedOptions, option => option.value).join(','),
-            status: this.container.querySelector('.project-chart-filter-status').value};
+        this.filters = Project_Chart_Js.getFilters(this.container);
         this.updateFilteredPanel(this.filterTasks);
 
         if (this.hasChart) {
-            const selected = this.chart.getSelectedId();
-
-            if (selected && !this.matchesFilters(this.chart.getTask(selected))) {
-                this.chart.unselectTask();
-            }
-
-            this.chart.render();
+            Project_Chart_Js.renderFilteredChart(this.chart, this.filters, task => this.matchesFilters(task));
         }
 
         if (!this.printView) {
@@ -619,32 +704,8 @@ Vtiger.Class('Project_Chart_Js', {
         this.schedulePreferenceSave();
     },
 
-    addFilterOptions(select, tasks, valueField, labelField) {
-        const values = new Map(tasks.filter(task => task[valueField]).map(task => [task[valueField], task[labelField]]));
-
-        for (const [value, label] of values) {
-            const option = document.createElement('option');
-            option.value = value;
-            option.textContent = label;
-            select.appendChild(option);
-        }
-    },
-
     matchesFilters(task) {
-        if (task.is_project_range) {
-            return true;
-        }
-
-        const matches = String(task.text || '').toLocaleLowerCase().includes(this.filters.search.toLocaleLowerCase())
-            && (!this.filters.owner || this.filters.owner.split(',').includes(task.owner_id))
-            && (!this.filters.status || task.status_value === this.filters.status);
-
-        if (matches) {
-            return true;
-        }
-
-        return task.module === 'ProjectMilestone' && this.hasChart
-            && this.chart.getChildren(task.id).some(id => this.matchesFilters(this.chart.getTask(id)));
+        return Project_Chart_Js.matchesFilters(task, this.filters, this.hasChart ? this.chart : null, true);
     },
 
     updateFilteredPanel(tasks) {
@@ -762,8 +823,7 @@ Vtiger.Class('Project_Chart_Js', {
     },
 
     formatDate(date) {
-        const parts = {yyyy: date.getFullYear(), mm: String(date.getMonth() + 1).padStart(2, '0'), dd: String(date.getDate()).padStart(2, '0')};
-        return this.container.dataset.dateFormat.replace(/yyyy|mm|dd/g, token => parts[token]);
+        return Project_Chart_Js.formatDate(date, this.container.dataset.dateFormat || undefined);
     },
 
     getIsoDate(date) {
@@ -771,16 +831,12 @@ Vtiger.Class('Project_Chart_Js', {
     },
 
     setScale(scale, render = true) {
-        const scales = [
-            [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'day', step: 1, format: '%d'}],
-            [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'week', step: 1, format: '%d %M'}],
-            [{unit: 'year', step: 1, format: '%Y'}, {unit: 'month', step: 1, format: '%M'}]
-        ];
         this.scale = Math.max(0, Math.min(2, scale));
-        this.chart.config.scales = scales[this.scale];
+        this.chart.config.scales = Project_Chart_Js.getScales(this.scale, (date, unit) => this.getPeriodClass(date, unit));
+        const select = this.container.querySelector('.project-chart-scale');
 
-        for (const row of this.chart.config.scales) {
-            row.css = date => this.getPeriodClass(date, row.unit);
+        if (select) {
+            select.selectedIndex = this.scale;
         }
 
         if (render) {

@@ -12,6 +12,25 @@ class Project_Chart_Model extends Vtiger_Base_Model
 {
     public function getChartData(Project_Record_Model $project): array
     {
+        $chart = $this->getChartRows($project);
+        $user = Users_Record_Model::getCurrentUserModel();
+        $preferences = new Project_ChartPreference_Model();
+        $taskModule = Vtiger_Module_Model::getInstance('ProjectTask');
+        $projectId = (int)$project->getId();
+
+        return $chart + [
+            'assignees' => (new Core_AssigneeSelect_Model())->getOptions('ProjectTask'),
+            'preferences_ready' => $preferences->isAvailable(),
+            'preferences' => $preferences->getPreferences($projectId, (int)$user->getId()),
+            'can_edit_dependencies' => $chart['dependencies_ready'] && Users_Privileges_Model::isPermitted('Project', 'EditView', $projectId),
+            'has_range_warning' => in_array(true, array_column($chart['data'], 'outside_project'), true),
+            'has_dependency_warning' => in_array(true, array_column($chart['data'], 'dependency_violation'), true),
+            'create_task_url' => $this->getCreateTaskUrl($taskModule, $projectId),
+        ];
+    }
+
+    public function getChartRows(Project_Record_Model $project): array
+    {
         $tasks = $unscheduled = [];
         $projectStart = $this->getProjectDate($project, 'startdate');
         $projectEnd = $this->getProjectDate($project, 'targetenddate');
@@ -103,24 +122,15 @@ class Project_Chart_Model extends Vtiger_Base_Model
         $links = $dependenciesReady ? $dependency->getProjectLinks((int)$project->getId()) : [];
         $chartLinks = $this->getChartLinks($tasks, $links);
 
-        $preferences = new Project_ChartPreference_Model();
-
         return [
             'data' => $tasks,
-            'assignees' => (new Core_AssigneeSelect_Model())->getOptions('ProjectTask'),
             'has_records' => $hasRecords,
             'project_start' => $projectStart,
             'project_end' => $projectEnd,
             'today' => $today,
-            'preferences_ready' => $preferences->isAvailable(),
-            'preferences' => $preferences->getPreferences((int)$project->getId(), (int)$user->getId()),
             'unscheduled' => $unscheduled,
             'links' => $chartLinks,
-            'can_edit_dependencies' => $dependenciesReady && Users_Privileges_Model::isPermitted('Project', 'EditView', $project->getId()),
             'dependencies_ready' => $dependenciesReady,
-            'has_range_warning' => in_array(true, array_column($tasks, 'outside_project'), true),
-            'has_dependency_warning' => in_array(true, array_column($tasks, 'dependency_violation'), true),
-            'create_task_url' => $this->getCreateTaskUrl($taskModule, (int)$project->getId()),
         ];
     }
 

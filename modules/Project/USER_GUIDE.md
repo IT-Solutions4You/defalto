@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Gantt view across projects
 
+The table shows the start date and number of calendar days. The count includes the start and end day, including weekends. Point milestones show 0. Hover over the count to see the full date range in your CRM date format. Use the same Day, Week or Month selector as in the detail chart. The current period is highlighted, and weekends are shaded in the daily view. Expand a project to see task assignee initials and hover over a task bar to see its status and progress where available.
+
 Open **Gantt View** from the project list actions. Select a saved project list to use its conditions, for example active projects or projects from a recent period. Create or edit these lists in the ordinary project list screen. The Mine and Shared List sections appear only when they contain lists you can access. The diagram respects your access to projects, tasks, milestones and their fields.
 
 The number of projects per page follows the standard record-list setting. Use Previous/Next to browse. Only the selected project page and its related chart records are loaded. Expand a project to see its milestones and tasks. Choose Day, Week or Month to change the timeline scale. List selection and paging update the diagram without reloading the page.
@@ -21,9 +23,9 @@ Use the table button at the start of the toolbar to hide or show the left record
 
 A yellow warning triangle beside a project name and on its bar indicates a missing start date, end date or both. Invalid project dates, including an end before the start, show a red warning triangle and a red outline around the project bar. The warning icon stays before the project name on the same line; long names are shortened to fit. Hover over the icon or bar to see the date warning. This warning uses the stored project fields, so it remains visible even when the diagram displays dates derived from tasks, milestones or today. Dates you do not have permission to view are not included in the warning.
 
-The view uses the same content panel, spacing and paging buttons as the project list. Choose the saved list beside Projects in the top bar, just as in the ordinary list. Its dropdown offers a search field and your own/shared lists. The table button, timeline scale and help sit at the start of the paging row above the diagram, with paging on the right. The selected scale stays unchanged when switching pages or lists. Hover over or focus the help icon for guidance.
+The view uses the same content panel, spacing and paging buttons as the project list. Choose the saved list beside Projects in the top bar, just as in the ordinary list. Its dropdown offers a search field and your own/shared lists. Search, Assigned To, Status, period, table and help appear in the same order as in the detail chart. Paging is on the right. The filters narrow the loaded page. Projects and milestones start collapsed on each page. Expand a project to see its matching milestones and tasks, then expand a milestone to see its tasks. Filters keep your manual expansion while you stay on the page. Assigned To can match a project manager or a task or milestone assignee. The selected filters and period carry over when switching pages or lists. Open the help menu for guidance.
 
-The top action bar offers Add Project, Import, List View and More according to your permissions. List View returns to the last successfully selected project list; the ordinary list retains its Gantt View button. Paging shows the range of loaded projects. Click the range to reveal the total, or open the three-dot menu to enter a page number and choose GO or press Enter. Invalid page numbers leave the diagram unchanged. Changing the saved list returns to its first page.
+The top action bar offers Add Project, Import, List View and More according to your permissions. List View returns to the last successfully selected project list; the ordinary list retains its Gantt View button. The range between Previous and Next shows the loaded projects. Click it to reveal the total and open the page picker. Enter a page number and choose GO or press Enter. Invalid page numbers leave the diagram unchanged. Changing the saved list returns to its first page.
 
 Click a record name or its bar to open the standard Quick Preview for the project, task or milestone without leaving Gantt. This also works for one-day and unscheduled bars when the left table is hidden. Tree arrows still expand or collapse records, and warning icons retain their date explanations. Ctrl/Cmd-click a name to open its full detail separately; project links open the Chart tab. Deleting a record through the standard preview refreshes the current Gantt page. The combined diagram is read-only. Use the existing record/detail chart to edit dates or dependencies. When both project dates are absent, its Start Date and End Date dynamically show today in your time zone and its project bar lasts one day, even if its children have dates. The children retain their own displayed dates. When a project has an end date but lacks a start, its display range still comes from visible dated tasks, then milestones; with neither, it uses the available project date for one day. The displayed today is recalculated when the diagram loads and is never saved to the record.
 
@@ -53,7 +55,7 @@ When a task falls outside the selected statuses, the workflow leaves the project
 
 ## Summary task table
 
-Status tabs and the Filter button stay on one line. When the row is wider than the widget, scroll it horizontally to reach the remaining statuses and Filter. The filter menu opens outside the scrolling row.
+Status tabs and the Filter button stay on one line in both the project summary and its Quick Preview. When the row is wider than the widget, scroll it horizontally to reach the remaining statuses and Filter. The filter menu opens outside the scrolling row.
 
 Tasks with checklist items show completed/total beside their name, for example **3/4**. The counter combines Checklist fields you can view and is hidden when they have no items. Refresh the task table to see saved checklist changes. Checklist completion remains independent of task Progress and Status.
 
@@ -99,7 +101,7 @@ After each refresh you can continue moving the same task or other records withou
 
 The chart remembers filters, table visibility, selection and scroll position separately for each project. Fresh openings choose daily columns for projects up to 30 calendar days, weekly columns for 31–56 days, and years/months for longer projects. In-place refreshes retain the working scale. On the first opening it shows today when today falls within the project period, otherwise the project start. The filled portion of a task bar represents its recorded completion percentage. Completed tasks are not marked overdue; administrators can configure which task statuses mean completed or closed.
 
-Use **+** and **−** to zoom between daily, weekly and monthly scales. Tasks missing either date appear as one calendar day at the project start when that date is available; milestones without their own deadline use the project end. Start and end dates are inclusive, so a task starting and ending on the same day lasts one day.
+Choose **Day**, **Week** or **Month** to change the scale. Tasks missing either date appear as one calendar day at the project start when that date is available; milestones without their own deadline use the project end. Start and end dates are inclusive, so a task starting and ending on the same day lasts one day.
 
 Tasks missing one or both dates appear on the timeline at the project start with a duration of one calendar day. This display default does not write dates merely by opening the chart. Moving or resizing the task saves its new dates through normal CRM validation. The default start also participates in the linked milestone range. Complete valid task dates stay unchanged. Invalid reversed ranges, or missing dates when the project start is unavailable, remain available for correction in Unscheduled. Read-only tasks keep their normal access restrictions.
 
@@ -135,11 +137,11 @@ Saving or cancelling the overlay keeps the current project Chart tab open, with 
 
 Task bars show completion through their fill without a numeric percentage label. The stored percentage remains editable in the task form.
 
-The project name appears without a Project prefix in both the table and timeline. Search and filters are on the left of the chart toolbar, with zoom, table and print controls on the right. On narrow screens the toolbar wraps.
+The project name appears without a Project prefix in both the table and timeline. Search and filters are on the left of the chart toolbar, with scale, table and print controls on the right. On narrow screens the toolbar wraps.
 
 Chart filter names appear inside their controls to keep the toolbar compact. Search has a placeholder, the assignee selector starts with All Users, and the status selector starts with Status: All.
 
-The chart automatically opens at a daily, weekly or monthly scale based on the planned project duration. Both boundary days count. Without a complete valid project range it opens with years and months. Use + or − to change the scale; saving an edit keeps your working zoom. The assignee filter supports several users or groups, name search, My, All and Apply. Filtering and printing use the same selection. The information icon in the toolbar explains task dependencies. The project name is centered in its range bar.
+The chart automatically opens at a daily, weekly or monthly scale based on the planned project duration. Both boundary days count. Without a complete valid project range it opens with years and months. Choose a different period in the scale selector. Saving an edit keeps that scale. The assignee filter supports several users or groups, name search, My, All and Apply. Filtering and printing use the same selection. The information icon in the toolbar explains task dependencies. The project name is centered in its range bar.
 
 Milestones span from the earliest accessible linked task start to the deadline stored in the milestone record. Changing task starts recalculates the displayed start. Moving the range or its right edge changes only the deadline; its calculated start stays fixed. With no task start, a diamond marks the deadline. Existing tasks past the deadline show a warning and need correction before saving; invalid reversed ranges remain deadline diamonds until corrected.
 

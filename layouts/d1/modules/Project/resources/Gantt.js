@@ -9,6 +9,7 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         this.container = jQuery('.project-gantt');
         this.listMenu = jQuery('.project-gantt-lists');
         this.selection = this.getSelection();
+        this.filters = {search: '', owner: '', status: ''};
         this.registerListMenuEvents();
         this.registerToolbarEvents();
         this.initializeChart();
@@ -34,23 +35,29 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
 
     registerToolbarEvents() {
         this.container.off('.projectGantt')
-            .on('submit.projectGantt', '.project-gantt-form', event => event.preventDefault())
             .on('change.projectGantt', '[name="viewname"]', () => this.retrievePage(1))
-            .on('change.projectGantt', '#projectGanttScale', () => this.setScale())
-            .on('click.projectGantt', '.project-gantt-grid-toggle', () => this.toggleGrid())
+            .on('change.projectGantt', '.project-chart-scale', () => this.setScale())
+            .on('input.projectGantt', '.project-chart-filter-search', () => this.updateFilters())
+            .on('change.projectGantt', '.project-chart-filter-owner, .project-chart-filter-status', () => this.updateFilters())
+            .on('click.projectGantt', '.project-chart-grid-toggle', () => this.toggleGrid())
             .on('click.projectGantt', '#PreviousPageButton', () => this.retrievePage(this.pageData.page - 1))
             .on('click.projectGantt', '#NextPageButton', () => this.retrievePage(this.pageData.page + 1))
-            .on('click.projectGantt', '#PageJump', () => this.container.find('#pageToJump').val(this.pageData.page))
+            .on('show.bs.dropdown.projectGantt', '#PageJump', () => {
+                this.showTotalCount = true;
+                this.updateTotalCount();
+                this.container.find('#pageToJump').val(this.pageData.page);
+            })
             .on('click.projectGantt', '#pageToJumpSubmit', () => this.retrieveSelectedPage())
             .on('keydown.projectGantt', '#pageToJump', event => {
                 if (event.key === 'Enter') {
                     event.preventDefault();
                     this.retrieveSelectedPage();
                 }
-            })
-            .on('click.projectGantt', '#PageNumbers', () => {
-                this.container.find('.totalNumberOfRecords').text(' ' + app.vtranslate('of') + ' ' + this.pageData.total_count);
             });
+    },
+
+    updateTotalCount() {
+        Vtiger_Pagination_Js.showTotalCount(this.container, this.pageData.total_count);
     },
 
     getSelection() {
@@ -74,16 +81,9 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
     },
 
     retrieveSelectedPage() {
-        const value = this.container.find('#pageToJump').val().trim(),
-            page = Number(value);
+        const page = Vtiger_Pagination_Js.getPageJumpTarget(this.container, this.pageData.page);
 
-        if (!/^\d+$/.test(value) || !Number.isSafeInteger(page) || page < 1 || page > this.pageData.page_count) {
-            app.helper.showErrorNotification({message: app.vtranslate('JS_PAGE_NOT_EXIST')});
-            return;
-        }
-
-        if (page === this.pageData.page) {
-            app.helper.showAlertNotification({message: app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + ' ' + page});
+        if (page === null) {
             return;
         }
 
@@ -97,19 +97,20 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         }
 
         const selection = this.getSelection(),
-            scale = this.container.find('#projectGanttScale').val(),
+            scale = this.container.find('.project-chart-scale').val(),
             results = this.container.find('.project-gantt-results'),
+            enabledSelects = results.find('select:enabled'),
             paginationButtons = this.container.find('.pagination-container button'),
             disabledStates = paginationButtons.map((index, button) => button.disabled).get();
         this.loading = true;
-        this.container.find('select').add(paginationButtons).prop('disabled', true);
+        enabledSelects.add(paginationButtons).prop('disabled', true);
         results.attr('aria-busy', 'true');
         app.helper.showProgress();
         app.request.post({data: {module: 'Project', view: 'Gantt', mode: 'contents', page, ...selection}}).then((error, html) => {
             const replacement = !error && typeof html === 'string' ? jQuery('<div>').html(html).find('.project-gantt-page') : jQuery();
             app.helper.hideProgress();
             this.loading = false;
-            this.container.find('select').prop('disabled', false);
+            enabledSelects.prop('disabled', false);
             results.removeAttr('aria-busy');
 
             if (replacement.length !== 1 || !replacement.find('.project-gantt-data').length) {
@@ -122,12 +123,11 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
             }
 
             this.destroyChart();
-            this.container.find('[data-bs-toggle="tooltip"]').each((index, element) => {
-                bootstrap.Tooltip.getInstance(element)?.dispose();
+            results.find('[data-bs-toggle="dropdown"]').each((index, element) => {
+                bootstrap.Dropdown.getInstance(element)?.dispose();
             });
             results.empty().append(replacement);
-            this.container.find('#projectGanttScale').val(scale);
-            vtUtils.enableTooltips('.project-gantt [data-bs-toggle="tooltip"]');
+            this.container.find('.project-chart-scale').val(scale);
             this.selection = selection;
             this.updateListSelection();
             this.initializeChart();
@@ -149,17 +149,24 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
             canvas = page.querySelector('.project-gantt-canvas'),
             data = JSON.parse(page.querySelector('.project-gantt-data').value);
         this.pageData = data;
-        this.container.find('.project-gantt-grid-toggle').attr('aria-expanded', String(this.showGrid !== false)).prop('disabled', !canvas);
+
+        if (this.showTotalCount) {
+            this.updateTotalCount();
+        }
+
+        this.container.find('.project-chart-grid-toggle').attr('aria-expanded', String(this.showGrid !== false)).prop('disabled', !canvas);
+        this.container.find('.project-chart-scale').prop('disabled', !canvas);
 
         if (!canvas) {
             return;
         }
 
+        Project_Chart_Js.registerFilterControls(page, data.data, this.filters, this.selectedStatusLabel);
         const chart = this.chart = window.Gantt.getGanttInstance(),
             locale = page.dataset.locale.slice(0, 2),
-            formats = {'yyyy-mm-dd': '%Y-%m-%d', 'dd-mm-yyyy': '%d-%m-%Y', 'mm-dd-yyyy': '%m-%d-%Y'},
-            formatDate = chart.date.date_to_str(formats[page.dataset.dateFormat] || '%Y-%m-%d'),
-            formatEnd = task => formatDate(task.type === 'milestone' ? task.start_date : chart.date.add(task.end_date, -1, 'day'));
+            formatDate = date => Project_Chart_Js.formatDate(date, page.dataset.dateFormat || undefined),
+            getEndDate = task => task.type === 'milestone' ? task.start_date : chart.date.add(task.end_date, -1, 'day'),
+            today = this.getDate(data.today);
         this.formatDate = formatDate;
         chart.i18n.setLocale(({cz: 'cs', gb: 'en'})[locale] || locale);
         chart.plugins({tooltip: true});
@@ -167,23 +174,33 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         chart.config.details_on_dblclick = false;
         chart.config.auto_types = false;
         chart.config.start_on_monday = page.dataset.startMonday === 'true';
-        chart.config.row_height = 38;
-        chart.config.grid_width = 500;
+        Project_Chart_Js.configurePresentation(chart);
         chart.config.show_grid = this.showGrid !== false;
-        chart.config.min_column_width = 45;
         chart.config.columns = [
             {name: 'text', label: page.dataset.nameLabel, tree: true, width: '*', min_width: 150, template: task => this.getRecordLink(task)},
-            {name: 'start', label: page.dataset.startLabel, width: 110, template: task => this.escape(formatDate(task.start_date))},
-            {name: 'end', label: page.dataset.endLabel, width: 110, template: task => this.escape(formatEnd(task))}
+            {name: 'start', label: page.dataset.startLabel, width: 125, template: task => this.escape(formatDate(task.start_date))},
+            {name: 'days', label: page.dataset.daysLabel, width: 100, align: 'center',
+                template: task => Project_Chart_Js.getDayCountLabel(task, getEndDate(task), formatDate)}
         ];
         chart.templates.task_text = (start, end, task) => this.getDateWarningIcon(task) + this.escape(task.text)
             + (task.is_unscheduled ? ' · ' + this.escape(page.dataset.unscheduledLabel) : '');
-        chart.templates.tooltip_text = (start, end, task) => this.escape(task.text) + '<br>' + this.escape(formatDate(start) + ' – ' + formatEnd(task))
-            + (task.date_warning ? '<br>' + this.escape(task.date_warning) : '')
-            + (task.is_unscheduled ? '<br>' + this.escape(page.dataset.unscheduledLabel) : '');
+        chart.templates.tooltip_text = (start, end, task) => [
+            task.text,
+            formatDate(start) + ' – ' + formatDate(getEndDate(task)),
+            Project_Chart_Js.getTaskStatusLabel(task),
+            task.date_warning,
+            task.is_unscheduled ? page.dataset.unscheduledLabel : '',
+        ].filter(Boolean).map(value => this.escape(value)).join('<br>');
         chart.templates.task_class = (start, end, task) => [task.is_project_range ? 'project-chart-range' : '',
+            task.is_milestone_range ? 'project-chart-milestone-range' : '',
             task.is_unscheduled ? 'project-gantt-unscheduled' : '',
             task.has_invalid_dates ? 'project-gantt-invalid-dates' : ''].join(' ');
+        chart.templates.timeline_cell_class = (task, date) =>
+            Project_Chart_Js.getPeriodClass(date, this.scaleUnit, today, chart);
+        chart.templates.link_class = link => link.violated ? 'project-chart-link-conflict' : '';
+        chart.attachEvent('onBeforeTaskDisplay', (id, task) => this.matchesFilters(task));
+        chart.attachEvent('onBeforeLinkDisplay', (id, link) =>
+            this.matchesFilters(chart.getTask(link.source)) && this.matchesFilters(chart.getTask(link.target)));
         chart.attachEvent('onTaskClick', (id, event) => {
             if (!this.isRecordPreviewClick(event)) {
                 return true;
@@ -196,7 +213,7 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         });
         chart.attachEvent('onGanttRender', () => this.showTodayMarker());
 
-        let rangeStart = this.getDate(data.today),
+        let rangeStart = today,
             rangeEnd = chart.date.add(rangeStart, 1, 'day');
 
         for (const task of data.data) {
@@ -217,7 +234,12 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         this.setScale(false);
         chart.init(canvas);
         chart.parse({data: data.data, links: data.links});
-        chart.showDate(this.getDate(data.today));
+
+        if (this.filters.search || this.filters.owner || this.filters.status) {
+            Project_Chart_Js.renderFilteredChart(chart, this.filters, task => this.matchesFilters(task), false);
+        }
+
+        chart.showDate(today);
         this.showTodayMarker();
     },
 
@@ -250,7 +272,9 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
     },
 
     getRecordLink(task) {
-        return this.getDateWarningIcon(task) + '<a href="' + this.escape(this.getRecordUrl(task)) + '">' + this.escape(task.text) + '</a>';
+        const label = this.escape(task.text);
+        return this.getDateWarningIcon(task) + '<a class="project-chart-task-name" title="' + label + '" href="'
+            + this.escape(this.getRecordUrl(task)) + '">' + Project_Chart_Js.getOwnerAvatar(task) + label + '</a>';
     },
 
     isRecordPreviewClick(event) {
@@ -282,9 +306,19 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         }
 
         this.showGrid = !this.chart.config.show_grid;
-        this.chart.config.show_grid = this.showGrid;
-        this.container.find('.project-gantt-grid-toggle').attr('aria-expanded', String(this.showGrid));
-        this.chart.render();
+        Project_Chart_Js.setGridVisibility(this.chart, this.container.find('.project-chart-grid-toggle')[0], this.showGrid);
+    },
+
+    updateFilters() {
+        const container = this.container[0],
+            status = container.querySelector('.project-chart-filter-status');
+        this.filters = Project_Chart_Js.getFilters(container);
+        this.selectedStatusLabel = status.selectedOptions[0]?.textContent || '';
+        Project_Chart_Js.renderFilteredChart(this.chart, this.filters, task => this.matchesFilters(task), false);
+    },
+
+    matchesFilters(task) {
+        return Project_Chart_Js.matchesFilters(task, this.filters, this.chart);
     },
 
     setScale(render = true) {
@@ -292,14 +326,12 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
             return;
         }
 
-        const unit = this.container.find('#projectGanttScale').val(),
-            scales = {
-                day: [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'day', step: 1, format: '%d'}],
-                week: [{unit: 'month', step: 1, format: '%F %Y'}, {unit: 'week', step: 1, format: '%d %M'}],
-                month: [{unit: 'year', step: 1, format: '%Y'}, {unit: 'month', step: 1, format: '%M'}]
-            };
-        this.chart.config.scales = scales[unit] || scales.week;
-        this.chart.config.scale_height = 52;
+        const select = this.container.find('.project-chart-scale')[0],
+            scale = select.selectedIndex < 0 ? 1 : select.selectedIndex,
+            today = this.getDate(this.pageData.today);
+        this.chart.config.scales = Project_Chart_Js.getScales(scale, (date, periodUnit) =>
+            Project_Chart_Js.getPeriodClass(date, periodUnit, today, this.chart));
+        this.scaleUnit = this.chart.config.scales.at(-1).unit;
 
         if (render) {
             this.chart.render();

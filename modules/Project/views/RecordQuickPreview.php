@@ -10,4 +10,10 @@
 
 class Project_RecordQuickPreview_View extends Vtiger_RecordQuickPreview_View
 {
+    public function getQuickPreviewHeaderCss(Vtiger_Request $request): array
+    {
+        return $this->checkAndConvertCssStyles([
+            '~/layouts/d1/modules/Project/resources/Summary.css',
+        ]);
+    }
 }

@@ -20,13 +20,14 @@
 .project-task-summary-actions {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-x: auto;
     gap: 1rem;
 }
 .project-summary-add {
     display: inline-flex;
     align-items: center;
-    gap: .65rem;
+    flex-shrink: 0;
     white-space: nowrap;
 }
 .project-task-summary progress {
@@ -116,10 +117,6 @@
 .project-summary-status-edit:focus-within,
 .project-summary-status-edit:has(.show) { opacity: 1; }
 @media (hover: none) { .project-summary-status-edit { opacity: 1; } }
-@media (max-width: 767px) {
-    .project-task-summary-actions { gap: 1rem; }
-}
-
 .project-task-summary [hidden] { display: none !important; }
 .project-summary-toolbar { min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
 .project-summary-filter-menu { width: 290px; max-width: calc(100vw - 2rem); }
