@@ -561,6 +561,14 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
         // The adjustment is a number, so it is aligned to the right like the other amounts
         this.container.find('.simplifiedItemsAdjustmentCell [name="adjustment"]').addClass('text-end');
+
+        // The symbol of the field is in front of the input, with the user's setting "symbol after the number" it goes behind it
+        const adjustmentCell = this.container.find('.simplifiedItemsAdjustmentCell');
+
+        if ('0' === String(adjustmentCell.attr('data-symbol-before'))) {
+            adjustmentCell.find('.currencyUITypeSymbol').insertAfter(adjustmentCell.find('[name="adjustment"]'));
+        }
+
         this.formatAdjustment();
         this.updateCurrencySymbols();
 

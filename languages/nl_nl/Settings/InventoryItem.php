@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Artikelen worden toegevoegd en bewerkt in de detailweergave van het record, met alle artikelvelden, kortingen, belastingen en prijslijsten.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Vereenvoudigd productblok',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Artikelen worden toegevoegd en bewerkt in de bewerkweergave van het record. Alleen artikelnaam, hoeveelheid, eenheid, prijs en totaal worden getoond; de detailweergave is alleen-lezen.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Het vereenvoudigde productblok heeft vaste kolommen, dus de velden van de artikelen kunnen niet worden gewijzigd zolang het actief is. Schakel over naar het standaard productblok om ze te wijzigen.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Conversie-instellingen opgeslagen',

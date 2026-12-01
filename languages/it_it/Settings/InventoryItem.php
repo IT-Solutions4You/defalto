@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Gli articoli vengono aggiunti e modificati nella vista dettaglio del record, con tutti i campi dell\'articolo, sconti, imposte e listini.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Blocco prodotti semplificato',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Gli articoli vengono aggiunti e modificati nella vista di modifica del record. Vengono mostrati solo nome articolo, quantità, unità, prezzo e totale; la vista dettaglio è di sola lettura.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Il blocco prodotti semplificato ha colonne fisse, quindi i campi degli articoli non possono essere modificati finché è attivo. Passare al blocco prodotti standard per modificarli.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Impostazioni di conversione salvate',

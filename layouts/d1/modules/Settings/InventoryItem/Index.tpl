@@ -81,6 +81,10 @@
                         <input type="hidden" name="parent" value="Settings">
                         <input type="hidden" name="action" value="FieldsSave">
                     <div class="detailViewInfo container-fluid pt-3 px-3">
+                        {if $SIMPLIFIED_BLOCK}
+                            {* The simplified product block has fixed columns, the fields are shown but cannot be changed *}
+                            <div class="alert alert-info mb-3 fieldsLockedMessage">{vtranslate('LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK', $QUALIFIED_MODULE)}</div>
+                        {/if}
                         <div class="row form-group align-items-center">
                             <div class="col-sm-3 control-label fieldLabel pb-3">
                                 <label class="fieldLabel ">{vtranslate('LBL_SELECT_MODULE',$QUALIFIED_MODULE)}</label>
@@ -99,7 +103,7 @@
                                 <label class="fieldLabel ">{vtranslate('LBL_SELECT_VISIBLE_FIELDS',$QUALIFIED_MODULE)}</label>
                             </div>
                             <div class="fieldValue col-sm-6 pb-3">
-                                <select class="select2 form-control" id="selectedFields" multiple name="selectedFields[]">
+                                <select class="select2 form-control" id="selectedFields" multiple name="selectedFields[]"{if $SIMPLIFIED_BLOCK} disabled{/if}>
                                     {foreach key=FIELD_KEY item=FIELD_MODEL from=$FIELD_MODEL_LIST}
                                         <option value="{$FIELD_KEY}" data-id="{$FIELD_KEY}" {if in_array($FIELD_KEY,$SELECTED_FIELDS)} selected {/if}>
                                             {vtranslate($FIELD_MODEL->get('label'),$MODULE_NAME)}
@@ -111,12 +115,14 @@
                             </div>
                         </div>
                     </div>
+                    {if !$SIMPLIFIED_BLOCK}
                     <div class="container-fluid py-3">
                         <div class="row">
                             <div class="col text-end"><a class="btn btn-primary cancelLink" data-bs-dismiss="modal" href="#">{vtranslate('LBL_CANCEL', $MODULE)}</a></div>
                             <div class="col"><button type="submit" class="btn btn-primary active saveButton">{vtranslate('LBL_SAVE', $MODULE)}</button></div>
                         </div>
                     </div>
+                    {/if}
                     </form>
                 </div>
                 <div class="tab-pane {if $ACTIVE_TAB eq 'decimals'}active{/if}" id="decimals">

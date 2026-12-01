@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Os itens são adicionados e editados na visualização de detalhes do registro, com todos os campos do item, descontos, impostos e tabelas de preços.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Bloco de produtos simplificado',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Os itens são adicionados e editados na visualização de edição do registro. Somente nome do item, quantidade, unidade, preço e total são exibidos; a visualização de detalhes é somente leitura.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'O bloco de produtos simplificado tem colunas fixas, portanto os campos dos itens não podem ser alterados enquanto ele estiver ativo. Mude para o bloco de produtos padrão para alterá-los.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Configurações de conversão salvas',

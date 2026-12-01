@@ -34,7 +34,7 @@ class InventoryItem_DetailView_Modifier implements Core_Modifier_Interface
 
         if (InventoryItem_Module_Model::isSimplifiedBlock()) {
             // Simplified block is read-only here, items are changed in the edit view
-            $viewer->assign('SIMPLIFIED_ITEMS', InventoryItem_SimplifiedItems_Model::getRows($recordId));
+            $viewer->assign('SIMPLIFIED_ITEMS', InventoryItem_SimplifiedItems_Model::getDisplayRows($recordId));
             InventoryItem_SimplifiedItems_Model::assignCommon($viewer);
             InventoryItem_SimplifiedItems_Model::assignTotals($viewer, $recordId);
 

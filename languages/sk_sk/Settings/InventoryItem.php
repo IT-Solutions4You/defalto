@@ -35,6 +35,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Položky sa pridávajú a upravujú v detaile záznamu, so všetkými poliami položky, zľavami, daňami a cenníkmi.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Zjednodušený produktový blok',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Položky sa pridávajú a upravujú v editácii záznamu. Zobrazuje sa len názov položky, množstvo, merná jednotka, cena a spolu, detail je iba na čítanie.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Zjednodušený produktový blok má pevné stĺpce, preto sa polia položiek počas jeho používania nedajú meniť. Na ich zmenu prepnite na štandardný produktový blok.',
 ];
 $jsLanguageStrings = [
     'JS_PRODUCT_BLOCK_SAVED' => 'Nastavenie produktového bloku bolo uložené',

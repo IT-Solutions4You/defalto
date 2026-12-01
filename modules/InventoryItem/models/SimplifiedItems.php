@@ -81,6 +81,48 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
     }
 
     /**
+     * @param int $parentId
+     *
+     * @return array the rows of getRows() for the read-only views, with the numbers in the format of the user (decimal separator, grouping,
+     *               number of decimals of the quantity and of the price): quantity_display, price_display, tax_display, total_display
+     */
+    public static function getDisplayRows(int $parentId): array
+    {
+        $decimals = InventoryItem_Utils_Helper::fetchDecimals();
+        $rows = self::getRows($parentId);
+
+        foreach ($rows as &$row) {
+            $row['quantity_display'] = $row['is_text'] ? '' : self::formatNumber($row['quantity'], (int)($decimals['quantity'] ?? 2));
+            $row['price_display'] = $row['is_text'] ? '' : self::formatNumber($row['price'], (int)($decimals['price'] ?? 2));
+            $row['tax_display'] = $row['is_text'] || (float)$row['tax'] <= 0 ? '' : self::formatNumber($row['tax'], 2) . '%';
+            $row['total_display'] = $row['is_text'] ? '' : self::formatNumber($row['total'], null);
+        }
+
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * @param string|float $value    number with a decimal point
+     * @param int|null     $decimals number of decimals, null for the number of decimals of the currency of the user
+     *
+     * @return string the number with the decimal and the grouping separator of the user
+     */
+    public static function formatNumber(string|float $value, ?int $decimals): string
+    {
+        global $current_user;
+
+        $user = clone $current_user;
+
+        if (null !== $decimals) {
+            $user->no_of_currency_decimals = $decimals;
+        }
+
+        return (string)CurrencyField::convertToUserFormat($value, $user, true, false, true);
+    }
+
+    /**
      * @param array $itemIds
      *
      * @return array description by item id
@@ -218,6 +260,8 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         $viewer->assign('SIMPLIFIED_UNITS_BY_MODULE', self::getUnitsByModule());
         $viewer->assign('SIMPLIFIED_TAXES', $taxes);
         $viewer->assign('SIMPLIFIED_CURRENCY_SYMBOLS', self::getCurrencySymbols());
+        // The symbol of the currency is before the amount or after it, as the user has set it
+        $viewer->assign('SIMPLIFIED_SYMBOL_BEFORE', '$1.0' === (string)Users_Record_Model::getCurrentUserModel()->get('currency_symbol_placement'));
         // Name, quantity, unit, price, [tax], total
         $viewer->assign('SIMPLIFIED_COLUMNS', empty($taxes) ? 5 : 6);
     }

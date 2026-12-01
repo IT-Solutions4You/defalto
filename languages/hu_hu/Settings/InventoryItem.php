@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'A tételek hozzáadása és szerkesztése a rekord részletes nézetében történik, az összes tételmezővel, kedvezménnyel, adóval és árlistával.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Egyszerűsített termékblokk',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'A tételek hozzáadása és szerkesztése a rekord szerkesztési nézetében történik. Csak a tétel neve, a mennyiség, a mértékegység, az ár és az összeg jelenik meg, a részletes nézet csak olvasható.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Az egyszerűsített termékblokk oszlopai rögzítettek, ezért a tételek mezői nem módosíthatók, amíg be van kapcsolva. A módosításhoz váltson a szabványos termékblokkra.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Az átalakítás beállításai mentve',

@@ -143,30 +143,30 @@
                     </td>
                     {if empty($SIMPLIFIED_TAXES)}
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold"><span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     {else}
-                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold"><span class="simplifiedItemsNetTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                        <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total without VAT', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemsNetTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     {/if}
                 </tr>
                 {if !empty($SIMPLIFIED_TAXES)}
                     <tr>
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('VAT', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold"><span class="simplifiedItemsTaxTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemsTaxTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     </tr>
                     <tr>
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total with VAT', 'InventoryItem')}</td>
-                        <td class="text-end fw-bold"><span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                        <td class="text-end fw-bold">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemsGrandTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                         <td></td>
                     </tr>
                 {/if}
                 {if $ADJUSTMENT_FIELD}
                     <tr>
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Adjustment', 'InventoryItem')}</td>
-                        <td class="simplifiedItemsAdjustmentCell">
+                        <td class="simplifiedItemsAdjustmentCell" data-symbol-before="{if $SIMPLIFIED_SYMBOL_BEFORE}1{else}0{/if}">
                             {* The field has the symbol of the currency in front of the input, the number is aligned to the right *}
                             {include file=vtemplate_path($ADJUSTMENT_FIELD->getUITypeModel()->getTemplateName(),$MODULE) FIELD_MODEL=$ADJUSTMENT_FIELD FIELD_NAME='adjustment'}
                         </td>
@@ -175,7 +175,7 @@
                 {/if}
                 <tr>
                     <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Grand Total', 'InventoryItem')}</td>
-                    <td class="text-end fw-bold"><span class="simplifiedItemsFinalTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                    <td class="text-end fw-bold">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemsFinalTotal">0</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
                     <td></td>
                 </tr>
                 </tfoot>

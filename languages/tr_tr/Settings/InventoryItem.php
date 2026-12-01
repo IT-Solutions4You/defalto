@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Kalemler, tüm kalem alanları, indirimler, vergiler ve fiyat listeleriyle birlikte kaydın ayrıntı görünümünde eklenir ve düzenlenir.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Basitleştirilmiş ürün bloğu',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Kalemler kaydın düzenleme görünümünde eklenir ve düzenlenir. Yalnızca kalem adı, miktar, birim, fiyat ve toplam gösterilir, ayrıntı görünümü salt okunurdur.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Basitleştirilmiş ürün bloğunun sütunları sabittir, bu nedenle etkinken kalemlerin alanları değiştirilemez. Değiştirmek için standart ürün bloğuna geçin.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Dönüşüm ayarları kaydedildi',

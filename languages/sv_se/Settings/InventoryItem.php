@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Artiklar läggs till och redigeras i postens detaljvy, med alla artikelfält, rabatter, skatter och prislistor.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Förenklat produktblock',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Artiklar läggs till och redigeras i postens redigeringsvy. Endast artikelnamn, kvantitet, enhet, pris och summa visas, och detaljvyn är skrivskyddad.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Det förenklade produktblocket har fasta kolumner, så artiklarnas fält kan inte ändras medan det är aktivt. Byt till det standardiserade produktblocket för att ändra dem.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Konverteringsinställningar sparade',

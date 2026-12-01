@@ -30,6 +30,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Articolele se adaugă și se editează în vizualizarea de detalii a înregistrării, cu toate câmpurile articolului, reduceri, taxe și liste de prețuri.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Bloc de produse simplificat',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Articolele se adaugă și se editează în vizualizarea de editare a înregistrării. Se afișează doar denumirea articolului, cantitatea, unitatea, prețul și totalul, iar vizualizarea de detalii este numai pentru citire.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Blocul de produse simplificat are coloane fixe, deci câmpurile articolelor nu pot fi modificate cât timp este activ. Treceți la blocul de produse standard pentru a le modifica.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Setările conversiei au fost salvate',

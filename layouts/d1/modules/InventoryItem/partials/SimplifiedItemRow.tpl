@@ -44,8 +44,9 @@
         <td>
             {* The symbol of the currency of the document, it is changed together with the currency *}
             <div class="input-group">
+                {if $SIMPLIFIED_SYMBOL_BEFORE}<span class="input-group-text simplifiedCurrencySymbol">{$SIMPLIFIED_CURRENCY_SYMBOL|escape}</span>{/if}
                 <input type="text" inputmode="decimal" class="form-control text-end simplifiedItemPrice" name="simplified_items[{$ROW_INDEX}][price]" value="{$ROW['price']}" autocomplete="off">
-                <span class="input-group-text simplifiedCurrencySymbol">{$SIMPLIFIED_CURRENCY_SYMBOL|escape}</span>
+                {if !$SIMPLIFIED_SYMBOL_BEFORE}<span class="input-group-text simplifiedCurrencySymbol">{$SIMPLIFIED_CURRENCY_SYMBOL|escape}</span>{/if}
             </div>
         </td>
         {if !empty($SIMPLIFIED_TAXES)}
@@ -68,7 +69,7 @@
         {/if}
         <td class="text-end">
             {* Total of the row with the tax *}
-            <span class="simplifiedItemTotal" data-total="{$ROW['total']|default:0}">{$ROW['total']}</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}
+            {include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}<span class="simplifiedItemTotal" data-total="{$ROW['total']|default:0}">{$ROW['total']}</span>{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}
         </td>
     {else}
         {* The text ends at the Tax column like the description, the Total column is empty *}

@@ -35,6 +35,7 @@ $languageStrings = [
     'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Positionen werden in der Detailansicht des Datensatzes mit allen Positionsfeldern, Rabatten, Steuern und Preislisten hinzugefügt und bearbeitet.',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Vereinfachter Produktblock',
     'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Positionen werden in der Bearbeitungsansicht des Datensatzes hinzugefügt und bearbeitet. Angezeigt werden nur Positionsname, Menge, Einheit, Preis und Summe, die Detailansicht ist schreibgeschützt.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'Der vereinfachte Produktblock hat feste Spalten, daher können die Felder der Positionen nicht geändert werden, solange er aktiv ist. Wechseln Sie zum Standard-Produktblock, um sie zu ändern.',
 ];
 $jsLanguageStrings = [
     'JS_PRODUCT_BLOCK_SAVED' => 'Einstellung des Produktblocks gespeichert',
