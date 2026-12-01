@@ -1,9 +1,26 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Users ownership
 
 - `Users` owns user records in `vtiger_users`; `Users_Install_Model` owns field and schema setup, and `Users::$moduleVersion` is the install/update version.
 - `Users_Privileges_Model::recalculateSharingRules()` rebuilds the privilege and sharing files of every active user. The global `RecalculateSharingRules()` in `include/utils/UserInfoUtil.php` is only a compatibility facade.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.
 - `getDetailViewPermissions()` evaluates the same rules as individual DetailView checks. It loads explicit grants, action rules, and ownership for the supplied batch. Keep decisions scoped to the call and preserve custom related-sharing rules.
+
+## Calendar preference defaults
+
+- `Users_Record_Model::getDefaultValues()` supplies missing preferences in `Users::saveentity()`. The reminder interval defaults to `15 Minutes`, the first option installed by `Users_Install_Model`; the start hour remains `07:00`. Explicit non-empty preferences are preserved. Normal saves regenerate the user's privilege file; changing defaults does not repair existing stored values.
+
+## Login completion
+
+- `Users_Authentication_Model::completeLogin()` completes password login after all authentication factors succeed and records login history before selecting a destination. Session `return_params` takes precedence. The first login opens Tour only when `Core_Utils_Helper::isModuleActive('Tour')` permits it; otherwise `index.php` delegates landing-page selection to WebUI. Keep this activity check consistent with the welcome-guides link in Core's TopbarUser partial.
 
 ## Persistence encoding
 
@@ -19,8 +36,19 @@
 
 ## Validation
 
+- `layouts/d1/modules/Users/ModuleLinks.tpl` reuses the shared module links with the `Users` translation domain; the Settings shell otherwise supplies `Settings:Users`, which does not own Users labels. Keep link identifiers unchanged.
+- `Users_TransferOwnership_View` offers active administrators except the current CRM owner. `TransferOwnership.tpl` must show an explanatory, close-only state when that list is empty. This operation changes `vtiger_users.is_owner`, not ownership of CRM records; do not submit it during UI verification.
+
+- The Settings user list renders row actions through `layouts/d1/modules/Users/ListViewRecordActions.tpl`. Its `.editLink` must provide the edit URL, including `parentblock=LBL_USER_MANAGEMENT`, in both `data-url` (consumed by inherited `Vtiger_List_Js::registerEditLink()`) and `href` (native link navigation). The handler appends list return parameters; retain the active-user and module-editability conditions.
+- List row models hold translated display values in `get('status')` and database values in `getRaw('status')`, populated by `Vtiger_ListView_Model::getListViewEntries()`. Row action conditions must compare the raw status with `Active`; translated labels must never decide whether to offer edit/password actions or restoration.
+
 - Lint changed PHP. Manually check initial setup acceptance for the first administrator, preference-only setup acceptance for a new non-administrator, rejection of non-administrator currency changes and completed-setup replays, the encoding fallback, editable-field rejection for a non-admin, signature rendering, and workflow HTML preservation (final spacing in a delivered workflow email on a configured instance).
 
 # Record action permissions
 
 - `Users_Privileges_Model::getPermission()` asks `Core_RecordActionPermission_Model::isPermissionActionPermitted()` right after `Core_Readonly_Model::isPermitted()` and before the administrator shortcut, so a record rule narrows edit and delete permissions for every user, administrators included. See `modules/Core/MODULE.md` (Record action permissions).
+
+## Currency separators
+
+- Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
+- Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.

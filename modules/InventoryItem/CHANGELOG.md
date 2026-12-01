@@ -28,8 +28,10 @@
 - Taxes defined in Settings are carried over to the simplified block. When the company uses taxes, the rows get a Tax column (the taxes of the selected product, depending on the tax region of the document, or no tax) and the totals show the price without VAT, the VAT and the price with VAT. The tax of a row is saved the same way as in the standard block. A company without taxes keeps the five columns and a single total.
 - The unit and tax selects of the rows use select2 (searchable), like the selects in the rest of the system.
 
-## 1.9 - 2026-11-06
+## 1.9 - 2026-11-30
 
+- A line with a selected 0 % tax, such as an exemption or reverse charge, keeps that tax also when it is saved by a user whose number format has no decimals or through the API with the tax named (`tax_id`), so the VAT summary lists the 0 % group.
+- An API line sent with 0 % and without a tax id is saved without tax; a 0 % tax is no longer guessed for it, and a 0 % tax already on the line is kept.
 - Discounts in the items block and in the item dialog now follow the profile permissions of the Inventory Items fields: a discount can be hidden completely, shown read-only, or left editable for each profile.
 - The Overall Discount button is hidden or disabled for profiles without permission, and changing the overall discount is refused on the server without it.
 - Changing the quantity or price of a line keeps its existing discount and recalculates the totals, even when the user cannot edit discounts.

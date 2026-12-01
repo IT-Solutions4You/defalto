@@ -1,6 +1,37 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Vtiger shared runtime
 
+- RecordQuickPreview::getQuickPreviewHeaderCss() returns only the target module styles needed by that preview. The default is empty. ListViewQuickPreview.tpl renders those versioned styles with the overlay response so they do not depend on the originating page.
+
+- Pagination.tpl groups Previous, record range and Next for all shared list consumers. With SHOWPAGEJUMP, the range is the centre dropdown trigger without a caret. On open, Vtiger_Pagination_Js synchronizes the current page and shares lazy total retrieval across list, popup, related list and extension controllers. A count response is tied to its source total field so it cannot overwrite a refreshed list. PopupContents uses LISTVIEW_COUNT for the known total and LISTVIEW_ENTRIES_COUNT for the current page only. Gantt passes its server-provided total directly. Without SHOWPAGEJUMP, the middle control displays the range and respects the total-count setting.
+
+- `Vtiger_Pagination_Js.getPageJumpTarget()` is the shared validation for GO and Enter, including Gantt. It accepts whole page numbers within the known range and rejects the current page with an informational message. Lazy count requests disable submit until they settle. The shared submit event keeps the originating element as its first argument and includes the validated page as its second argument.
+
+- Inline Quick Preview saves pass the preview's own field metadata to vtValidate through validationMeta. Date dependency validation recognizes both detailView and headerForm, reads edited dependent values from that form first, then displayvalue metadata within the same preview (or form on full detail). Never resolve a preview header date through app.controller(): the underlying screen may be a Gantt or list controller without getFieldValue(). Compare user-formatted calendar dates, not raw database dates, and do not read another open record's fields.
+
+- Header field rendering calls the UI-type model's `getHeaderViewTemplateName()` directly. The base implementation returns the detail template; specialized types override it. SaveAjax supplies an optional formatted header value alongside the existing display value. Detail.js updates existing header progress nodes for both header edits and synchronization from ordinary inline edits; Smarty alone owns header markup.
+
+- Vtiger_Base_UIType::getHeaderDisplayValue($value, $record = false, $recordInstance = false) delegates to getDisplayValue() by default and may be specialized by UI types. It formats values without calling a viewer or rendering templates. DetailViewHeaderFieldsView.tpl includes getHeaderViewTemplateName() directly. SaveAjax adds header_display_value only for viewable fields with a distinct header template. No separate header-field helper is used. Inline-save callbacks preserve the header progress shell and route updates only through updateHeaderFieldValue(); its optional source element is merged with synchronized targets using jQuery.add(), so each DOM node and tooltip is updated once.
+
+- Header action columns remain in layout with `display: inline-block` and `visibility: hidden`; hover or focus within the field changes visibility only, in both full detail and overlay headers. `DetailViewHeaderFieldsView.tpl` also reserves a minimum width with `w-2rem` when Detail.js hides the pencil during inline editing. Never toggle the action column's display on hover: it changes the width of percentage bars and other header values.
+
+- vtUtils.initFieldWidgets(container) initializes registered field widget instances without reinitializing select/date controls. Edit registerBasicEvents() and Detail registerBasicEvents()/loadContents()/loadWidget() call it for full pages, overlays, quick preview and AJAX content. applyFieldElementsView() delegates its field-widget pass to the same helper, covering Quick Create and other dynamic forms. Widget initEdit() methods must remain safe on repeated calls.
+
+- Basic pages, edit/detail overlays, QuickCreateAjax and detail quick preview call Core_Controller_View::getModuleUiTypeScripts(), which merges existing block resources and optional field-owned getScriptNames() resources. Quick preview loads these after base Detail/RelatedList and before Core QuickPreview. Checklist therefore works in an ordinary block without global header registration.
+- QuickCreateAjax assigns its clean, request-prefilled record model as `RECORD` before rendering. Shared field templates such as Checklist require this model even for an unsaved record; never substitute the underlying page's record or a related source record.
+- Shared blocks/Fields.tpl uses the normal label/value layout for Checklist fields, including read-only fields. Locked checklists render the same value template with controls disabled by Core permissions instead of raw field text. Vtiger_Field_Model::isTableFullWidth() recognizes the checklist data type. Core owns the value widget; standard detail/edit layouts own its label and columns.
+
 This module holds shared base behavior inherited by other modules. It has no standalone installable module version; the sections below only record the invariants that are easy to break.
+
+- List, SearchList and AdvanceSearchList delete-button delegates use the `click.vtigerDeleteRecord` namespace and replace their own handler on registration. Search handlers stop bubbling to the enclosing page delegate, so one click opens one confirmation even after repeated controller initialization. Do not remove unrelated click handlers.
 
 - The comment AI button and the top bar share the Core availability dialog. The common application startup registers `Vtiger_Index_Js`'s delegated click handler for every view. The listener runs before inline handlers because the installed AI extension replaces the top bar control. Keep the comment trigger distinct so opening chat can pass the draft and use the existing comment prompt schema.
 
@@ -14,6 +45,10 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - Verify single and multiple selections in both themes through create, edit, quick create, inline edit and filter conditions. Check keyboard highlighting and disabled options, and confirm record labels in lists, details and related lists.
 
 ## Summary widgets
+
+- Link objects expose isChecklistWidgetUnavailable($module) so detail widget discovery asks the link directly whether its Checklist field is unavailable. The link reads its own URL parameters and delegates field validation to Core; other widget modes skip that lookup.
+
+- Checklist widget links use mode=showChecklist with a stable field name or legacy numeric field id. getWidgets() omits links whose field is absent, inaccessible or no longer a Checklist. The consuming module's install configuration owns its widget declaration; Core supplies shared value rendering and record/field mutation permissions.
 
 - Related-list cards use the shared skin's zero-top-margin rule, including module-specific templates. The desktop related-navigation column has no outer top padding; internal menu padding remains.
 
@@ -82,7 +117,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 ## List view
 
 - `ListViewSession::setSessionQuery()` stores the SQL and its ordered bound parameters together. Standard list retrieval must pass `getQueryParameters()` as the fourth argument; detail navigation replays those parameters unchanged. Changes to either SQL or parameters invalidate cached navigation. Legacy three-argument callers reset the stored parameters to an empty array so another query's bindings cannot leak into them.
-- `Vtiger_ExportData_Action` is the shared export query boundary for entity modules. A requested field must resolve to module field metadata, and its sort direction is normalized and restricted to `ASC` or `DESC` before it is appended to `ORDER BY`; malformed directions raise an `Exception` and never reach SQL.
+- `Vtiger_ExportData_Action` is the shared export query boundary for entity modules. A requested field must resolve to module field metadata, and its sort direction is normalized and restricted to `ASC` or `DESC` before it is appended to `ORDER BY`; malformed directions raise an `Exception` and never reach SQL. Output dispatch must fall back to CSV when `export_type` is empty: constructing the method name from an empty format resolves to `output()` itself and causes recursion. Preserve case-insensitive format dispatch and the CSV fallback for unknown formats.
 - The column configuration dialog in `List.js` allows any number of fields with a minimum of one, and submits the complete ordered `columnslist` through the existing save flow.
 - Standard `ListViewContents.tpl` uses the Core-owned Bootstrap filter toolbar instead of the column search row. `List.php` assigns untouched `LIST_FILTER_PARAMS` before adding legacy field-name keys to `SEARCH_DETAILS`, and `Vtiger_List_View::setListFilterData()` (call it first, for the base list and initializers such as Documents) supplies toolbar state, the flat `LIST_FILTER_FIELDS` and the Core-owned block-grouped `LIST_FILTER_FIELD_GROUPS`. `List.js::getListSearchParams()` reads the toolbar state when present and keeps the legacy path for specialized list templates; resetting a saved view clears both, and post-load rendering restores chips from the server response.
 - The filter dropdown toggle sits beside `listColumnFilterContainer` in the first header cell and applied conditions stay inside the dropdown. Its empty owner form is outside `listedit`, with HTML `form` attributes associating the header controls, which also keeps form ownership when floatThead moves the header.
@@ -139,3 +174,13 @@ This module holds shared base behavior inherited by other modules. It has no sta
 # Record action permissions
 
 - `Save`/`SaveAjax` (`saveRecord()`), `MassSave`, `MassDelete`, the list row actions, `Detail` and `Edit` (locked fields in `blocks/Fields.tpl`, denied picklist values in `uitypes/Picklist.tpl`, a denied form shown as `Core/RecordActionDeniedPage.tpl` in the layout, a refused full save shown again in the form) apply `Core_RecordActionPermission_Model` rules; see `modules/Core/MODULE.md` (Record action permissions) for the owner, the checks and the validation scenario.
+
+## Form-scoped reference selection
+
+- Reference popup source module/record and autocomplete base record come from the nearest recordEditView form, including new records with an empty id. Never reuse the underlying detail record for an overlay. Autocomplete results append inside their modal. Reference clear/popup/module delegates replace their own namespace, and clearing emits change on the hidden source field.
+- Popup initialization uses one namespaced post.Popup.Load listener. The shared popup helper inserts HTML once and initializes controls before showing the modal, avoiding duplicate script execution.
+- Standard OverlayEditView carries escaped field JSON in `.record-field-info`; Vtiger_Edit_Js.getValidationMeta(form) exposes it to vtValidate without global related_uimeta. Chart overlay submit handlers use this metadata and SaveAjax, retaining module validators and keeping failures in the form.
+
+- JSResources loads the Core-owned Vtiger_AssigneeSelect_Js globally. vtUtils.applyFieldElementsView registers shared assignee controls within the supplied container; registration is idempotent and preserves ordinary owner field widgets.
+
+- Link::getWidgetTemplate() honors an explicit runtime link_template first, then the template query parameter of the stored widget link, and otherwise uses SummaryViewWidget.tpl. Widget URL parsing and relation/module permission checks remain in the shared DetailView discovery flow.

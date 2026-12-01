@@ -9,6 +9,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Zmeniť vlastníka CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'Preniesť vlastníctvo CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Nový vlastník CRM',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Nie je dostupný iný aktívny administrátor. Na prenos vlastníctva CRM pridajte alebo aktivujte ďalšieho administrátora.',
     'LBL_ADD_RECORD' => 'Pridať používateľa',
     'LBL_MY_PREFERENCES' => 'My Preferences',
     'LBL_MORE_INFORMATION' => 'Viac informácií',
@@ -181,7 +185,6 @@ $languageStrings = [
     'LBL_CHANGE_ACCESS_KEY' => 'Zmeniť prístupový kľúč',
     'LBL_ACCESS_KEY_UPDATED_SUCCESSFULLY' => 'Prístupový kľúč bol úspešne aktualizovaný',
     'LBL_FAILED_TO_UPDATE_ACCESS_KEY' => 'Nepodarilo sa aktualizovať kľúč prístupu',
-    'LBL_TRANSFER_OWNERSHIP' => 'Transfer Ownership',
     'LBL_LOGIN_AS' => 'Prihlásiť sa ako',
     'LBL_USER_DELETED_SUCCESSFULLY' => 'Užívateľ úspešne zmazaný',
     'LBL_ACTIVE_USERS' => 'Aktívny používatelia',
@@ -220,12 +223,10 @@ $languageStrings = [
     'LBL_DATE_FORMAT' => 'Formát dátumu',
     'LBL_CHOOSE_DATE_FORMAT' => 'Vyberte formát dátumu',
     'LBL_PHONE' => 'Telefón',
-    'Space' => 'Miesto',
+    'Space' => 'Medzera',
     'ListView' => 'Zoznam',
     'MyCalendar' => 'Môj kalendár',
     'SharedCalendar' => 'Zdieľaný kalendár',
-    'LBL_CHANGE_OWNER' => 'Zmeniť vlastníka',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Preniesť vlastníctvo záznamov na používateľa',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Owner changed successfully',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED' => 'Nepodarilo sa zmeniť vlastníka CRM',
     'Account Owner' => 'Vlastník účtu',

@@ -21,6 +21,8 @@
  */
 class Users_Field_Model extends Vtiger_Field_Model
 {
+    public const SEPARATOR_FIELDS = ['currency_decimal_separator', 'currency_grouping_separator'];
+
     public array $htmlFields = ['signature'];
 
     /**
@@ -143,7 +145,17 @@ class Users_Field_Model extends Vtiger_Field_Model
             return Vtiger_Field_Model::getInstance($calendarFields[$fieldName], $moduleModel)->getPicklistValues();
         }
 
-        return parent::getPicklistValues();
+        $picklistValues = parent::getPicklistValues();
+
+        if (is_array($picklistValues)) {
+            foreach (array_keys($picklistValues) as $picklistValue) {
+                if ($this->isSpaceSeparatorValue($picklistValue)) {
+                    $picklistValues[$picklistValue] = vtranslate('Space', 'Users');
+                }
+            }
+        }
+
+        return $picklistValues;
     }
 
     /**
@@ -176,12 +188,24 @@ class Users_Field_Model extends Vtiger_Field_Model
         if ($this->get('uitype') == 32) {
             return Vtiger_Language_Handler::getLanguageLabel($value);
         }
-        $fieldName = $this->getFieldName();
-        if (($fieldName == 'currency_decimal_separator' || $fieldName == 'currency_grouping_separator') && ($value == "&nbsp;")) {
+
+        if ($this->isSpaceSeparatorValue($value)) {
             return vtranslate('Space', 'Users');
         }
 
         return parent::getDisplayValue($value, $recordId);
+    }
+
+    /**
+     * Recognize stored spaces and HTML-encoded spaces without changing persisted values.
+     */
+    public function isSpaceSeparatorValue($value): bool
+    {
+        if (!in_array($this->getFieldName(), self::SEPARATOR_FIELDS, true) || !is_string($value) || '' === $value) {
+            return false;
+        }
+
+        return '' === trim(str_replace(["\xC2\xA0", '&nbsp;'], ' ', decode_html($value)));
     }
 
     /**

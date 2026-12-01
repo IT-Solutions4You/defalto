@@ -162,7 +162,11 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
     }
 
     /**
-     * @param int $taxId
+     * Saves the tax selected for the item. Without a selected tax the tax record is removed. A selected active tax keeps
+     * its record also at 0 %, whatever type the percentage value has, so the line stays linked to it (for example an
+     * exemption or reverse charge). A tax that is not active is removed at 0 %, because the readers do not see it.
+     *
+     * @param int $taxId Tax selected for the line, 0 for no tax
      *
      * @return void
      * @throws Exception
@@ -187,14 +191,29 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
         $taxRecord->set('tax_id', $oldTaxId);
         $taxRecord->retrieveId();
 
-        if (empty($taxPercentage)) {
+        if (!$taxId || (0.0 === (float)$taxPercentage && !$this->isActiveTax($taxId))) {
             $taxRecord->delete();
         } else {
             $taxRecord->set('tax_id', $taxId);
-            $taxRecord->set('percentage', $taxPercentage);
-            $taxRecord->set('amount', $this->get('tax_amount'));
+            $taxRecord->set('percentage', (float)$taxPercentage);
+            $taxRecord->set('amount', (float)$this->get('tax_amount'));
             $taxRecord->save();
         }
+    }
+
+    /**
+     * Checks whether the tax exists, is not deleted and is active, so that the readers of the item tax record see it.
+     *
+     * @param int $taxId Tax id
+     *
+     * @return bool True for an active tax
+     * @throws Exception
+     */
+    public function isActiveTax(int $taxId): bool
+    {
+        $tax = Core_Tax_Model::getAllTaxes()[$taxId] ?? null;
+
+        return $tax && $tax->isActive();
     }
 
     /**

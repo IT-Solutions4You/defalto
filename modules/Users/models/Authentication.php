@@ -40,7 +40,7 @@ class Users_Authentication_Model extends Vtiger_Base_Model
             return 'index.php?' . urldecode((string)$_SESSION['return_params']);
         }
 
-        if ($moduleModel->isFirstLoginHistory($username)) {
+        if ($moduleModel->isFirstLoginHistory($username) && Core_Utils_Helper::isModuleActive('Tour')) {
             return 'index.php?module=Tour&view=Index';
         }
 

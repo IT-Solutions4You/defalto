@@ -38,7 +38,7 @@ class Users_Record_Model extends Vtiger_Record_Model
         'currency_decimal_separator'  => '.',
         'currency_grouping_separator' => ',',
         'lead_view'                   => 'Today',
-        'reminder_interval'           => '1 Minute',
+        'reminder_interval'           => '15 Minutes',
         'weekstart'                   => '1',
         'workdays'                    => '0,1,2,3,4,5,6,',
         'holidays'                    => 'de,en_uk,fr,it,us,',

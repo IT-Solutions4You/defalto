@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Byt CRM-ägare',
+    'LBL_TRANSFER_OWNERSHIP' => 'Överför CRM-ägarskap',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Ny CRM-ägare',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Det finns ingen annan aktiv administratör. Lägg till eller aktivera en annan administratör för att överföra CRM-ägarskapet.',
     'LBL_ADD_RECORD'                 => 'Lägg till Användare',
 
     //MyPreference Blocks
@@ -217,15 +221,11 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Datumformat',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Välj datumformat',
     'LBL_PHONE'                           => 'Telefon',
-    'Space'                               => 'Space',
+    'Space'                               => 'Mellanslag',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Lista',
     'MyCalendar'                          => 'Min kalender',
     'SharedCalendar'                      => 'Delad kalender',
-
-    'LBL_CHANGE_OWNER'                       => 'Ändra Owner',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Överföra äganderätten',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Överföra äganderätten till Användar',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM ägaren förändrats framgångsrikt',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Det gick inte att ändra CRM ägare',
     'Account Owner'                          => 'Konto Owner',
