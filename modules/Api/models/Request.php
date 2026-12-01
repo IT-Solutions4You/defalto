@@ -25,20 +25,25 @@ class Api_Request_Model
     protected ?string $parseError = null;
 
     /**
-     * Builds the request from the form request, the server variables and the raw body.
+     * Builds the request from the form request, the server variables, the request headers and the raw body.
      *
      * @param Vtiger_Request $formRequest Form fields of a multipart request
      * @param array          $server      Server variables ($_SERVER)
+     * @param array          $headers     Request headers (getallheaders()); Apache with mod_php passes
+     *                                    the Authorization header only here, not in $_SERVER
      * @param string         $body        Raw request body
      * @return self
      */
-    public static function getInstance(Vtiger_Request $formRequest, array $server, string $body): self
+    public static function getInstance(Vtiger_Request $formRequest, array $server, array $headers, string $body): self
     {
+        $headers = array_change_key_case($headers, CASE_LOWER);
         $instance = new self();
         $instance->method = strtoupper((string)($server['REQUEST_METHOD'] ?? ''));
         $instance->ip = (string)($server['REMOTE_ADDR'] ?? '');
-        $instance->languageHeader = (string)($server['HTTP_ACCEPT_LANGUAGE'] ?? '');
-        $instance->bearerToken = $instance->readBearerToken((string)($server['HTTP_AUTHORIZATION'] ?? $server['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
+        $instance->languageHeader = (string)($headers['accept-language'] ?? $server['HTTP_ACCEPT_LANGUAGE'] ?? '');
+        $instance->bearerToken = $instance->readBearerToken(
+            (string)($headers['authorization'] ?? $server['HTTP_AUTHORIZATION'] ?? $server['REDIRECT_HTTP_AUTHORIZATION'] ?? '')
+        );
 
         if (str_contains(strtolower((string)($server['CONTENT_TYPE'] ?? '')), 'application/json')) {
             $instance->readJsonBody($body);

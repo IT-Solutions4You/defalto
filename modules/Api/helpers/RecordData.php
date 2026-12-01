@@ -21,7 +21,7 @@ class Api_RecordData_Helper
      *
      * @param Vtiger_Record_Model $recordModel Record
      * @param array               $fieldNames  Fields to return
-     * @return array ['id', 'module', 'label', 'fields' => [name => ['value', 'display']]]
+     * @return array ['id', 'module', 'label', 'fields' => [name => ['value', 'display']], an empty object when none]
      */
     public static function getRecordData(Vtiger_Record_Model $recordModel, array $fieldNames): array
     {
@@ -40,7 +40,7 @@ class Api_RecordData_Helper
             'id' => (int)$recordModel->getId(),
             'module' => $recordModel->getModuleName(),
             'label' => decode_html((string)$recordModel->getName()),
-            'fields' => $fields,
+            'fields' => $fields ?: new stdClass(),
         ];
     }
 
@@ -163,7 +163,7 @@ class Api_RecordData_Helper
      */
     protected static function convertToText(string $display): string
     {
-        $text = preg_replace('/<br\s*\/?>/i', "\n", decode_html($display));
+        $text = preg_replace('/<br\s*\/?>(\r?\n)?/i', "\n", decode_html($display));
 
         return trim(html_entity_decode(strip_tags((string)$text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }

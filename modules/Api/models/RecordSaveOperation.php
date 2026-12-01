@@ -26,7 +26,7 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
     /** Field types the portal can write in this version. */
     protected const WRITABLE_TYPES = [
         'string', 'text', 'email', 'phone', 'url', 'picklist', 'multipicklist', 'boolean', 'integer', 'double',
-        'currency', 'percentage', 'date', 'reference', 'salutation',
+        'currency', 'percentage', 'date', 'reference', 'salutation', 'CKEditor',
     ];
 
     /**
@@ -181,7 +181,7 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
                 continue;
             }
 
-            if (in_array($fieldName, $writableFields, true)) {
+            if (in_array($fieldName, $writableFields, true) && !$this->hasDefaultValue($fieldModel)) {
                 throw new Exception('values.' . $fieldName . ' is required', Core_OperationError_Helper::VALIDATION_FAILED);
             }
 
@@ -192,7 +192,20 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Returns the default of a mandatory field the contact cannot write, as the previous portal API did.
+     * Tells whether a mandatory field can be filled without a value from the contact: it has a default value,
+     * or it is a picklist or checkbox, which always have a valid default (e.g. the status of a new ticket).
+     *
+     * @param Vtiger_Field_Model $fieldModel Mandatory field
+     * @return bool True when the field gets a default value
+     */
+    protected function hasDefaultValue(Vtiger_Field_Model $fieldModel): bool
+    {
+        return (string)$fieldModel->getDefaultFieldValue() !== ''
+            || in_array($fieldModel->getFieldDataType(), ['picklist', 'boolean'], true);
+    }
+
+    /**
+     * Returns the default of a mandatory field the contact did not send, as the previous portal API did.
      *
      * @param Vtiger_Field_Model $fieldModel Mandatory field
      * @param string             $moduleName Module name
@@ -268,7 +281,8 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
                 [$fieldName => (string)$value]
             )[$fieldName],
             'reference' => $this->convertReference($policy, $fieldModel, (int)$value),
-            // The web service layer does not purify input like Vtiger_Request does in the web UI.
+            // The web service layer does not purify input like Vtiger_Request does in the web UI; rich text
+            // keeps only the markup HTML Purifier allows, exactly as when a CRM user saves it.
             default => vtlib_purify((string)$value),
         };
     }

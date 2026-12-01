@@ -100,7 +100,7 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
             foreach ($settingsModel->getModulesList() as $tabId => $moduleModel) {
                 $moduleName = $moduleModel->getName();
 
-                if ((int)$moduleModel->get('visible') !== 1 || !vtlib_isModuleActive($moduleName)
+                if ((int)$moduleModel->get('visible') !== 1 || !$moduleModel->isEntityModule() || !vtlib_isModuleActive($moduleName)
                     || !Users_Privileges_Model::isPermitted($moduleName, 'DetailView')) {
                     continue;
                 }

@@ -19,5 +19,5 @@
 
 $patch_version = '2611270039';
 $modified_database = '';
-$defalto_display_version = $defalto_current_version = '1.11.251';
+$defalto_display_version = $defalto_current_version = '1.11.252';
 $_SESSION['defalto_version'] = $defalto_current_version;

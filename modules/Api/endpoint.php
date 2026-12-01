@@ -29,5 +29,10 @@ if (!vtlib_isModuleActive('Api')) {
 }
 
 $apiServer->process(
-    Api_Request_Model::getInstance(new Vtiger_Request($_REQUEST, $_REQUEST), $_SERVER, (string)file_get_contents('php://input'))
+    Api_Request_Model::getInstance(
+        new Vtiger_Request($_REQUEST, $_REQUEST),
+        $_SERVER,
+        function_exists('getallheaders') ? (array)getallheaders() : [],
+        (string)file_get_contents('php://input')
+    )
 )->send();
