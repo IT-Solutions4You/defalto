@@ -1,0 +1,137 @@
+<?php
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
+/**
+ * Processes one API call: validates the request, resolves the operation, signs in the client from its token,
+ * builds the operation context and returns the JSON response. Every call is logged without its parameters.
+ *
+ * Errors are not caught here: modules/Api/endpoint.php registers handleException() as the exception handler,
+ * which answers with the stable error code and logs the failed call.
+ */
+class Api_Server_Model
+{
+    protected string $operationName = '';
+    protected ?int $contactId = null;
+    protected string $ip = '';
+    protected float $startTime = 0.0;
+
+    /**
+     * Processes the request and returns the response of the operation.
+     *
+     * @param Api_Request_Model $request API request
+     * @return Api_Response_Model Successful response
+     * @throws Exception With a Core_OperationError_Helper code
+     */
+    public function process(Api_Request_Model $request): Api_Response_Model
+    {
+        $this->startTime = microtime(true);
+        $this->ip = $request->getIp();
+        $this->operationName = $request->getOperationName();
+
+        if (!Api_Config_Model::isIpAllowed($this->ip)) {
+            throw new Exception('The client address is not allowed', Core_OperationError_Helper::ACCESS_DENIED);
+        }
+
+        $request->validate();
+        $operation = (new Api_Registry_Model())->getOperation($this->operationName, Core_Operation_Model::CHANNEL_PORTAL);
+        $context = $this->getContext($request, $operation);
+        $context->activate();
+        $response = Api_Response_Model::getSuccessInstance($operation->run($context, $request->getParams()));
+        $this->contactId ??= $context->getClientInfo('contactId');
+        $this->saveCall(null);
+
+        return $response;
+    }
+
+    /**
+     * Builds the context of the call. Without a token only operations that do not need authentication run;
+     * with a valid token the call runs as the technical portal user limited by the policy of the contact.
+     *
+     * @param Api_Request_Model    $request   API request
+     * @param Core_Operation_Model $operation Requested operation
+     * @return Core_OperationContext_Model Context
+     * @throws Exception AUTH_REQUIRED, TOKEN_EXPIRED or PORTAL_NOT_CONFIGURED
+     */
+    protected function getContext(Api_Request_Model $request, Core_Operation_Model $operation): Core_OperationContext_Model
+    {
+        $token = $request->getBearerToken();
+        $language = $request->getLanguage();
+
+        if (!$operation->requiresAuthentication()) {
+            return Core_OperationContext_Model::getInstance(Core_Operation_Model::CHANNEL_PORTAL, null, $language)
+                ->setClientInfo('ip', $this->ip);
+        }
+
+        if ($token === null) {
+            throw new Exception('Authentication required', Core_OperationError_Helper::AUTH_REQUIRED);
+        }
+
+        $tokenModel = Api_Token_Model::getInstance();
+        $tokenRow = $tokenModel->retrieveValidToken($token);
+
+        if ($tokenRow === null || $tokenRow['client_type'] !== Api_Token_Model::CLIENT_PORTAL) {
+            throw new Exception('The token is invalid or expired', Core_OperationError_Helper::TOKEN_EXPIRED);
+        }
+
+        $this->contactId = (int)$tokenRow['contact_id'];
+
+        if (!vtlib_isModuleActive('Contacts') || !Contacts_PortalInfo_Model::getInstance()->isPortalAccessActive($this->contactId)) {
+            $tokenModel->revokeContactTokens($this->contactId);
+
+            throw new Exception('Portal access is disabled', Core_OperationError_Helper::TOKEN_EXPIRED);
+        }
+
+        return Core_OperationContext_Model::getInstance(
+            Core_Operation_Model::CHANNEL_PORTAL,
+            Api_PortalUser_Model::getUser(),
+            $language,
+            Api_PortalPolicy_Model::getInstance($this->contactId)
+        )
+            ->setClientInfo('ip', $this->ip)
+            ->setClientInfo('token', $token)
+            ->setClientInfo('contactId', $this->contactId);
+    }
+
+    /**
+     * Exception handler of the API entry point: logs the failed call and answers with the error response.
+     * Unexpected errors are written to the application log with their message, clients get INTERNAL only.
+     *
+     * @param Throwable $exception Uncaught error of the call
+     * @return void
+     */
+    public function handleException(Throwable $exception): void
+    {
+        $response = Api_Response_Model::getErrorInstance($exception);
+
+        if ($response->getErrorCode() === 'INTERNAL') {
+            Core_Logger_Helper::getLogger('api')->error(
+                'API ' . $this->operationName . ': ' . $exception->getMessage() . ' in ' . $exception->getFile() . ':' . $exception->getLine()
+            );
+        }
+
+        if ($this->operationName !== '') {
+            $this->saveCall($response->getErrorCode());
+        }
+
+        $response->send();
+    }
+
+    /**
+     * Stores the call in the API log.
+     *
+     * @param string|null $errorCode Stable error code, null for a successful call
+     * @return void
+     */
+    protected function saveCall(?string $errorCode): void
+    {
+        $duration = $this->startTime > 0 ? (int)round((microtime(true) - $this->startTime) * 1000) : 0;
+        Api_Log_Model::getInstance()->saveCall($this->operationName, Api_Token_Model::CLIENT_PORTAL, $this->contactId, $this->ip, $errorCode, $duration);
+    }
+}

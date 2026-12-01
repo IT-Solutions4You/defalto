@@ -1,0 +1,115 @@
+<?php
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
+include_once 'include/Webservices/Utils.php';
+include_once 'include/Webservices/Create.php';
+
+/**
+ * Adds a public comment of the contact to a record visible to the contact.
+ *
+ * The comment is saved through the web service layer like comments of the previous portal API, so
+ * workflows with the condition "is added from portal" and notifications keep working.
+ */
+class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
+{
+    /**
+     * Returns the operation name.
+     *
+     * @return string Operation name
+     */
+    public function getName(): string
+    {
+        return 'portal.comments.add';
+    }
+
+    /**
+     * Returns the description for API clients.
+     *
+     * @return string Description
+     */
+    public function getDescription(): string
+    {
+        return 'Adds a comment of the signed-in contact to a record visible to the contact, e.g. a reply to a ticket.';
+    }
+
+    /**
+     * The operation creates a comment.
+     *
+     * @return bool False
+     */
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Returns the input schema: module, record id and comment text.
+     *
+     * @return array Object schema
+     */
+    public function getInputSchema(): array
+    {
+        return [
+            'type' => 'object',
+            'required' => ['module', 'id', 'text'],
+            'properties' => [
+                'module' => $this->getModuleSchema(),
+                'id' => $this->getRecordIdSchema(),
+                'text' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 65000, 'description' => 'Plain text of the comment'],
+            ],
+        ];
+    }
+
+    /**
+     * Returns the output schema: id of the new comment.
+     *
+     * @return array Object schema
+     */
+    public function getOutputSchema(): array
+    {
+        return ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]];
+    }
+
+    /**
+     * Checks access to the record and creates the comment of the contact.
+     *
+     * @param Core_OperationContext_Model $context Call context
+     * @param array                       $params  Validated parameters
+     * @return array ['id' => comment id]
+     * @throws Exception ACCESS_DENIED, NOT_FOUND or VALIDATION_FAILED
+     */
+    protected function execute(Core_OperationContext_Model $context, array $params): array
+    {
+        $policy = $this->getPolicy($context);
+        $policy->checkRecordAccess($params['id'], $params['module'], Core_RecordScope_Model::ACTION_VIEW);
+        $text = trim($params['text']);
+
+        if ($text === '') {
+            throw new Exception('params.text is required', Core_OperationError_Helper::VALIDATION_FAILED);
+        }
+
+        if (!$policy->isCommentModule($params['module']) || !vtlib_isModuleActive('ModComments') || !Users_Privileges_Model::isPermitted('ModComments', 'CreateView')) {
+            throw new Exception('Comments are not available', Core_OperationError_Helper::ACCESS_DENIED);
+        }
+
+        $user = $context->getUser();
+        $result = vtws_create('ModComments', [
+            'commentcontent' => nl2br(vtlib_purify($text)),
+            'related_to' => vtws_getWebserviceEntityId($params['module'], $params['id']),
+            'customer' => vtws_getWebserviceEntityId('Contacts', $policy->getContactId()),
+            'assigned_user_id' => vtws_getWebserviceEntityId('Users', (int)$user->id),
+            'is_private' => 0,
+            'from_portal' => true,
+            'comment_added_from_portal' => true,
+        ], $user);
+
+        return ['id' => (int)vtws_getIdComponents($result['id'])[1]];
+    }
+}

@@ -1,0 +1,26 @@
+# API
+
+The API lets other applications work with Defalto securely. Its first client is the new customer portal: customers sign in with their portal e-mail and password and see only their own tickets, invoices, documents and other records you enable for the portal.
+
+## What the administrator sets up
+
+1. Create a normal (non-administrator) CRM user for the portal, for example "Customer Portal API", with its own role and a profile that allows only the modules the portal should show. Records of all customers must be visible to this user (for example "view all" in the profile for portal modules).
+2. In Settings → Customer Portal select this user as the portal user. Until a valid user is selected, the API refuses portal calls. An administrator cannot be used.
+3. In Settings → Customer Portal choose the visible modules, their fields, which fields customers may edit, and whether customers may create or edit records in each module.
+4. Enable portal access on the contacts who should sign in.
+
+## How customers are protected
+
+- Every customer sees only records related to their own contact, or in the mode "all records" also records of their organization. FAQ articles are shown only when published.
+- Customers can change only the fields you mark as editable. Owner, portal access and relation fields can never be changed from the portal.
+- Passwords are stored securely and older stored passwords are upgraded automatically at the next sign-in.
+- After several wrong passwords the sign-in is blocked for a while, also when the attempts come from different places.
+- Customers cannot change their e-mail address in the portal, because it is their portal user name.
+- Comments cannot be added to FAQ articles or to products and services shown to all customers, so customers never see each other's comments.
+- When you disable portal access on a contact or the support period ends, the customer is signed out at the next action.
+- If two active portal contacts share the same e-mail address, sign-in with that address is refused until one of them is changed.
+
+## Tips
+
+- New tickets from the portal are assigned to the default assignee from the portal settings and linked to the customer and their organization.
+- Sign-in sessions end after 8 hours without activity and after 30 days at the latest. Your administrator can change these limits in the configuration file.
