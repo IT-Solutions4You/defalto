@@ -92,6 +92,7 @@ class Install_Utils_Model
         'InventoryItem',
         'DragAndDrop',
         'TwoFactorAuthentication',
+        'Api',
     ];
 
     /**

@@ -19,6 +19,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     public const EMPTY = 'y';
 
     public int $limit = 0;
+    protected int $offset = 0;
 
     public function parseAdvFilterList($advFilterList, $glue = '')
     {
@@ -74,17 +75,38 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     }
 
     /**
+     * Sets the number of rows skipped before the limit, for paging; used only together with a limit.
+     *
+     * @param int $value Number of skipped rows, 0 or more
+     * @return void
+     */
+    public function setOffset(int $value): void
+    {
+        $this->offset = max(0, $value);
+    }
+
+    /**
+     * Returns the LIMIT clause of the limit and offset, or an empty string without a limit.
+     *
+     * @return string LIMIT clause
+     */
+    public function getLimitClause(): string
+    {
+        if ($this->getLimit() < 1) {
+            return '';
+        }
+
+        return $this->offset > 0 ? sprintf(' LIMIT %d, %d', $this->offset, $this->getLimit()) : sprintf(' LIMIT %d', $this->getLimit());
+    }
+
+    /**
      * @return array
      */
     public function getRecords(): array
     {
         $records = [];
         $adb = PearDatabase::getInstance();
-        $query = $this->getQuery();
-
-        if (0 < $this->getLimit()) {
-            $query .= sprintf(' LIMIT %d', $this->getLimit());
-        }
+        $query = $this->getQuery() . $this->getLimitClause();
 
         $result = $adb->pquery($query, $this->getQueryParameters());
         $index = $this->getBaseTableIndex();
@@ -95,6 +117,24 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         }
 
         return $records;
+    }
+
+    /**
+     * Counts the records matching the conditions, ignoring the limit, offset and order.
+     *
+     * @return int Number of records
+     */
+    public function countRecords(): int
+    {
+        $query = clone $this;
+        $query->reset();
+        $sql = 'SELECT COUNT(DISTINCT ' . $query->getBaseTableIndexColumn() . ') AS record_count'
+            . $query->getFromClause()
+            . $query->getWhereClause();
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery($sql, $query->getQueryParameters());
+
+        return (int)$db->query_result($result, 0, 'record_count');
     }
 
     /**
@@ -123,11 +163,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
             $aliases['df_projection_' . count($aliases)] = $name;
         }
 
-        $sql = $query->getQuery();
-
-        if ($query->getLimit() > 0) {
-            $sql .= sprintf(' LIMIT %d', $query->getLimit());
-        }
+        $sql = $query->getQuery() . $query->getLimitClause();
 
         $db = PearDatabase::getInstance();
         $result = $db->pquery($sql, $query->getQueryParameters());
