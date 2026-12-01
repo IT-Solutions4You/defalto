@@ -53,4 +53,5 @@ class WebServiceErrorCode
     public static string $INACTIVECURRENCY = 'CURRENCY_INACTIVE';
     public static string $PASSWORDNOTSTRONG = 'PASSWORD_NOT_STRONG';
     public static string $FAILED_TO_UPDATE = 'FAILED_TO_UPDATE';
+    public static string $INVALIDPARAMETER = 'INVALID_PARAMETER';
 }
