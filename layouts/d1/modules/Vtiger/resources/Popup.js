@@ -544,37 +544,19 @@ jQuery.Class("Vtiger_Popup_Js", {
         return Vtiger_Pagination_Js.retrieveTotals(this.getPopupPageContainer(), () => this.getPageCount());
     },
 
-    pageJumpOnSubmit: function (element) {
-        var thisInstance = this;
-        var aDeferred = jQuery.Deferred();
-        var popupContainer = this.getPopupPageContainer();
-        var currentPageElement = jQuery('#pageNumber', popupContainer);
-        var currentPageNumber = parseInt(currentPageElement.val());
-        var newPageNumber = parseInt(jQuery('#pageToJump', popupContainer).val());
-        var totalPages = parseInt(jQuery('#totalPageCount', popupContainer).text());
-
-        if (newPageNumber > totalPages) {
-            var message = app.vtranslate('JS_PAGE_NOT_EXIST');
-            app.helper.showErrorNotification({'message': message})
-            return aDeferred.reject();
+    pageJumpOnSubmit: function (element, page = Vtiger_Pagination_Js.getPageJumpTarget(this.getPopupPageContainer())) {
+        if (page === null) {
+            return jQuery.Deferred().reject().promise();
         }
 
-        if (newPageNumber === currentPageNumber) {
-            var message = app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + " " + newPageNumber;
-            app.helper.showAlertNotification({'message': message});
-            return aDeferred.reject();
-        }
-
-        var urlParams = thisInstance.getCompleteParams();
-        urlParams['page'] = newPageNumber;
-        this.getPageRecords(urlParams).then(
-            function (data) {
-                jQuery('.btn-group', popupContainer).removeClass('open');
-                jQuery('#pageNumber', popupContainer).val(newPageNumber);
-                aDeferred.resolve(data);
-            }
-        );
-        return aDeferred.promise();
+        const container = this.getPopupPageContainer(),
+            params = this.getCompleteParams();
+        params.page = page;
+        return this.getPageRecords(params).then(data => {
+            container.find('.btn-group').removeClass('open');
+            container.find('#pageNumber').val(page);
+            return data;
+        });
     },
 
     /**
@@ -591,30 +573,7 @@ jQuery.Class("Vtiger_Popup_Js", {
      * Function to get page count and total number of records in list
      */
     getPageCount: function () {
-        var aDeferred = jQuery.Deferred();
-        var pageCountParams = this.getPageJumpParams();
-        var params = {
-            "type": "GET",
-            "data": pageCountParams
-        }
-
-        app.request.get(params).then(
-            function (err, data) {
-                if (err) {
-                    aDeferred.reject(err);
-                    return;
-                }
-
-                var response;
-                if (typeof data !== "object") {
-                    response = JSON.parse(data);
-                } else {
-                    response = data;
-                }
-                aDeferred.resolve(response);
-            }
-        );
-        return aDeferred.promise();
+        return app.request.get({data: this.getPageJumpParams()}).then(Vtiger_Pagination_Js.getTotalsResponse);
     },
 
     totalNumOfRecords: function () {
@@ -663,8 +622,8 @@ jQuery.Class("Vtiger_Popup_Js", {
             thisInstance.totalNumOfRecords(currentEle);
         });
 
-        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle) {
-            thisInstance.pageJumpOnSubmit().then(function (data) {
+        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle, page) {
+            thisInstance.pageJumpOnSubmit(currentEle, page).then(function (data) {
                 thisInstance.updatePagination();
                 thisInstance.handleCheckBoxSelection();
                 thisInstance.registerToRemoveEmailFieldClickAttr();

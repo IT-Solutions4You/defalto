@@ -408,18 +408,8 @@ jQuery.Class("Vtiger_RelatedList_Js", {
 
     pageJump: function () {
         const container = this.relatedContentContainer.find('.relatedContainer');
-        return Vtiger_Pagination_Js.retrieveTotals(container, () => {
-            const result = jQuery.Deferred();
-            app.request.post(this.getPageJumpParams()).then((error, data) => {
-                if (error) {
-                    result.reject(error);
-                    return;
-                }
-
-                result.resolve(typeof data === 'string' ? JSON.parse(data) : data);
-            });
-            return result.promise();
-        });
+        return Vtiger_Pagination_Js.retrieveTotals(container, () =>
+            app.request.post(this.getPageJumpParams()).then(Vtiger_Pagination_Js.getTotalsResponse));
     },
 
     totalNumOfRecords: function () {
@@ -431,36 +421,15 @@ jQuery.Class("Vtiger_RelatedList_Js", {
         Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
 
-    pageJumpOnSubmit: function (element) {
-        var thisInstance = this,
-            relatedContainer = this.relatedContentContainer.find('.relatedContainer'),
-            currentPageElement = relatedContainer.find('#pageNumber'),
-            currentPageNumber = parseInt(currentPageElement.val()),
-            newPageNumber = parseInt(relatedContainer.find('#pageToJump').val()),
-            totalPages = parseInt(relatedContainer.find('#totalPageCount').text());
-
-        if (newPageNumber > totalPages) {
-            var message = app.vtranslate('JS_PAGE_NOT_EXIST');
-            app.helper.showErrorNotification({'message': message})
+    pageJumpOnSubmit: function (element, page = Vtiger_Pagination_Js.getPageJumpTarget(this.relatedContentContainer.find('.relatedContainer'))) {
+        if (page === null) {
             return;
         }
 
-        if (newPageNumber === currentPageNumber) {
-            var message = app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + " " + newPageNumber;
-            app.helper.showAlertNotification({'message': message});
-            return;
-        }
-
-        var urlParams = {
-            "page": newPageNumber
-        };
-
-        thisInstance.loadRelatedList(urlParams).then(
-            function (data) {
-                element.closest('.btn-group ').removeClass('open');
-            });
+        this.loadRelatedList({page}).then(() => {
+            element.closest('.btn-group ').removeClass('open');
+        });
         return false;
-
     },
 
     initializePaginationEvents: function () {
@@ -505,8 +474,8 @@ jQuery.Class("Vtiger_RelatedList_Js", {
             thisInstance.totalNumOfRecords(currentEle);
         });
 
-        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle) {
-            thisInstance.pageJumpOnSubmit(currentEle);
+        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle, page) {
+            thisInstance.pageJumpOnSubmit(currentEle, page);
         });
     },
 

@@ -711,28 +711,14 @@ Vtiger.Class("Vtiger_List_Js", {
     pageJump: function () {
         return Vtiger_Pagination_Js.retrieveTotals(this.getListViewContainer(), () => this.getPageCount());
     },
-    pageJumpOnSubmit: function (element) {
-        var thisInstance = this;
-        var container = this.getListViewContainer();
-        var currentPageElement = container.find('#pageNumber');
-        var currentPageNumber = parseInt(currentPageElement.val());
-        var newPageNumber = parseInt(container.find('#pageToJump').val());
-        var totalPages = parseInt(container.find('#totalPageCount').text());
-        if (newPageNumber > totalPages) {
-            var message = app.vtranslate('JS_PAGE_NOT_EXIST');
-            app.helper.showErrorNotification({'message': message})
+    pageJumpOnSubmit: function (element, page = Vtiger_Pagination_Js.getPageJumpTarget(this.getListViewContainer())) {
+        if (page === null) {
             return;
         }
 
-        if (newPageNumber === currentPageNumber) {
-            var message = app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + " " + newPageNumber;
-            app.helper.showAlertNotification({'message': message});
-            return;
-        }
-
-        var urlParams = thisInstance.getPagingParams();
-        urlParams['page'] = newPageNumber;
-        thisInstance.loadListViewRecords(urlParams).then(function (data) {
+        const urlParams = this.getPagingParams();
+        urlParams.page = page;
+        this.loadListViewRecords(urlParams).then(() => {
             element.closest('.btn-group ').removeClass('open');
         });
     },
@@ -1913,30 +1899,7 @@ Vtiger.Class("Vtiger_List_Js", {
      * Function to get page count and total number of records in list
      */
     getPageCount: function () {
-        var aDeferred = jQuery.Deferred();
-        var pageCountParams = this.getPageJumpParams();
-        var params = {
-            "type": "GET",
-            "data": pageCountParams
-        }
-
-        app.request.get(params).then(
-            function (err, data) {
-                if (err) {
-                    aDeferred.reject(err);
-                    return;
-                }
-
-                var response;
-                if (typeof data !== "object") {
-                    response = JSON.parse(data);
-                } else {
-                    response = data;
-                }
-                aDeferred.resolve(response);
-            }
-        );
-        return aDeferred.promise();
+        return app.request.get({data: this.getPageJumpParams()}).then(Vtiger_Pagination_Js.getTotalsResponse);
     },
     registerDeleteRecordClickEvent: function () {
         let thisInstance = this;
@@ -2166,8 +2129,8 @@ Vtiger.Class("Vtiger_List_Js", {
             thisInstance.totalNumOfRecords(currentEle);
         });
 
-        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle) {
-            thisInstance.pageJumpOnSubmit(currentEle);
+        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle, page) {
+            thisInstance.pageJumpOnSubmit(currentEle, page);
         });
     },
     saveTag: function (callerParams) {

@@ -9,7 +9,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Navigation from filtered lists
 
-In lists, related records and record selection windows, the record range appears between Previous and Next. Where page jumping is available, select the range to reveal the total and open the page picker. Enter a page number and choose GO or press Enter.
+In lists, related records and record selection windows, the record range appears between Previous and Next. Where page jumping is available, select the range to reveal the total and open the page picker. Once the total loads, enter a whole page number within the displayed range and choose GO or press Enter.
 
 Date fields can be edited and saved directly in a record's Quick Preview header, including previews opened from a project Gantt chart. End dates are checked against the start date of that same record; an earlier end date must be corrected before saving.
 
