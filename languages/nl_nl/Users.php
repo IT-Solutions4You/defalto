@@ -210,7 +210,7 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Date Format',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Kies datumnotatie',
     'LBL_PHONE'                           => 'Telefoon',
-    'Space'                               => 'Ruimte',
+    'Space'                               => 'Spatie',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Lijstweergave',
     'MyCalendar'                          => 'Mijn agenda',

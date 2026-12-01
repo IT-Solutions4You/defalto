@@ -152,3 +152,7 @@ Link Settings shows translated action names in the selected application language
 In Link Settings, default links have a green check when installed and a red check when not yet installed. Neither can be deleted because installation updates manage these links.
 
 Module setup can remove obsolete action buttons declared by the module while retaining their replacement actions and existing record history. Removal instructions are excluded from default-link lists and missing installation requirements.
+
+## Number separator labels
+
+Where number formatting offers **Space**, the label refers to a blank character and is translated into the current interface language. User-specific decimal and grouping preferences are managed in Users.

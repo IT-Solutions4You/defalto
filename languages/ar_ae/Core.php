@@ -18,6 +18,7 @@
  */
 
 $languageStrings = [
+    'Space' => 'مسافة',
     'LBL_LINK_DEFAULT_INSTALLED' => 'رابط افتراضي مثبت',
     'LBL_LINK_DEFAULT_MISSING' => 'رابط افتراضي غير مثبت',
     'View History' => 'عرض السجل',

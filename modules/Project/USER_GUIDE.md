@@ -55,6 +55,10 @@ When a task falls outside the selected statuses, the workflow leaves the project
 
 ## Summary task table
 
+The task table uses the same header background, header text color and row hover background as the standard record lists. The smaller left inset gives task names more room.
+
+Task names take at most two lines. Longer names end with an ellipsis; hover over a name to read its full text. Priority flags and checklist counts remain beside the name. Click the name to open the task preview.
+
 Status tabs and the Filter button stay on one line in both the project summary and its Quick Preview. When the row is wider than the widget, scroll it horizontally to reach the remaining statuses and Filter. The filter menu opens outside the scrolling row.
 
 Tasks with checklist items show completed/total beside their name, for example **3/4**. The counter combines Checklist fields you can view and is hidden when they have no items. Refresh the task table to see saved checklist changes. Checklist completion remains independent of task Progress and Status.

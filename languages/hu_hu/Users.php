@@ -210,7 +210,7 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Dátum formátum',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Válassza a Date Format',
     'LBL_PHONE'                           => 'Telefon',
-    'Space'                               => 'Hely',
+    'Space'                               => 'Szóköz',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Listanézet',
     'MyCalendar'                          => 'Saját naptár',

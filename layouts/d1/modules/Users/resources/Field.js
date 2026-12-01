@@ -35,10 +35,8 @@ Vtiger_Field_Js('Users_Picklist_Field_Js', {}, {
 
         html += '';
 
-        for (let option in pickListValues) {
-            if (jQuery.trim(option).length === 0) {
-                option = '&nbsp;';
-            }
+        for (let pickListValue in pickListValues) {
+            const option = jQuery.trim(pickListValue).length === 0 ? '&nbsp;' : pickListValue;
 
             html += '<option value="' + option + '" ';
 
@@ -46,11 +44,7 @@ Vtiger_Field_Js('Users_Picklist_Field_Js', {}, {
                 html += ' selected ';
             }
 
-            if (option == '&nbsp;' && (this.getName() == 'currency_decimal_separator' || this.getName() == 'currency_grouping_separator')) {
-                html += '>' + app.vtranslate('Space') + '</option>';
-            }
-
-            html += '>' + pickListValues[option] + '</option>';
+            html += '>' + pickListValues[pickListValue] + '</option>';
         }
 
         html += '</select>';

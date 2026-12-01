@@ -11,6 +11,14 @@ See LICENSE-AGPLv3.txt for more details.
 
 Administrators create and maintain CRM users in Settings, under Users: names, contact details, role, profile, language, time zone, currency, calendar preferences, signature and account status. Changes to role, profile, status and preferences take effect through the normal access and privilege flows.
 
+## Calendar preferences
+
+New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
+
+## First login
+
+New users open the welcome guides on their first login when the Tour module is active. If an administrator disables Tour in Module Manager, users go directly to their configured landing page, or Home when that page is unavailable. A page requested before login still takes priority.
+
 ## Editing a user from the list
 
 In **Settings → Users**, open the **⋮** menu beside an active user and choose **Edit** to open that user's edit form when editing is permitted. The Edit link also supports opening the form in a new browser tab.
@@ -41,3 +49,7 @@ Use the signature editor to format email signatures. The signature is appended t
 # Restricted record actions
 
 Actions restricted on a single record (editing, deleting and others, usually set by a workflow) apply to every user, administrators included. Administrators can remove a restriction in the **Restricted actions** box of the record.
+
+## Number separators
+
+In the user's currency preferences, choose the decimal and digit grouping separators. The **Space** choice uses the current interface language in full editing and quick editing. After saving, the detail view displays its translated name, including for previously saved non-breaking spaces. Other separator symbols keep their usual display.

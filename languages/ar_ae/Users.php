@@ -202,7 +202,7 @@ $languageStrings = [
     'LBL_DELETE_USER_PERMANENTLY'    => 'حذف العضو بشكل دائم',
     'LBL_RESTORE'                    => 'استعادة',
     'LBL_USER_RESTORED_SUCCESSFULLY' => 'المستخدم استعادة بنجاح',
-    'Space'                          => 'الفضاء',
+    'Space'                          => 'مسافة',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                       => 'عرض قائمة',
     'MyCalendar'                     => 'بلدي التقويم',

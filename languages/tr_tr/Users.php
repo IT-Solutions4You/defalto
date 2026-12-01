@@ -210,7 +210,7 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Tarih Biçimi',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Tarih Biçimi seçin',
     'LBL_PHONE'                           => 'Telefon',
-    'Space'                               => 'Uzay',
+    'Space'                               => 'Boşluk',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Liste Görünümü',
     'MyCalendar'                          => 'Benim Takvim',

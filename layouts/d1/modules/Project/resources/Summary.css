@@ -43,10 +43,13 @@
 .project-task-summary progress::-webkit-progress-bar { background: var(--bs-secondary-bg); border-radius: 1rem; }
 .project-task-summary progress::-webkit-progress-value { background: var(--project-summary-accent); }
 .project-task-summary progress::-moz-progress-bar { background: var(--project-summary-accent); }
-.project-summary-table { table-layout: fixed; min-width: 760px; }
+.project-summary-table {
+    --bs-table-hover-bg: rgba(var(--bs-secondary-bg-rgb), var(--bs-bg-opacity, 1));
+    table-layout: fixed;
+    min-width: 760px;
+}
 .project-summary-table > thead > tr > th {
-    background: var(--bs-tertiary-bg);
-    color: var(--bs-secondary-color);
+    background: transparent;
     font-weight: 600;
     padding: .5rem .75rem;
     border-bottom: 1px solid var(--bs-border-color);
@@ -57,7 +60,7 @@
     overflow-wrap: anywhere;
 }
 .project-summary-table > thead > tr > th:first-child,
-.project-summary-table > tbody > tr > td:first-child { padding-left: 1rem; }
+.project-summary-table > tbody > tr > td:first-child { padding-left: .5rem; }
 .project-summary-table > thead > tr > th:last-child,
 .project-summary-table > tbody > tr > td:last-child { padding-right: 1rem; }
 .project-summary-column-projecttaskname { width: auto; }
@@ -89,7 +92,18 @@
     background: transparent;
 }
 .project-summary-status-marker { width: .5rem; height: .5rem; border-radius: 50%; flex-shrink: 0; }
-.project-summary-task-name { color: var(--bs-body-color); font-weight: 600; }
+.project-summary-task-label { display: flex; align-items: baseline; }
+.project-summary-task-label > span { flex-shrink: 0; }
+.project-summary-task-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
 .project-summary-task-name:hover, .project-summary-task-name:focus { color: var(--bs-body-color); text-decoration: underline; }
 .project-summary-task-progress { display: flex; align-items: center; gap: 6px; }
 .project-summary-task-progress progress { width: 56px; flex: 0 0 56px; }

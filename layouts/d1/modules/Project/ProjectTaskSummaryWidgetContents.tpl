@@ -56,9 +56,9 @@
                         {foreach key=NAME item=HEADER from=$TASK_SUMMARY['columns']}<col class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if}>{/foreach}
                         <col class="project-summary-column-actions">
                     </colgroup>
-                    <thead><tr>
+                    <thead><tr class="bg-body-secondary text-secondary">
                         {foreach item=HEADER key=NAME from=$TASK_SUMMARY['columns']}
-                            <th scope="col" class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if} {if $NAME eq 'projecttaskname'}aria-label="{vtranslate('SINGLE_ProjectTask', 'ProjectTask')|escape:'html'}"{/if}>
+                            <th scope="col" class="project-summary-column-{$NAME} text-secondary" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if} {if $NAME eq 'projecttaskname'}aria-label="{vtranslate('SINGLE_ProjectTask', 'ProjectTask')|escape:'html'}"{/if}>
                                 {if $NAME eq 'dates'}{vtranslate('LBL_SUMMARY_DATE_RANGE', 'Project')|escape:'html'}
                                 {elseif $NAME eq 'projecttaskname'}
                                 {elseif $NAME eq 'assigned_user_id'}{vtranslate('LBL_SUMMARY_ASSIGNEE', 'Project')|escape:'html'}
@@ -76,7 +76,7 @@
                                         <td class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if}>
                                             {if $NAME eq 'projecttaskname'}
                                                 <div class="project-summary-task-label">
-                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
+                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}" title="{$ROW['name']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
                                                     {if $ROW['priority'] && $ROW['priority_type'] neq 'normal'}
                                                         <span class="project-summary-priority ms-1 text-{if $ROW['priority_type'] eq 'high'}danger{else}secondary{/if}" title="{$ROW['priority']|escape:'html'}" role="img" aria-label="{$ROW['priority']|escape:'html'}">
                                                             <svg width="14" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 22V3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 3C9 0 14 6 20 3V15C14 18 9 12 4 15Z" fill="{if $ROW['priority_type'] eq 'high'}currentColor{else}none{/if}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>

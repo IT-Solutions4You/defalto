@@ -210,7 +210,7 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Формат даты',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Выберите формат даты',
     'LBL_PHONE'                           => 'Телефон',
-    'Space'                               => 'Пространство',
+    'Space'                               => 'Пробел',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Список',
     'MyCalendar'                          => 'Мой календарь',
