@@ -56,9 +56,9 @@
                         {foreach key=NAME item=HEADER from=$TASK_SUMMARY['columns']}<col class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if}>{/foreach}
                         <col class="project-summary-column-actions">
                     </colgroup>
-                    <thead><tr>
+                    <thead><tr class="bg-body-secondary text-secondary">
                         {foreach item=HEADER key=NAME from=$TASK_SUMMARY['columns']}
-                            <th scope="col" class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if} {if $NAME eq 'projecttaskname'}aria-label="{vtranslate('SINGLE_ProjectTask', 'ProjectTask')|escape:'html'}"{/if}>
+                            <th scope="col" class="project-summary-column-{$NAME} text-secondary" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if} {if $NAME eq 'projecttaskname'}aria-label="{vtranslate('SINGLE_ProjectTask', 'ProjectTask')|escape:'html'}"{/if}>
                                 {if $NAME eq 'dates'}{vtranslate('LBL_SUMMARY_DATE_RANGE', 'Project')|escape:'html'}
                                 {elseif $NAME eq 'projecttaskname'}
                                 {elseif $NAME eq 'assigned_user_id'}{vtranslate('LBL_SUMMARY_ASSIGNEE', 'Project')|escape:'html'}

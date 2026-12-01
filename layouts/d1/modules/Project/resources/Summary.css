@@ -43,10 +43,13 @@
 .project-task-summary progress::-webkit-progress-bar { background: var(--bs-secondary-bg); border-radius: 1rem; }
 .project-task-summary progress::-webkit-progress-value { background: var(--project-summary-accent); }
 .project-task-summary progress::-moz-progress-bar { background: var(--project-summary-accent); }
-.project-summary-table { table-layout: fixed; min-width: 760px; }
+.project-summary-table {
+    --bs-table-hover-bg: rgba(var(--bs-secondary-bg-rgb), var(--bs-bg-opacity, 1));
+    table-layout: fixed;
+    min-width: 760px;
+}
 .project-summary-table > thead > tr > th {
-    background: var(--bs-tertiary-bg);
-    color: var(--bs-secondary-color);
+    background: transparent;
     font-weight: 600;
     padding: .5rem .75rem;
     border-bottom: 1px solid var(--bs-border-color);
@@ -57,7 +60,7 @@
     overflow-wrap: anywhere;
 }
 .project-summary-table > thead > tr > th:first-child,
-.project-summary-table > tbody > tr > td:first-child { padding-left: 1rem; }
+.project-summary-table > tbody > tr > td:first-child { padding-left: .5rem; }
 .project-summary-table > thead > tr > th:last-child,
 .project-summary-table > tbody > tr > td:last-child { padding-right: 1rem; }
 .project-summary-column-projecttaskname { width: auto; }
