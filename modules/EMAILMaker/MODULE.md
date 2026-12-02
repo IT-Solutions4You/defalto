@@ -79,3 +79,8 @@
 - Saving preserves submitted existing rules whose source is no longer offered to the editor; new unavailable sources remain rejected. Removing the row explicitly removes the rule. Related Users records use Users storage and active/access checks instead of CRM entity existence checks. Rule-row indices remain unique after row deletion and controller reinitialization.
 - getSelectedRecordRecipients() loads the template and its ordered rules once per call, lazily after record access/template availability checks. Record permissions and display conditions are evaluated independently for every source; options remain cached only on the resolver instance. The ordered result retains duplicate source occurrences. Single-record getSelectedAddresses() preserves its existing contract. getPreselection() retrieves its one source record at most once after the first offered rule.
 - Instantiate EMAILMaker_TemplateRecipient_Model through getInstance(): self. Each call returns a fresh model; resolver option caches remain local to that instance.
+
+# Amount currency rendering
+
+- `EMAILContent::replaceFieldsToContent()` passes the exact primary, related or recipient record to `getFieldDisplayValue()`. Uitype 35 uses `Core_AmountCurrency_Model` before generic numeric formatting: retain EMAILMaker decimal settings, add the symbol from `<field>_currency_id`, and never apply the inventory or user currency rate.
+- The rendering pass obtains both field values and their source record from one `Vtiger_RecordStructure_Model`; do not reload that record separately for currency metadata. The structure's empty-record path still renders blank field values.

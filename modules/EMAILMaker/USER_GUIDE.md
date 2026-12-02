@@ -58,3 +58,6 @@ Selecting the template preselects its recipient sources. The next compose window
 The sender source follows the selected **From** address. Removing its automatic address prevents it from being added again when you change the sender. Before saving each outgoing message, duplicate addresses are removed with **To**, then **Cc**, then **Bcc** taking precedence. A template with no automatic recipients retains the usual recipient selection workflow.
 
 Existing recipient rows remain saved when your permissions no longer allow selecting their source. They show **Access denied** and can be removed explicitly. A sender copy temporarily omitted because its address is already in **To** or another copy follows later changes to **From**. An address also selected through another source stays in place.
+## Amounts with their own currency
+
+Insert a payment's **Amount** field like any other template field. Amount fields with their own currency display the saved amount with that currency's symbol, including USD **$**, using the template's number formatting settings. The sender's currency does not convert the amount. Related-record amount fields use the related record's currency.

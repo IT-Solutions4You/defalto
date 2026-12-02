@@ -460,7 +460,6 @@ class EMAILMaker_EMAILContent_Model extends EMAILMaker_EMAILContentUtils_Model
     {
         $convEntity = $module;
         $record = !empty($focus->id) ? $focus->id : null;
-        $recordModel = $record ? Vtiger_Record_Model::getInstanceById($record, $module) : false;
 
         if ($inventoryCurrency) {
             $inventory_content = [];
@@ -472,7 +471,9 @@ class EMAILMaker_EMAILContent_Model extends EMAILMaker_EMAILContentUtils_Model
             $convEntity = $isRelated . '-' . $convEntity;
         }
 
-        $structureValues = $this->getRecordStructureValues($module, $record);
+        $recordStructure = $this->getRecordStructure($module, $record);
+        $recordModel = $recordStructure->getRecord();
+        $structureValues = $recordStructure->getStructure();
 
         foreach ($structureValues as $blockFields) {
             foreach ($blockFields as $fieldModel) {
@@ -481,7 +482,7 @@ class EMAILMaker_EMAILContent_Model extends EMAILMaker_EMAILContentUtils_Model
                 $fieldDisplayValue = '';
 
                 if (!empty($focus->id)) {
-                    $fieldDisplayValue = $this->getFieldDisplayValue($fieldModel, $inventoryCurrency);
+                    $fieldDisplayValue = $this->getFieldDisplayValue($fieldModel, $inventoryCurrency, $recordModel);
                 }
 
                 $label = self::getTranslate($fieldLabel, $module);
@@ -564,11 +565,19 @@ class EMAILMaker_EMAILContent_Model extends EMAILMaker_EMAILContentUtils_Model
         return $recordStructure;
     }
 
-    public function getFieldDisplayValue($field, $inventoryCurrency)
+    public function getFieldDisplayValue($field, $inventoryCurrency, $recordModel = false)
     {
         $current_user = Users_Record_Model::getCurrentUserModel();
         $fieldValue = $field->get('fieldvalue');
         $fieldDataType = $field->getFieldDataType();
+
+        if ($recordModel && Core_AmountCurrency_Model::isAmountCurrencyField($field)) {
+            return Core_AmountCurrency_Model::getDisplayValue(
+                $this->formatNumberToEMAIL($fieldValue),
+                $recordModel,
+                $field->get('name'),
+            );
+        }
 
         switch ($fieldDataType) {
             case 'reference':
