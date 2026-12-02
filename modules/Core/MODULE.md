@@ -320,3 +320,9 @@ class Example_Filter_Model extends Core_Filter_Model
 ## Template recipient storage
 
 - Core_TemplateRecipient_Model owns df_template_recipients (module, template_id, recipient_type, source, value, sequence). Core_CreateTables_Config creates its schema during installation/system update; EMAILMaker_Install_Model::installTables() also invokes its idempotent createTables() for extension installation/update. The consumer validates rules and resolves addresses; storage never copies existing CRM content. Use getTemplateRecipientTable() for CRUD. Reads return rules ordered by sequence/id; deleteByTemplate() deletes only the named templates and ignores an empty list; deleteByModule() explicitly deletes all rules of the named module.
+
+# Amount with its own currency
+
+- `Core_AmountCurrency_Model` supplies shared read-only currency metadata and template symbol formatting for uitype 35. Consumers read `<field>_currency_id` and `<field>_conversion_rate` from the exact source record; stored amounts are already in that currency. Missing currency IDs fall back to the database currency, and missing or invalid rates to the currency's current rate, then 1.
+- EMAILMaker and PDFMaker Free retain their numeric template settings and append the field's own currency symbol without converting the amount. Reporting projects the hidden companion columns from the amount field's table and uses the field rate for common-currency calculations or its currency ID for separate totals.
+- This consumer support does not register uitype 35, create its fields/schema, or populate existing records. It accepts numeric uitype 35 on cores without `Vtiger_Field_Model::UITYPE_AMOUNT_CURRENCY`; the core field implementation must supply the `currency` data type and companion values.
