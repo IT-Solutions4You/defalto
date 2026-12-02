@@ -29,3 +29,7 @@ Use **Add field** under Additional fields to map optional standard fields or cus
 Text values can contain source-field variables. The value window inserts PDFMaker-style `$field$` variables, so a subject such as `$firstname$ $lastname$` is filled when the workflow creates the appointment. Existing `$field` values remain supported. Related-record variables available in the workflow editor can be used as well.
 
 Required custom fields continue to appear directly in the task form. If an administrator later removes or disables a mapped field, the workflow skips that obsolete mapping instead of writing to an unavailable field.
+
+## CRM links
+
+Email reminders link directly to the appointment without an extra slash in the CRM address.
