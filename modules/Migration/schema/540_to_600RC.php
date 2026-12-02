@@ -684,8 +684,10 @@ for ($i = 0; $i < $num_rows; $i++) {
     $tabIds[] = $adb->query_result($tabIdRes, 0, 'tabid');
 }
 
-$query = 'DELETE FROM vtiger_field WHERE tabid IN (' . generateQuestionMarks($tabIds) . ') AND fieldname IN (' . generateQuestionMarks($shippingTaxes) . ')';
-Migration_Index_View::ExecuteQuery($query, array_merge($tabIds, $shippingTaxes));
+if (!empty($shippingTaxes)) {
+    $query = 'DELETE FROM vtiger_field WHERE tabid IN (' . generateQuestionMarks($tabIds) . ') AND fieldname IN (' . generateQuestionMarks($shippingTaxes) . ')';
+    Migration_Index_View::ExecuteQuery($query, array_merge($tabIds, $shippingTaxes));
+}
 
 Migration_Index_View::ExecuteQuery(
     'UPDATE vtiger_currencies SET currency_name = ? where currency_name = ? and currency_code = ?',

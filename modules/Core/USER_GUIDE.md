@@ -167,6 +167,10 @@ Installation and system updates automatically prepare storage for short links, i
 
 Email templates can save automatic Cc and Bcc recipients. The template module controls which recipient sources are offered. Addresses are resolved when preparing an email and remain editable before sending.
 
+## Default taxes
+
+New installations start with one active VAT rate of 23%. Administrators can edit it or add other required taxes in Settings → Taxes. System updates keep existing tax settings.
+
 # Amount fields with their own currency
 
 When a module provides an amount with its own currency, e-mail and PDF templates show that amount with its currency symbol, such as **$ 100.00**. Reports can keep these currencies separate or convert the amounts into the selected report currency.

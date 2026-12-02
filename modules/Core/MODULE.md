@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## Fresh-install tax defaults
+
+- `Core_Tax_Model::createDefaultTaxes()` registers one active VAT 23% directly through `getTaxTable()` and shared CRUD. It does nothing when any tax row exists, including inactive/deleted taxes, preserving administrator choices on repeated calls. Only `Install_InitSchema_Model::initialize()` calls it, after shared table creation; `createTables()` and system updates must never seed tax data. Default calculation is Simple, with empty JSON regions and compound taxes.
+
 # Core UI ownership
 
 - Topbar.tpl accepts an optional controller-owned MODULE_BREADCRUMB_TEMPLATE, resolved through the ordinary module template lookup. It replaces only the final breadcrumb content; absent the variable, ordinary List custom views and other existing header branches remain unchanged. The supplying view owns its selection data, authorization and JavaScript. Project Gantt uses this for saved-list navigation without loading the full List controller.

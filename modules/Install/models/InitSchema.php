@@ -63,6 +63,7 @@ class Install_InitSchema_Model
 
         $defaultDataPopulator = new DefaultDataPopulator();
         $defaultDataPopulator->create_tables();
+        Core_Tax_Model::getInstance()->createDefaultTaxes();
 
         self::createDefaultUsersAccess();
         Install_Utils_Model::initProfileModulePermissions();
