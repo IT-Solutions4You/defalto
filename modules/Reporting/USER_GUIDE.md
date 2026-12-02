@@ -45,6 +45,8 @@ Select a report currency to view monetary values in a common currency. To keep c
 
 The currency selector appears only when the primary module or its related modules in the report contain currency fields. The option to keep original currencies appears only when currency fields are selected as columns. Enabling it disables the common currency selector. When comparing results, check whether the amounts use one currency or are shown separately by currency.
 
+Payment amounts and other amount fields with their own currency use the currency and saved conversion rate belonging to that specific field, including related-record fields. **Keep calculations in original currencies** shows their original symbols and separate totals for each currency. Otherwise, amounts and totals are converted into the selected report currency.
+
 ## 4. Columns
 
 Columns determine which values appear in the results table.

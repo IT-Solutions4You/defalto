@@ -413,7 +413,8 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $moduleName = $this->getPrimaryModule();
         $focus = CRMEntity::getInstance($moduleName);
         $queryFields = $this->getQueryFields();
-        $extraColumns = Reporting_Table_Model::getStorageColumns($focus, in_array('label', $queryFields, true));
+        $selectedFields = array_intersect_key(Vtiger_Module_Model::getInstance($moduleName)->getFields(), array_flip($queryFields));
+        $extraColumns = Reporting_Table_Model::getStorageColumns($focus, in_array('label', $queryFields, true), $selectedFields);
         $rows = $this->query->getProjectedRows($extraColumns);
         $records = [];
         $directFields = array_filter($queryFields, static fn(string $field): bool => !str_starts_with($field, '('));
