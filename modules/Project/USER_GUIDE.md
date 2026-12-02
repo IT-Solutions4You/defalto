@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Projects
 
+## Task summary tooltips
+
+In the project Summary task table, hover over a task name, priority flag, checklist counter, progress bar, assignee avatar or date range to see its details in a consistent tooltip. The task tooltip shows the full name even when it is shortened to two lines. Tooltips remain available after filtering or loading more tasks.
+
 ## Gantt view across projects
 
 The table shows the start date and number of calendar days. The count includes the start and end day, including weekends. Point milestones show 0. Hover over the count to see the full date range in your CRM date format. Use the same Day, Week or Month selector as in the detail chart. The current period is highlighted, and weekends are shaded in the daily view. Expand a project to see task assignee initials and hover over a task bar to see its status and progress where available.
