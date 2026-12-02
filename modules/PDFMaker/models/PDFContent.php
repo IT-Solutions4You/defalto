@@ -435,7 +435,13 @@ class PDFMaker_PDFContent_Model extends PDFMaker_PDFContentUtils_Model
 
                     $fieldDataType = $FIELD_MODEL->getFieldDataType();
 
-                    if ($fieldDataType == 'multipicklist') {
+                    if (Core_AmountCurrency_Model::isAmountCurrencyField($FIELD_MODEL)) {
+                        $FIELD_DISPLAY_VALUE = Core_AmountCurrency_Model::getDisplayValue(
+                            $this->formatNumberToPDF($fieldvalue),
+                            $recordModel,
+                            $fieldname,
+                        );
+                    } elseif ($fieldDataType == 'multipicklist') {
                         $FIELD_DISPLAY_VALUE = $FIELD_MODEL->getDisplayValue($fieldvalue);
                     } elseif ($fieldDataType == 'reference' || $fieldDataType == 'owner') {
                         $FIELD_DISPLAY_VALUE = $FIELD_MODEL->getEditViewDisplayValue($fieldvalue);

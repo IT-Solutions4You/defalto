@@ -44,3 +44,7 @@
 ## CRM URL boundaries
 
 - EditFree logo URLs and checkGenerate::fixImg() relative image sources use Core_Utils_Helper::getSiteUrl(). Retain the existing absolute-source detection and renderer contract.
+
+# Amount currency rendering
+
+- Free `PDFContent::replaceFieldsToContent()` handles uitype 35 before generic currency conversion. It formats the stored amount using PDFMaker decimals and separators and delegates the symbol to `Core_AmountCurrency_Model` with the exact source record, including related records. Document and user currency rates must not be applied to these values.
