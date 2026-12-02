@@ -41,6 +41,7 @@ class Core_CreateTables_Config
         'Core_Checklist_Model',
         'Core_ChecklistItem_Model',
         'Core_ShortURL_Model',
+        'Core_Role2Picklist_Model',
     ];
 
     public static function getAll(): array

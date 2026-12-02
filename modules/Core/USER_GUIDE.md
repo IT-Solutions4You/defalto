@@ -171,6 +171,10 @@ Email templates can save automatic Cc and Bcc recipients. The template module co
 
 New installations start with one active VAT rate of 23%. Administrators can edit it or add other required taxes in Settings → Taxes. System updates keep existing tax settings.
 
+## Picklists across multiple roles
+
+Installation and system upgrades prepare faster picklist lookups for users with access through multiple roles, including reports and dashboard report widgets. Available values and role permissions stay the same.
+
 # Amount fields with their own currency
 
 When a module provides an amount with its own currency, e-mail and PDF templates show that amount with its currency symbol, such as **$ 100.00**. Reports can keep these currencies separate or convert the amounts into the selected report currency.
