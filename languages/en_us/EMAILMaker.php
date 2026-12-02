@@ -558,6 +558,11 @@ $languageStrings = [
     'LBL_PDF_TEMPLATES' => 'PDF Maker templates',
     'LBL_PDF_TEMPLATES_HINT' => 'Sent as PDF attachments with this e-mail: the send window preselects them, and the user can remove them or add others. Only active templates of the same module are offered.',
     'LBL_SENDING_OPTIONS' => 'Sending options',
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatic recipients',
+    'LBL_RECIPIENT_OWNER' => 'Record owner',
+    'LBL_RECIPIENT_SENDER' => 'Sender',
+    'LBL_RECIPIENT_SOURCE' => 'Recipient source',
+    'LBL_RECIPIENT_HINT' => 'Recipients are resolved for each record. Empty or unavailable addresses are skipped. You can change copies before sending.',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Missing mndatory fields:',
@@ -584,11 +589,4 @@ $jsLanguageStrings = [
     'LBL_NO_RCPTS_EMAIL_ERROR2' => 'Some entities are without email address, would you like to continue?',
     'LBL_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
     'JS_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
-];
-$languageStrings += [
-    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatic recipients',
-    'LBL_RECIPIENT_OWNER' => 'Record owner',
-    'LBL_RECIPIENT_SENDER' => 'Sender',
-    'LBL_RECIPIENT_SOURCE' => 'Recipient source',
-    'LBL_RECIPIENT_HINT' => 'Recipients are resolved for each record. Empty or unavailable addresses are skipped. You can change copies before sending.',
 ];

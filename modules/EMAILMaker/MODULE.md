@@ -1,5 +1,7 @@
 # Ownership across the email modules
 
+- Every locale has module and Settings language files containing the literal `$languageStrings` and `$jsLanguageStrings` arrays, once each. Use `en_us` as the required key baseline for each matching dictionary; preserve existing locale-specific keys and translations. Keep all entries inside the two initial arrays. Validate PHP syntax, baseline key coverage and the two-variable structure in every locale.
+
 - EMAILMaker owns e-mail templates (storage, editing, display conditions, links to PDF Maker templates) and placeholder rendering (`EMAILMaker_EMAILContent_Model`). It also owns the template and PDF selection in the send window (`IndexAjax::showComposeEmailForm()`, `SelectEmailFields.tpl`).
 - ITS4YouEmails owns Emails records, composing, MIME/SMTP delivery, attachments and open/click tracking; it calls EMAILMaker rendering through `ITS4YouEmails_Record_Model::retrieveContent()`. See `modules/ITS4YouEmails/MODULE.md`.
 - MailManager owns IMAP mailboxes and saved-message data; reply/forward composing and sending are delegated to ITS4YouEmails.
@@ -67,7 +69,7 @@
 - Edit: the `LBL_SENDING_OPTIONS` tab (`tabs/SendingOptions.tpl`, pane `#editTabSendingOptions`, shown for every non-theme template) holds automatic recipient rules followed by the PDF Maker templates (`#pdf_templates_select`, sortable through `vtUtils.makeSelect2ElementSortable()` into the hidden `;`-separated `pdf_templates`), `load_related_documents` and `folders_related_documents[]` (handled by `SaveEMAILTemplate` and `EMAILContent`; the detail view does not show them). `EMAILMaker_Edit_Js::loadPDFTemplates()` reloads the options from `action=PDFTemplates` and drops the chosen ones when the template's module changes. Detail: a "Sending options" block with the PDF Maker templates row (`PDF_TEMPLATE_DATA`).
 - Send window: `EMAIL_PDF_TEMPLATES` (e-mail template id => offered PDF ids) is passed as `data-pdf-templates` on `#use_common_email_template`; `EMAILMaker_Actions_Js::registerPDFTemplatePreselection()` opens the PDF block and adds them for the chosen (also the default) template, replaces them when another template is chosen and leaves a PDF choice passed in from PDF Maker (`data-pdf-explicit`) alone. Language, merging and sending are unchanged (`pdftemplateid`).
 - Deleting an e-mail template (`DeleteAjax`, `Delete`, `MassDelete`, `Module::deleteRecord()`/`deleteAllRecords()`) deletes its rows. PDF Maker does not remove links of a deleted PDF template; they are skipped when read (`Core_TemplateRelation_Model::deleteByRelated()` exists but is not called).
-- The labels of this feature (`LBL_SENDING_OPTIONS`, `LBL_PDF_TEMPLATES`, `LBL_PDF_TEMPLATES_HINT`, `LBL_SELECT_PDF_TEMPLATES`) exist in every locale; a locale without the full EMAILMaker language file has a file with these labels only, and other keys fall back to `$default_language` through `Vtiger_Language_Handler::getTranslatedString()`.
+- The labels of this feature (`LBL_SENDING_OPTIONS`, `LBL_PDF_TEMPLATES`, `LBL_PDF_TEMPLATES_HINT`, `LBL_SELECT_PDF_TEMPLATES`) exist in every locale alongside the complete `en_us` module key baseline. Generic language fallback still belongs to `Vtiger_Language_Handler::getTranslatedString()`.
 
 # Automatic template recipients
 

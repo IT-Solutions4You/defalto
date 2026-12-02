@@ -574,6 +574,11 @@ $languageStrings = [
     'LBL_PDF_TEMPLATES' => 'Šablony PDF Maker',
     'LBL_PDF_TEMPLATES_HINT' => 'Odešlou se s tímto e-mailem jako PDF přílohy: okno odeslání je předvybere a uživatel je může odebrat nebo přidat další. Nabízejí se jen aktivní šablony stejného modulu.',
     'LBL_SENDING_OPTIONS' => 'Možnosti odeslání',
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatičtí příjemci',
+    'LBL_RECIPIENT_OWNER' => 'Přiřazený uživatel záznamu',
+    'LBL_RECIPIENT_SENDER' => 'Odesílatel',
+    'LBL_RECIPIENT_SOURCE' => 'Zdroj příjemce',
+    'LBL_RECIPIENT_HINT' => 'Příjemci se určují pro každý záznam zvlášť. Prázdné nebo nedostupné adresy se přeskočí. Kopie můžete před odesláním upravit.',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Missing mndatory fields:',
@@ -600,11 +605,4 @@ $jsLanguageStrings = [
     'LBL_NO_RCPTS_EMAIL_ERROR2' => 'Some entities are without email address, would you like to continue?',
     'LBL_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
     'JS_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
-];
-$languageStrings += [
-    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatičtí příjemci',
-    'LBL_RECIPIENT_OWNER' => 'Přiřazený uživatel záznamu',
-    'LBL_RECIPIENT_SENDER' => 'Odesílatel',
-    'LBL_RECIPIENT_SOURCE' => 'Zdroj příjemce',
-    'LBL_RECIPIENT_HINT' => 'Příjemci se určují pro každý záznam zvlášť. Prázdné nebo nedostupné adresy se přeskočí. Kopie můžete před odesláním upravit.',
 ];

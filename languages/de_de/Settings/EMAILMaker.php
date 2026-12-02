@@ -1,13 +1,13 @@
 <?php
-
 /**
  * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
  *
- * Modifications and additions by IT-Solutions4You (ITS4YOU) are Copyright (c) IT-Solutions4You s.r.o.
+ * (c) IT-Solutions4You s.r.o
  *
- * These contributions are licensed under the GNU AGPL v3 License.
+ * This file is licensed under the GNU AGPL v3 License.
  * See LICENSE-AGPLv3.txt for more details.
  */
+
 $languageStrings = [
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
@@ -32,7 +32,12 @@ $languageStrings = [
     'LBL_MODULE_REQUIREMENTS' => 'Module Requirements',
     'LBL_LICENSE_MANAGE' => 'Manage licenses',
     'LBL_LICENSE_USED_BY_OTHER_USERS' => 'License used by other users',
+    'LBL_MODULE' => 'Module',
+    'LBL_EDIT_FIELDS' => 'Fields & Layout',
+    'LBL_EDIT_WORKFLOWS' => 'Workflows',
+    'LBL_MODULE_SEQUENCE_NUMBERING' => 'Numbering',
 ];
+
 $jsLanguageStrings = [
     'JS_UNINSTALL_CONFIRM' => 'Are you sure to completely remove module from your vTiger?',
     'LBL_DEACTIVATE_QUESTION' => 'Do you really want to deactivate your license key?',

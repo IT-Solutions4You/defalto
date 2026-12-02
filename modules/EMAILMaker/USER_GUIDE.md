@@ -1,5 +1,7 @@
 # Email templates
 
+All supported languages include the labels available in the English version. Existing translations are retained; labels without a translation use the English text.
+
 Saving a new, duplicated or imported template creates a separate template record. Saving changes to an existing template keeps its identity and related settings.
 
 EMAILMaker templates can include record fields and can use display conditions to control when configured content is shown.
