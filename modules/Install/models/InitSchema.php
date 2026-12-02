@@ -871,7 +871,7 @@ class Install_InitSchema_Model
         $user->column_fields['currency_decimal_separator'] = $_SESSION['config_file_info']['currency_decimal_separator'];
         $user->column_fields['currency_grouping_separator'] = $_SESSION['config_file_info']['currency_grouping_separator'];
         $user->column_fields['currency_grouping_pattern'] = '123,456,789';
-        $user->column_fields['currency_symbol_placement'] = '$1.0';
+        $user->column_fields['currency_symbol_placement'] = $_SESSION['config_file_info']['currency_symbol_placement'] ?? Users_Install_Model::getDefaultSymbolPlacement();
 
         $user->save('Users');
 

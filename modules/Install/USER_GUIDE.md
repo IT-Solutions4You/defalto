@@ -2,6 +2,8 @@
 
 The installation wizard prepares the database, installs the bundled modules, creates the default profiles and gives them access to every installed module.
 
+Currency formats default to a decimal comma, a space between groups of thousands and a symbol after the amount, unless overridden by the installation configuration. The separators selected during installation and the configured symbol placement apply to the first administrator and become the defaults for new users. Existing users keep their saved preferences.
+
 New installations start with a single active tax: VAT at 23%. Sales, Service and separate shipping taxes are not created. Administrators can add other required taxes in Settings → Taxes. Updates preserve the tax rates and activation settings of existing installations.
 
 New installations start without user groups. Records can be assigned to users, and sharing remains available through roles and sharing settings. Administrators can create groups in Settings → Groups when needed. Updates preserve groups and memberships in existing installations.
