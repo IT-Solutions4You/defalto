@@ -9,4 +9,6 @@
 
 ## Validation
 
+- `vtiger_shorturls` schema belongs exclusively to `Core_ShortURL_Model`, registered in `Core_CreateTables_Config`. Initial installation prepares it through `Install_Utils_Model::installTables()` before running legacy upgrades. Do not recreate or alter it in legacy or timestamped migrations.
+
 - Run `php -l modules/Migration/models/Module.php` after changing the migration model.

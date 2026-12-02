@@ -39,6 +39,7 @@ class Core_CreateTables_Config
         'Core_TemplateRelation_Model',
         'Core_Checklist_Model',
         'Core_ChecklistItem_Model',
+        'Core_ShortURL_Model',
     ];
 
     public static function getAll(): array

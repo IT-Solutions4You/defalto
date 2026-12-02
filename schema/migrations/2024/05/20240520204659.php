@@ -19,7 +19,6 @@ if (!class_exists('Migration_20240520204659')) {
         public function migrate(string $strFileName): void
         {
             $this->db->pquery('ALTER TABLE com_vtiger_workflows MODIFY COLUMN schannualdates VARCHAR(500)');
-            $this->db->pquery('ALTER TABLE vtiger_shorturls MODIFY COLUMN handler_data TEXT');
             $this->db->pquery(
                 'UPDATE vtiger_field SET masseditable = 0 WHERE columnname IN (?, ?) AND tablename IN (?, ?, ?, ?)',
                 ['discount_percent', 'discount_amount', 'vtiger_quotes', 'vtiger_purchaseorder', 'vtiger_salesorder', 'vtiger_invoice']

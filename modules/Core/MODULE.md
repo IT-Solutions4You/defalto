@@ -284,6 +284,8 @@ class Example_Filter_Model extends Core_Filter_Model
 
 # Database table lifecycle
 
+- `Core_ShortURL_Model` owns the complete `vtiger_shorturls` schema and exposes `getShortURLTable()` using the shared database model pattern. Its `createTables()` is registered in `Core_CreateTables_Config` for fresh installs and system updates; historical migrations must not create or alter this table. It retains the UID index, handler columns and nullable one-time flag. `handler_data` must remain nullable `TEXT` because JSON tracking destinations can exceed 255 characters. Schema installation does not rewrite records or reconstruct truncated payloads. UID generation, dispatch and one-time deletion remain in `Vtiger_ShortURL_Helper`.
+
 - Configure `Core_DatabaseTable_Model` through `getTable($table, $tableId)` before schema operations. `dropTable()` performs an idempotent `DROP TABLE IF EXISTS` and clears cached column metadata for that table; callers must pass a trusted table name owned by their install or migration flow.
 
 - Shared popup presentation in helper.js inserts returned content only once, initializes field controls and then shows the modal. Keep popup selection initialization with the Vtiger popup event rather than replaying scripts by reinserting content.

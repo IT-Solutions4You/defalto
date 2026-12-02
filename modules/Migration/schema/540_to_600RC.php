@@ -109,20 +109,6 @@ if (!defined('INSTALLATION_MODE')) {
     }
 }
 
-Migration_Index_View::ExecuteQuery(
-    "CREATE TABLE IF NOT EXISTS vtiger_shorturls (
-					id int(11) NOT NULL AUTO_INCREMENT,
-					uid varchar(50) DEFAULT NULL,
-					handler_path varchar(400) DEFAULT NULL,
-					handler_class varchar(100) DEFAULT NULL,
-					handler_function varchar(100) DEFAULT NULL,
-					handler_data varchar(255) DEFAULT NULL,
-					PRIMARY KEY (id),
-					KEY uid (uid)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8",
-    []
-);
-
 global $adb;
 
 // Change default Sales Man rolename to Sales Person
@@ -878,8 +864,6 @@ for ($j = 0; $j < $filterColumnRows; $j++) {
     unset($filterResult);
 }
 unset($filterColumnList);
-
-Migration_Index_View::ExecuteQuery('ALTER TABLE vtiger_shorturls ADD COLUMN onetime int(5)', []);
 
 $checkQuery = 'SELECT 1 FROM vtiger_currencies  WHERE currency_name=?';
 $checkResult = $adb->pquery($checkQuery, ['Iraqi Dinar']);
