@@ -34,15 +34,13 @@ class Vtiger_ShortURL_Helper
      */
     static function generateURL(array $options)
     {
-        global $site_URL;
-
         if (!isset($options['onetime'])) {
             $options['onetime'] = 0;
         }
 
         $uid = self::generate($options);
 
-        return rtrim($site_URL, '/') . '/shorturl.php?id=' . $uid;
+        return Core_Utils_Helper::getSiteUrl('shorturl.php?id=' . $uid);
     }
 
     static function generate(array $options)

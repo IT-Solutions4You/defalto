@@ -186,3 +186,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - JSResources loads the Core-owned Vtiger_AssigneeSelect_Js globally. vtUtils.applyFieldElementsView registers shared assignee controls within the supplied container; registration is idempotent and preserves ordinary owner field widgets.
 
 - Link::getWidgetTemplate() honors an explicit runtime link_template first, then the template query parameter of the stored widget link, and otherwise uses SummaryViewWidget.tpl. Widget URL parsing and relation/module permission checks remain in the shared DetailView discovery flow.
+
+## CRM URL boundaries
+
+- ShortURL, follow-record notifications, template record links and public record-image URLs delegate CRM-relative URL joining to Core_Utils_Helper::getSiteUrl(). Preserve UID, handler payload and one-time-link semantics. Public image endpoints remain relative until the caller requests an absolute CRM URL.

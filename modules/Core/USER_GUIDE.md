@@ -156,3 +156,7 @@ Module setup can remove obsolete action buttons declared by the module while ret
 ## Number separator labels
 
 Where number formatting offers **Space**, the label refers to a blank character and is translated into the current interface language. User-specific decimal and grouping preferences are managed in Users.
+
+## CRM links
+
+CRM links in notifications and templates work whether the configured CRM address ends with a slash or not.

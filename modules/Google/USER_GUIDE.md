@@ -30,3 +30,7 @@ Open the Google Map widget from a supported Contacts, Leads, or Accounts record.
 - The Google OAuth redirect URL displayed in settings must also be configured in the Google API client.
 - Popup blocking must be disabled for the CRM site during account connection.
 - A Google refresh token is required for background synchronization; reconnect the account if Google revokes access.
+
+## CRM links
+
+The Google authorization callback uses the same address whether the CRM URL is configured with or without a trailing slash. The callback registered with Google must match this address exactly.

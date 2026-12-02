@@ -134,3 +134,7 @@ Screens using the shared user/group selector show fixed-size avatars, searchable
 Administrators can review and remove a module's registered links under **Settings → Module Manager → Link Settings**. Removing a link does not delete its related CRM records. Links declared by the module's installation configuration are marked Default and cannot be deleted in this editor.
 
 Registered summary widget links can select their own presentation while keeping the standard access checks for the linked and related modules.
+
+## CRM links
+
+Notification links, template record links and record images work with CRM addresses configured with or without a final slash.

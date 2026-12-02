@@ -1652,8 +1652,7 @@ function sendMailToUserOnDuplicationPrevention($moduleName, $fieldData, $mailBod
     $body .= '<br>';
 
     if ($userModel->isAdminUser()) {
-        $siteURL = vglobal('site_URL');
-        $url = "$siteURL/index.php?parent=Settings&module=LayoutEditor&sourceModule=$moduleName&mode=showDuplicationHandling";
+        $url = Core_Utils_Helper::getSiteUrl("index.php?parent=Settings&module=LayoutEditor&sourceModule=$moduleName&mode=showDuplicationHandling");
         $here = '<a href="' . $url . '" target="_blank">' . vtranslate('LBL_CLICK_HERE', $moduleName) . '</a>';
         $body .= vtranslate('LBL_DUPLICATION_FAILURE_FOR_ADMIN', $moduleName, $here);
     } else {

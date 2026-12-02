@@ -90,7 +90,7 @@ $host_name = $dbconfig['db_hostname'];
 $site_URL = '_SITE_URL_';
 
 // url for customer portal (Example: https://crm.example.com/portal)
-$PORTAL_URL = $site_URL . '/customerportal';
+$PORTAL_URL = rtrim($site_URL, '/') . '/customerportal';
 // root directory path
 $root_directory = '_VT_ROOTDIR_';
 
