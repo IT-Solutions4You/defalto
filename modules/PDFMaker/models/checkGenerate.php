@@ -113,8 +113,6 @@ class PDFMaker_checkGenerate_Model extends Vtiger_Module_Model
 
     private function fixImg($content)
     {
-        $e = 'site_URL';
-        $surl = vglobal($e);
         $http = 'http://';
 
         PDFMaker_PDFContent_Model::includeSimpleHtmlDom();
@@ -123,7 +121,7 @@ class PDFMaker_checkGenerate_Model extends Vtiger_Module_Model
         if (is_array($html->find('img'))) {
             foreach ($html->find('img') as $img) {
                 if (strpos($img->src, $http) === false) {
-                    $newPath = $surl . '/' . $img->src;
+                    $newPath = Core_Utils_Helper::getSiteUrl($img->src);
                     $img->src = $newPath;
                 }
             }

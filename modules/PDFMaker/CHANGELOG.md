@@ -1,3 +1,7 @@
+## 0.8 - 2026-12-02
+
+- Corrected company logo and relative PDF image URLs when the CRM address ends with a slash.
+
 ## 0.7 - 2026-10-29
 
 - Protected template saving with profile permissions and request validation, and isolated template previews from executable content.

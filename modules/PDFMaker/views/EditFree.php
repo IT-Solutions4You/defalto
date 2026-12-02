@@ -106,8 +106,7 @@ class PDFMaker_EditFree_View extends Vtiger_Index_View
         $organization_header = decode_html($adb->query_result($result, 0, 'headername'));
         $organization_stamp_signature = $adb->query_result($result, 0, 'stamp_signature');
 
-        global $site_URL;
-        $path = $site_URL . '/test/logo/';
+        $path = Core_Utils_Helper::getSiteUrl('test/logo/');
 
         if (isset($organization_logoname)) {
             $organization_logo_img = "<img src=\"" . $path . $organization_logoname . "\">";

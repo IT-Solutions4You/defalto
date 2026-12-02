@@ -13,3 +13,7 @@ Only users whose profile allows PDF Maker editing can save changes to templates.
 ## Product block templates
 
 Open **Product block templates** (Settings, Inventory section) to manage reusable Inventory Item layouts. Choose the inventory document module, then create or edit a block and select the columns it should contain. PDFMaker, PDFMaker Pro, and EMAILMaker use the same templates. A new empty installation includes basic and detailed starter layouts.
+
+## CRM links
+
+Company logos in the template editor and relative images in generated PDFs use correctly formed CRM URLs with or without a trailing slash.
