@@ -52,3 +52,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 - Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
 - Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.
+
+## CRM URL boundaries
+
+- Both legacy and handlers/ForgotPassword.php handlers use Core_Utils_Helper::getSiteUrl() for logos and form actions. Record images use the same helper for relative public endpoints. Keep reset token/expiry and one-time ShortURL behavior unchanged.

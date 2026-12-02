@@ -495,7 +495,6 @@ class Users_Record_Model extends Vtiger_Record_Model
      */
     public function getImageDetails()
     {
-        global $site_URL;
         $db = PearDatabase::getInstance();
 
         $imageDetails = [];
@@ -519,7 +518,7 @@ class Users_Record_Model extends Vtiger_Record_Model
             $imageOriginalName = urlencode($imageNameDecoded ?: '');
 
             if ($url) {
-                $url = $site_URL . $url;
+                $url = Core_Utils_Helper::getSiteUrl($url);
             }
 
             $imageDetails[] = [

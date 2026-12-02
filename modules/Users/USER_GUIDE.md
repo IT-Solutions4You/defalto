@@ -53,3 +53,7 @@ Actions restricted on a single record (editing, deleting and others, usually set
 ## Number separators
 
 In the user's currency preferences, choose the decimal and digit grouping separators. The **Space** choice uses the current interface language in full editing and quick editing. After saving, the detail view displays its translated name, including for previously saved non-breaking spaces. Other separator symbols keep their usual display.
+
+## CRM links
+
+Password recovery forms, company logos and profile images work whether the CRM address ends with a slash or not.
