@@ -29,17 +29,18 @@
                     <input type="hidden" name="mode" value="massSave"/>
                     <input type="hidden" name="view" value="MassSaveAjax"/>
                     <input type="hidden" name="selected_sourceid" value="{$SELECTED_SOURCEID}">
+                    <input type="hidden" name="template_sender_recipients" value="{if $TEMPLATE_SENDER_RECIPIENTS}{ZEND_JSON::encode($TEMPLATE_SENDER_RECIPIENTS)|escape}{else}[]{/if}">
                     {foreach item=source_name key=SID name="sourcenames" from=$SOURCE_NAMES}
-                        <input type="hidden" name="{$SID}toemailinfo" value='{ZEND_JSON::encode($TOMAIL_INFO[$SID])}'/>
-                        <input type="hidden" name="{$SID}ccemailinfo" value='{ZEND_JSON::encode($CCMAIL_INFO[$SID])}'/>
-                        <input type="hidden" name="{$SID}bccemailinfo" value='{ZEND_JSON::encode($BCCMAIL_INFO[$SID])}'/>
-                        <input type="hidden" name="{$SID}toMailNamesList" value='{ZEND_JSON::encode($TOMAIL_NAMES_LIST[$SID])}'/>
-                        <input type="hidden" name="{$SID}ccMailNamesList" value='{ZEND_JSON::encode($CCMAIL_NAMES_LIST[$SID])}'/>
-                        <input type="hidden" name="{$SID}bccMailNamesList" value='{ZEND_JSON::encode($BCCMAIL_NAMES_LIST[$SID])}'/>
+                        <input type="hidden" name="{$SID}toemailinfo" value='{ZEND_JSON::encode($TOMAIL_INFO[$SID])|escape}'/>
+                        <input type="hidden" name="{$SID}ccemailinfo" value='{ZEND_JSON::encode($CCMAIL_INFO[$SID])|escape}'/>
+                        <input type="hidden" name="{$SID}bccemailinfo" value='{ZEND_JSON::encode($BCCMAIL_INFO[$SID])|escape}'/>
+                        <input type="hidden" name="{$SID}toMailNamesList" value='{ZEND_JSON::encode($TOMAIL_NAMES_LIST[$SID])|escape}'/>
+                        <input type="hidden" name="{$SID}ccMailNamesList" value='{ZEND_JSON::encode($CCMAIL_NAMES_LIST[$SID])|escape}'/>
+                        <input type="hidden" name="{$SID}bccMailNamesList" value='{ZEND_JSON::encode($BCCMAIL_NAMES_LIST[$SID])|escape}'/>
                     {/foreach}
-                    <input type="hidden" name="to" value='{ZEND_JSON::encode($TO)}'/>
-                    <input type="hidden" name="cc" value='{ZEND_JSON::encode($CC)}'/>
-                    <input type="hidden" name="bcc" value='{ZEND_JSON::encode($BCC)}'/>
+                    <input type="hidden" name="to" value='{ZEND_JSON::encode($TO)|escape}'/>
+                    <input type="hidden" name="cc" value='{ZEND_JSON::encode($CC)|escape}'/>
+                    <input type="hidden" name="bcc" value='{ZEND_JSON::encode($BCC)|escape}'/>
 
                     <input type="hidden" id="flag" name="flag" value=""/>
                     <input type="hidden" id="maxUploadSize" value="{$MAX_UPLOAD_SIZE}"/>

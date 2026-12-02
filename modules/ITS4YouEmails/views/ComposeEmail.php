@@ -268,10 +268,10 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
             $this->retrieveEmails($request);
         }
 
+        $this->retrieveFromEmails($request);
         $this->retrieveEmailAddresses($request);
         $this->retrieveEmailContent($request);
         $this->retrieveAttachments($request);
-        $this->retrieveFromEmails($request);
         $this->retrieveSMTPRecords($request);
         $this->retrieveRecordDocumentsUrl($request);
         $this->retrieveDocumentsUrl($request);
@@ -673,12 +673,14 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
         $allFieldLists['to'] = $request->get('field_lists');
         $allFieldLists['cc'] = $request->get('field_lists_cc');
         $allFieldLists['bcc'] = $request->get('field_lists_bcc');
+        $recipientModel = vtlib_isModuleActive('EMAILMaker') ? EMAILMaker_TemplateRecipient_Model::getInstance() : null;
+        $hasTemplateRecipients = $recipientModel && $recipientModel->hasSelectedRules($allFieldLists);
         $selectedSourceId = $request->get('selected_sourceid', null);
-        $sourceModules = ['Accounts', 'Contacts', 'Leads'];
+        $requiresGrouping = ITS4YouEmails_Record_Model::isRecipientGroupingRequired(
+            (string)$sourceModule, $isSingleRecord, (bool)$this->isPDFActive, $selectedIds, $this->isEmailListView($request), $hasTemplateRecipients
+        );
 
-        if ((in_array($sourceModule, $sourceModules) && !$isSingleRecord && !$this->isPDFActive && 'all' !== $selectedIds) || ($this->isEmailListView(
-                    $request
-                ) && !$this->isPDFActive)) {
+        if (!$requiresGrouping) {
             $noGrouping = true;
             $isSingleRecord = true;
             $selectedSourceId = '0';
@@ -710,6 +712,10 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
 
                     if (!empty($fieldLists)) {
                         foreach ($fieldLists as $fieldListEmailId) {
+                            if (str_starts_with((string)$fieldListEmailId, 'template_recipient|')) {
+                                continue;
+                            }
+
                             [$fieldListId, $fieldListField, $fieldListModule] = explode('|', $fieldListEmailId);
 
                             if ('email' === $fieldListId) {
@@ -780,6 +786,23 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
                     }
                 }
             }
+        }
+
+        if ($hasTemplateRecipients) {
+            $recordRecipients = $recipientModel->getSelectedRecordRecipients(
+                (int)$this->getEmailTemplateIds($request), $sourceIds, $allFieldLists, (string)$request->get('template_sender_address')
+            );
+            $composerData = ITS4YouEmails_TemplateRecipient_Model::getInstance()->getComposerData($recordRecipients, [
+                'emails' => $allEmails,
+                'labels' => $allEmailsLabels,
+                'info' => $allMailInfo,
+                'names' => $allMailNamesList,
+            ]);
+            $allEmails = $composerData['emails'];
+            $allEmailsLabels = $composerData['labels'];
+            $allMailInfo = $composerData['info'];
+            $allMailNamesList = $composerData['names'];
+            $viewer->assign('TEMPLATE_SENDER_RECIPIENTS', $composerData['senders']);
         }
 
         $viewer->assign('SELECTED_SOURCEID', $selectedSourceId);
@@ -1205,6 +1228,9 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
         $viewer = $this->getViewer($request);
         $viewer->assign('SELECTED_DEFAULT_FROM', $selectedDefaultFrom);
         $viewer->assign('FROM_EMAILS', $fromEmails);
+        $selectedLabel = $fromEmails[$selectedDefaultFrom] ?? reset($fromEmails);
+        preg_match('/<([^<>]+)>/', decode_html((string)$selectedLabel), $senderMatch);
+        $request->set('template_sender_address', $senderMatch[1] ?? '');
     }
 
     /**

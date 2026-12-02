@@ -826,6 +826,73 @@ jQuery.Class('ITS4YouEmails_MassEdit_Js', {
 
         app.helper.showVerticalScroll(container.find('.modal-body'), params);
     },
+    registerTemplateSenderRecipients: function (container) {
+        let self = this,
+            input = container.find('[name="template_sender_recipients"]'),
+            recipients = JSON.parse(input.val() || '[]');
+
+        container.off('change.templateSender', '[name="from_email"]');
+
+        if (!recipients.length) {
+            return;
+        }
+
+        container.on('change.templateSender', '[name="from_email"]', function () {
+            const match = jQuery(this).find('option:selected').text().match(/<([^<>]+)>/),
+                address = match ? match[1].trim() : '';
+
+            if (!address) {
+                return;
+            }
+
+            recipients = recipients.filter(function (recipient) {
+                const infoInput = container.find('[name="' + recipient.sid + recipient.type + 'emailinfo"]'),
+                    namesInput = container.find('[name="' + recipient.sid + recipient.type + 'MailNamesList"]'),
+                    info = self.getObjectFromString(infoInput.val()),
+                    names = self.getObjectFromString(namesInput.val());
+
+                // A removed automatic recipient stays removed when the sender changes.
+                if (recipient.present && !Object.prototype.hasOwnProperty.call(info, recipient.key)) {
+                    return false;
+                }
+
+                if (recipient.owns) {
+                    delete info[recipient.key];
+                    delete names[recipient.key];
+                }
+
+                const candidateKey = '0|' + address + '|',
+                    toInfo = self.getObjectFromString(container.find('[name="' + recipient.sid + 'toemailinfo"]').val()),
+                    otherType = 'cc' === recipient.type ? 'bcc' : 'cc',
+                    otherInfo = self.getObjectFromString(container.find('[name="' + recipient.sid + otherType + 'emailinfo"]').val()),
+                    existingKey = Object.keys(info).find(function (emailKey) {
+                        return (emailKey.split('|')[1] || '').toLowerCase() === address.toLowerCase();
+                    }),
+                    key = existingKey || candidateKey,
+                    existing = !!existingKey || Object.keys(toInfo).concat(Object.keys(otherInfo)).some(function (emailKey) {
+                        return (emailKey.split('|')[1] || '').toLowerCase() === address.toLowerCase();
+                    });
+
+                if (!existing) {
+                    info[key] = [address];
+                    names[key] = [{id: key, recordid: 0, sid: recipient.sid, label: address, value: address, module: ''}];
+                }
+
+                infoInput.val(JSON.stringify(info));
+                namesInput.val(JSON.stringify(names));
+                recipient.key = key;
+                recipient.owns = !existing;
+                recipient.present = Object.prototype.hasOwnProperty.call(info, key);
+                return true;
+            });
+            input.val(JSON.stringify(recipients));
+            self.preloadAllData = [];
+            self.actualizeSelect2El(container, 'cc');
+            self.actualizeSelect2El(container, 'bcc');
+            self.actualizeCCVisibility();
+            self.actualizeBCCVisibility();
+        });
+    },
     registerEvents: function () {
         const container = this.getMassEmailForm();
 
@@ -837,6 +904,7 @@ jQuery.Class('ITS4YouEmails_MassEdit_Js', {
             this.registerAutoCompleteFields(container, 'cc');
             this.registerAutoCompleteFields(container, 'bcc');
             this.registerEmailSourcesList(container);
+            this.registerTemplateSenderRecipients(container);
             this.registerMultiFile();
             this.registerRemoveAttachmentEvent();
             this.registerBrowseCrmEvent();
