@@ -601,3 +601,10 @@ $jsLanguageStrings = [
     'LBL_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
     'JS_UNINSTALL_CONFIRM' => 'Are you sure you want to completely remove EMAIL Maker and Templates?',
 ];
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatičtí příjemci',
+    'LBL_RECIPIENT_OWNER' => 'Přiřazený uživatel záznamu',
+    'LBL_RECIPIENT_SENDER' => 'Odesílatel',
+    'LBL_RECIPIENT_SOURCE' => 'Zdroj příjemce',
+    'LBL_RECIPIENT_HINT' => 'Příjemci se určují pro každý záznam zvlášť. Prázdné nebo nedostupné adresy se přeskočí. Kopie můžete před odesláním upravit.',
+];

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatikus címzettek',
+    'LBL_RECIPIENT_OWNER' => 'A rekordhoz rendelt felhasználó',
+    'LBL_RECIPIENT_SENDER' => 'Feladó',
+    'LBL_RECIPIENT_SOURCE' => 'Címzett forrása',
+    'LBL_RECIPIENT_HINT' => 'A címzettek rekordonként kerülnek meghatározásra. Az üres vagy nem elérhető címeket kihagyjuk. A másolatok küldés előtt módosíthatók.',
+];

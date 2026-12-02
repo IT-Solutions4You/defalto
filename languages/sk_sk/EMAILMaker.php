@@ -601,3 +601,10 @@ $jsLanguageStrings = [
     'LBL_UNINSTALL_CONFIRM' => 'Naozaj si želáte odstrániť EMAIL Maker z Vášho vTigera a deaktivovať licenčný kľúč?',
     'JS_UNINSTALL_CONFIRM' => 'Ste si istí, že chcete úplne odstrániť EMAIL Maker a šablóny?',
 ];
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatickí príjemcovia',
+    'LBL_RECIPIENT_OWNER' => 'Pridelený používateľ záznamu',
+    'LBL_RECIPIENT_SENDER' => 'Odosielateľ',
+    'LBL_RECIPIENT_SOURCE' => 'Zdroj príjemcu',
+    'LBL_RECIPIENT_HINT' => 'Príjemcovia sa určujú pre každý záznam zvlášť. Prázdne alebo nedostupné adresy sa preskočia. Kópie môžete pred odoslaním upraviť.',
+];

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Автоматические получатели',
+    'LBL_RECIPIENT_OWNER' => 'Назначенный пользователь записи',
+    'LBL_RECIPIENT_SENDER' => 'Отправитель',
+    'LBL_RECIPIENT_SOURCE' => 'Источник получателя',
+    'LBL_RECIPIENT_HINT' => 'Получатели определяются отдельно для каждой записи. Пустые или недоступные адреса пропускаются. Копии можно изменить перед отправкой.',
+];

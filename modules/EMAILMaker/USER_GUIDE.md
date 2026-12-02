@@ -48,3 +48,13 @@ Notes:
 # Restricted email sending
 
 If sending emails is restricted for a record (for example while it waits for approval), the **Send Email** button in its detail is disabled with a lock; hover over it to see the reason.
+
+# Automatic Cc and Bcc
+
+Open an email template and select **Sending options → Automatic recipients**. Add one row per recipient, choose **Cc** or **Bcc**, then choose a source: an email field of the record or a directly referenced record, the record owner, the sender, a specific CRM user, or a group. Rows are saved in their displayed order. Changing the template module clears the recipient rows so you can select sources for the new module. The template detail also shows these settings, even without PDF Maker.
+
+Selecting the template preselects its recipient sources. The next compose window displays resolved addresses and lets you add or remove them. In mass sending, each record has its own recipients; use the record selector to inspect them. Blank, invalid and unavailable addresses are skipped. Groups include active users from nested groups and configured role membership. If a record is assigned to a group, its active members receive the copy.
+
+The sender source follows the selected **From** address. Removing its automatic address prevents it from being added again when you change the sender. Before saving each outgoing message, duplicate addresses are removed with **To**, then **Cc**, then **Bcc** taking precedence. A template with no automatic recipients retains the usual recipient selection workflow.
+
+Existing recipient rows remain saved when your permissions no longer allow selecting their source. They show **Access denied** and can be removed explicitly. A sender copy temporarily omitted because its address is already in **To** or another copy follows later changes to **From**. An address also selected through another source stays in place.

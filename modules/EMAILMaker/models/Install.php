@@ -134,6 +134,8 @@ class EMAILMaker_Install_Model extends Core_Install_Model
      */
     public function installTables(): void
     {
+        Core_TemplateRecipient_Model::getInstance()->createTables();
+
         $this->getTable('vtiger_emakertemplates', 'templateid')
             ->createTable()
             ->createColumn('foldername', 'varchar(100) DEFAULT NULL')

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'المستلمون التلقائيون',
+    'LBL_RECIPIENT_OWNER' => 'المستخدم المعيّن للسجل',
+    'LBL_RECIPIENT_SENDER' => 'المرسل',
+    'LBL_RECIPIENT_SOURCE' => 'مصدر المستلم',
+    'LBL_RECIPIENT_HINT' => 'يتم تحديد المستلمين لكل سجل على حدة. يتم تخطي العناوين الفارغة أو غير المتاحة. يمكنك تعديل النسخ قبل الإرسال.',
+];

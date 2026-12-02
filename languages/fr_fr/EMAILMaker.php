@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Destinataires automatiques',
+    'LBL_RECIPIENT_OWNER' => 'Utilisateur affecté à la fiche',
+    'LBL_RECIPIENT_SENDER' => 'Expéditeur',
+    'LBL_RECIPIENT_SOURCE' => 'Source du destinataire',
+    'LBL_RECIPIENT_HINT' => 'Les destinataires sont déterminés pour chaque fiche. Les adresses vides ou indisponibles sont ignorées. Vous pouvez modifier les copies avant l’envoi.',
+];

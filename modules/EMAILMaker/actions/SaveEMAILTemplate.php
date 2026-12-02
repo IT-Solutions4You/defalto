@@ -81,6 +81,10 @@ class EMAILMaker_SaveEMAILTemplate_Action extends Core_Controller_Action
 
         $templateId = EMAILMaker_Record_Model::saveTemplate($templateParams, $templateId);
 
+        if ($request->has('template_recipients_sent')) {
+            EMAILMaker_TemplateRecipient_Model::getInstance()->saveRules((int)$templateId, (string)$moduleName, (array)$request->get('template_recipients'));
+        }
+
         EMAILMaker_Record_Model::saveTemplateSettings($settingsParams);
         EMAILMaker_Record_Model::saveIgnoredPicklistValues(explode(',', $request->get('ignore_picklist_values')));
 

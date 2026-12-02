@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Destinatari automați',
+    'LBL_RECIPIENT_OWNER' => 'Utilizatorul atribuit înregistrării',
+    'LBL_RECIPIENT_SENDER' => 'Expeditor',
+    'LBL_RECIPIENT_SOURCE' => 'Sursa destinatarului',
+    'LBL_RECIPIENT_HINT' => 'Destinatarii sunt determinați separat pentru fiecare înregistrare. Adresele goale sau indisponibile sunt omise. Puteți modifica copiile înainte de trimitere.',
+];

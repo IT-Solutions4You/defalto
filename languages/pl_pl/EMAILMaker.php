@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatyczni odbiorcy',
+    'LBL_RECIPIENT_OWNER' => 'Użytkownik przypisany do rekordu',
+    'LBL_RECIPIENT_SENDER' => 'Nadawca',
+    'LBL_RECIPIENT_SOURCE' => 'Źródło odbiorcy',
+    'LBL_RECIPIENT_HINT' => 'Odbiorcy są ustalani osobno dla każdego rekordu. Puste lub niedostępne adresy są pomijane. Kopie można zmienić przed wysłaniem.',
+];

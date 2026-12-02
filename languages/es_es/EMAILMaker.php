@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Destinatarios automáticos',
+    'LBL_RECIPIENT_OWNER' => 'Usuario asignado al registro',
+    'LBL_RECIPIENT_SENDER' => 'Remitente',
+    'LBL_RECIPIENT_SOURCE' => 'Origen del destinatario',
+    'LBL_RECIPIENT_HINT' => 'Los destinatarios se determinan para cada registro. Se omiten las direcciones vacías o no disponibles. Puede modificar las copias antes de enviar.',
+];

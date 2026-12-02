@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Otomatik alıcılar',
+    'LBL_RECIPIENT_OWNER' => 'Kayda atanan kullanıcı',
+    'LBL_RECIPIENT_SENDER' => 'Gönderen',
+    'LBL_RECIPIENT_SOURCE' => 'Alıcı kaynağı',
+    'LBL_RECIPIENT_HINT' => 'Alıcılar her kayıt için ayrı belirlenir. Boş veya kullanılamayan adresler atlanır. Göndermeden önce kopyaları değiştirebilirsiniz.',
+];

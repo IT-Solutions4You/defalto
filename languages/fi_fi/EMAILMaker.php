@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automaattiset vastaanottajat',
+    'LBL_RECIPIENT_OWNER' => 'Tietueelle määritetty käyttäjä',
+    'LBL_RECIPIENT_SENDER' => 'Lähettäjä',
+    'LBL_RECIPIENT_SOURCE' => 'Vastaanottajan lähde',
+    'LBL_RECIPIENT_HINT' => 'Vastaanottajat määritetään tietuekohtaisesti. Tyhjät tai puuttuvat osoitteet ohitetaan. Voit muuttaa kopioita ennen lähettämistä.',
+];

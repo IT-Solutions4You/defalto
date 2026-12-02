@@ -585,3 +585,10 @@ $jsLanguageStrings = [
     'LBL_UNINSTALL_CONFIRM' => 'Sind Sie sicher, dass Sie EMAIL Maker inkl. Lizenz komplett aus vTiger entfernen möchten?',
     'LBL_YOU_MUST_SET_EMAIL_ADRESS' => 'You must set TO email address',
 ];
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatische Empfänger',
+    'LBL_RECIPIENT_OWNER' => 'Zuständiger Benutzer des Datensatzes',
+    'LBL_RECIPIENT_SENDER' => 'Absender',
+    'LBL_RECIPIENT_SOURCE' => 'Empfängerquelle',
+    'LBL_RECIPIENT_HINT' => 'Empfänger werden für jeden Datensatz einzeln ermittelt. Leere oder nicht verfügbare Adressen werden übersprungen. Kopien können vor dem Senden geändert werden.',
+];

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatiska mottagare',
+    'LBL_RECIPIENT_OWNER' => 'Postens tilldelade användare',
+    'LBL_RECIPIENT_SENDER' => 'Avsändare',
+    'LBL_RECIPIENT_SOURCE' => 'Mottagarkälla',
+    'LBL_RECIPIENT_HINT' => 'Mottagare bestäms för varje post. Tomma eller otillgängliga adresser hoppas över. Du kan ändra kopior före sändning.',
+];

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatische ontvangers',
+    'LBL_RECIPIENT_OWNER' => 'Toegewezen gebruiker van het record',
+    'LBL_RECIPIENT_SENDER' => 'Afzender',
+    'LBL_RECIPIENT_SOURCE' => 'Bron van ontvanger',
+    'LBL_RECIPIENT_HINT' => 'Ontvangers worden per record bepaald. Lege of niet-beschikbare adressen worden overgeslagen. U kunt kopieën vóór verzending wijzigen.',
+];

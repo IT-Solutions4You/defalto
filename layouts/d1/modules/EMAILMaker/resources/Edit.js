@@ -171,6 +171,7 @@ Vtiger_Edit_Js("EMAILMaker_Edit_Js", {
             EMAILMaker_EditJs.fill_module_lang_array(moduleName);
             EMAILMaker_EditJs.fill_related_blocks_array(moduleName);
             thisInstance.loadPDFTemplates(moduleName);
+            thisInstance.loadRecipientOptions(moduleName);
         });
     },
     /**
@@ -349,6 +350,51 @@ Vtiger_Edit_Js("EMAILMaker_Edit_Js", {
         });
     },
 
+    registerTemplateRecipients: function () {
+        let editor = this.getForm().find('#templateRecipientsEditor'),
+            nextIndex = 0;
+
+        editor.find('.templateRecipientRows .templateRecipientChoice').each(function () {
+            const match = this.name.match(/^template_recipients\[(\d+)\]/);
+
+            if (match) {
+                nextIndex = Math.max(nextIndex, Number(match[1]) + 1);
+            }
+        });
+
+        editor.off('.templateRecipients');
+        editor.on('click.templateRecipients', '.addTemplateRecipient', function () {
+            const markup = editor.find('.templateRecipientPrototype').html().replace(/__INDEX__/g, String(nextIndex++));
+            editor.find('.templateRecipientRows').append(markup);
+        });
+        editor.on('click.templateRecipients', '.removeTemplateRecipient', function () {
+            jQuery(this).closest('.templateRecipientRow').remove();
+        });
+    },
+    loadRecipientOptions: function (moduleName) {
+        const editor = this.getForm().find('#templateRecipientsEditor');
+
+        if (!editor.length) {
+            return;
+        }
+
+        editor.find('.templateRecipientRows').empty();
+        editor.find('.addTemplateRecipient').prop('disabled', true);
+        app.request.post({data: {module: 'EMAILMaker', action: 'RecipientOptions', source_module: moduleName}}).then(function (error, options) {
+            if (error || jQuery('[name="modulename"]').val() !== moduleName) {
+                return;
+            }
+
+            const prototype = jQuery('<div>').html(editor.find('.templateRecipientPrototype').html()),
+                select = prototype.find('.templateRecipientChoice').empty();
+
+            jQuery.each(options, function (value, label) {
+                select.append(jQuery('<option>').val(value).text(label));
+            });
+            editor.find('.templateRecipientPrototype').html(prototype.html());
+            editor.find('.addTemplateRecipient').prop('disabled', false);
+        });
+    },
     registerEvents: function () {
         const editViewForm = this.getForm(),
             statusToProceed = this.proceedRegisterEvents();
@@ -365,6 +411,7 @@ Vtiger_Edit_Js("EMAILMaker_Edit_Js", {
         this.registerToggleShareList();
         this.registerCSSStyles();
         this.registerPDFTemplates();
+        this.registerTemplateRecipients();
 
         if (typeof this.registerLeavePageWithoutSubmit == 'function') {
             this.registerLeavePageWithoutSubmit(editViewForm);

@@ -19,3 +19,11 @@ $languageStrings = [
 ];
 
 $jsLanguageStrings = [];
+
+$languageStrings += [
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatic recipients',
+    'LBL_RECIPIENT_OWNER' => 'Record owner',
+    'LBL_RECIPIENT_SENDER' => 'Sender',
+    'LBL_RECIPIENT_SOURCE' => 'Recipient source',
+    'LBL_RECIPIENT_HINT' => 'Recipients are resolved for each record. Empty or unavailable addresses are skipped. You can change copies before sending.',
+];
