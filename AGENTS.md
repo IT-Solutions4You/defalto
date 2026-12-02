@@ -211,13 +211,13 @@
 
 - Treat the command `summary` as a request for a concise summary of the completed work.
 - Respond in the user's current language and group the summary by affected module, with each module name as a separate heading. Put shared Core/Vtiger changes in their own group.
-- Under each module, use two subsections: added or repaired functionality, and restricted or removed functionality. Keep manual test scenarios exclusively in `testing`, not in `summary`.
-- Under each section, use short bullet points, with one change or restriction per bullet. Do not compress a whole section into one long bullet.
-- As in `testing`, start every change bullet with the place in the application (screen, section, or navigation path), followed by a colon. Use the format `**Place → Screen:** What changed and what users gain, lose, or experience differently.` Describe the completed behavior and its practical effect, not an action for the user to test. Use visible UI labels and include any relevant role or conditions after the location. A brief statement that there are no restrictions or removals does not need a location.
-- Describe added or repaired functionality and its practical benefit. State restrictions or removals explicitly; if none, say so briefly.
-- Keep bullets concise and in customer language, without nested lists or long explanations. Keep changes under the module that owns them.
+- Under each module, combine added or repaired functionality and actual restrictions or removals into one sequence of plain text lines. Do not use bullets, numbering, subsection headings, or category labels. Keep manual test scenarios exclusively in `testing`, not in `summary`.
+- Put one concise change or restriction on each separate line. Use Markdown hard line breaks where needed so the rendered lines remain separate. Do not compress a whole module into one long paragraph.
+- Start every change line with the place in the application (screen, section, or navigation path), followed by a colon. Use the format `**Place → Screen:** What changed and what users gain, lose, or experience differently.` Describe the completed behavior and its practical effect, not an action for the user to test. Use visible UI labels and include any relevant role or conditions after the location.
+- Describe added or repaired functionality and its practical benefit. State actual restrictions or removals explicitly; otherwise omit them without a no-restrictions statement.
+- Keep lines concise and in customer language, without lists or long explanations. Keep changes under the module that owns them.
 - Avoid implementation details, filenames, test output, commit hashes, and unnecessary introductory text unless the user asks for them.
-- When responding to `summary`, append the relevant completed commits after the module groups. For each commit, show its full commit title followed by its full GitHub commit URL in a separate fenced `text` code block so the URL is directly copyable. Use verified commit URLs and include only commits belonging to the summarized work. Omit this section when the summarized work has no completed commits.
+- When responding to `summary`, append the relevant completed commits after the module groups as links only, one per line. Use each full verified GitHub commit URL as both the Markdown link text and destination. Do not include commit titles, separate hashes, bullets, numbering, or code blocks. Include only commits belonging to the summarized work, and omit this section when the summarized work has no completed commits.
 
 ## Manual Testing Checklist Command
 
