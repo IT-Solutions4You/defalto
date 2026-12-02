@@ -15,3 +15,7 @@ Document files are grouped automatically into year, month, and week folders. Inc
 # Restricted documents
 
 When editing or deleting a document is restricted (for example by a workflow), the Edit and Delete actions of its row in the list are hidden. The restriction is listed in the **Restricted actions** box of the document.
+
+## CRM links
+
+PDF, audio and video previews use correctly formed CRM links even when the configured CRM address ends with a slash.
