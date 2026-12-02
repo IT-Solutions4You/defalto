@@ -39,7 +39,6 @@ $languageStrings = [
     'LBL_EDIT' => 'Editar',
     'LBL_DELETE' => 'Eliminar',
     'Checklist' => 'Lista de verificación',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Guarde el registro para marcar elementos como completados.',
     'LBL_CHECKLIST' => 'Lista de verificación',
     'LBL_CHECKLIST_CHANGED' => 'El texto de la lista ha cambiado. Actualice el registro e inténtelo de nuevo.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Elemento de la lista',

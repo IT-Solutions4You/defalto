@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Kayıtlı bağlantı yok.',
     'LBL_LINK_DELETED' => 'Bağlantı silindi.',
     'Checklist' => 'Kontrol listesi',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Öğeleri tamamlandı olarak işaretlemek için kaydı kaydedin.',
     'LBL_CHECKLIST' => 'Kontrol listesi',
     'LBL_CHECKLIST_CHANGED' => 'Kontrol listesi metni değişti. Kaydı yenileyip tekrar deneyin.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Liste öğesi',

@@ -214,6 +214,7 @@ class Vtiger_Save_Action extends Core_Controller_Action
                 $status = $recordModel->deleteImage($imageId);
             }
         }
+
         $recordModel->save();
 
         if ($request->get('relationOperation') && $request->get('sourceModule')) {
@@ -295,6 +296,8 @@ class Vtiger_Save_Action extends Core_Controller_Action
 
             $recordModel->set($fieldName, $fieldValue);
         }
+
+        Core_Checklist_Model::getInstance()->setNewRecordDrafts($recordModel, $request->get('checklist_drafts', []));
 
         return $recordModel;
     }

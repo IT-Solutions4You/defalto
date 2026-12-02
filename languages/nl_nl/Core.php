@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Geen geregistreerde links.',
     'LBL_LINK_DELETED' => 'Link verwijderd.',
     'Checklist' => 'Checklist',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Sla het record op om items als voltooid te markeren.',
     'LBL_CHECKLIST' => 'Checklist',
     'LBL_CHECKLIST_CHANGED' => 'De tekst van de checklist is gewijzigd. Vernieuw het record en probeer het opnieuw.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Lijstitem',

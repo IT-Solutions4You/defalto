@@ -45,7 +45,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'لا توجد روابط مسجلة.',
     'LBL_LINK_DELETED' => 'تم حذف الرابط.',
     'Checklist' => 'قائمة تحقق',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'احفظ السجل لتتمكن من تحديد العناصر كمكتملة.',
     'LBL_CHECKLIST' => 'قائمة تحقق',
     'LBL_CHECKLIST_CHANGED' => 'تم تغيير نص قائمة التحقق. حدّث السجل وحاول مرة أخرى.',
     'LBL_CHECKLIST_ITEM_ADD' => 'عنصر القائمة',

@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Brak zarejestrowanych odnośników.',
     'LBL_LINK_DELETED' => 'Odnośnik został usunięty.',
     'Checklist' => 'Lista kontrolna',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Zapisz rekord, aby oznaczać pozycje jako ukończone.',
     'LBL_CHECKLIST' => 'Lista kontrolna',
     'LBL_CHECKLIST_CHANGED' => 'Tekst listy został zmieniony. Odśwież rekord i spróbuj ponownie.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Pozycja listy',

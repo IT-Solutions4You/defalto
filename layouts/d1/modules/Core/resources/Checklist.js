@@ -276,7 +276,7 @@ jQuery.Class('Vtiger_Checklist_Js', {
 
     updateDraft: function (root, operation, card, item, input, focusAddItem = true) {
         const items = card.find('.js-checklist-items > .js-checklist-item').map(function () {
-                return {text: jQuery(this).find('.js-checklist-text').text(), checked: false};
+                return {text: jQuery(this).find('.js-checklist-text').text(), checked: jQuery(this).find('.js-checklist-check').prop('checked')};
             }).get(),
             index = Number(item.attr('data-id')) - 1;
 
@@ -293,7 +293,7 @@ jQuery.Class('Vtiger_Checklist_Js', {
             items[index].text = input.val().trim();
         } else if (operation === 'deleteItem' && items[index]) {
             items.splice(index, 1);
-        } else {
+        } else if (operation !== 'checkItem' || !items[index]) {
             return;
         }
 
@@ -350,6 +350,7 @@ jQuery.Class('Vtiger_Checklist_Js', {
     updateCard: function (root, card, data) {
         root.attr('data-revision', data.revision);
         root.find('.js-checklist-field-value').val(data.items.map(function (entry) { return entry.text; }).join('\n'));
+        root.find('.js-checklist-draft-states').val(JSON.stringify(data.items.map(function (entry) { return entry.checked ? 1 : 0; })));
         card.attr('data-id', data.id);
         const itemContainer = card.children('.js-checklist-items'),
             ids = data.items.map(function (entry) { return String(entry.id); });

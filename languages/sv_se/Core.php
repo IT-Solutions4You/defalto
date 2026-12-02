@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Inga registrerade länkar.',
     'LBL_LINK_DELETED' => 'Länken har tagits bort.',
     'Checklist' => 'Checklista',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Spara posten för att markera punkter som slutförda.',
     'LBL_CHECKLIST' => 'Checklista',
     'LBL_CHECKLIST_CHANGED' => 'Checklistans text har ändrats. Uppdatera posten och försök igen.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Listpunkt',

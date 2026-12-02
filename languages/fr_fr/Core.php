@@ -45,7 +45,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Aucun lien enregistré.',
     'LBL_LINK_DELETED' => 'Lien supprimé.',
     'Checklist' => 'Liste de contrôle',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Enregistrez la fiche pour marquer les éléments comme terminés.',
     'LBL_CHECKLIST' => 'Liste de contrôle',
     'LBL_CHECKLIST_CHANGED' => 'Le texte de la liste a changé. Actualisez la fiche et réessayez.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Élément de la liste',

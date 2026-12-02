@@ -31,9 +31,9 @@ Pressing Enter turns the entered text into an item with a checkbox and moves the
 
 The **+ List item** control is a single-line input. Paste several lines into it to create one checklist item per non-empty line immediately. Their order and repeated entries are retained. Each item can contain up to 1000 characters. If saving fails, the pasted batch is kept for retry; typing in the input replaces it with the newly edited text. This works in Details, Edit and Summary, including drafts on a new record.
 
-Check a box to complete an item; clear it to reopen it. Completed text is crossed out. The small **Hide completed** and **Show completed** control appears when completed items exist and changes only the current display.
+Check a box to complete an item; clear it to reopen it. Completed text is crossed out. You can also check and uncheck items before saving a new record. Their text and completion states are saved together when you save the record. The small **Hide completed** and **Show completed** control appears when completed items exist and changes only the current display.
 
-A line above the items shows completed items out of the total, for example **3/5**. It updates when items are completed, reopened, added or removed and includes hidden completed items. An empty checklist shows **0/0**. The count is also visible in read-only checklists.
+For saved records, a line above the items shows completed items out of the total, for example **3/5**. It updates when items are completed, reopened, added or removed and includes hidden completed items. An empty checklist shows **0/0**. The count is also visible in read-only checklists. New-record forms, including Quick Create, show no count until the record is saved, even when draft items have been added.
 
 Hover over an item or focus it with the keyboard to highlight its row and reveal the remove icon. The highlighted row identifies the item that the remove icon belongs to. You can also remove that item while editing its text; removal cancels the unfinished text edit.
 

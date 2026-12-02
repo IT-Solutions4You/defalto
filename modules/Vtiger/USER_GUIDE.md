@@ -19,7 +19,7 @@ Hovering over a header field reveals its pencil without moving or resizing the v
 
 Checklist fields use the normal field label and value layout in Details and Edit. The same checklist controls can also appear as a field-specific Summary widget configured by an administrator in Widget editor. Editing remains subject to record and field permissions in every view.
 
-Checklist fields enabled in Quick Create open with the new record's draft items. Add, edit or remove item texts before saving the record; completion checkboxes become available after the first save.
+Checklist fields enabled in Quick Create open with the new record's draft items. Add, edit, remove, check or uncheck items before saving the record. Saving creates the checklist with those completion states. Switching to the full form retains the draft text and completion states. Copying a record starts its checklist items unchecked; you can select new completion states before saving the copy.
 
 When opening a record from a filtered list, previous and next record navigation retains the list's conditions, including calendar date ranges. Changing filter values refreshes the available navigation records.
 

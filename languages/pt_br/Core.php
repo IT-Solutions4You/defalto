@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Nenhum link registrado.',
     'LBL_LINK_DELETED' => 'Link excluído.',
     'Checklist' => 'Lista de verificação',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Salve o registro para marcar os itens como concluídos.',
     'LBL_CHECKLIST' => 'Lista de verificação',
     'LBL_CHECKLIST_CHANGED' => 'O texto da lista foi alterado. Atualize o registro e tente novamente.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Item da lista',
