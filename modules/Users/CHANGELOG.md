@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.12 - 2026-12-02
 
+- New-user forms and missing currency preferences now follow consistent installation defaults, including symbol placement; existing users keep their saved formats.
+
 - Password recovery and profile image links now work with CRM addresses configured with or without a trailing slash.
 - New users now default to the available 15-minute reminder interval.
 - Currency separator quick editing now shows a single translated Space option and displays it correctly after saving, including previously stored spaces.

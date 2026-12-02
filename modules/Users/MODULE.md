@@ -51,6 +51,9 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Currency separators
 
+- `Users_Record_Model::getDefaultCurrencyValues()` owns decimal/grouping separators and symbol placement: `$user_config` overrides comma, ordinary space and `1.0$` fallbacks; `setDefaultValues()` overrides remain supported. Install field defaults, `Users_Field_Model::getDefaultFieldValue()` and missing-value save defaults share this resolver. The field override covers only these three fields so new-user forms also work with old field metadata; supplied or stored user values retain precedence through the existing edit/save flows. No administrator preference inheritance or data migration is involved.
+- Initial installation persists symbol placement in generated `$user_config` and uses it for the first administrator. Public Users source is distributed with the system; verify `modules/Users/Users.php` on the canonical public master branch when the extension catalog omits Users.
+
 - Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
 - Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.
 

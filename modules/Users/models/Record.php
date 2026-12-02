@@ -35,8 +35,6 @@ class Users_Record_Model extends Vtiger_Record_Model
         'calendarsharedtype'          => 'public',
         'default_record_view'         => 'Summary',
         'status'                      => 'Active',
-        'currency_decimal_separator'  => '.',
-        'currency_grouping_separator' => ',',
         'lead_view'                   => 'Today',
         'reminder_interval'           => '15 Minutes',
         'weekstart'                   => '1',
@@ -67,7 +65,20 @@ class Users_Record_Model extends Vtiger_Record_Model
             'time_zone'   => DateTimeField::getDBTimeZone(),
         ];
 
-        return array_merge($defaultValues, self::$defaultValues);
+        return array_merge($defaultValues, self::getDefaultCurrencyValues(), self::$defaultValues);
+    }
+
+    public static function getDefaultCurrencyValues(): array
+    {
+        global $user_config;
+
+        $defaults = [
+            'currency_decimal_separator'  => $user_config['currency_decimal_separator'] ?? ',',
+            'currency_grouping_separator' => $user_config['currency_grouping_separator'] ?? ' ',
+            'currency_symbol_placement'   => $user_config['currency_symbol_placement'] ?? '1.0$',
+        ];
+
+        return array_replace($defaults, array_intersect_key(self::$defaultValues, $defaults));
     }
 
     /**

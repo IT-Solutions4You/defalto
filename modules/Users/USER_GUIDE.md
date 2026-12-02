@@ -52,6 +52,8 @@ Actions restricted on a single record (editing, deleting and others, usually set
 
 ## Number separators
 
+New users follow the installation's currency-format configuration. Without a configured override, amounts use a decimal comma, a space between groups of thousands and the currency symbol after the amount, for example **1 234,56 €**. The new-user form and saving a user without supplied currency preferences use the same defaults. Administrators can choose different values before saving; existing users keep their saved preferences.
+
 In the user's currency preferences, choose the decimal and digit grouping separators. The **Space** choice uses the current interface language in full editing and quick editing. After saving, the detail view displays its translated name, including for previously saved non-breaking spaces. Other separator symbols keep their usual display.
 
 ## CRM links
