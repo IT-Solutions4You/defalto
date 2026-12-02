@@ -162,3 +162,7 @@ Where number formatting offers **Space**, the label refers to a blank character 
 CRM links in notifications and templates work whether the configured CRM address ends with a slash or not.
 
 Installation and system updates automatically prepare storage for short links, including tracked email links with long destination addresses such as prefilled forms. These links retain their complete link parameters beyond the old 255-character storage limit. Send a new email to replace links whose parameters were already truncated before the update; those older links cannot be repaired automatically.
+
+## Automatic template recipients
+
+Email templates can save automatic Cc and Bcc recipients. The template module controls which recipient sources are offered. Addresses are resolved when preparing an email and remain editable before sending.

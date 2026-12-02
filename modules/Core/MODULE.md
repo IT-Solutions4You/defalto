@@ -316,3 +316,7 @@ class Example_Filter_Model extends Core_Filter_Model
 ## CRM URL boundaries
 
 - Core_Utils_Helper::getSiteUrl(string $path = ''): string owns CRM-relative URL joining. An empty path returns site_URL without trailing slashes; a nonempty relative path is appended with exactly one boundary slash. Preserve scheme, installation subdirectories, trailing path slashes and query contents. Do not pass absolute external URLs. The loader autoloads this helper. Config templates keep their standalone join because they run before application bootstrap.
+
+## Template recipient storage
+
+- Core_TemplateRecipient_Model owns df_template_recipients (module, template_id, recipient_type, source, value, sequence). Core_CreateTables_Config creates its schema during installation/system update; EMAILMaker_Install_Model::installTables() also invokes its idempotent createTables() for extension installation/update. The consumer validates rules and resolves addresses; storage never copies existing CRM content. Use getTemplateRecipientTable() for CRUD. Reads return rules ordered by sequence/id; deleteByTemplate() deletes only the named templates and ignores an empty list; deleteByModule() explicitly deletes all rules of the named module.
