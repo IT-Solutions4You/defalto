@@ -18,6 +18,12 @@
 
 class Vtiger_RelationAjax_Action extends Core_Controller_Action
 {
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        return static::class === self::class
+            && in_array($request->getMode(), ['getRelatedListPageCount', 'getRelatedRecordInfo'], true);
+    }
+
     function __construct()
     {
         parent::__construct();

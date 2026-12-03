@@ -137,6 +137,10 @@ Administrators can review and remove a module's registered links under **Setting
 
 Registered summary widget links can select their own presentation while keeping the standard access checks for the linked and related modules.
 
+## Loading record details
+
+Supported detail sections, comments, history, related-record counts, standard related lists and tooltips can load concurrently. Custom extensions may continue loading in sequence when they need to update the signed-in session. Filtering lists, changing comment rollup settings and saving records retain their usual behavior.
+
 ## CRM links
 
 Notification links, template record links and record images work with CRM addresses configured with or without a final slash.

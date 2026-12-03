@@ -23,6 +23,26 @@ abstract class Core_Controller_Action implements Core_Controller_Interface
     }
 
     /**
+     * Opt in only when the complete request flow does not need persistent session writes.
+     * Overrides and additional exposed modes must preserve this contract or opt out.
+     */
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        return false;
+    }
+
+    /**
+     * Call only after request validation, login and permission checks, including delegated views.
+     * Persist bootstrap changes before releasing the lock; session values and the CSRF id remain readable.
+     */
+    public function releaseSessionEarly(Vtiger_Request $request): void
+    {
+        if ($request->isAjax() && $this->isSessionReadOnly($request)) {
+            Vtiger_Session::readonly();
+        }
+    }
+
+    /**
      * @param Vtiger_Request $request
      *
      * @return bool

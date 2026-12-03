@@ -221,6 +221,10 @@ class Vtiger_WebUI extends Vtiger_EntryPoint
                 $handler->checkPermission($request);
 //				}
 
+                if ($handler instanceof Core_Controller_Action) {
+                    $handler->releaseSessionEarly($request);
+                }
+
                 $notPermittedModules = ['ModComments', 'Integration', 'DashBoard'];
 
                 if (in_array($module, $notPermittedModules) && $view == 'List') {
