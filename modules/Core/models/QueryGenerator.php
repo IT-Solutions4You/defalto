@@ -68,6 +68,15 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         $this->limit = $value;
     }
 
+    public function registerField(string $name, WebserviceField $field): self
+    {
+        $this->moduleFields = $this->getModuleFields() ?? [];
+        $this->moduleFields[$name] = $field;
+        $this->reset();
+
+        return $this;
+    }
+
     public function getLimit(): int
     {
         return $this->limit;
