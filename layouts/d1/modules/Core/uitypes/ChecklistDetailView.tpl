@@ -7,7 +7,14 @@
  * See LICENSE-AGPLv3.txt for more details.
  *}
 
-{assign var=CHECKLIST_CONTEXT value=$FIELD_MODEL->getUITypeModel()->getChecklistContext($RECORD->getId())}
+{assign var=CHECKLIST_DRAFT_STATES value=''}
+{if isset($REQUEST_INSTANCE)}
+    {assign var=CHECKLIST_DRAFTS value=$REQUEST_INSTANCE->get('checklist_drafts', [])}
+    {if is_array($CHECKLIST_DRAFTS) && isset($CHECKLIST_DRAFTS[$FIELD_MODEL->getName()])}
+        {assign var=CHECKLIST_DRAFT_STATES value=$CHECKLIST_DRAFTS[$FIELD_MODEL->getName()]}
+    {/if}
+{/if}
+{assign var=CHECKLIST_CONTEXT value=$FIELD_MODEL->getUITypeModel()->getChecklistContext($RECORD->getId(), $CHECKLIST_DRAFT_STATES)}
 {assign var=CHECKLIST_EDITABLE value=$CHECKLIST_CONTEXT.editable}
 <div class="js-checklists fw-normal" data-record="{$RECORD->getId()}" data-field="{$FIELD_MODEL->getId()}"
      data-revision="{$CHECKLIST_CONTEXT.checklist.revision|escape:'html'}"
@@ -16,14 +23,14 @@
     {if !empty($CHECKLIST_FORM) && $FIELD_MODEL->isEditable() && !$FIELD_MODEL->isRecordActionLocked()}
         {if $CHECKLIST_CONTEXT.editable || !$RECORD->getId()}
             <textarea class="js-checklist-field-value d-none" name="{$FIELD_MODEL->getName()|escape:'html'}" aria-hidden="true">{$FIELD_MODEL->get('fieldvalue')|escape:'html':'UTF-8':false}</textarea>
+            {if !$RECORD->getId()}
+                <input type="hidden" class="js-checklist-draft-states" name="checklist_drafts[{$FIELD_MODEL->getName()|escape:'html'}]" value="{$CHECKLIST_CONTEXT.draft_states|escape:'html'}" />
+            {/if}
         {/if}
     {/if}
     <div class="js-checklist-list">
         {include file='uitypes/ChecklistCard.tpl'|vtemplate_path:'Core' CHECKLIST=$CHECKLIST_CONTEXT.checklist}
     </div>
-    {if !$RECORD->getId()}
-        <p class="text-secondary">{vtranslate('LBL_CHECKLIST_SAVE_FIRST','Core')}</p>
-    {/if}
     {if $CHECKLIST_EDITABLE}
         <template class="js-checklist-item-template">
             {include file='uitypes/ChecklistItem.tpl'|vtemplate_path:'Core' CHECKLIST_ITEM=['id'=>0,'text'=>'','checked'=>false]}

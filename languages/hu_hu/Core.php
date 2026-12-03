@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Nincsenek regisztrált hivatkozások.',
     'LBL_LINK_DELETED' => 'A hivatkozás törölve.',
     'Checklist' => 'Ellenőrzőlista',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Mentse a rekordot az elemek készre jelöléséhez.',
     'LBL_CHECKLIST' => 'Ellenőrzőlista',
     'LBL_CHECKLIST_CHANGED' => 'A lista szövege megváltozott. Frissítse a rekordot, és próbálja újra.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Listaelem',

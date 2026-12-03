@@ -25,3 +25,7 @@
 - Run `node --check layouts/d1/modules/Google/resources/List.js` after changing the popup controller.
 - Run the scripts validator at `index.php?module=ITS4You&mode=ScriptsValidator&only_errors=1` after changing Google resource JavaScript.
 - Verify that the OAuth authorization URL contains `state`, callbacks with a missing or mismatched state fail before token exchange, and a matching state is accepted only once.
+
+## CRM URL boundaries
+
+- Google_Config_Connector::getRedirectUrl() delegates the relative callback path to Core_Utils_Helper::getSiteUrl(). Preserve application subdirectories and the exact callback query contract.

@@ -1,7 +1,8 @@
 # Reporting changelog
 
-## 1.7 - 2026-11-17
+## 1.7 - 2026-12-02
 
+- Amount fields with their own currency now use that field's currency and saved rate in report results, separate currency totals and exports.
 - Large reports, including grouped invoice reports and charts, load with fewer database requests.
 
 ## 1.6 - 2026-10-28

@@ -91,6 +91,20 @@ class Core_ChecklistItem_Model extends Core_DatabaseData_Model
         return $items;
     }
 
+    public function getItemsFromDraft(array $lines, array $items): array
+    {
+        $metadata = [];
+
+        foreach ($items as $index => $item) {
+            $metadata[] = [
+                'id' => $index + 1, 'sequence' => $index + 1,
+                'text_hash' => hash('sha256', $item['text']), 'checked' => $item['checked'],
+            ];
+        }
+
+        return $this->getItemsFromMetadata($lines, $metadata);
+    }
+
     /** The caller owns the transaction. No item text is persisted here. */
     public function saveItems(int $checklistId, array $items): void
     {

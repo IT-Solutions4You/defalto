@@ -64,7 +64,7 @@
                             </div>
                         </div>
                         {* sending options: what is sent together with the e-mail *}
-                        {if $PDF_TEMPLATE_DATA.available}
+                        {if $PDF_TEMPLATE_DATA.available || $TEMPLATE_RECIPIENT_DATA.available}
                             <div class="summaryView rounded bg-body my-3">
                                 <div class="summaryViewHeader p-3 border-bottom">
                                     <h4>{vtranslate('LBL_SENDING_OPTIONS','EMAILMaker')}</h4>
@@ -72,6 +72,19 @@
                                 <div class="summaryViewFields">
                                     <div class="recordDetails">
                                         <div class="container-fluid p-3">
+                                            {if $TEMPLATE_RECIPIENT_DATA.available}
+                                                <div class="row summaryViewEntries py-2">
+                                                    <div class="col-4 fieldLabel"><label class="text-muted">{vtranslate('LBL_AUTOMATIC_RECIPIENTS', $MODULE)}</label></div>
+                                                    <div class="col-lg fieldValue">
+                                                        {foreach from=$TEMPLATE_RECIPIENT_DATA.rules item=RECIPIENT}
+                                                            <div>{if $RECIPIENT.recipient_type eq 'bcc'}{vtranslate('LBL_BCC', $MODULE)}{else}{vtranslate('LBL_CC', $MODULE)}{/if}: {$RECIPIENT.label|escape}</div>
+                                                        {foreachelse}
+                                                            <span class="text-muted">{vtranslate('LBL_NONE', $MODULE)}</span>
+                                                        {/foreach}
+                                                    </div>
+                                                </div>
+                                            {/if}
+                                            {if $PDF_TEMPLATE_DATA.available}
                                             <div class="row summaryViewEntries py-2">
                                                 <div class="col-4 fieldLabel"><label class="muted textOverflowEllipsis">{vtranslate('LBL_PDF_TEMPLATES','EMAILMaker')}</label></div>
                                                 <div class="col-lg fieldValue">
@@ -82,6 +95,7 @@
                                                     {/foreach}
                                                 </div>
                                             </div>
+                                            {/if}
                                         </div>
                                     </div>
                                 </div>

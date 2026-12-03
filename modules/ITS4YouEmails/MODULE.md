@@ -44,3 +44,12 @@
 
 - `layouts/d1/modules/ITS4YouEmails/resources/MassEdit.js` owns the compose dialog's attachment UI; its record-document and CRM-document pickers are nested popups inside the compose modal.
 - Open them through `app.helper.showPopup()` so the shared modal helper places the popup and backdrop above the composer, and keep `modal-open` on `body` while the compose modal remains visible after a picker closes.
+
+# Template copy recipients
+
+- ComposeEmail resolves selected EMAILMaker recipient-rule tokens through EMAILMaker_TemplateRecipient_Model after collecting ordinary fields. Record_Model::isRecipientGroupingRequired() prevents merging source records when automatic copies are selected; ordinary grouping is preserved otherwise. Resolution is limited to allowed records and currently available templates.
+- The composer keeps ordinary editable recipient data for each source; MassEdit.js updates automatic sender entries when From changes, retaining tracking while a duplicate is suppressed and preserving shared fixed/manual addresses; explicit removal disables the sender rule. There is no rule reapplication in MassSaveAjax.
+- MassSaveAjax calls Record::setCopyRecipients() after assigning each outgoing To address. It sets both Cc/Bcc values and IDs on every message, including empty copies, and applies case-insensitive To > Cc > Bcc precedence. This prevents copies leaking into the next source record.
+- TEMPLATE_SENDER_RECIPIENTS tracks key, owns and present per source/type. Suppression by To/another copy retains the rule; only an owned entry is removed on From changes, and removal of a previously visible entry disables tracking. EMAILMaker recipient processing is optional when that module is inactive.
+- ITS4YouEmails_TemplateRecipient_Model::getComposerData() owns the adaptation from resolved EMAILMaker recipients to the composer arrays (emails, labels, info, names, senders). It returns one named result without mutating caller arrays. ComposeEmail assigns that result; EMAILMaker does not construct composer-specific address IDs or hidden-field structures.
+- Instantiate ITS4YouEmails_TemplateRecipient_Model through getInstance(): self. Each call returns a fresh model; resolver option caches remain local to that instance.

@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Nu există linkuri înregistrate.',
     'LBL_LINK_DELETED' => 'Link șters.',
     'Checklist' => 'Listă de verificare',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Salvați înregistrarea pentru a marca elementele ca finalizate.',
     'LBL_CHECKLIST' => 'Listă de verificare',
     'LBL_CHECKLIST_CHANGED' => 'Textul listei s-a modificat. Reîmprospătați înregistrarea și încercați din nou.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Element de listă',

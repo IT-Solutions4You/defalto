@@ -10,6 +10,7 @@ See LICENSE-AGPLv3.txt for more details.
 # Users ownership
 
 - `Users` owns user records in `vtiger_users`; `Users_Install_Model` owns field and schema setup, and `Users::$moduleVersion` is the install/update version.
+- The legacy `DefaultDataPopulator.php` holds system seed data owned by Install and is called only by `Install_InitSchema_Model::initialize()`. It is not part of user creation or updates; see `modules/Install/MODULE.md` for fresh-install tax defaults.
 - `Users_Privileges_Model::recalculateSharingRules()` rebuilds the privilege and sharing files of every active user. The global `RecalculateSharingRules()` in `include/utils/UserInfoUtil.php` is only a compatibility facade.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.
 - `getDetailViewPermissions()` evaluates the same rules as individual DetailView checks. It loads explicit grants, action rules, and ownership for the supplied batch. Keep decisions scoped to the call and preserve custom related-sharing rules.
@@ -50,5 +51,12 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Currency separators
 
+- `Users_Record_Model::getDefaultCurrencyValues()` owns decimal/grouping separators and symbol placement: `$user_config` overrides comma, ordinary space and `1.0$` fallbacks; `setDefaultValues()` overrides remain supported. Install field defaults, `Users_Field_Model::getDefaultFieldValue()` and missing-value save defaults share this resolver. The field override covers only these three fields so new-user forms also work with old field metadata; supplied or stored user values retain precedence through the existing edit/save flows. No administrator preference inheritance or data migration is involved.
+- Initial installation persists symbol placement in generated `$user_config` and uses it for the first administrator. Public Users source is distributed with the system; verify `modules/Users/Users.php` on the canonical public master branch when the extension catalog omits Users.
+
 - Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
 - Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.
+
+## CRM URL boundaries
+
+- Both legacy and handlers/ForgotPassword.php handlers use Core_Utils_Helper::getSiteUrl() for logos and form actions. Record images use the same helper for relative public endpoints. Keep reset token/expiry and one-time ShortURL behavior unchanged.

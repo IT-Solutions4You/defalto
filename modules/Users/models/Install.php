@@ -41,9 +41,7 @@ class Users_Install_Model extends Core_Install_Model
      */
     public static function getDefaultGroupingSeparator(): string
     {
-        global $user_config;
-
-        return $user_config['currency_grouping_separator'] ?? '.';
+        return Users_Record_Model::getDefaultCurrencyValues()['currency_grouping_separator'];
     }
 
     /**
@@ -77,9 +75,12 @@ class Users_Install_Model extends Core_Install_Model
      */
     public static function getDefaultDecimalSeparator(): string
     {
-        global $user_config;
+        return Users_Record_Model::getDefaultCurrencyValues()['currency_decimal_separator'];
+    }
 
-        return $user_config['currency_decimal_separator'] ?? ',';
+    public static function getDefaultSymbolPlacement(): string
+    {
+        return Users_Record_Model::getDefaultCurrencyValues()['currency_symbol_placement'];
     }
 
     public static function getDefaultLanguage(): string
@@ -440,6 +441,7 @@ class Users_Install_Model extends Core_Install_Model
                     'displaytype' => 1,
                     'masseditable' => 1,
                     'summaryfield' => 0,
+                    'defaultvalue' => self::getDefaultSymbolPlacement(),
                     'picklist_values' => [
                             '$1.0',
                             '1.0$',

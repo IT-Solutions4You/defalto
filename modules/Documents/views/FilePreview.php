@@ -103,8 +103,7 @@ class Documents_FilePreview_View extends Vtiger_IndexAjax_View
         $viewer->assign('FILE_EXTN', $extn);
         $viewer->assign('FILE_TYPE', $type);
         $viewer->assign('FILE_CONTENTS', $contents);
-        global $site_URL;
-        $viewer->assign('SITE_URL', $site_URL);
+        $viewer->assign('SITE_URL', Core_Utils_Helper::getSiteUrl());
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

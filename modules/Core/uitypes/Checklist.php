@@ -53,24 +53,23 @@ class Core_Checklist_UIType extends Vtiger_Base_UIType
         return $value;
     }
 
-    public function getChecklistContext(int $recordId): array
+    public function getChecklistContext(int $recordId, mixed $draftStates = ''): array
     {
         $model = Core_Checklist_Model::getInstance();
         $field = $this->getFieldModel();
         $fieldId = (int)$field->getId();
 
         if (!$recordId) {
-            $items = [];
-
-            foreach ($model->getLines(decode_html((string)$field->get('fieldvalue'))) as $index => $line) {
-                $items[] = ['id' => $index + 1, 'text' => $line, 'checked' => false];
-            }
+            $items = $model->getDraftItems(decode_html((string)$field->get('fieldvalue')), $draftStates);
+            $completed = count(array_filter($items, static fn(array $item): bool => $item['checked']));
 
             return [
                 'editable' => $model->isNewFieldEditable($field),
+                'draft_states' => json_encode(array_map(static fn(array $item): int => (int)$item['checked'], $items)),
                 'checklist' => [
                     'id' => 0, 'title' => vtranslate($field->get('label'), $field->getModuleName()),
-                    'items' => $items, 'revision' => hash('sha256', ''), 'completed' => 0, 'total' => count($items), 'percent' => 0,
+                    'items' => $items, 'revision' => hash('sha256', ''), 'completed' => $completed, 'total' => count($items),
+                    'percent' => $items ? (int)round(100 * $completed / count($items)) : 0,
                 ],
             ];
         }

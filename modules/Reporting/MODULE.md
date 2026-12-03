@@ -14,3 +14,9 @@
 - `max_entries` is applied by `Reporting_Record_Model::retrieveQueryGenerator()` before records are loaded. Preview, detail, widgets, charts, PDF and XLS share this query limit; an empty value falls back to the system list-page limit.
 - PDF and XLS exports (`Reporting_PDF_Model`, `Reporting_XLS_Model`) are generated under the configured temporary directory through `Core_Storage_Model::initTemporaryFileDirectory()`. They must not use persistent attachment storage.
 - Validate with `node --check layouts/d1/modules/Reporting/resources/Edit.js`, ITS4You ScriptsValidator (`source_module=Reporting&only_errors=1`) and `php -l` on changed PHP files; check inherited signatures for field-model changes. Manually check an empty calculation selection, enabling and disabling calculations, and report type choices without seeded picklist values.
+
+# Amount currency fields
+
+- `Table::getStorageColumns()` projects `<field>_currency_id` and `<field>_conversion_rate` from the selected uitype 35 field's table/column metadata for both primary records and authorized related records. Hidden companion fields need not be separately selected or exposed in report choices.
+- Currency display, conversion, and separate-currency calculation buckets resolve the selected field's companions before document-level currency ownership. Common-currency reports use the stored field rate; original-currency reports retain the amount and group totals by its currency. Preview, charts, PDF and XLS consume the same table data.
+- Separate-currency metrics resolve the target field name once per calculation; record traversal and currency resolution remain per record.

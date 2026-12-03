@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- Save and SaveAjax request-model assembly pass optional new-record `checklist_drafts` to Core_Checklist_Model::setNewRecordDrafts(). This validates and binds draft state to the exact CRMEntity without database writes. The existing Core Checklist aftersave.final handler alone reconciles/persists that entity's metadata, including draft states, inside the ordinary metadata transaction. saveRecord() only saves the parent; it performs no checklist writes afterwards. Existing-record saves ignore draft states. The same flow serves full forms and Quick Create.
+
 - RecordQuickPreview::getQuickPreviewHeaderCss() returns only the target module styles needed by that preview. The default is empty. ListViewQuickPreview.tpl renders those versioned styles with the overlay response so they do not depend on the originating page.
 
 - Pagination.tpl groups Previous, record range and Next for all shared list consumers. With SHOWPAGEJUMP, the range is the centre dropdown trigger without a caret. On open, Vtiger_Pagination_Js synchronizes the current page and shares lazy total retrieval across list, popup, related list and extension controllers. A count response is tied to its source total field so it cannot overwrite a refreshed list. PopupContents uses LISTVIEW_COUNT for the known total and LISTVIEW_ENTRIES_COUNT for the current page only. Gantt passes its server-provided total directly. Without SHOWPAGEJUMP, the middle control displays the range and respects the total-count setting.
@@ -184,3 +186,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - JSResources loads the Core-owned Vtiger_AssigneeSelect_Js globally. vtUtils.applyFieldElementsView registers shared assignee controls within the supplied container; registration is idempotent and preserves ordinary owner field widgets.
 
 - Link::getWidgetTemplate() honors an explicit runtime link_template first, then the template query parameter of the stored widget link, and otherwise uses SummaryViewWidget.tpl. Widget URL parsing and relation/module permission checks remain in the shared DetailView discovery flow.
+
+## CRM URL boundaries
+
+- ShortURL, follow-record notifications, template record links and public record-image URLs delegate CRM-relative URL joining to Core_Utils_Helper::getSiteUrl(). Preserve UID, handler payload and one-time-link semantics. Public image endpoints remain relative until the caller requests an absolute CRM URL.

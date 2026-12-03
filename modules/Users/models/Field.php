@@ -26,6 +26,21 @@ class Users_Field_Model extends Vtiger_Field_Model
     public array $htmlFields = ['signature'];
 
     /**
+     * @inheritDoc
+     */
+    public function getDefaultFieldValue()
+    {
+        $defaults = Users_Record_Model::getDefaultCurrencyValues();
+        $fieldName = $this->getName();
+
+        if (array_key_exists($fieldName, $defaults)) {
+            return $defaults[$fieldName];
+        }
+
+        return parent::getDefaultFieldValue();
+    }
+
+    /**
      * Function to check whether the current field is read-only
      * @return <Boolean> - true/false
      */

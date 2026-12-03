@@ -1,5 +1,9 @@
 # Appointments changelog
 
+## 1.5 - 2026-12-02
+
+- Email reminder links no longer contain an extra slash after the CRM address.
+
 ## 1.4 - 2026-10-30
 
 - New appointments now suggest start and end times in the current user's time zone.

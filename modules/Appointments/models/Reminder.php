@@ -31,17 +31,14 @@ class Appointments_Reminder_Model extends Vtiger_Base_Model
      */
     public function getBody(): string
     {
-        global $site_URL;
-
         $recordModel = $this->get('record_model');
         $recordModuleName = $this->get('record_module_name');
 
         return sprintf(
-            '%s<br/> %s <a href="%s/%s">%s</a>',
+            '%s<br/> %s <a href="%s">%s</a>',
             $this->getTemplateBody(),
             vtranslate('LBL_CLICK_HERE_TO_VIEW', $recordModuleName),
-            $site_URL,
-            $recordModel->getDetailViewUrl(),
+            Core_Utils_Helper::getSiteUrl($recordModel->getDetailViewUrl()),
             vtranslate('LBL_RECORD', $recordModuleName)
         );
     }

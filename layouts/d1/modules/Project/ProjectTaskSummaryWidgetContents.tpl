@@ -76,13 +76,13 @@
                                         <td class="project-summary-column-{$NAME}" {if $NAME eq 'projecttaskstatus'}data-summary-all-only{/if}>
                                             {if $NAME eq 'projecttaskname'}
                                                 <div class="project-summary-task-label">
-                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}" title="{$ROW['name']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
+                                                    <a class="project-summary-task-name" data-record="{$ROW['id']}" data-module="ProjectTask" href="{$ROW['url']|escape:'html'}" data-bs-toggle="tooltip" title="{$ROW['name']|escape:'html'}">{$ROW['name']|escape:'html'}</a>
                                                     {if $ROW['priority'] && $ROW['priority_type'] neq 'normal'}
-                                                        <span class="project-summary-priority ms-1 text-{if $ROW['priority_type'] eq 'high'}danger{else}secondary{/if}" title="{$ROW['priority']|escape:'html'}" role="img" aria-label="{$ROW['priority']|escape:'html'}">
+                                                        <span class="project-summary-priority ms-1 text-{if $ROW['priority_type'] eq 'high'}danger{else}secondary{/if}" data-bs-toggle="tooltip" title="{$ROW['priority']|escape:'html'}" role="img" aria-label="{$ROW['priority']|escape:'html'}">
                                                             <svg width="14" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 22V3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 3C9 0 14 6 20 3V15C14 18 9 12 4 15Z" fill="{if $ROW['priority_type'] eq 'high'}currentColor{else}none{/if}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
                                                         </span>
                                                     {/if}
-                                                    {if $ROW['checklist']['total']} <span class="text-secondary text-nowrap ms-1" title="{vtranslate('Checklist', 'Core')|escape:'html'}">{$ROW['checklist']['completed']}/{$ROW['checklist']['total']}</span>{/if}
+                                                    {if $ROW['checklist']['total']} <span class="text-secondary text-nowrap ms-1" data-bs-toggle="tooltip" title="{vtranslate('Checklist', 'Core')|escape:'html'}">{$ROW['checklist']['completed']}/{$ROW['checklist']['total']}</span>{/if}
                                                 </div>
                                             {elseif $NAME eq 'projecttaskstatus'}
                                                 <span class="d-inline-flex align-items-center gap-2"><span class="project-summary-status-marker" style="background-color: {$GROUP['color']|escape:'html'}" aria-hidden="true"></span><span>{$GROUP['label']|escape:'html'}</span></span>
@@ -91,10 +91,10 @@
                                             {elseif $NAME eq 'milestoneid'}
                                                 {if $ROW['milestone']}<a class="project-summary-milestone" data-record="{$ROW['milestone_key']|escape:'html'}" data-module="ProjectMilestone" href="{$ROW['milestone']['url']|escape:'html'}"><span aria-hidden="true">◆</span><span>{$ROW['milestone']['name']|escape:'html'}</span></a>{else}<span class="text-secondary">{vtranslate('LBL_SUMMARY_NO_MILESTONE', 'Project')|escape:'html'}</span>{/if}
                                             {elseif $NAME eq 'assigned_user_id'}
-                                                {if $ROW['owner']}<span class="project-summary-avatar" data-owner-label="{$ROW['owner']|escape:'html'}" role="img" aria-label="{$ROW['owner']|escape:'html'}" title="{$ROW['owner']|escape:'html'}"></span>{else}<span class="text-secondary">{vtranslate('LBL_SUMMARY_UNASSIGNED', 'Project')|escape:'html'}</span>{/if}
+                                                {if $ROW['owner']}<span class="project-summary-avatar" data-owner-label="{$ROW['owner']|escape:'html'}" role="img" aria-label="{$ROW['owner']|escape:'html'}" data-bs-toggle="tooltip" title="{$ROW['owner']|escape:'html'}"></span>{else}<span class="text-secondary">{vtranslate('LBL_SUMMARY_UNASSIGNED', 'Project')|escape:'html'}</span>{/if}
                                             {elseif $NAME eq 'dates'}
                                                 <div class="{if $ROW['overdue_days']}text-danger{/if}">
-                                                    {if $ROW['dates']}<span class="text-nowrap" title="{$ROW['dates_title']|escape:'html'}">{$ROW['dates']|escape:'html'}</span>{else}<span class="text-secondary">{vtranslate('LBL_SUMMARY_NO_DATES', 'Project')|escape:'html'}</span>{/if}
+                                                    {if $ROW['dates']}<span class="text-nowrap" data-bs-toggle="tooltip" title="{$ROW['dates_title']|escape:'html'}">{$ROW['dates']|escape:'html'}</span>{else}<span class="text-secondary">{vtranslate('LBL_SUMMARY_NO_DATES', 'Project')|escape:'html'}</span>{/if}
                                                     {if $ROW['overdue_days']}<small class="d-block">{sprintf(vtranslate('LBL_SUMMARY_DAYS_OVERDUE', 'Project'), $ROW['overdue_days'])|escape:'html'}</small>{/if}
                                                 </div>
                                             {/if}

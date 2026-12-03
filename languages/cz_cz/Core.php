@@ -35,7 +35,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Žádné registrované odkazy.',
     'LBL_LINK_DELETED' => 'Odkaz byl smazán.',
     'Checklist' => 'Kontrolní seznam',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Uložte záznam, abyste mohli označovat položky jako hotové.',
     'LBL_CHECKLIST' => 'Kontrolní seznam',
     'LBL_CHECKLIST_CHANGED' => 'Text seznamu se změnil. Obnovte záznam a zkuste to znovu.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Položka seznamu',

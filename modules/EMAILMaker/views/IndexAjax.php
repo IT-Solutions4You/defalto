@@ -379,6 +379,11 @@ class EMAILMaker_IndexAjax_View extends Vtiger_IndexAjax_View
 
             $def_templateid = $EMAILMaker->GetDefaultTemplateId($sourceModule, ($forview == "List" ? true : false));
             $viewer->assign('DEFAULT_TEMPLATE', $def_templateid);
+            $viewer->assign('TEMPLATE_RECIPIENT_PRESELECTION', EMAILMaker_TemplateRecipient_Model::getInstance()->getPreselection(
+                EMAILMaker_PDFTemplate_Model::getTemplateIdsFromOptions($templates),
+                (string)$sourceModule,
+                $single_record ? (int)($recordIds[0] ?? 0) : 0
+            ));
         }
 
         $no_pdftemplates = true;

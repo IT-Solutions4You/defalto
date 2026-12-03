@@ -1105,6 +1105,42 @@ class ITS4YouEmails_Record_Model extends Vtiger_Record_Model
         Core_Relation_Model::saveEntityRelation($this->getId(), $this->getModuleName(), $recordId, 'Documents');
     }
 
+    public static function isRecipientGroupingRequired(string $moduleName, bool $isSingleRecord, bool $isPDFActive, mixed $selectedIds, bool $isListView, bool $hasTemplateRecipients): bool
+    {
+        if ($hasTemplateRecipients || $isPDFActive) {
+            return true;
+        }
+
+        return !($isListView || (in_array($moduleName, ['Accounts', 'Contacts', 'Leads'], true) && !$isSingleRecord && 'all' !== $selectedIds));
+    }
+
+    /** Set copies separately for each outgoing email, with To > Cc > Bcc precedence. */
+    public function setCopyRecipients(array $copies): void
+    {
+        $seen = [strtolower(trim((string)$this->get('to_email'))) => true];
+
+        foreach (['cc', 'bcc'] as $type) {
+            $ids = [];
+            $addresses = [];
+
+            foreach ($copies[$type] ?? [] as $id) {
+                $address = trim(explode('|', $id)[1] ?? '');
+                $normalized = strtolower($address);
+
+                if ('' === $address || isset($seen[$normalized])) {
+                    continue;
+                }
+
+                $seen[$normalized] = true;
+                $ids[] = $id;
+                $addresses[] = $address;
+            }
+
+            $this->set($type . '_email', implode(',', $addresses));
+            $this->set($type . '_email_ids', implode(',', $ids));
+        }
+    }
+
     public function getAddressesFromEmailIds($emailIds)
     {
         $emails = [];

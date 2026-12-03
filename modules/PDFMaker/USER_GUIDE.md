@@ -13,3 +13,10 @@ Only users whose profile allows PDF Maker editing can save changes to templates.
 ## Product block templates
 
 Open **Product block templates** (Settings, Inventory section) to manage reusable Inventory Item layouts. Choose the inventory document module, then create or edit a block and select the columns it should contain. PDFMaker, PDFMaker Pro, and EMAILMaker use the same templates. A new empty installation includes basic and detailed starter layouts.
+
+## CRM links
+
+Company logos in the template editor and relative images in generated PDFs use correctly formed CRM URLs with or without a trailing slash.
+## Amounts with their own currency
+
+Amount fields with their own currency show the saved amount and its currency symbol in generated PDFs. For example, a USD payment amount displays **$** even when your user currency is EUR. PDF template decimal places and separators still apply. The same rule applies to amount fields from related records.

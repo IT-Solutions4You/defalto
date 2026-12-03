@@ -1,3 +1,14 @@
+## 1.7 - 2026-12-02
+
+- Added missing English labels to every supported language for EMAILMaker screens, settings and confirmation messages while retaining existing translations.
+- Amount fields with their own currency now include the correct currency symbol in e-mail templates, including related-record amounts.
+- Preserved existing recipient rules when their source becomes unavailable to the editor.
+- Fixed repeated recipient-row initialization and resolution of related user email fields.
+
+- Added automatic Cc and Bcc recipients from record email fields, related records, the owner, the sender, specific users and groups.
+- Show configured recipients in template details and let senders change the resolved addresses before sending.
+- Resolve copies separately for every record in mass sending and skip empty or unavailable addresses.
+
 ## 1.6 - 2026-11-02
 
 - Corrected duplicate slashes in company image and starter-template image addresses.

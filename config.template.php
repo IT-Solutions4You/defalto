@@ -59,6 +59,7 @@ $dbconfig['db_status'] = '_DB_STAT_';
 
 $user_config['currency_decimal_separator'] = '_CURRENCY_DECIMAL_SEPARATOR_';
 $user_config['currency_grouping_separator'] = '_CURRENCY_GROUPING_SEPARATOR_';
+$user_config['currency_symbol_placement'] = '_CURRENCY_SYMBOL_PLACEMENT_';
 
 // TODO: test if port is empty
 // TODO: set db_hostname dependending on db_type
@@ -90,7 +91,7 @@ $host_name = $dbconfig['db_hostname'];
 $site_URL = '_SITE_URL_';
 
 // url for customer portal (Example: https://crm.example.com/portal)
-$PORTAL_URL = $site_URL . '/customerportal';
+$PORTAL_URL = rtrim($site_URL, '/') . '/customerportal';
 // root directory path
 $root_directory = '_VT_ROOTDIR_';
 

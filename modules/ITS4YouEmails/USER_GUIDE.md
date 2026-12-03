@@ -21,3 +21,9 @@ Physical attachment storage may be configured outside the public web directory. 
 # Restricted email sending
 
 If sending emails is restricted for a record (for example while it waits for approval), composing from that record shows the reason. When several records are selected, restricted records are left out and the email is sent for the others; the compose window and the result tell you which records were skipped and why. If PDF export is restricted for a record, its email is sent without the PDF attachment and the compose window and the result tell you which records got no PDF and why; when PDF export is restricted for every selected record, no PDF template is offered.
+
+## Copies from email templates
+
+When an EMAILMaker template has automatic recipients, the compose window shows Cc and Bcc separately for each source record. Select a record to review or change its addresses before sending. Removed recipients stay removed. An automatic sender copy follows changes to **From** while the automatic address remains selected. Duplicate copies are removed before each message is saved; **To** takes precedence over **Cc**, and **Cc** over **Bcc**. A record without copies does not inherit copies from a preceding record.
+
+When the sender address already appears in **To** or another copy, it is shown only once. Choosing a different **From** address updates the automatic sender copy again. Copies also added manually or through a fixed source remain unchanged.

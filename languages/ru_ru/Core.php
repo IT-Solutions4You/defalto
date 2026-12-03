@@ -44,7 +44,6 @@ $languageStrings = [
     'LBL_LINK_SETTINGS_EMPTY' => 'Нет зарегистрированных ссылок.',
     'LBL_LINK_DELETED' => 'Ссылка удалена.',
     'Checklist' => 'Контрольный список',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Сохраните запись, чтобы отмечать пункты как выполненные.',
     'LBL_CHECKLIST' => 'Контрольный список',
     'LBL_CHECKLIST_CHANGED' => 'Текст списка изменился. Обновите запись и повторите попытку.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Пункт списка',

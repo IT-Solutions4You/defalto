@@ -1,4 +1,10 @@
-## 1.8 - 2026-11-16
+## 1.8 - 2026-12-02
+
+- Restored automatic sender copies after temporary address collisions and preserved copies also selected from another source.
+- Kept ordinary composing available when EMAILMaker is inactive.
+
+- Added editable per-record copies from EMAILMaker templates and automatic sender-copy updates when From changes.
+- Prevented duplicate copy addresses and copies carrying over to another record during mass sending.
 
 - Fixed selecting all emails and moving to the next page in the Emails list.
 

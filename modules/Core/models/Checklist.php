@@ -13,6 +13,7 @@ class Core_Checklist_Model extends Core_DatabaseData_Model
     public const UI_TYPE = 34;
     protected string $table = 'df_checklist';
     protected string $tableId = 'id';
+    protected static ?WeakMap $newRecordDrafts = null;
 
     public static function getInstance(): self
     {
@@ -149,6 +150,94 @@ class Core_Checklist_Model extends Core_DatabaseData_Model
         $lines = array_map('trim', preg_split('/\\r\\n|\\r|\\n/', $text));
 
         return array_values(array_filter($lines, static fn(string $line): bool => $line !== ''));
+    }
+
+    public function getDraftItems(string $text, mixed $states = ''): array
+    {
+        $lines = $this->getLines($text);
+
+        if ($states === '') {
+            $states = array_fill(0, count($lines), 0);
+        } elseif (is_string($states)) {
+            $states = json_decode($states, true);
+        }
+
+        if (!is_array($states) || !array_is_list($states) || count($states) !== count($lines)) {
+            throw new Exception(vtranslate('LBL_CHECKLIST_INVALID_TEXT', 'Core'));
+        }
+
+        $items = [];
+
+        foreach ($lines as $index => $line) {
+            if (!in_array($states[$index], [0, 1], true)) {
+                throw new Exception(vtranslate('LBL_CHECKLIST_INVALID_TEXT', 'Core'));
+            }
+
+            $items[] = ['id' => $index + 1, 'text' => $this->validateText($line), 'checked' => (bool)$states[$index]];
+        }
+
+        return $items;
+    }
+
+    public function isDraftFieldPermitted(Vtiger_Record_Model $record, string $fieldName): bool
+    {
+        $field = $record->getModule()->getField($fieldName);
+
+        return $field && (int)$field->get('uitype') === self::UI_TYPE
+            && $field->isViewable() && $this->isNewFieldEditable($field) && array_key_exists($fieldName, $record->getData());
+    }
+
+    /** Validate before creating the parent; draft states never update an existing record. */
+    public function getNewRecordDrafts(Vtiger_Record_Model $record, mixed $drafts): array
+    {
+        if ($record->getId()) {
+            return [];
+        }
+
+        if (!is_array($drafts)) {
+            throw new Exception(vtranslate('LBL_CHECKLIST_INVALID_TEXT', 'Core'));
+        }
+
+        $items = [];
+
+        foreach ($drafts as $fieldName => $states) {
+            if (!is_string($fieldName) || !$this->isDraftFieldPermitted($record, $fieldName)) {
+                throw new Exception(vtranslate('LBL_PERMISSION_DENIED'));
+            }
+
+            $items[$fieldName] = $this->getDraftItems(decode_html((string)$record->get($fieldName)), $states);
+        }
+
+        return $items;
+    }
+
+    /** Keep validated request data on the exact entity until its first aftersave event. */
+    public function setNewRecordDrafts(Vtiger_Record_Model $record, mixed $drafts): void
+    {
+        $entity = $record->getEntity();
+
+        if ($entity && isset(self::$newRecordDrafts[$entity])) {
+            unset(self::$newRecordDrafts[$entity]);
+        }
+
+        $items = $this->getNewRecordDrafts($record, $drafts);
+
+        if ($items) {
+            self::$newRecordDrafts ??= new WeakMap();
+            self::$newRecordDrafts[$entity] = $items;
+        }
+    }
+
+    public function saveEntityMetadata(VTEntityData $entityData): void
+    {
+        $drafts = [];
+
+        if ($entityData->isNew() && isset(self::$newRecordDrafts[$entityData->focus])) {
+            $drafts = self::$newRecordDrafts[$entityData->focus];
+            unset(self::$newRecordDrafts[$entityData->focus]);
+        }
+
+        $this->saveRecordMetadata((int)$entityData->getId(), $entityData->getModuleName(), $drafts);
     }
 
     public function getChecklist(int $recordId, int $fieldId): array
@@ -309,7 +398,7 @@ class Core_Checklist_Model extends Core_DatabaseData_Model
     }
 
     /** Reconcile ordinary form/import/workflow saves without writing text or checking interactive permissions. */
-    public function saveRecordMetadata(int $recordId, string $moduleName): void
+    public function saveRecordMetadata(int $recordId, string $moduleName, array $drafts = []): void
     {
         $module = Vtiger_Module_Model::getInstance($moduleName);
 
@@ -336,7 +425,11 @@ class Core_Checklist_Model extends Core_DatabaseData_Model
             }
 
             if ($checklistId) {
-                Core_ChecklistItem_Model::getInstance()->saveItems($checklistId, $data['items']);
+                $itemModel = Core_ChecklistItem_Model::getInstance();
+                $items = isset($drafts[$field->getName()])
+                    ? $itemModel->getItemsFromDraft(array_column($data['items'], 'text'), $drafts[$field->getName()])
+                    : $data['items'];
+                $itemModel->saveItems($checklistId, $items);
             }
 
             $db->pquery('COMMIT');

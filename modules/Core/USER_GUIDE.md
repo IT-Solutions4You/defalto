@@ -31,9 +31,9 @@ Pressing Enter turns the entered text into an item with a checkbox and moves the
 
 The **+ List item** control is a single-line input. Paste several lines into it to create one checklist item per non-empty line immediately. Their order and repeated entries are retained. Each item can contain up to 1000 characters. If saving fails, the pasted batch is kept for retry; typing in the input replaces it with the newly edited text. This works in Details, Edit and Summary, including drafts on a new record.
 
-Check a box to complete an item; clear it to reopen it. Completed text is crossed out. The small **Hide completed** and **Show completed** control appears when completed items exist and changes only the current display.
+Check a box to complete an item; clear it to reopen it. Completed text is crossed out. You can also check and uncheck items before saving a new record. Their text and completion states are saved together when you save the record. The small **Hide completed** and **Show completed** control appears when completed items exist and changes only the current display.
 
-A line above the items shows completed items out of the total, for example **3/5**. It updates when items are completed, reopened, added or removed and includes hidden completed items. An empty checklist shows **0/0**. The count is also visible in read-only checklists.
+For saved records, a line above the items shows completed items out of the total, for example **3/5**. It updates when items are completed, reopened, added or removed and includes hidden completed items. An empty checklist shows **0/0**. The count is also visible in read-only checklists. New-record forms, including Quick Create, show no count until the record is saved, even when draft items have been added.
 
 Hover over an item or focus it with the keyboard to highlight its row and reveal the remove icon. The highlighted row identifies the item that the remove icon belongs to. You can also remove that item while editing its text; removal cancels the unfinished text edit.
 
@@ -156,3 +156,25 @@ Module setup can remove obsolete action buttons declared by the module while ret
 ## Number separator labels
 
 Where number formatting offers **Space**, the label refers to a blank character and is translated into the current interface language. User-specific decimal and grouping preferences are managed in Users.
+
+## CRM links
+
+CRM links in notifications and templates work whether the configured CRM address ends with a slash or not.
+
+Installation and system updates automatically prepare storage for short links, including tracked email links with long destination addresses such as prefilled forms. These links retain their complete link parameters beyond the old 255-character storage limit. Send a new email to replace links whose parameters were already truncated before the update; those older links cannot be repaired automatically.
+
+## Automatic template recipients
+
+Email templates can save automatic Cc and Bcc recipients. The template module controls which recipient sources are offered. Addresses are resolved when preparing an email and remain editable before sending.
+
+## Default taxes
+
+New installations start with one active VAT rate of 23%. Administrators can edit it or add other required taxes in Settings → Taxes. System updates keep existing tax settings.
+
+## Picklists across multiple roles
+
+Installation and system upgrades prepare faster picklist lookups for users with access through multiple roles, including reports and dashboard report widgets. Available values and role permissions stay the same.
+
+# Amount fields with their own currency
+
+When a module provides an amount with its own currency, e-mail and PDF templates show that amount with its currency symbol, such as **$ 100.00**. Reports can keep these currencies separate or convert the amounts into the selected report currency.

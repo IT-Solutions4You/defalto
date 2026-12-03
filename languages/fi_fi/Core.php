@@ -39,7 +39,6 @@ $languageStrings = [
     'LBL_EDIT' => 'Muokkaa',
     'LBL_DELETE' => 'Poista',
     'Checklist' => 'Tarkistuslista',
-    'LBL_CHECKLIST_SAVE_FIRST' => 'Tallenna tietue, jotta voit merkitä kohtia valmiiksi.',
     'LBL_CHECKLIST' => 'Tarkistuslista',
     'LBL_CHECKLIST_CHANGED' => 'Tarkistuslistan teksti on muuttunut. Päivitä tietue ja yritä uudelleen.',
     'LBL_CHECKLIST_ITEM_ADD' => 'Listan kohta',
