@@ -25,6 +25,7 @@ class Core_OperationContext_Model
     protected array $uploadedFiles = [];
     protected array $responseMeta = [];
     protected array $errorDetails = [];
+    protected ?array $responseFile = null;
 
     /**
      * Builds the context of one call.
@@ -214,6 +215,33 @@ class Core_OperationContext_Model
     public function getErrorDetails(): array
     {
         return $this->errorDetails;
+    }
+
+    /**
+     * Makes the response of the call a file instead of the JSON result, e.g. a document download or a PDF.
+     * Give either the content or the path of an existing file.
+     *
+     * @param string      $name    File name for the client
+     * @param string      $type    Media type, e.g. application/pdf
+     * @param string|null $content File content, or null when the path is given
+     * @param string|null $path    Path of the file to send, or null when the content is given
+     * @return self
+     */
+    public function setResponseFile(string $name, string $type, ?string $content = null, ?string $path = null): self
+    {
+        $this->responseFile = ['name' => $name, 'type' => $type, 'content' => $content, 'path' => $path];
+
+        return $this;
+    }
+
+    /**
+     * Returns the file the call answers with.
+     *
+     * @return array|null ['name', 'type', 'content', 'path'], or null for a JSON response
+     */
+    public function getResponseFile(): ?array
+    {
+        return $this->responseFile;
     }
 
     /**
