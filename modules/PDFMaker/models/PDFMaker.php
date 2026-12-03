@@ -573,6 +573,24 @@ class PDFMaker_PDFMaker_Model extends Vtiger_Module_Model
         return $templateIds;
     }
 
+    /**
+     * Generates the PDF of a record from the template of its module and returns it without sending anything,
+     * e.g. for the customer portal API. The caller checks record permissions, getPortalTemplateIds() and
+     * PDFMaker_Module_Model::getPdfExportDenyReason() first.
+     *
+     * @param int    $recordId   Record id
+     * @param string $moduleName Module of the record
+     * @param string $language   Language prefix of the document, e.g. sk_sk
+     * @return array ['name' => file name without extension, 'content' => PDF bytes]
+     */
+    public function getPdfDocument(int $recordId, string $moduleName, string $language): array
+    {
+        $mpdf = '';
+        $name = $this->GetPreparedMPDF($mpdf, $recordId, $moduleName, $language);
+
+        return ['name' => (string)$name, 'content' => (string)$mpdf->Output('', 'S')];
+    }
+
     public function getAvailableTemplate($module, $forListView = false, $recordId = false)
     {
         $templates = $this->getAvailableTemplates($module);
