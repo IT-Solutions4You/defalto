@@ -23,6 +23,8 @@ class Core_OperationContext_Model
     protected ?Core_RecordScope_Model $recordScope;
     protected array $clientInfo = [];
     protected array $uploadedFiles = [];
+    protected array $responseMeta = [];
+    protected array $errorDetails = [];
 
     /**
      * Builds the context of one call.
@@ -164,6 +166,54 @@ class Core_OperationContext_Model
     public function getUploadedFiles(): array
     {
         return $this->uploadedFiles;
+    }
+
+    /**
+     * Stores information about the result that is not part of it, e.g. paging (page, limit, total).
+     * The entry point sends it next to the result.
+     *
+     * @param array $responseMeta Meta information, e.g. ['page' => 1, 'limit' => 20, 'total' => 57]
+     * @return self
+     */
+    public function setResponseMeta(array $responseMeta): self
+    {
+        $this->responseMeta = $responseMeta;
+
+        return $this;
+    }
+
+    /**
+     * Returns the meta information of the result.
+     *
+     * @return array Meta information, empty when there is none
+     */
+    public function getResponseMeta(): array
+    {
+        return $this->responseMeta;
+    }
+
+    /**
+     * Stores details of the error an operation is about to throw, e.g. ['fields' => [field => message]] of a form.
+     * Exceptions carry only a message and a code, so the entry point reads the details from the context.
+     *
+     * @param array $errorDetails Error details
+     * @return self
+     */
+    public function setErrorDetails(array $errorDetails): self
+    {
+        $this->errorDetails = $errorDetails;
+
+        return $this;
+    }
+
+    /**
+     * Returns the details of the error thrown by the operation.
+     *
+     * @return array Error details, empty when there are none
+     */
+    public function getErrorDetails(): array
+    {
+        return $this->errorDetails;
     }
 
     /**

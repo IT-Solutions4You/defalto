@@ -26,6 +26,7 @@ class Core_OperationError_Helper
     public const OPERATION_NOT_FOUND = 4041;
     public const METHOD_NOT_ALLOWED = 4050;
     public const VALIDATION_FAILED = 4220;
+    public const CODE_INVALID = 4221;
     public const RATE_LIMITED = 4290;
     public const INTERNAL = 5000;
     public const PORTAL_NOT_CONFIGURED = 5030;
@@ -40,6 +41,7 @@ class Core_OperationError_Helper
         self::OPERATION_NOT_FOUND => 'OPERATION_NOT_FOUND',
         self::METHOD_NOT_ALLOWED => 'METHOD_NOT_ALLOWED',
         self::VALIDATION_FAILED => 'VALIDATION_FAILED',
+        self::CODE_INVALID => 'CODE_INVALID',
         self::RATE_LIMITED => 'RATE_LIMITED',
         self::INTERNAL => 'INTERNAL',
         self::PORTAL_NOT_CONFIGURED => 'PORTAL_NOT_CONFIGURED',
