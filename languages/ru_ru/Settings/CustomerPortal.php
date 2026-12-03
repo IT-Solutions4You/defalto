@@ -74,6 +74,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Открытые Обращения',
     'OpenCasesByPriority'        => 'Открытых дел по приоритету',
     'CasesClosureTimeByPriority' => 'Случаи временного разрешения по приоритету',
+    'LBL_PORTAL_UPLOADS' => 'Файлы, загруженные с портала',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Максимальный размер файла',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Наибольший размер одного файла, который клиент может загрузить на портале, например как вложение к комментарию. Не может превышать лимит CRM в %s МБ.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Максимум файлов за раз',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Разрешённые типы файлов',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Расширения файлов через запятую, например pdf, jpg, docx. Типы, запрещённые в CRM, не разрешаются никогда.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Настройки Портал для клиентов сохраняются',

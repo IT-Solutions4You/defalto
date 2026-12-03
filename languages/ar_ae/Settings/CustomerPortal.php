@@ -75,6 +75,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'القضايا المفتوحة',
     'OpenCasesByPriority'        => 'افتح الحالات حسب الأولوية',
     'CasesClosureTimeByPriority' => 'الحالات قرار الوقت حسب الأولوية',
+    'LBL_PORTAL_UPLOADS' => 'الملفات المرفوعة من البوابة',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'الحد الأقصى لحجم الملف',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'أكبر حجم لملف واحد يمكن للعميل رفعه في البوابة، مثل مرفق تعليق. لا يمكن أن يتجاوز حد نظام CRM البالغ %s ميغابايت.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'الحد الأقصى لعدد الملفات في المرة الواحدة',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'أنواع الملفات المسموح بها',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'امتدادات الملفات مفصولة بفواصل، مثل pdf, jpg, docx. الأنواع المحظورة في CRM غير مسموح بها أبدًا.',
 ];
 
 $jsLanguageStrings = [

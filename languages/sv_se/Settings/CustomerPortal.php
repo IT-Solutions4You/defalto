@@ -78,6 +78,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Öppna Kundcase',
     'OpenCasesByPriority'        => 'Öppna ärenden med prioritet',
     'CasesClosureTimeByPriority' => 'Fall resolution tid efter prioritet',
+    'LBL_PORTAL_UPLOADS' => 'Filer uppladdade från portalen',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Största filstorlek',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Största storlek på en fil som en kund kan ladda upp i portalen, till exempel som bilaga till en kommentar. Den kan inte överstiga CRM-gränsen på %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Högsta antal filer åt gången',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tillåtna filtyper',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Filändelser separerade med kommatecken, till exempel pdf, jpg, docx. Typer som är blockerade i CRM tillåts aldrig.',
 ];
 
 $jsLanguageStrings = [

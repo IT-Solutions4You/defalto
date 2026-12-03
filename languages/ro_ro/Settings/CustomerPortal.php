@@ -73,6 +73,12 @@ $languageStrings = [
     'OpenCasesByPriority'        => 'Dosare deschise de prioritate',
     'CasesClosureTimeByPriority' => 'Cazuri timp rezoluție de prioritate',
     'products_or_services'       => 'Arată toate % - e',
+    'LBL_PORTAL_UPLOADS' => 'Fișiere încărcate din portal',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Dimensiunea maximă a fișierului',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Dimensiunea maximă a unui fișier pe care un client îl poate încărca în portal, de exemplu ca atașament la un comentariu. Nu poate depăși limita CRM de %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Numărul maxim de fișiere deodată',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tipuri de fișiere permise',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Extensii de fișiere separate prin virgulă, de exemplu pdf, jpg, docx. Tipurile blocate în CRM nu sunt niciodată permise.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Setările Portal pentru clienți salvate.',

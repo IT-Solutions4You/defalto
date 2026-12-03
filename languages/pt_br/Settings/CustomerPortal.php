@@ -79,7 +79,13 @@ $languageStrings = [
     'LBL_VISIBILITY'               => 'Visibilidade',
     'LBL_RECORD_PERMISSIONS'       => 'Permissões Registro',
     'LBL_CREATE_RECORD'            => 'Criar Registro',
-    'LBL_EDIT_RECORD'              => 'Editar Registro'
+    'LBL_EDIT_RECORD'              => 'Editar Registro',
+    'LBL_PORTAL_UPLOADS' => 'Arquivos enviados pelo portal',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Tamanho máximo do arquivo',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Tamanho máximo de um arquivo que o cliente pode enviar no portal, por exemplo como anexo de um comentário. Não pode exceder o limite do CRM de %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Número máximo de arquivos por vez',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tipos de arquivo permitidos',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Extensões de arquivo separadas por vírgulas, por exemplo pdf, jpg, docx. Tipos bloqueados no CRM nunca são permitidos.',
 ];
 
 $jsLanguageStrings = [

@@ -22,6 +22,7 @@ class Core_OperationContext_Model
     protected string $language;
     protected ?Core_RecordScope_Model $recordScope;
     protected array $clientInfo = [];
+    protected array $uploadedFiles = [];
 
     /**
      * Builds the context of one call.
@@ -140,6 +141,29 @@ class Core_OperationContext_Model
     public function getClientInfo(string $key): mixed
     {
         return $this->clientInfo[$key] ?? null;
+    }
+
+    /**
+     * Stores the files uploaded with the call. The entry point reads them from the request; operations never do.
+     *
+     * @param array $uploadedFiles List of uploaded files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
+     * @return self
+     */
+    public function setUploadedFiles(array $uploadedFiles): self
+    {
+        $this->uploadedFiles = array_values($uploadedFiles);
+
+        return $this;
+    }
+
+    /**
+     * Returns the files uploaded with the call.
+     *
+     * @return array List of uploaded files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
+     */
+    public function getUploadedFiles(): array
+    {
+        return $this->uploadedFiles;
     }
 
     /**

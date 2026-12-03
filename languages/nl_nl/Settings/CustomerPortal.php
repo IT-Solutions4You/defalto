@@ -73,6 +73,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Open Gevallen',
     'OpenCasesByPriority'        => 'Open gevallen door prioriteit',
     'CasesClosureTimeByPriority' => 'Gevallen resolutie tijd met prioriteit',
+    'LBL_PORTAL_UPLOADS' => 'Bestanden geüpload vanuit het portaal',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maximale bestandsgrootte',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Grootste omvang van één bestand dat een klant in het portaal kan uploaden, bijvoorbeeld als bijlage bij een opmerking. Mag de CRM-limiet van %s MB niet overschrijden.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maximaal aantal bestanden tegelijk',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Toegestane bestandstypen',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Bestandsextensies gescheiden door komma\'s, bijvoorbeeld pdf, jpg, docx. Typen die in het CRM zijn geblokkeerd, zijn nooit toegestaan.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Customer Portal instellingen opgeslagen.',

@@ -73,6 +73,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Casi Aperti',
     'OpenCasesByPriority'        => 'Casi aperti in base alla priorità',
     'CasesClosureTimeByPriority' => 'I casi il tempo di risoluzione per priorità',
+    'LBL_PORTAL_UPLOADS' => 'File caricati dal portale',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Dimensione massima del file',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Dimensione massima di un file che un cliente può caricare nel portale, ad esempio come allegato di un commento. Non può superare il limite del CRM di %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Numero massimo di file alla volta',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tipi di file consentiti',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Estensioni dei file separate da virgole, ad esempio pdf, jpg, docx. I tipi bloccati nel CRM non sono mai consentiti.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Impostazioni del portale clienti salvate.',

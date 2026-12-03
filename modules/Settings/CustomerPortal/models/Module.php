@@ -22,6 +22,139 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
     var $max_sequence = '';
     protected $portalModules = [];
 
+    /** Default largest size of one file uploaded from the portal, in MB */
+    public const UPLOAD_MAX_SIZE_DEFAULT = 10;
+
+    /** Default largest number of files in one upload from the portal */
+    public const UPLOAD_MAX_FILES_DEFAULT = 5;
+
+    /** Largest number of files in one upload from the portal the settings accept */
+    public const UPLOAD_MAX_FILES_LIMIT = 20;
+
+    /** Default file extensions customers may upload from the portal */
+    public const UPLOAD_EXTENSIONS_DEFAULT = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'odt', 'ods', 'zip'];
+
+    /**
+     * Returns the limits of files customers upload from the portal (for example comment attachments).
+     * They are independent of the CRM upload limits but never exceed them: the size is capped by $upload_maxsize
+     * and extensions blocked by $upload_badext are never allowed.
+     *
+     * @return array ['max_size_mb' => int, 'max_files' => int, 'extensions' => string[]]
+     */
+    public function getUploadLimits(): array
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT upload_max_size, upload_max_files, upload_extensions FROM vtiger_customerportal_settings', []);
+        $row = $db->fetchByAssoc($result) ?: [];
+        $extensions = isset($row['upload_extensions']) ? decode_html((string)$row['upload_extensions']) : null;
+
+        return [
+            'max_size_mb' => $this->convertUploadMaxSize((int)($row['upload_max_size'] ?? 0)),
+            'max_files' => $this->convertUploadMaxFiles((int)($row['upload_max_files'] ?? 0)),
+            'extensions' => $extensions === null ? $this->convertUploadExtensions(self::UPLOAD_EXTENSIONS_DEFAULT) : $this->convertUploadExtensions(explode(',', $extensions)),
+        ];
+    }
+
+    /**
+     * Returns the largest file size the CRM accepts ($upload_maxsize), in MB.
+     *
+     * @return int Size in MB
+     */
+    public function getCrmUploadMaxSize(): int
+    {
+        return max(1, (int)vglobal('upload_maxsize'));
+    }
+
+    /**
+     * Saves the limits of files uploaded from the portal after normalizing them.
+     *
+     * @param int    $maxSize    Largest file size in MB
+     * @param int    $maxFiles   Largest number of files in one upload
+     * @param string $extensions Allowed extensions separated by commas or spaces
+     * @return void
+     */
+    public function saveUploadLimits(int $maxSize, int $maxFiles, string $extensions): void
+    {
+        $this->createSettingsRow();
+        PearDatabase::getInstance()->pquery(
+            'UPDATE vtiger_customerportal_settings SET upload_max_size = ?, upload_max_files = ?, upload_extensions = ?',
+            [
+                $this->convertUploadMaxSize($maxSize),
+                $this->convertUploadMaxFiles($maxFiles),
+                implode(',', $this->convertUploadExtensions(preg_split('/[\s,;]+/', $extensions))),
+            ]
+        );
+    }
+
+    /**
+     * Creates the single row of the portal settings when it is missing. A new Defalto installation creates the
+     * table without the row (only the migration from vtiger inserted it), so every UPDATE of the settings would
+     * save nothing until the row exists.
+     *
+     * @return void
+     */
+    protected function createSettingsRow(): void
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT 1 FROM vtiger_customerportal_settings LIMIT 1', []);
+
+        if (!$db->num_rows($result)) {
+            $db->pquery('INSERT INTO vtiger_customerportal_settings (id) VALUES (1)', []);
+        }
+    }
+
+    /**
+     * Returns a valid largest file size: the default when not set, at most the CRM limit.
+     *
+     * @param int $maxSize Size in MB, 0 when not set
+     * @return int Size in MB
+     */
+    protected function convertUploadMaxSize(int $maxSize): int
+    {
+        if ($maxSize < 1) {
+            $maxSize = self::UPLOAD_MAX_SIZE_DEFAULT;
+        }
+
+        return min($maxSize, $this->getCrmUploadMaxSize());
+    }
+
+    /**
+     * Returns a valid largest number of files: the default when not set, at most UPLOAD_MAX_FILES_LIMIT.
+     *
+     * @param int $maxFiles Number of files, 0 when not set
+     * @return int Number of files
+     */
+    protected function convertUploadMaxFiles(int $maxFiles): int
+    {
+        if ($maxFiles < 1) {
+            $maxFiles = self::UPLOAD_MAX_FILES_DEFAULT;
+        }
+
+        return min($maxFiles, self::UPLOAD_MAX_FILES_LIMIT);
+    }
+
+    /**
+     * Returns unique lower-case extensions without dots, leaving out invalid ones and those blocked by $upload_badext.
+     *
+     * @param array $extensions Extensions as entered
+     * @return string[] Allowed extensions
+     */
+    protected function convertUploadExtensions(array $extensions): array
+    {
+        $blockedExtensions = array_map('strtolower', (array)vglobal('upload_badext'));
+        $allowedExtensions = [];
+
+        foreach ($extensions as $extension) {
+            $extension = strtolower(ltrim(trim((string)$extension), '.'));
+
+            if (preg_match('/^[a-z0-9]{1,10}$/', $extension) && !in_array($extension, $blockedExtensions, true)) {
+                $allowedExtensions[$extension] = $extension;
+            }
+        }
+
+        return array_values($allowedExtensions);
+    }
+
     /**
      * Function to get Current portal user
      * @return <Interger> userId
@@ -148,10 +281,15 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
         $activeWidgets['widgets'] = $widgets;
         $dashboardWidgets = json_encode($activeWidgets);
         if ($dashboardWidgets) {
+            $this->createSettingsRow();
             $db->pquery(
                 'UPDATE vtiger_customerportal_settings SET default_assignee=?, support_notification=?, announcement=?, widgets=?',
                 [$defaultAssignee, $renewalPeriod, $announcement, $dashboardWidgets]
             );
+        }
+
+        if ($this->has('uploadMaxSize')) {
+            $this->saveUploadLimits((int)$this->get('uploadMaxSize'), (int)$this->get('uploadMaxFiles'), (string)$this->get('uploadExtensions'));
         }
         //Update module field info
         if (!empty($moduleFieldsInfo)) {

@@ -73,6 +73,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Açık Durumda',
     'OpenCasesByPriority'        => 'Önceliğe göre açık durumda ',
     'CasesClosureTimeByPriority' => 'Önceliğe göre Kılıfları çözünürlük zamanı',
+    'LBL_PORTAL_UPLOADS' => 'Portaldan yüklenen dosyalar',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'En büyük dosya boyutu',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Bir müşterinin portalda yükleyebileceği tek bir dosyanın en büyük boyutu, örneğin yorum eki olarak. CRM sınırı olan %s MB değerini aşamaz.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Aynı anda en fazla dosya sayısı',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'İzin verilen dosya türleri',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Virgülle ayrılmış dosya uzantıları, örneğin pdf, jpg, docx. CRM\'de engellenen türlere hiçbir zaman izin verilmez.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Müşteri Portalı ayarları kaydedilir.',

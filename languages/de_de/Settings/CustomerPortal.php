@@ -74,6 +74,12 @@ $languageStrings = [
     'OpenCasesByPriority' => 'Offene Fälle nach Priorität',
     'CasesClosureTimeByPriority' => 'Cases Lösungszeit nach Priorität',
     'SINGLE_CustomerPortal' => 'Kundenportal',
+    'LBL_PORTAL_UPLOADS' => 'Aus dem Portal hochgeladene Dateien',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maximale Dateigröße',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Maximale Größe einer Datei, die ein Kunde im Portal hochladen kann, zum Beispiel als Kommentaranhang. Sie darf das CRM-Limit von %s MB nicht überschreiten.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maximale Anzahl Dateien auf einmal',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Erlaubte Dateitypen',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Dateiendungen durch Kommas getrennt, zum Beispiel pdf, jpg, docx. Im CRM gesperrte Typen sind nie erlaubt.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Kundenportal Einstellungen gespeichert.',

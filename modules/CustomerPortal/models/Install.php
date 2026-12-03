@@ -144,6 +144,9 @@ class CustomerPortal_Install_Model extends Core_Install_Model
             ->createColumn('shortcuts','text DEFAULT NULL')
             ->createColumn('widgets','text DEFAULT NULL')
             ->createColumn('charts','text DEFAULT NULL')
+            ->createColumn('upload_max_size', 'int(11) DEFAULT NULL')
+            ->createColumn('upload_max_files', 'int(11) DEFAULT NULL')
+            ->createColumn('upload_extensions', 'text DEFAULT NULL')
             ;
 
         $this->getTable('vtiger_customerportal_tabs', null)

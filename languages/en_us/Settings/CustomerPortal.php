@@ -74,6 +74,12 @@ $languageStrings = [
     'LBL_CREATE_RECORD' => 'Create Record',
     'LBL_EDIT_RECORD' => 'Edit Record',
     'SINGLE_CustomerPortal' => 'Customer Portal',
+    'LBL_PORTAL_UPLOADS' => 'Files uploaded from the portal',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maximum file size',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Largest size of one file a customer can upload in the portal, for example as a comment attachment. It cannot exceed the CRM limit of %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maximum number of files at once',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Allowed file types',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'File extensions separated by commas, for example pdf, jpg, docx. Types blocked in the CRM are never allowed.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Customer Portal settings saved',

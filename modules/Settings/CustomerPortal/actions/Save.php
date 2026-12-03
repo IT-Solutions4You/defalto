@@ -37,6 +37,13 @@ class Settings_CustomerPortal_Save_Action extends Settings_Vtiger_Index_Action
             $moduleModel->set('widgets', $request->get('activeWidgets'));
             $moduleModel->set('recordsVisible', $request->get('recordsVisible'));
             $moduleModel->set('recordPermissions', $request->get('recordPermissions'));
+
+            if ($request->has('uploadMaxSize')) {
+                $moduleModel->set('uploadMaxSize', $request->get('uploadMaxSize'));
+                $moduleModel->set('uploadMaxFiles', $request->get('uploadMaxFiles'));
+                $moduleModel->set('uploadExtensions', $request->get('uploadExtensions'));
+            }
+
             $moduleModel->save();
             $response->setResult(['success' => true]);
         } else {

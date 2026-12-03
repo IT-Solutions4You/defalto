@@ -73,6 +73,12 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Otwarte Sprawy',
     'OpenCasesByPriority'        => 'Otwartych zadań według priorytetu',
     'CasesClosureTimeByPriority' => 'Przypadki rozdzielczość czasowa według priorytetu',
+    'LBL_PORTAL_UPLOADS' => 'Pliki przesłane z portalu',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maksymalny rozmiar pliku',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Największy rozmiar jednego pliku, który klient może przesłać w portalu, na przykład jako załącznik do komentarza. Nie może przekroczyć limitu CRM wynoszącego %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maksymalna liczba plików naraz',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Dozwolone typy plików',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Rozszerzenia plików oddzielone przecinkami, na przykład pdf, jpg, docx. Typy zablokowane w CRM nigdy nie są dozwolone.',
 ];
 
 $jsLanguageStrings = [

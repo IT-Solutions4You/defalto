@@ -59,6 +59,11 @@ class Settings_CustomerPortal_Index_View extends Settings_Vtiger_Index_View
         $viewer->assign('WIDGETS', $widgets);
         $viewer->assign('SUPPORTNOTIFICATION', $supportNotification);
         $viewer->assign('WIDGETS_MODULE_LIST', $widgetsModuleList);
+        $uploadLimits = $moduleModel->getUploadLimits();
+        $viewer->assign('UPLOAD_LIMITS', $uploadLimits);
+        $viewer->assign('UPLOAD_EXTENSIONS', implode(', ', $uploadLimits['extensions']));
+        $viewer->assign('CRM_UPLOAD_MAX_SIZE', $moduleModel->getCrmUploadMaxSize());
+        $viewer->assign('UPLOAD_MAX_FILES_LIMIT', Settings_CustomerPortal_Module_Model::UPLOAD_MAX_FILES_LIMIT);
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

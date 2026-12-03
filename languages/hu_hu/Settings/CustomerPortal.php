@@ -74,6 +74,12 @@ $languageStrings = [
     'OpenCasesByPriority'        => 'Nyitva esetekben a prioritás',
     'CasesClosureTimeByPriority' => 'Esetek megoldásának idejét prioritási',
     'LBL_VISIBILITY'             => 'Láthatóság',
+    'LBL_PORTAL_UPLOADS' => 'A portálról feltöltött fájlok',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maximális fájlméret',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Egy fájl legnagyobb mérete, amelyet az ügyfél a portálon feltölthet, például megjegyzés mellékleteként. Nem haladhatja meg a CRM %s MB-os korlátját.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Egyszerre feltölthető fájlok maximális száma',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Engedélyezett fájltípusok',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Fájlkiterjesztések vesszővel elválasztva, például pdf, jpg, docx. A CRM-ben tiltott típusok soha nem engedélyezettek.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED'        => 'Customer Portal mentett beállítások.',

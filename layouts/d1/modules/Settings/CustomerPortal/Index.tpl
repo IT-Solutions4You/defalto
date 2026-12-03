@@ -60,6 +60,44 @@
 						</div>
 					</div>
 				</div>
+				<div class="container-fluid px-3 mt-3">
+					<h4 class="pb-3 border-bottom">{vtranslate('LBL_PORTAL_UPLOADS', $QUALIFIED_MODULE)}</h4>
+					<div class="form-group row align-items-center">
+						<label for="uploadMaxSize" class="col-lg-3 control-label fieldLabel pb-3">
+							<span>{vtranslate('LBL_PORTAL_UPLOAD_MAX_SIZE', $QUALIFIED_MODULE)}</span>
+						</label>
+						<div class="fieldValue col-lg-6 pb-3">
+							<div class="input-group">
+								<input type="number" id="uploadMaxSize" name="uploadMaxSize" class="form-control" min="1" max="{$CRM_UPLOAD_MAX_SIZE}" step="1" value="{$UPLOAD_LIMITS['max_size_mb']}" data-rule-required="true" data-rule-positive="true">
+								<span class="input-group-text">MB</span>
+								<div class="input-group-addon input-select-addon input-group-text" data-bs-toggle="tooltip" title="{vtranslate('LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE', $QUALIFIED_MODULE, $CRM_UPLOAD_MAX_SIZE)}">
+									<i class="fa fa-info-circle"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="form-group row align-items-center">
+						<label for="uploadMaxFiles" class="col-lg-3 control-label fieldLabel pb-3">
+							<span>{vtranslate('LBL_PORTAL_UPLOAD_MAX_FILES', $QUALIFIED_MODULE)}</span>
+						</label>
+						<div class="fieldValue col-lg-6 pb-3">
+							<input type="number" id="uploadMaxFiles" name="uploadMaxFiles" class="form-control" min="1" max="{$UPLOAD_MAX_FILES_LIMIT}" step="1" value="{$UPLOAD_LIMITS['max_files']}" data-rule-required="true" data-rule-positive="true">
+						</div>
+					</div>
+					<div class="form-group row align-items-center">
+						<label for="uploadExtensions" class="col-lg-3 control-label fieldLabel pb-3">
+							<span>{vtranslate('LBL_PORTAL_UPLOAD_EXTENSIONS', $QUALIFIED_MODULE)}</span>
+						</label>
+						<div class="fieldValue col-lg-6 pb-3">
+							<div class="input-group">
+								<input type="text" id="uploadExtensions" name="uploadExtensions" class="form-control" value="{$UPLOAD_EXTENSIONS}">
+								<div class="input-group-addon input-select-addon input-group-text" data-bs-toggle="tooltip" title="{vtranslate('LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE', $QUALIFIED_MODULE)}">
+									<i class="fa fa-info-circle"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 				<div class="container-fluid mt-4">
 					<div class="row">
 						<div class="col-lg-3">

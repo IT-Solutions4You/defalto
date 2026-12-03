@@ -65,6 +65,12 @@ $languageStrings = [
     'LBL_CREATE_RECORD' => 'Vytvořit záznam',
     'LBL_EDIT_RECORD' => 'Edit Record',
     'SINGLE_CustomerPortal' => 'Customer Portal',
+    'LBL_PORTAL_UPLOADS' => 'Soubory nahrané z portálu',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Největší velikost souboru',
+    'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Největší velikost jednoho souboru, který zákazník nahraje v portálu, například jako přílohu komentáře. Nemůže překročit limit CRM %s MB.',
+    'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Nejvíce souborů najednou',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Povolené typy souborů',
+    'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Přípony souborů oddělené čárkou, například pdf, jpg, docx. Typy zakázané v CRM nejsou povoleny nikdy.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Nastavení uživatelského portálu uloženo',
