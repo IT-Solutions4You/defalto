@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Reporting
 
 - Report definitions are stored in `df_reporting` and `df_reportingcf`. `Reporting_Install_Model` extends `Core_Install_Model` for fields and widgets; `Reporting::$moduleVersion` controls install and update versioning.

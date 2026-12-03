@@ -1,4 +1,13 @@
 <?php
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
 /** Email module delivery with an already authorized, final report body. */
 class Reporting_DistributionEmail_Model extends ITS4YouEmails_Record_Model
 {
