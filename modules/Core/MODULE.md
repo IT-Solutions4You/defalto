@@ -19,6 +19,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Header field templates
 
+- Checklist selects `uitypes/ChecklistSummary.tpl` for header values; SummaryViewContents selects that compact template for checklist key fields only. `getHeaderDisplayValue()` reads the authorized record/field checklist through Core's existing model and returns completed/total, including 0/0. Raw display/export text and the full detail/edit widget retain their contracts. Checklist.js synchronizes matching counter spans by record and field after successful item changes, including their tooltips, without reloading the page. `updateCompletedVisibility()` computes and returns the formatted count from all card rows; `updateCard()` passes that same value to `updateSummaryValues()` instead of recounting items. Filter-only calls may ignore the return value.
+
 - The shared skin retains header action columns during hover and reveals them through visibility only; progress width must not depend on whether the edit pencil is visible.
 
 - UI-type models own `getHeaderViewTemplateName(): string`; the base implementation returns the existing detail template and specialized types override it. Templates use the ordinary module/Core/Vtiger lookup and receive FIELD_MODEL, RECORD and MODULE. Header configuration and field permissions remain owned by the existing module/detail flow.

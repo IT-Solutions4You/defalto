@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- SummaryViewContents renders Checklist key fields with Core's compact header template and completed/total value (including empty lists), while Details/Edit retain the full checklist widget. Other summary field types keep their own detail templates. The shared Core Checklist controller updates counters scoped to the same record and field after item changes.
+
 - Save and SaveAjax request-model assembly pass optional new-record `checklist_drafts` to Core_Checklist_Model::setNewRecordDrafts(). This validates and binds draft state to the exact CRMEntity without database writes. The existing Core Checklist aftersave.final handler alone reconciles/persists that entity's metadata, including draft states, inside the ordinary metadata transaction. saveRecord() only saves the parent; it performs no checklist writes afterwards. Existing-record saves ignore draft states. The same flow serves full forms and Quick Create.
 
 - RecordQuickPreview::getQuickPreviewHeaderCss() returns only the target module styles needed by that preview. The default is empty. ListViewQuickPreview.tpl renders those versioned styles with the overlay response so they do not depend on the originating page.

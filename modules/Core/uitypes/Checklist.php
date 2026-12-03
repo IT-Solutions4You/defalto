@@ -25,6 +25,25 @@ class Core_Checklist_UIType extends Vtiger_Base_UIType
         return 'uitypes/ChecklistDetailView.tpl';
     }
 
+    public function getHeaderViewTemplateName(): string
+    {
+        return 'uitypes/ChecklistSummary.tpl';
+    }
+
+    public function getHeaderDisplayValue($value, $record = false, $recordInstance = false)
+    {
+        $recordId = $recordInstance ? (int)$recordInstance->getId() : (int)$record;
+        $model = Core_Checklist_Model::getInstance();
+
+        if (!$recordId) {
+            return '0/' . count($model->getLines(decode_html((string)$value)));
+        }
+
+        $checklist = $model->getChecklist($recordId, (int)$this->getFieldModel()->getId());
+
+        return $checklist['completed'] . '/' . $checklist['total'];
+    }
+
     public function getRequestValue(mixed $fieldValue): mixed
     {
         if ($fieldValue === null) {
