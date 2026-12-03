@@ -14,3 +14,4 @@
 - Comments are shown oldest first with their attachments; the profile shows which contact details customers may change.
 - Customers can reset a forgotten password with a one-time link sent by e-mail.
 - Customers can download document files, comment attachments and PDFs of invoices and quotes, see related records of a record, change their contact details and see the payment state of their invoices.
+- Required choice lists of new records are preselected (for example the status of a new ticket), and texts with characters such as < and > are shown exactly as entered.

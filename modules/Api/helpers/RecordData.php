@@ -149,7 +149,8 @@ class Api_RecordData_Helper
             return Vtiger_Functions::getCurrencyInfo((int)$value)['currency_code'] ?? null;
         }
 
-        $value = decode_html((string)$value);
+        // Record models and list query rows return values decoded once (as the CRM shows them); never decode again.
+        $value = (string)$value;
 
         return match ($type) {
             'reference' => self::getReferenceValue((int)$value),
@@ -196,15 +197,36 @@ class Api_RecordData_Helper
             'editable' => $isEditable && $type !== 'reference',
             'mandatory' => (bool)$fieldModel->isMandatory(),
             'options' => $options,
-            'default' => decode_html((string)$fieldModel->getDefaultFieldValue()),
+            'default' => self::getDefaultValue($fieldModel, $type, $options),
         ];
+    }
+
+    /**
+     * Returns the default value of a new record. A mandatory picklist without a default gets its first value,
+     * the value portal.records.save fills in as well, so the customer is not forced to choose, e.g., the status
+     * of a new ticket.
+     *
+     * @param Vtiger_Field_Model $fieldModel Field
+     * @param string             $type       API type of the field
+     * @param array              $options    Picklist options [['value', 'label'], ...]
+     * @return string Default value, empty when there is none
+     */
+    protected static function getDefaultValue(Vtiger_Field_Model $fieldModel, string $type, array $options): string
+    {
+        $default = decode_html((string)$fieldModel->getDefaultFieldValue());
+
+        if ($default === '' && $type === 'picklist' && $fieldModel->isMandatory() && !empty($options)) {
+            return $options[0]['value'];
+        }
+
+        return $default;
     }
 
     /**
      * Returns a public comment in the API format.
      *
      * @param int   $commentId Comment id
-     * @param array $values    Stored values: commentcontent, customer, assigned_user_id, createdtime
+     * @param array $values    Decoded values: commentcontent, customer, assigned_user_id, createdtime
      * @param int   $contactId Signed-in portal contact
      * @return array ['id', 'text', 'author' => ['name', 'type' => contact|user], 'own', 'created', 'attachments']
      */
@@ -243,9 +265,9 @@ class Api_RecordData_Helper
 
         return [
             'id' => $contactId,
-            'firstname' => decode_html((string)$contactModel->get('firstname')),
-            'lastname' => decode_html((string)$contactModel->get('lastname')),
-            'email' => decode_html((string)$contactModel->get('email')),
+            'firstname' => (string)$contactModel->get('firstname'),
+            'lastname' => (string)$contactModel->get('lastname'),
+            'email' => (string)$contactModel->get('email'),
             'account' => $accountId > 0 ? decode_html((string)Vtiger_Functions::getCRMRecordLabel($accountId)) : '',
         ];
     }
@@ -376,14 +398,14 @@ class Api_RecordData_Helper
     }
 
     /**
-     * Converts stored text to plain text: HTML entities decoded, <br> as line breaks, other tags removed.
+     * Converts decoded text to plain text: <br> as line breaks, other tags removed, remaining entities decoded.
      *
      * @param string $value Stored text
      * @return string Plain text
      */
     public static function convertToText(string $value): string
     {
-        $text = preg_replace('/<br\s*\/?>(\r?\n)?/i', "\n", decode_html($value));
+        $text = preg_replace('/<br\s*\/?>(\r?\n)?/i', "\n", $value);
 
         return trim(html_entity_decode(strip_tags((string)$text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
