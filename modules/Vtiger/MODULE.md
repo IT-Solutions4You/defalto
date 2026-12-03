@@ -20,7 +20,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 - SummaryViewContents renders Checklist key fields with Core's compact header template and completed/total value (including empty lists), while Details/Edit retain the full checklist widget. Other summary field types keep their own detail templates. The shared Core Checklist controller updates counters scoped to the same record and field after item changes.
 
-- Save and SaveAjax request-model assembly pass optional new-record `checklist_drafts` to Core_Checklist_Model::setNewRecordDrafts(). This validates and binds draft state to the exact CRMEntity without database writes. The existing Core Checklist aftersave.final handler alone reconciles/persists that entity's metadata, including draft states, inside the ordinary metadata transaction. saveRecord() only saves the parent; it performs no checklist writes afterwards. Existing-record saves ignore draft states. The same flow serves full forms and Quick Create.
+- Save and SaveAjax call the shared record retrieveFromRequest() hook. Vtiger_Record_Model::retrieveFromRequest() passes optional new-record `checklist_drafts` to Core_Checklist_Model::setNewRecordDrafts(); module overrides must call parent. This validates and binds draft state to the exact CRMEntity without database writes. The existing Core Checklist aftersave.final handler alone reconciles/persists that entity's metadata, including draft states, inside the ordinary metadata transaction. saveRecord() only saves the parent; it performs no checklist writes afterwards. Existing-record saves ignore draft states. The same flow serves full forms and Quick Create.
 
 - RecordQuickPreview::getQuickPreviewHeaderCss() returns only the target module styles needed by that preview. The default is empty. ListViewQuickPreview.tpl renders those versioned styles with the overlay response so they do not depend on the originating page.
 
@@ -201,3 +201,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 ## CRM URL boundaries
 
 - ShortURL, follow-record notifications, template record links and public record-image URLs delegate CRM-relative URL joining to Core_Utils_Helper::getSiteUrl(). Preserve UID, handler payload and one-time-link semantics. Public image endpoints remain relative until the caller requests an absolute CRM URL.
+
+## Record request preparation
+
+- Standard Save/SaveAjax request assembly calls the inherited Core `retrieveFromRequest($request): void` model hook after normal field conversion, before record validation and persistence. Vtiger_Record_Model::retrieveFromRequest() calls its Core parent and prepares checklist drafts through Core_Checklist_Model. Module overrides must call parent. Reporting uses this hook directly without module Save/SaveAjax adapters. Existing actions which delegate to parent assembly inherit one call; fully custom assemblers remain responsible for their own contract. Keep Save's protected and SaveAjax's public `getRecordModelFromRequest(Vtiger_Request)` signatures unchanged.
