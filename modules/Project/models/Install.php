@@ -13,6 +13,7 @@ class Project_Install_Model extends Core_Install_Model
     public bool $registerDefaultSummaryWidgets = false;
     public array $registerSummaryWidgets = [
         ['Project', 'LBL_KEY_FIELDS', 'module=Project&view=Widget&record=$RECORD$&mode=showKeyFields&showDetails=1', '', 2],
+        ['Project', 'LBL_CHECKLIST', 'module=Project&view=Widget&record=$RECORD$&mode=showChecklist&field=checklists', '', 4],
         ['Project', 'Documents', 'module=Project&view=Widget&record=$RECORD$&mode=showRelatedRecords&relatedModule=Documents&page=1&limit=5', '', 6],
         ['Project', 'Appointments', 'module=Project&view=Widget&record=$RECORD$&mode=showAppointments&relatedModule=Appointments&page=1&limit=5', '', 5],
         ['Project', 'ModComments', 'module=Project&view=Widget&record=$RECORD$&mode=showComments&relatedModule=ModComments&page=1&limit=5', '', 7],
@@ -386,6 +387,16 @@ class Project_Install_Model extends Core_Install_Model
                     'table' => 'vtiger_crmentity',
                     'label' => 'Description',
                 ],
+                'checklists' => [
+                    'uitype' => Core_Checklist_Model::UI_TYPE,
+                    'column' => 'checklists',
+                    'table' => 'vtiger_project',
+                    'label' => 'LBL_CHECKLIST',
+                    'typeofdata' => 'V~O',
+                    'quickcreate' => 3,
+                    'masseditable' => 0,
+                    'ajaxeditable' => 0,
+                ],
             ],
             'LBL_SYSTEM_INFORMATION' => [
                 'isconvertedfrompotential' => [
@@ -462,6 +473,7 @@ class Project_Install_Model extends Core_Install_Model
             ->createColumn('account_id', self::$COLUMN_INT)
             ->createColumn('contact_id', self::$COLUMN_INT)
             ->createColumn('potentialid', self::$COLUMN_INT)
+            ->createColumn('checklists', 'MEDIUMTEXT DEFAULT NULL')
             ->createColumn('isconvertedfrompotential', 'INT(1) NOT NULL DEFAULT \'0\'')
             ->createKey('PRIMARY KEY IF NOT EXISTS (`projectid`)')
         ;

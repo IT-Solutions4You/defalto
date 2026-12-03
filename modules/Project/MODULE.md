@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Project runtime ownership
 
+- The standard install field configuration declares optional `checklists` (UI type 34, MEDIUMTEXT in `vtiger_project`) after Description, with Quick Create hidden and mass/inline editing disabled. Core owns checklist rendering, permissions, AJAX and completion metadata. `registerSummaryWidgets` declares its field-name-based widget at sequence 4, below Key Fields in the left column and before Documents; ordinary updates preserve customer placement/disabled widgets. There is no separate Project module version, content migration or link to project status/progress.
+
 - Summary table headers reuse ListView's bg-body-secondary and text-secondary utilities; keep header cells transparent so the row background remains visible. Bootstrap's table-hover background uses ListView's secondary-bg-rgb and bg-opacity tokens (default opacity 1); skins can override the RGB token independently of secondary-bg. First-column header/body padding is .5rem; preserve compact progress/action column geometry and two-line names.
 
 - Summary task names are clamped to two lines by Summary.css, with ellipsis and an HTML-escaped full-name Bootstrap tooltip in ProjectTaskSummaryWidgetContents.tpl. The flex name wrapper lets the link shrink while keeping priority flags and checklist counters visible. Preserve the full link text and existing preview selectors for accessibility and AJAX-loaded rows.

@@ -165,6 +165,12 @@ Milestones may depend on other milestones. A successor should start after the pr
 
 Click the warning button beside the day count or on the timeline bar to open a compact, scrollable warning window. It lists every exact cause and what to change: dates, a wrong dependency, a milestone deadline, or a completed task status when appropriate. Dependency warnings name the predecessor and conflicting dates; milestone warnings identify the task past its deadline. Details appear only in this window, without banner summaries or hover warnings. The button also works with Enter or Space; closing the window returns focus to it. Warnings do not automatically change any record.
 
+## Project checklist
+
+Use **Checklist** to track small steps directly on a project, independently of its tasks. Add, rename, complete, reopen or remove items in the project Details or Edit screen. You can also prepare items and mark them complete before saving a new project.
+
+The Summary checklist widget appears in the left column below Key Fields and before Documents by default. Administrators can show, hide or move it through Widget editor. When Checklist is selected as a summary or header field, it shows completed items out of the total, for example **0/0**, **3/6** or **3/3**. Changes made through the checklist update these counters immediately. Checklist completion does not change project status or progress.
+
 ## Responsibility
 
 The **Project manager** field identifies the user or group responsible for the project. Select the responsible person or group when creating or editing a project; existing assignments and access rules stay the same.
