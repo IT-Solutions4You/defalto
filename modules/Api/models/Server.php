@@ -48,7 +48,10 @@ class Api_Server_Model
         $this->context = $context;
         $context->activate();
         $result = $operation->run($context, $request->getParams());
-        $response = Api_Response_Model::getSuccessInstance($result, $context->getResponseMeta());
+        $responseFile = $context->getResponseFile();
+        $response = $responseFile !== null
+            ? Api_Response_Model::getFileInstance($responseFile)
+            : Api_Response_Model::getSuccessInstance($result, $context->getResponseMeta());
         $this->contactId ??= $context->getClientInfo('contactId');
         $this->saveCall(null);
 

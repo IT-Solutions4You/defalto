@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'التذاكر المفتوحة',
     'LBL_COUNTER_UNPAID_INVOICES' => 'الفواتير غير المدفوعة',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'المشاريع النشطة',
+    'LBL_RESET_EMAIL_SUBJECT' => 'إعادة تعيين كلمة مرور بوابة العملاء',
+    'LBL_RESET_EMAIL_INTRO' => 'تلقينا طلبًا لتعيين كلمة مرور جديدة لحسابك في بوابة العملاء.',
+    'LBL_RESET_EMAIL_LINK' => 'تعيين كلمة مرور جديدة',
+    'LBL_RESET_EMAIL_VALIDITY' => 'الرابط صالح لمدة %s دقيقة ويمكن استخدامه مرة واحدة. إذا لم تطلب ذلك، فتجاهل هذه الرسالة؛ ستبقى كلمة المرور دون تغيير.',
 ];
 
 $jsLanguageStrings = [];

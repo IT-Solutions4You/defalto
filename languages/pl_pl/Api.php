@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Otwarte zgłoszenia',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Nieopłacone faktury',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktywne projekty',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Resetowanie hasła do portalu klienta',
+    'LBL_RESET_EMAIL_INTRO' => 'Otrzymaliśmy prośbę o ustawienie nowego hasła do Twojego konta w portalu klienta.',
+    'LBL_RESET_EMAIL_LINK' => 'Ustaw nowe hasło',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Link jest ważny przez %s minut i można go użyć jeden raz. Jeśli to nie Ty, zignoruj tę wiadomość; hasło pozostanie bez zmian.',
 ];
 
 $jsLanguageStrings = [];

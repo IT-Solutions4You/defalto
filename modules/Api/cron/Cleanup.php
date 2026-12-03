@@ -11,3 +11,4 @@
 Api_Token_Model::getInstance()->deleteExpiredTokens();
 Api_LoginAttempt_Model::getInstance()->deleteOldAttempts();
 Api_Log_Model::getInstance()->deleteOldEntries();
+Api_PasswordReset_Model::getInstance()->deleteExpiredCodes();

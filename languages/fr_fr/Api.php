@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Tickets ouverts',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Factures impayées',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Projets actifs',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Réinitialisation du mot de passe du portail client',
+    'LBL_RESET_EMAIL_INTRO' => 'Nous avons reçu une demande de définition d\'un nouveau mot de passe pour votre compte du portail client.',
+    'LBL_RESET_EMAIL_LINK' => 'Définir un nouveau mot de passe',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Le lien est valable %s minutes et ne peut être utilisé qu\'une fois. Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail ; votre mot de passe reste inchangé.',
 ];
 
 $jsLanguageStrings = [];

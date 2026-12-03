@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Offene Tickets',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Offene Rechnungen',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktive Projekte',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Passwort für das Kundenportal zurücksetzen',
+    'LBL_RESET_EMAIL_INTRO' => 'Wir haben eine Anfrage erhalten, ein neues Passwort für Ihr Konto im Kundenportal festzulegen.',
+    'LBL_RESET_EMAIL_LINK' => 'Neues Passwort festlegen',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Der Link ist %s Minuten gültig und kann einmal verwendet werden. Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail; Ihr Passwort bleibt unverändert.',
 ];
 
 $jsLanguageStrings = [];

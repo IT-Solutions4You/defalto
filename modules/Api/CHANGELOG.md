@@ -12,3 +12,5 @@
 - Error messages are shown in the customer's language, and form errors list all invalid fields at once.
 - The portal home page shows open tickets, unpaid invoices, active projects and the most recently changed records.
 - Comments are shown oldest first with their attachments; the profile shows which contact details customers may change.
+- Customers can reset a forgotten password with a one-time link sent by e-mail.
+- Customers can download document files, comment attachments and PDFs of invoices and quotes, see related records of a record, change their contact details and see the payment state of their invoices.

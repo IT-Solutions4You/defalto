@@ -26,6 +26,8 @@ class Api_Config_Model
         // Failed sign-ins and password changes allowed for one portal contact within the window (any IP address).
         'login_attempts_per_account' => 10,
         'login_window_minutes' => 15,
+        // Minutes a password reset link is valid.
+        'reset_code_minutes' => 60,
         // Days the call log is kept.
         'log_retention_days' => 90,
         // Client IP addresses allowed to call the API; an empty list allows all.

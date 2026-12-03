@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Öppna ärenden',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Obetalda fakturor',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktiva projekt',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Återställning av lösenord till kundportalen',
+    'LBL_RESET_EMAIL_INTRO' => 'Vi har fått en begäran om att ange ett nytt lösenord för ditt konto i kundportalen.',
+    'LBL_RESET_EMAIL_LINK' => 'Ange ett nytt lösenord',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Länken gäller i %s minuter och kan användas en gång. Om du inte har begärt detta kan du ignorera e-postmeddelandet; ditt lösenord ändras inte.',
 ];
 
 $jsLanguageStrings = [];

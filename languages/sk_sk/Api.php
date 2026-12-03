@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Otvorené tikety',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Neuhradené faktúry',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktívne projekty',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Obnova hesla do zákazníckeho portálu',
+    'LBL_RESET_EMAIL_INTRO' => 'Dostali sme žiadosť o nastavenie nového hesla k vášmu účtu v zákazníckom portáli.',
+    'LBL_RESET_EMAIL_LINK' => 'Nastaviť nové heslo',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Odkaz platí %s minút a dá sa použiť raz. Ak ste o to nežiadali, e-mail ignorujte; vaše heslo sa nezmení.',
 ];
 
 $jsLanguageStrings = [];

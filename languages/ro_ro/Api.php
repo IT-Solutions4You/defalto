@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Tichete deschise',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Facturi neplătite',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Proiecte active',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Resetarea parolei portalului clienților',
+    'LBL_RESET_EMAIL_INTRO' => 'Am primit o solicitare de setare a unei parole noi pentru contul dvs. din portalul clienților.',
+    'LBL_RESET_EMAIL_LINK' => 'Setați o parolă nouă',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Linkul este valabil %s minute și poate fi folosit o singură dată. Dacă nu ați solicitat acest lucru, ignorați acest e-mail; parola rămâne neschimbată.',
 ];
 
 $jsLanguageStrings = [];

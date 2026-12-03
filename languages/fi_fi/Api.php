@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Avoimet tiketit',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Maksamattomat laskut',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktiiviset projektit',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Asiakasportaalin salasanan palautus',
+    'LBL_RESET_EMAIL_INTRO' => 'Saimme pyynnön asettaa uusi salasana asiakasportaalin tilillesi.',
+    'LBL_RESET_EMAIL_LINK' => 'Aseta uusi salasana',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Linkki on voimassa %s minuuttia ja sitä voi käyttää kerran. Jos et pyytänyt tätä, ohita tämä sähköposti; salasanasi pysyy ennallaan.',
 ];
 
 $jsLanguageStrings = [];

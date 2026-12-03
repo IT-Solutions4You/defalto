@@ -195,6 +195,83 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Returns the portal modules shown as related records of a module: the related modules selected in
+     * Settings → Customer Portal, or every portal module with a relation to the module when nothing is selected.
+     *
+     * @param string $moduleName Module of the parent record
+     * @return array Related module names
+     */
+    public function getRelatedModuleNames(string $moduleName): array
+    {
+        $portalModules = $this->getPortalModules();
+        $settingsModel = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal');
+        $selected = $settingsModel->getRelatedModules($moduleName)[$moduleName] ?? null;
+        $moduleNames = [];
+
+        if (is_array($selected)) {
+            foreach ($selected as $item) {
+                if ((int)($item['value'] ?? 0) === 1) {
+                    $moduleNames[] = (string)($item['name'] ?? '');
+                }
+            }
+        } else {
+            foreach (Vtiger_Relation_Model::getAllRelations(Vtiger_Module_Model::getInstance($moduleName)) as $relationModel) {
+                $moduleNames[] = $relationModel->getRelationModuleName();
+            }
+        }
+
+        return array_values(array_unique(array_filter($moduleNames, fn(string $name) => isset($portalModules[$name]) && $name !== $moduleName)));
+    }
+
+    /**
+     * Returns the records related to a record that the contact may see.
+     *
+     * @param int    $parentId      Parent record, already checked with checkRecordAccess()
+     * @param string $parentModule  Module of the parent record
+     * @param string $relatedModule Related portal module
+     * @return array Record ids
+     */
+    public function getRelatedRecordIdsOf(int $parentId, string $parentModule, string $relatedModule): array
+    {
+        if (!$this->isModuleAccessible($relatedModule, self::ACTION_VIEW)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $this->fetchRelatedIds($parentId, $parentModule, $relatedModule),
+            fn(int $recordId) => $this->isRecordAccessible($recordId, $relatedModule)
+        ));
+    }
+
+    /**
+     * Tells whether the contact may download a stored file: the file of a document visible to the contact, or an
+     * attachment of a public comment on a record whose comments the contact may read.
+     *
+     * @param int    $ownerId     Record owning the file
+     * @param string $ownerModule Module of the owner: Documents or ModComments
+     * @return bool True when the file may be downloaded
+     */
+    public function isFileAccessible(int $ownerId, string $ownerModule): bool
+    {
+        if ($ownerModule === 'Documents') {
+            return $this->isRecordAccessible($ownerId, 'Documents');
+        }
+
+        if ($ownerModule !== 'ModComments' || !vtlib_isModuleActive('ModComments')) {
+            return false;
+        }
+
+        $commentModel = Vtiger_Record_Model::getInstanceById($ownerId, 'ModComments');
+        $relatedId = (int)$commentModel->get('related_to');
+        $relatedModule = $relatedId > 0 ? (string)Vtiger_Functions::getCRMRecordType($relatedId) : '';
+
+        return (int)$commentModel->get('is_private') === 0
+            && $relatedModule !== ''
+            && $this->hasComments($relatedModule)
+            && $this->isRecordAccessible($relatedId, $relatedModule);
+    }
+
+    /**
      * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active and the
      * module has at least one template marked for the customer portal.
      *

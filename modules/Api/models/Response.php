@@ -16,6 +16,7 @@ class Api_Response_Model
 {
     protected int $httpStatus = 200;
     protected array $body = [];
+    protected ?array $file = null;
 
     /**
      * Creates a successful response. meta is always present (an empty object when there is nothing to say),
@@ -29,6 +30,20 @@ class Api_Response_Model
     {
         $instance = new self();
         $instance->body = ['success' => true, 'result' => $result ?: new stdClass(), 'meta' => $meta ?: new stdClass()];
+
+        return $instance;
+    }
+
+    /**
+     * Creates a file response (download): the file content with its media type and name instead of JSON.
+     *
+     * @param array $file ['name', 'type', 'content' or null, 'path' or null] from Core_OperationContext_Model::getResponseFile()
+     * @return self
+     */
+    public static function getFileInstance(array $file): self
+    {
+        $instance = new self();
+        $instance->file = $file;
 
         return $instance;
     }
@@ -131,6 +146,12 @@ class Api_Response_Model
      */
     public function send(): void
     {
+        if ($this->file !== null) {
+            $this->sendFile();
+
+            return;
+        }
+
         if (!headers_sent()) {
             http_response_code($this->httpStatus);
             header('Content-Type: application/json; charset=utf-8');
@@ -139,5 +160,33 @@ class Api_Response_Model
         }
 
         echo json_encode($this->body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /**
+     * Sends the file of a file response as an attachment with a safe ASCII name and the UTF-8 name.
+     *
+     * @return void
+     */
+    protected function sendFile(): void
+    {
+        $name = str_replace(['"', '\\', "\r", "\n"], '', (string)$this->file['name']);
+        $asciiName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $name) ?: 'file';
+        $content = $this->file['content'];
+        $size = $content !== null ? strlen($content) : (int)filesize((string)$this->file['path']);
+
+        if (!headers_sent()) {
+            http_response_code(200);
+            header('Content-Type: ' . ($this->file['type'] ?: 'application/octet-stream'));
+            header('Content-Length: ' . $size);
+            header('Content-Disposition: attachment; filename="' . $asciiName . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+            header('Cache-Control: no-store');
+            header('X-Content-Type-Options: nosniff');
+        }
+
+        if ($content !== null) {
+            echo $content;
+        } else {
+            readfile((string)$this->file['path']);
+        }
     }
 }

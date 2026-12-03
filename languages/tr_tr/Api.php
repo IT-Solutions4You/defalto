@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Açık talepler',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Ödenmemiş faturalar',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktif projeler',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Müşteri portalı parola sıfırlama',
+    'LBL_RESET_EMAIL_INTRO' => 'Müşteri portalı hesabınız için yeni bir parola belirleme isteği aldık.',
+    'LBL_RESET_EMAIL_LINK' => 'Yeni parola belirle',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Bağlantı %s dakika geçerlidir ve bir kez kullanılabilir. Bu isteği siz yapmadıysanız bu e-postayı yok sayın; parolanız değişmez.',
 ];
 
 $jsLanguageStrings = [];

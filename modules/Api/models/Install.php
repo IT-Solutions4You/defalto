@@ -11,7 +11,7 @@
 class Api_Install_Model extends Core_Install_Model
 {
     public array $registerCron = [
-        ['ApiCleanup', 'modules/Api/cron/Cleanup.php', 86400, 'Api', 0, 'Deletes expired API tokens, old login attempts and old API call log entries'],
+        ['ApiCleanup', 'modules/Api/cron/Cleanup.php', 86400, 'Api', 0, 'Deletes expired API tokens and password reset codes, old login attempts and old API call log entries'],
     ];
 
     /**
@@ -55,6 +55,7 @@ class Api_Install_Model extends Core_Install_Model
             'df_api_tokens',
             'df_api_login_attempts',
             'df_api_log',
+            'df_api_password_resets',
         ];
     }
 
@@ -103,6 +104,17 @@ class Api_Install_Model extends Core_Install_Model
             ->createColumn('created_at', 'datetime NOT NULL')
             ->createKey('INDEX IF NOT EXISTS `df_api_log_created` (`created_at`)')
             ->createKey('INDEX IF NOT EXISTS `df_api_log_contact` (`contact_id`)');
+
+        $this->getTable('df_api_password_resets', 'id')
+            ->createTable()
+            ->createColumn('contact_id', 'int(19) NOT NULL')
+            ->createColumn('code_hash', 'char(64) NOT NULL')
+            ->createColumn('created_at', 'datetime NOT NULL')
+            ->createColumn('expires_at', 'datetime NOT NULL')
+            ->createColumn('ip', 'varchar(45) DEFAULT NULL')
+            ->createKey('UNIQUE INDEX IF NOT EXISTS `df_api_password_resets_hash` (`code_hash`)')
+            ->createKey('INDEX IF NOT EXISTS `df_api_password_resets_expires` (`expires_at`)')
+            ->createKey('CONSTRAINT `fk_df_api_password_resets_contact` FOREIGN KEY IF NOT EXISTS (`contact_id`) REFERENCES `vtiger_contactdetails` (`contactid`) ON DELETE CASCADE');
     }
 
     /**

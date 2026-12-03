@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Open tickets',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Onbetaalde facturen',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Actieve projecten',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Wachtwoord van het klantenportaal opnieuw instellen',
+    'LBL_RESET_EMAIL_INTRO' => 'We hebben een verzoek ontvangen om een nieuw wachtwoord in te stellen voor uw account in het klantenportaal.',
+    'LBL_RESET_EMAIL_LINK' => 'Nieuw wachtwoord instellen',
+    'LBL_RESET_EMAIL_VALIDITY' => 'De link is %s minuten geldig en kan één keer worden gebruikt. Hebt u dit niet aangevraagd, negeer dan deze e-mail; uw wachtwoord blijft ongewijzigd.',
 ];
 
 $jsLanguageStrings = [];

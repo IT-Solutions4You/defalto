@@ -25,6 +25,10 @@ The API lets other applications work with Defalto securely. Its first client is 
 - Customers can attach files to comments in the portal. In Settings → Customer Portal, under **Files uploaded from the portal**, set the maximum file size, the maximum number of files at once and the allowed file types. The CRM checks these limits for every upload, whatever the portal application allows; the size can never exceed the CRM upload limit and file types blocked in the CRM are never accepted.
 - Customers can download PDFs only for modules that have a PDF Maker template with the option **Customer portal**. Keep the option off for internal templates.
 
+## Forgotten passwords
+
+Customers who forgot their password can ask for a link on the sign-in page. The CRM sends it to the portal e-mail address only when it belongs to one active portal contact; the link opens the portal address from the CRM configuration ($PORTAL_URL, shown in Settings → Customer Portal), is valid for 60 minutes and works once. After the new password is set, the customer is signed out everywhere. The e-mail is sent from the support address of the CRM configuration, so check that outgoing e-mail works.
+
 ## Tips
 
 - New tickets from the portal are assigned to the default assignee from the portal settings and linked to the customer and their organization.

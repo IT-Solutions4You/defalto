@@ -112,10 +112,47 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
 
         $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
         $writableFields = $policy->getFieldNames($moduleName, $action);
+        $element = $this->getCheckedValues($context, $policy, $moduleModel, $params['values'], $writableFields, $isCreate);
+        $user = $context->getUser();
+
+        if ($isCreate) {
+            $element = $this->addCreateValues($policy, $moduleModel, $element, $user);
+            $result = vtws_create($moduleName, $element, $user);
+            $recordId = (int)vtws_getIdComponents($result['id'])[1];
+            $policy->saveContactRelation($recordId, $moduleName);
+        } elseif (!empty($element)) {
+            $element['id'] = vtws_getWebserviceEntityId($moduleName, $recordId);
+            vtws_revise($element, $user);
+        }
+
+        return ['id' => $recordId, 'label' => $this->getRecordLabel($recordId)];
+    }
+
+    /**
+     * Checks the values sent by the contact and converts them for the web service layer. All problems are reported
+     * at once: fields the contact may not write, invalid values and missing mandatory values.
+     *
+     * @param Core_OperationContext_Model $context        Call context
+     * @param Api_PortalPolicy_Model      $policy         Contact policy
+     * @param Vtiger_Module_Model         $moduleModel    Module of the record
+     * @param array                       $values         Field name => value sent by the contact
+     * @param array                       $writableFields Fields the contact may write
+     * @param bool                        $isCreate       True for a new record
+     * @return array Converted values
+     * @throws Exception VALIDATION_FAILED with details.fields
+     */
+    protected function getCheckedValues(
+        Core_OperationContext_Model $context,
+        Api_PortalPolicy_Model $policy,
+        Vtiger_Module_Model $moduleModel,
+        array $values,
+        array $writableFields,
+        bool $isCreate
+    ): array {
         $element = [];
         $fieldErrors = [];
 
-        foreach ($params['values'] as $fieldName => $value) {
+        foreach ($values as $fieldName => $value) {
             $fieldName = (string)$fieldName;
             $fieldModel = in_array($fieldName, $writableFields, true) ? $moduleModel->getField($fieldName) : false;
             $errorKey = $fieldModel ? $this->getInputErrorKey($policy, $fieldModel, $value) : 'LBL_FIELD_NOT_EDITABLE';
@@ -136,19 +173,8 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
         }
 
         Api_Message_Helper::checkFieldErrors($context, $fieldErrors);
-        $user = $context->getUser();
 
-        if ($isCreate) {
-            $element = $this->addCreateValues($policy, $moduleModel, $element, $user);
-            $result = vtws_create($moduleName, $element, $user);
-            $recordId = (int)vtws_getIdComponents($result['id'])[1];
-            $policy->saveContactRelation($recordId, $moduleName);
-        } elseif (!empty($element)) {
-            $element['id'] = vtws_getWebserviceEntityId($moduleName, $recordId);
-            vtws_revise($element, $user);
-        }
-
-        return ['id' => $recordId, 'label' => $this->getRecordLabel($recordId)];
+        return $element;
     }
 
     /**

@@ -1,0 +1,101 @@
+<?php
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
+/**
+ * One-time codes of the "forgotten password" links of portal contacts (table df_api_password_resets).
+ * Only the SHA-256 hash of a code is stored; a code expires after reset_code_minutes and is deleted when used.
+ */
+class Api_PasswordReset_Model extends Core_DatabaseData_Model
+{
+    protected string $table = 'df_api_password_resets';
+    protected string $tableId = 'id';
+
+    /**
+     * Returns the configured table of reset codes.
+     *
+     * @return self Table model
+     */
+    protected function getPasswordResetTable(): self
+    {
+        return $this->getTable($this->table, $this->tableId);
+    }
+
+    /**
+     * Returns an instance with the database connection.
+     *
+     * @return self
+     */
+    public static function getInstance(): self
+    {
+        return (new self())->retrieveDB();
+    }
+
+    /**
+     * Creates a new reset code of the contact; earlier codes of the contact stop being valid.
+     *
+     * @param int    $contactId Portal contact
+     * @param string $ip        Client IP address of the request
+     * @return string Plain code for the link (64 hexadecimal characters)
+     */
+    public function createResetCode(int $contactId, string $ip): string
+    {
+        $code = bin2hex(random_bytes(32));
+        $table = $this->getPasswordResetTable();
+        $table->deleteData(['contact_id' => $contactId]);
+        $table->insertData([
+            'contact_id' => $contactId,
+            'code_hash' => hash('sha256', $code),
+            'created_at' => gmdate('Y-m-d H:i:s'),
+            'expires_at' => gmdate('Y-m-d H:i:s', time() + Api_Config_Model::getInt('reset_code_minutes') * 60),
+            'ip' => mb_substr($ip, 0, 45),
+        ]);
+
+        return $code;
+    }
+
+    /**
+     * Returns the contact of a valid (not expired) reset code.
+     *
+     * @param string $code Plain code from the link
+     * @return int|null Contact id, or null for an unknown or expired code
+     */
+    public function getContactIdByCode(string $code): ?int
+    {
+        $db = $this->getDB();
+        $result = $db->pquery(
+            'SELECT contact_id FROM ' . $this->table . ' WHERE code_hash = ? AND expires_at > ?',
+            [hash('sha256', $code), gmdate('Y-m-d H:i:s')]
+        );
+        $row = $db->fetchByAssoc($result);
+
+        return $row ? (int)$row['contact_id'] : null;
+    }
+
+    /**
+     * Deletes all reset codes of the contact, e.g. after the password was set.
+     *
+     * @param int $contactId Portal contact
+     * @return void
+     */
+    public function deleteContactCodes(int $contactId): void
+    {
+        $this->getPasswordResetTable()->deleteData(['contact_id' => $contactId]);
+    }
+
+    /**
+     * Deletes expired reset codes (daily cleanup).
+     *
+     * @return void
+     */
+    public function deleteExpiredCodes(): void
+    {
+        $this->getDB()->pquery('DELETE FROM ' . $this->table . ' WHERE expires_at <= ?', [gmdate('Y-m-d H:i:s')]);
+    }
+}

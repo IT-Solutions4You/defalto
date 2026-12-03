@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Открытые заявки',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Неоплаченные счета',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Активные проекты',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Сброс пароля клиентского портала',
+    'LBL_RESET_EMAIL_INTRO' => 'Мы получили запрос на установку нового пароля для вашей учётной записи клиентского портала.',
+    'LBL_RESET_EMAIL_LINK' => 'Установить новый пароль',
+    'LBL_RESET_EMAIL_VALIDITY' => 'Ссылка действительна %s минут и может быть использована один раз. Если вы этого не запрашивали, проигнорируйте письмо; пароль не изменится.',
 ];
 
 $jsLanguageStrings = [];

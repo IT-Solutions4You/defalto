@@ -41,6 +41,10 @@ $languageStrings = [
     'LBL_COUNTER_OPEN_TICKETS' => 'Nyitott jegyek',
     'LBL_COUNTER_UNPAID_INVOICES' => 'Kifizetetlen számlák',
     'LBL_COUNTER_ACTIVE_PROJECTS' => 'Aktív projektek',
+    'LBL_RESET_EMAIL_SUBJECT' => 'Ügyfélportál jelszavának visszaállítása',
+    'LBL_RESET_EMAIL_INTRO' => 'Kérést kaptunk, hogy új jelszót állítsunk be az ügyfélportál-fiókjához.',
+    'LBL_RESET_EMAIL_LINK' => 'Új jelszó beállítása',
+    'LBL_RESET_EMAIL_VALIDITY' => 'A hivatkozás %s percig érvényes, és egyszer használható. Ha nem Ön kérte, hagyja figyelmen kívül ezt az e-mailt; a jelszava nem változik.',
 ];
 
 $jsLanguageStrings = [];
