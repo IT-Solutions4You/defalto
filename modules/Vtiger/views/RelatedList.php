@@ -18,6 +18,13 @@
 
 class Vtiger_RelatedList_View extends Vtiger_Index_View
 {
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        // Custom relation controllers and registered modifiers need their own session audit.
+        return static::class === self::class
+            && !Core_Modifiers_Model::hasForClass(static::class, $request->getModule());
+    }
+
     /**
      * @inheritDoc
      */

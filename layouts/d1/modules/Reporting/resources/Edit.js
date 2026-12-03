@@ -36,11 +36,31 @@ Vtiger_Edit_Js('Reporting_Edit_Js', {
         this.registerChartAxes();
         this.registerSharing();
         this.registerCurrencyBehavior();
+        this.registerDistributionFrequency();
         Reporting_Table_Js.getInstance().registerEvents(container);
         this.registerRenderedTable();
         this.registerWidth();
         this.registerAlign();
         this.registerSaveButtonState();
+    },
+    registerDistributionFrequency() {
+        const self = this,
+            frequency = self.getContainer().find('#reportFrequency');
+
+        frequency.off('change.reportingDistribution').on('change.reportingDistribution', function () {
+            self.updateDistributionFrequency();
+        });
+        self.updateDistributionFrequency();
+    },
+    updateDistributionFrequency() {
+        const container = this.getContainer(),
+            frequency = container.find('#reportFrequency').val();
+
+        container.find('[data-distribution-frequency]').each(function () {
+            const field = $(this);
+
+            field.toggleClass('d-none', field.attr('data-distribution-frequency') !== frequency);
+        });
     },
     getFormFields() {
         const self = this,

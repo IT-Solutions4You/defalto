@@ -29,6 +29,14 @@
                             </button>
                         </li>
                     {/foreach}
+                    {if $SHOW_DISTRIBUTION}
+                        <li class="nav-item me-2">
+                            <button type="button" class="nav-link" data-show-block="LBL_DISTRIBUTION">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span class="ms-2">{vtranslate('LBL_DISTRIBUTION', 'Settings:Reporting')}</span>
+                            </button>
+                        </li>
+                    {/if}
                 </div>
             </div>
         {else}
@@ -56,4 +64,7 @@
             </div>
         {/if}
     </div>
+    {if $SHOW_DISTRIBUTION && $PRIMARY_MODULE}
+        {include file='partials/DistributionEdit.tpl'|vtemplate_path:'Reporting'}
+    {/if}
 {/if}

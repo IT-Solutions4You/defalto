@@ -161,7 +161,7 @@ class Vtiger_SaveAjax_Action extends Vtiger_Save_Action
             }
         }
 
-        Core_Checklist_Model::getInstance()->setNewRecordDrafts($recordModel, $request->get('checklist_drafts', []));
+        $recordModel->retrieveFromRequest($request);
 
         return $recordModel;
     }

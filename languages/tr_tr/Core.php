@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Tamamlananları göster',
     'LBL_CHECKLIST_INVALID_TEXT' => 'İzin verilen uzunlukta boş olmayan bir metin girin.',
     'LBL_CHECKLIST_SAVED' => 'Kontrol listesi kaydedildi.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'adım tamamlandı',
     'LBL_RELATED_RECORDS' => 'İlgili kayıtlar',
     'LBL_RELATED_MODULES' => 'İlgili modüller',
     'LBL_AI_SETUP' => 'Yapay zekâyı kur',

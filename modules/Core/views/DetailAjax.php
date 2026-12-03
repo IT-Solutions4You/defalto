@@ -10,6 +10,11 @@
 
 class Core_DetailAjax_View extends Vtiger_BasicAjax_View
 {
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        return static::class === self::class && $request->getMode() === 'searchAssignedUsers';
+    }
+
     public function __construct()
     {
         parent::__construct();

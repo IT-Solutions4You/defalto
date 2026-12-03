@@ -14,6 +14,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
 
     public bool|Core_QueryGenerator_Model $query = false;
     public bool|Reporting_Table_Model $tableModel = false;
+    protected array $distributionLiteralValues = [];
 
     /**
      * @throws Exception
@@ -460,6 +461,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         }
 
         $query = Core_QueryGenerator_Model::getInstance($this->getPrimaryModule());
+        Reporting_Fields_Model::registerQueryFields($query);
         $fields = $this->getQueryFields();
 
         if (in_array('label', $fields, true)) {
@@ -505,6 +507,13 @@ class Reporting_Record_Model extends Vtiger_Record_Model
     protected function getReportFields(): array
     {
         $fields = array_merge(['id'], $this->getFields(), $this->getCalculationFields());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
+
+        foreach ($this->getSortConfigurations() as $sort) {
+            if (isset($availableFields[$sort['field']])) {
+                $fields[] = $sort['field'];
+            }
+        }
 
         if ($this->isSummaryReport()) {
             $fields = array_merge(
@@ -731,7 +740,49 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $this->set('group_by', json_encode($this->getGroupByConfigurations()));
         $this->set('chart_config', json_encode($this->getChartConfiguration()));
 
+        if (!$this->distributionLiteralValues && $this->getId()) {
+            $schedule = Reporting_Schedule_Model::getInstance();
+            $options = $schedule->getOptions($schedule->getForReport((int)$this->getId()));
+            $this->distributionLiteralValues = ['distribution_subject' => $options['subject'], 'distribution_text' => $options['text']];
+        }
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            // Module saving decodes once; CRMEntity must retain the original literal text.
+            $encoded = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $this->getEntity()->column_fields->setRetrievedValue($name, $encoded, $value);
+            $this->set($name, htmlspecialchars($encoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
         parent::save();
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        $this->distributionLiteralValues = [];
+    }
+
+    public function retrieveFromRequest($request): void
+    {
+        parent::retrieveFromRequest($request);
+        $options = Reporting_Schedule_Model::getInstance()->getRequestOptions($request);
+
+        if (null !== $options) {
+            $this->setDistributionOptions($options);
+        }
+    }
+
+    protected function setDistributionOptions(array $options): void
+    {
+        $values = Reporting_Schedule_Model::getInstance()->getRecordFieldValues($options);
+
+        foreach ($values as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        foreach (['distribution_subject', 'distribution_text'] as $name) {
+            $this->distributionLiteralValues[$name] = $values[$name];
+        }
     }
 
     public function getChartType(): string
@@ -776,17 +827,24 @@ class Reporting_Record_Model extends Vtiger_Record_Model
     public function getOrderByColumns(): array
     {
         $primaryModule = Vtiger_Module_Model::getInstance($this->getPrimaryModule());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
         $data = [];
 
         foreach ($this->getSortConfigurations() as $sortConfiguration) {
+            if (!isset($availableFields[$sortConfiguration['field']])) {
+                continue;
+            }
+
             $orderBy = $sortConfiguration['field'];
             $sortOrder = $sortConfiguration['direction'];
-            [$orderBy] = explode(':', $orderBy);
+            [$orderBy, $referenceModule, $referenceField] = array_pad(explode(':', $orderBy), 3, null);
 
-            $field = Reporting_Fields_Model::getField($primaryModule, $orderBy);
+            $module = $referenceModule ? Vtiger_Module_Model::getInstance($referenceModule) : $primaryModule;
+            $field = Reporting_Fields_Model::getField($module, $referenceField ?: $orderBy);
 
             if ($field) {
-                $data[$field->get('table') . '.' . $field->get('column')] = $sortOrder;
+                $table = $field->get('table') . ($referenceField ? $orderBy : '');
+                $data[$table . '.' . $field->get('column')] = $sortOrder;
             }
         }
 

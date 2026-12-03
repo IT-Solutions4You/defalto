@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Visa slutförda',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Ange en text som inte är tom och som håller sig inom tillåten längd.',
     'LBL_CHECKLIST_SAVED' => 'Checklistan sparades.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'steg slutförda',
     'LBL_RELATED_RECORDS' => 'Relaterade poster',
     'LBL_RELATED_MODULES' => 'Relaterade moduler',
     'LBL_AI_SETUP' => 'Konfigurera AI',

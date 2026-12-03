@@ -297,7 +297,7 @@ class Vtiger_Save_Action extends Core_Controller_Action
             $recordModel->set($fieldName, $fieldValue);
         }
 
-        Core_Checklist_Model::getInstance()->setNewRecordDrafts($recordModel, $request->get('checklist_drafts', []));
+        $recordModel->retrieveFromRequest($request);
 
         return $recordModel;
     }

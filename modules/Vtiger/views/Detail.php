@@ -21,6 +21,47 @@ class Vtiger_Detail_View extends Vtiger_Index_View
     protected $record = false;
     protected $isAjaxEnabled = null;
 
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        $mode = $request->getMode();
+
+        if (!in_array($mode, ['showDetailViewByMode', 'showModuleDetailView', 'showModuleSummaryView', 'showRecentActivities', 'showRecentComments', 'showChildComments', 'showRelatedRecords'], true)) {
+            return false;
+        }
+
+        if ($mode === 'showRecentComments' && $request->get('rollup-toggle')) {
+            return false;
+        }
+
+        // Inherited read modes remain safe only while their dispatch and implementation are unchanged.
+        $methods = ['process', $mode];
+
+        if ($mode === 'showDetailViewByMode') {
+            if ($request->get('requestMode') !== 'full') {
+                return false;
+            }
+
+            $methods[] = 'showModuleDetailView';
+        }
+
+        if ($mode === 'showRecentActivities') {
+            $methods[] = '_showRecentActivities';
+        }
+
+        if (in_array($mode, ['showDetailViewByMode', 'showModuleDetailView', 'showModuleSummaryView'], true)
+            && Core_Modifiers_Model::hasForClass(static::class, $request->getModule())) {
+            return false;
+        }
+
+        foreach ($methods as $method) {
+            if ((new ReflectionMethod($this, $method))->getDeclaringClass()->getName() !== self::class) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     function __construct()
     {
         parent::__construct();
@@ -666,6 +707,10 @@ class Vtiger_Detail_View extends Vtiger_Index_View
         if ($targetControllerClass) {
             $targetController = new $targetControllerClass();
             if ($targetController->checkPermission($request)) {
+                if ($targetController instanceof Core_Controller_Action) {
+                    $targetController->releaseSessionEarly($request);
+                }
+
                 return $targetController->process($request);
             }
         }

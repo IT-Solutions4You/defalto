@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Voltooide tonen',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Voer niet-lege tekst in binnen de toegestane lengte.',
     'LBL_CHECKLIST_SAVED' => 'Checklist opgeslagen.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'stappen voltooid',
     'LBL_RELATED_RECORDS' => 'Gerelateerde records',
     'LBL_RELATED_MODULES' => 'Gerelateerde modules',
     'LBL_AI_SETUP' => 'AI instellen',

@@ -278,7 +278,7 @@ class Reporting_Table_Model extends Vtiger_Base_Model
 
         $moduleModel = $this->getModule($module);
         $focus = CRMEntity::getInstance($module);
-        $selectedFields = array_intersect_key($moduleModel->getFields(), $fields);
+        $selectedFields = array_intersect_key(Reporting_Fields_Model::getViewableFields($moduleModel), $fields);
         $extraColumns = self::getStorageColumns($focus, isset($fields['label']), $selectedFields);
         $queryFields = array_merge(['id'], array_keys($fields));
         $rows = [];
@@ -289,6 +289,7 @@ class Reporting_Table_Model extends Vtiger_Base_Model
 
         foreach (array_chunk($ids, 500) as $batch) {
             $query = Core_QueryGenerator_Model::getInstance($module);
+            Reporting_Fields_Model::registerQueryFields($query);
             $query->setFields(array_unique($queryFields));
             $query->addRecordIdsCondition($batch);
 
@@ -1235,6 +1236,12 @@ class Reporting_Table_Model extends Vtiger_Base_Model
         ?array $currency = null,
     ): string
     {
+        $field = $this->getField($fieldName);
+
+        if ($field && $field->get('reporting_base_currency')) {
+            return $this->getFormattedCurrencyValue($value, $this->getBaseCurrency());
+        }
+
         if ($this->isCurrencyField($fieldName)) {
             return null === $currency
                 ? $this->getFormattedReportingCurrencyValue($value)
@@ -1311,6 +1318,12 @@ class Reporting_Table_Model extends Vtiger_Base_Model
 
     protected function getCalculationFieldValue(string $fieldName, object $record): ?float
     {
+        $field = $this->getField($fieldName);
+
+        if ($field && $field->get('reporting_base_currency')) {
+            return $this->getNumericValue($this->getRawFieldValue($fieldName, $record));
+        }
+
         if ($this->isCurrencyField($fieldName)) {
             $fieldInfo = $this->getFieldInfo($fieldName);
             $record = $this->getFieldRecord($fieldName, $record);
@@ -1520,6 +1533,20 @@ class Reporting_Table_Model extends Vtiger_Base_Model
             'code' => (string)($currencyInfo['currency_code'] ?? ''),
             'symbol' => (string)($currencyInfo['currency_symbol'] ?? $currencyInfo['currency_code'] ?? ''),
             'user' => $user,
+        ];
+    }
+
+    protected function getBaseCurrency(): array
+    {
+        $id = (int)CurrencyField::getDBCurrencyId();
+        $info = Vtiger_Functions::getCurrencyInfo($id) ?: [];
+
+        return [
+            'id' => $id,
+            'rate' => 1.0,
+            'code' => (string)($info['currency_code'] ?? ''),
+            'symbol' => (string)($info['currency_symbol'] ?? $info['currency_code'] ?? ''),
+            'user' => Users_Record_Model::getCurrentUserModel(),
         ];
     }
 
@@ -1886,9 +1913,16 @@ class Reporting_Table_Model extends Vtiger_Base_Model
         $record = $this->getFieldRecord($field, $record);
         $fieldInfo = $this->getFieldInfo($field);
         $fieldName = $fieldInfo['reference_field'] ?: $fieldInfo['field'];
+        $fieldModel = $this->getField($field);
+
+        if ($fieldModel && $fieldModel->get('reporting_base_currency')) {
+            $value = $this->getNumericValue($record->get($fieldName));
+
+            return null === $value ? '' : $this->getFormattedCurrencyValue($value, $this->getBaseCurrency());
+        }
 
         if ($this->isCurrencyField($field)) {
-            if ($this->groupByCurrency) {
+            if ($this->groupByCurrency || ($fieldModel && Core_AmountCurrency_Model::isAmountCurrencyField($fieldModel))) {
                 $currencyValue = $this->getNumericValue($record->get($fieldName));
 
                 return null === $currencyValue

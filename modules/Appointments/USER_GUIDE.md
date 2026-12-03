@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Appointments
 
 Appointments provides the CRM calendar and supports creating calendar records automatically from workflows.
@@ -33,3 +42,7 @@ Required custom fields continue to appear directly in the task form. If an admin
 ## CRM links
 
 Email reminders link directly to the appointment without an extra slash in the CRM address.
+
+## Activity type and status labels
+
+Activity types and statuses use the same translated labels in the calendar, activity records and user calendar preferences. Slovak and Czech interfaces show **Telefonát** for calls. Changing the interface language changes the labels without changing saved activity types or statuses.

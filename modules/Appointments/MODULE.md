@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Appointments
 
 - `Appointments_Install_Model` inherits `Core_Install_Model::install()` so post-install, enable, and post-update flows call both `addCustomLinks()` and `updateSummaryWidgets()`. Do not restore a module-local lifecycle override that omits the shared summary-widget registration. Appointments summary widgets are persisted as `DETAILVIEWWIDGET` links and are removed by the inherited pre-uninstall flow.
@@ -25,3 +34,8 @@
 ## CRM URL boundaries
 
 - Reminder::getBody() obtains its complete absolute record link from Core_Utils_Helper::getSiteUrl(). The format string must not add another slash. Reminder scheduling and record access remain unchanged.
+
+## Calendar value translations
+
+- `calendar_type` and `calendar_status` labels are owned by `languages/<locale>/PickList/`, resolved with `Vtiger_Language_Handler::buildPicklistModule()` and the Appointments fallback. Keep raw stored values unchanged.
+- Keep `Email` and `Reminder` module labels for non-picklist uses, including reminder subjects; do not restore other calendar value labels in Appointments translations.

@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Arată finalizate',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Introduceți un text nevid în limita lungimii permise.',
     'LBL_CHECKLIST_SAVED' => 'Lista a fost salvată.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'pași finalizați',
     'LBL_RELATED_RECORDS' => 'Înregistrări asociate',
     'LBL_RELATED_MODULES' => 'Module asociate',
     'LBL_AI_SETUP' => 'Configurare IA',

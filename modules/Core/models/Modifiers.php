@@ -55,17 +55,33 @@ class Core_Modifiers_Model extends Core_DatabaseData_Model
     public static function getForClass(string $className, string $forModule = ''): array
     {
         $return = [];
+
+        foreach (self::getModifierClassNames($className, $forModule) as $modifier) {
+            $return[] = new $modifier();
+        }
+
+        return $return;
+    }
+
+    /**
+     * Check registration without constructing modifier objects.
+     */
+    public static function hasForClass(string $className, string $forModule = ''): bool
+    {
+        return !empty(self::getModifierClassNames($className, $forModule));
+    }
+
+    protected static function getModifierClassNames(string $className, string $forModule = ''): array
+    {
         $modifiers = self::getInstance($forModule)::getAll($forModule);
         $classNameParts = array_pad(explode('_', $className), 3, '');
         [$handlerName, $handlerType] = array_slice($classNameParts, -2);
 
         if ($handlerName && $handlerType && isset($modifiers[$handlerName . $handlerType])) {
-            foreach ($modifiers[$handlerName . $handlerType] as $modifier) {
-                $return[] = new $modifier();
-            }
+            return $modifiers[$handlerName . $handlerType];
         }
 
-        return $return;
+        return [];
     }
 
     /**

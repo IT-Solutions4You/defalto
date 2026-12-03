@@ -10,9 +10,6 @@
 
 $languageStrings = [
     'CV_ALL' => 'Všechny aktivity',
-    'Planned' => 'Naplánováno',
-    'Completed' => 'Ukončeno',
-    'Cancelled' => 'Zrušeno',
     'SINGLE_Appointments' => 'Kalendář',
     'Appointments' => 'Kalendář',
     'LBL_HOLD_FOLLOWUP_ON' => 'Naplánovat následnou akci na',
@@ -79,8 +76,6 @@ $languageStrings = [
     'LBL_CONTACTS_SUPPORT_END_DATE' => 'Konec podpory',
     'LBL_CONTACTS_BIRTH_DAY' => 'Datum narození',
     'LBL_ADDED_CALENDARS' => 'Přidané kalendáře',
-    'Call' => 'Hovor',
-    'Meeting' => 'Schůzka',
     'Task' => 'Úkol',
     'Pending Input' => 'Čeká na vstup',
     'Not Started' => 'Nezahájeno',
@@ -176,7 +171,7 @@ $languageStrings = [
     'LBL_STATUS_FIELD_TITLE' => 'Stav',
     'LBL_TYPE_FIELD_TITLE' => 'Typy kalendáře',
     'LBL_USERS_GROUP_TITLE' => 'Uživatelé a skupiny',
-    'Email' => 'E‑mail',
+    'Email' => 'E-mail',
     'LBL_MODULES_FIELD_TITLE' => 'Typy událostí',
     'LBL_EDITING' => 'Úprava',
     'LBL_EDIT_EVENT_TYPE_TITLE' => 'Upravit typ události',

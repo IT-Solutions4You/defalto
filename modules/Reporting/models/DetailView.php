@@ -17,6 +17,15 @@ class Reporting_DetailView_Model extends Vtiger_DetailView_Model
         $recordModel = $this->getRecord();
         $links = [];
 
+        if (Users_Record_Model::getCurrentUserModel()->isAdminUser()) {
+            $links[] = [
+                'linktype' => self::LINK_MORE,
+                'linklabel' => vtranslate('LBL_DELIVERY_HISTORY', 'Settings:Reporting'),
+                'linkicon' => '<i class="fa-solid fa-clock-rotate-left"></i>',
+                'linkurl' => sprintf('javascript:Reporting_Detail_Js.showDistributionHistory("index.php?module=Reporting&view=DistributionHistory&record=%d");', (int)$linkParams['RECORD']),
+            ];
+        }
+
         $links = array_merge($links, [
             [
                 'linktype'  => 'DETAILVIEWBASIC',

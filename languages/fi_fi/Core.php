@@ -46,6 +46,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Näytä valmiit',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Kirjoita teksti, joka ei ole tyhjä eikä ylitä sallittua pituutta.',
     'LBL_CHECKLIST_SAVED' => 'Tarkistuslista tallennettu.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'vaihetta suoritettu',
     'LBL_RELATED_RECORDS' => 'Liittyvät tietueet',
     'LBL_RELATED_MODULES' => 'Liittyvät moduulit',
     'LBL_AI_SETUP' => 'Ota tekoäly käyttöön',

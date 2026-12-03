@@ -376,7 +376,18 @@ jQuery.Class('Vtiger_Checklist_Js', {
             row.find('.js-checklist-check').prop('checked', entry.checked).attr('aria-label', entry.text);
         });
 
-        this.updateCompletedVisibility(card);
+        this.updateSummaryValues(root, this.updateCompletedVisibility(card));
+    },
+
+    updateSummaryValues: function (root, value) {
+        const record = root.attr('data-record'),
+            field = root.attr('data-field');
+
+        jQuery('.js-checklist-summary').filter(function () {
+            return jQuery(this).attr('data-record') === record && jQuery(this).attr('data-field') === field;
+        }).each(function () {
+            jQuery(this).text(value).closest('.value').attr('title', value);
+        });
     },
 
     registerFormSaveGuard: function (root) {
@@ -401,12 +412,16 @@ jQuery.Class('Vtiger_Checklist_Js', {
 
     updateCompletedVisibility: function (card) {
         const rows = card.find('.js-checklist-items > .js-checklist-item'),
-            completed = rows.filter(function () { return jQuery(this).find('.js-checklist-check').prop('checked'); }).length;
-        card.find('.js-checklist-completed-count').text(completed + '/' + rows.length);
+            completed = rows.filter(function () { return jQuery(this).find('.js-checklist-check').prop('checked'); }).length,
+            value = completed + '/' + rows.length;
+        card.find('.js-checklist-completed-count').text(value);
+        card.find('.js-checklist-progress').attr('max', Math.max(rows.length, 1)).val(completed).text(value);
         card.find('.js-checklist-hide').toggleClass('d-none', !completed);
         rows.each(function () {
             jQuery(this).toggleClass('d-none', !!card.data('hideCompleted') && jQuery(this).find('.js-checklist-check').prop('checked'));
         });
+
+        return value;
     }
 });
 

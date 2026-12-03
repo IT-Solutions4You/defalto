@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Készek megjelenítése',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Adjon meg nem üres szöveget a megengedett hosszon belül.',
     'LBL_CHECKLIST_SAVED' => 'Lista mentve.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'lépés elvégezve',
     'LBL_RELATED_RECORDS' => 'Kapcsolódó rekordok',
     'LBL_RELATED_MODULES' => 'Kapcsolódó modulok',
     'LBL_AI_SETUP' => 'Az AI beállítása',

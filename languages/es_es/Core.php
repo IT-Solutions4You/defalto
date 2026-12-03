@@ -60,6 +60,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Mostrar completados',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Introduzca un texto no vacío dentro de la longitud permitida.',
     'LBL_CHECKLIST_SAVED' => 'Lista guardada.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'pasos completados',
     'LBL_RELATED_RECORDS' => 'Registros relacionados',
     'LBL_RELATED_MODULES' => 'Módulos relacionados',
     'LBL_AI_SETUP' => 'Configurar la IA',
