@@ -64,7 +64,11 @@ class Reporting_XLS_Model extends Vtiger_Base_Model
                 $cellId = $this->generateCellId($tableRowNum, $tableColumnNum);
                 $cellValue = $this->generateCellValue($tableColumn);
 
-                $this->activeWorksheet->setCellValue($cellId, $cellValue);
+                if (str_starts_with($cellValue, '=')) {
+                    $this->activeWorksheet->setCellValueExplicit($cellId, $cellValue, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                } else {
+                    $this->activeWorksheet->setCellValue($cellId, $cellValue);
+                }
             }
         }
     }
@@ -79,7 +83,7 @@ class Reporting_XLS_Model extends Vtiger_Base_Model
     public function getXLXS(): string
     {
         $directory = Core_Storage_Model::getInstance()->initTemporaryFileDirectory();
-        $url = sprintf('%sXLX%s.xlsx', $directory, time());
+        $url = sprintf('%sXLX%s.xlsx', $directory, bin2hex(random_bytes(16)));
 
         $writer = new Xlsx($this->spreadsheet);
         $writer->save($url);

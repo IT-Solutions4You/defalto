@@ -14,6 +14,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
 
     public bool|Core_QueryGenerator_Model $query = false;
     public bool|Reporting_Table_Model $tableModel = false;
+    protected array $distributionLiteralValues = [];
 
     /**
      * @throws Exception
@@ -739,7 +740,49 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $this->set('group_by', json_encode($this->getGroupByConfigurations()));
         $this->set('chart_config', json_encode($this->getChartConfiguration()));
 
+        if (!$this->distributionLiteralValues && $this->getId()) {
+            $schedule = Reporting_Schedule_Model::getInstance();
+            $options = $schedule->getOptions($schedule->getForReport((int)$this->getId()));
+            $this->distributionLiteralValues = ['distribution_subject' => $options['subject'], 'distribution_text' => $options['text']];
+        }
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            // Module saving decodes once; CRMEntity must retain the original literal text.
+            $encoded = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $this->getEntity()->column_fields->setRetrievedValue($name, $encoded, $value);
+            $this->set($name, htmlspecialchars($encoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
         parent::save();
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        $this->distributionLiteralValues = [];
+    }
+
+    public function retrieveFromRequest($request): void
+    {
+        parent::retrieveFromRequest($request);
+        $options = Reporting_Schedule_Model::getInstance()->getRequestOptions($request);
+
+        if (null !== $options) {
+            $this->setDistributionOptions($options);
+        }
+    }
+
+    protected function setDistributionOptions(array $options): void
+    {
+        $values = Reporting_Schedule_Model::getInstance()->getRecordFieldValues($options);
+
+        foreach ($values as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        foreach (['distribution_subject', 'distribution_text'] as $name) {
+            $this->distributionLiteralValues[$name] = $values[$name];
+        }
     }
 
     public function getChartType(): string

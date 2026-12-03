@@ -46,7 +46,28 @@ class Reporting_Edit_View extends Vtiger_Edit_View
         );
         $this->setDefaultEditCurrency($request);
         $this->setDefaultEditSharingType($request);
+        $this->setDistributionData($request);
         parent::process($request);
+    }
+
+    protected function setDistributionData(Vtiger_Request $request): void
+    {
+        $viewer = $this->getViewer($request);
+        $showDistribution = Users_Record_Model::getCurrentUserModel()->isAdminUser() && !$request->get('isDuplicate');
+        $viewer->assign('SHOW_DISTRIBUTION', $showDistribution);
+
+        if (!$showDistribution) {
+            return;
+        }
+
+        $recordId = (int)$request->getRecord();
+        $scheduleModel = Reporting_Schedule_Model::getInstance();
+        $schedule = $scheduleModel->getForReport($recordId);
+        $viewer->assign('SCHEDULE', $schedule)
+            ->assign('OPTIONS', $scheduleModel->getOptions($schedule))
+            ->assign('MEMBERS', Settings_Groups_Member_Model::getAll())
+            ->assign('USERS', Users_Record_Model::getAll(true))
+            ->assign('DISTRIBUTION_LANGUAGE', 'Settings:Reporting');
     }
 
     protected function setDefaultEditCurrency(Vtiger_Request $request): void

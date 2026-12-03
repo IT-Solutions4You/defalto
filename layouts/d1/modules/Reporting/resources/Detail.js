@@ -7,7 +7,30 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 /** @var Reporting_Detail_Js */
-Vtiger_Detail_Js('Reporting_Detail_Js', {}, {
+Vtiger_Detail_Js('Reporting_Detail_Js', {
+    distributionHistoryPending: false,
+    showDistributionHistory(url) {
+        if (this.distributionHistoryPending) {
+            return;
+        }
+
+        this.distributionHistoryPending = true;
+        const self = this;
+
+        app.helper.showProgress();
+        app.request.get({url}).then(function (error, data) {
+            self.distributionHistoryPending = false;
+            app.helper.hideProgress();
+
+            if (error) {
+                app.helper.showErrorNotification({message: error.message});
+                return;
+            }
+
+            app.helper.showModal(data);
+        });
+    },
+}, {
     registerEvents() {
         this._super();
         Reporting_Table_Js.getInstance().registerEvents(this.getContainer());

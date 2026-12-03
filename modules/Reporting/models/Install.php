@@ -10,6 +10,9 @@
 
 class Reporting_Install_Model extends Core_Install_Model
 {
+    public array $registerCron = [
+        ['ReportingDistribution', 'modules/Reporting/cron/Distribution.php', 900, 'Reporting'],
+    ];
     public array $popupFields = ['report_name', 'primary_module', 'folder', 'description', 'max_entries',];
     public bool $registerDefaultSummaryWidgets = false;
     public array $registerSummaryWidgets = [
@@ -21,6 +24,28 @@ class Reporting_Install_Model extends Core_Install_Model
 
     public function addCustomLinks(): void
     {
+        $this->updateCron();
+        $this->removeDistributionWorkflow();
+    }
+
+    public function removeDistributionWorkflow(): void
+    {
+        $table = $this->getTable('com_vtiger_workflow_tasktypes', 'id');
+        $search = ['tasktypename' => 'Reporting_DistributionTask_Model'];
+
+        if (!$table->selectData(['id'], $search)) {
+            return;
+        }
+
+        // Keep stored workflow definitions loadable without changing or deleting their task content.
+        $this->retrieveDB();
+        $tasks = $this->db->pquery('SELECT task_id FROM com_vtiger_workflowtasks WHERE task LIKE ? LIMIT 1', ['%"Reporting_DistributionTask_Model"%']);
+
+        if ($this->db->num_rows($tasks)) {
+            $table->updateData(['modules' => '{"include":["__retired_reporting_distribution__"],"exclude":[]}'], $search);
+        } else {
+            $table->deleteData($search);
+        }
     }
 
     public function deleteCustomLinks(): void
@@ -157,6 +182,222 @@ class Reporting_Install_Model extends Core_Install_Model
                     'uitype' => 1,
                     'presence' => Vtiger_Field_Model::PRESENCE_HIDDEN,
                     'typeofdata' => 'N~O',
+                ],
+                'distribution_enabled' => [
+                    'column' => 'distribution_enabled',
+                    'table' => 'df_reporting',
+                    'uitype' => 56,
+                    'columntype' => 'TINYINT(1) NULL DEFAULT 0',
+                    'label' => 'LBL_ENABLED',
+                    'typeofdata' => 'C~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_frequency' => [
+                    'column' => 'distribution_frequency',
+                    'table' => 'df_reporting',
+                    'uitype' => 15,
+                    'columntype' => 'VARCHAR(10) NULL',
+                    'label' => 'LBL_FREQUENCY',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_weekday' => [
+                    'column' => 'distribution_weekday',
+                    'table' => 'df_reporting',
+                    'uitype' => 15,
+                    'columntype' => 'VARCHAR(1) NULL',
+                    'label' => 'LBL_WEEKDAY',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_monthday' => [
+                    'column' => 'distribution_monthday',
+                    'table' => 'df_reporting',
+                    'uitype' => 7,
+                    'columntype' => 'INT(2) NULL',
+                    'label' => 'LBL_MONTHDAY',
+                    'typeofdata' => 'I~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_time' => [
+                    'column' => 'distribution_time',
+                    'table' => 'df_reporting',
+                    'uitype' => 14,
+                    'columntype' => 'VARCHAR(8) NULL',
+                    'label' => 'LBL_TIME',
+                    'typeofdata' => 'T~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_timezone' => [
+                    'column' => 'distribution_timezone',
+                    'table' => 'df_reporting',
+                    'uitype' => 1,
+                    'columntype' => 'VARCHAR(64) NULL',
+                    'label' => 'LBL_TIMEZONE',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_members' => [
+                    'column' => 'distribution_members',
+                    'table' => 'df_reporting',
+                    'uitype' => 33,
+                    'columntype' => 'TEXT NULL',
+                    'label' => 'LBL_RECIPIENTS',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_external' => [
+                    'column' => 'distribution_external',
+                    'table' => 'df_reporting',
+                    'uitype' => 21,
+                    'columntype' => 'TEXT NULL',
+                    'label' => 'LBL_EXTERNAL',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_external_user' => [
+                    'column' => 'distribution_external_user',
+                    'table' => 'df_reporting',
+                    'uitype' => 77,
+                    'columntype' => 'INT(19) NULL',
+                    'label' => 'LBL_EXTERNAL_USER',
+                    'typeofdata' => 'I~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_subject' => [
+                    'column' => 'distribution_subject',
+                    'table' => 'df_reporting',
+                    'uitype' => 1,
+                    'columntype' => 'VARCHAR(255) NULL',
+                    'label' => 'LBL_SUBJECT',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_text' => [
+                    'column' => 'distribution_text',
+                    'table' => 'df_reporting',
+                    'uitype' => 21,
+                    'columntype' => 'TEXT NULL',
+                    'label' => 'LBL_EMAIL_CONTENT',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_inline' => [
+                    'column' => 'distribution_inline',
+                    'table' => 'df_reporting',
+                    'uitype' => 56,
+                    'columntype' => 'TINYINT(1) NULL DEFAULT 0',
+                    'label' => 'LBL_INLINE',
+                    'typeofdata' => 'C~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_pdf' => [
+                    'column' => 'distribution_pdf',
+                    'table' => 'df_reporting',
+                    'uitype' => 56,
+                    'columntype' => 'TINYINT(1) NULL DEFAULT 0',
+                    'label' => 'PDF',
+                    'typeofdata' => 'C~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_xlsx' => [
+                    'column' => 'distribution_xlsx',
+                    'table' => 'df_reporting',
+                    'uitype' => 56,
+                    'columntype' => 'TINYINT(1) NULL DEFAULT 0',
+                    'label' => 'XLSX',
+                    'typeofdata' => 'C~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_archive' => [
+                    'column' => 'distribution_archive',
+                    'table' => 'df_reporting',
+                    'uitype' => 56,
+                    'columntype' => 'TINYINT(1) NULL DEFAULT 0',
+                    'label' => 'LBL_ARCHIVE',
+                    'typeofdata' => 'C~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_owner_id' => [
+                    'column' => 'distribution_owner_id',
+                    'table' => 'df_reporting',
+                    'uitype' => 77,
+                    'columntype' => 'INT(19) NULL',
+                    'label' => 'LBL_SCHEDULE_OWNER',
+                    'typeofdata' => 'I~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_next_run' => [
+                    'column' => 'distribution_next_run',
+                    'table' => 'df_reporting',
+                    'uitype' => 70,
+                    'columntype' => 'DATETIME NULL',
+                    'label' => 'LBL_NEXT_RUN',
+                    'typeofdata' => 'DT~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
+                ],
+                'distribution_revision' => [
+                    'column' => 'distribution_revision',
+                    'table' => 'df_reporting',
+                    'uitype' => 1,
+                    'columntype' => 'VARCHAR(32) NULL',
+                    'label' => 'LBL_DISTRIBUTION',
+                    'typeofdata' => 'V~O',
+                    'displaytype' => 3,
+                    'ajaxeditable' => 0,
+                    'masseditable' => 0,
+                    'quickcreate' => 0,
                 ],
             ],
             'LBL_COLUMNS' => [
@@ -309,6 +550,8 @@ class Reporting_Install_Model extends Core_Install_Model
         return [
             'df_reporting',
             'df_reportingcf',
+            'df_reporting_distribution_run',
+            'df_reporting_delivery',
         ];
     }
 
@@ -317,16 +560,59 @@ class Reporting_Install_Model extends Core_Install_Model
      */
     public function installTables(): void
     {
-        if (Vtiger_Utils::CheckTable('df_reporting')) {
-            $this->getTable('df_reporting', 'reportingid')
-                ->createColumn('group_by', 'TEXT')
-                ->createColumn('chart_config', 'TEXT')
-                ->createColumn('chart_position', 'VARCHAR(20) NOT NULL DEFAULT \'above\'')
-                ->createColumn('currency_id', 'INT(19) DEFAULT NULL')
-                ->createColumn('group_by_currency', 'TINYINT(1) NOT NULL DEFAULT 0')
-                ->createColumn('conversion_rate', 'DECIMAL(25,8) DEFAULT NULL')
-                ->createColumn('sharing_type', 'VARCHAR(20) NOT NULL DEFAULT \'selected\'');
-        }
+        $this->getTable('df_reporting', null)
+            ->createTable('reportingid', 'INT(19) PRIMARY KEY')
+            ->createColumn('group_by', 'TEXT')
+            ->createColumn('chart_config', 'TEXT')
+            ->createColumn('chart_position', 'VARCHAR(20) NOT NULL DEFAULT \'above\'')
+            ->createColumn('currency_id', 'INT(19) DEFAULT NULL')
+            ->createColumn('group_by_currency', 'TINYINT(1) NOT NULL DEFAULT 0')
+            ->createColumn('conversion_rate', 'DECIMAL(25,8) DEFAULT NULL')
+            ->createColumn('sharing_type', 'VARCHAR(20) NOT NULL DEFAULT \'selected\'')
+            ->createColumn('distribution_enabled', 'TINYINT(1) NULL DEFAULT 0')
+            ->createColumn('distribution_frequency', 'VARCHAR(10) NULL')
+            ->createColumn('distribution_weekday', 'VARCHAR(1) NULL')
+            ->createColumn('distribution_monthday', 'INT(2) NULL')
+            ->createColumn('distribution_time', 'VARCHAR(8) NULL')
+            ->createColumn('distribution_timezone', 'VARCHAR(64) NULL')
+            ->createColumn('distribution_members', 'TEXT NULL')
+            ->createColumn('distribution_external', 'TEXT NULL')
+            ->createColumn('distribution_external_user', 'INT(19) NULL')
+            ->createColumn('distribution_subject', 'VARCHAR(255) NULL')
+            ->createColumn('distribution_text', 'TEXT NULL')
+            ->createColumn('distribution_inline', 'TINYINT(1) NULL DEFAULT 0')
+            ->createColumn('distribution_pdf', 'TINYINT(1) NULL DEFAULT 0')
+            ->createColumn('distribution_xlsx', 'TINYINT(1) NULL DEFAULT 0')
+            ->createColumn('distribution_archive', 'TINYINT(1) NULL DEFAULT 0')
+            ->createColumn('distribution_owner_id', 'INT(19) NULL')
+            ->createColumn('distribution_next_run', 'DATETIME NULL')
+            ->createColumn('distribution_revision', 'VARCHAR(32) NULL')
+            ->createKey('KEY IF NOT EXISTS distribution_due (distribution_enabled,distribution_next_run)');
+
+        $this->getTable('df_reporting_distribution_run', 'id')
+            ->createTable()
+            ->createColumn('report_id', 'INT(19) NOT NULL')
+            ->createColumn('owner_id', 'INT(19) NOT NULL')
+            ->createColumn('request_key', 'VARCHAR(64) NOT NULL')
+            ->createColumn('options', 'TEXT NOT NULL')
+            ->createColumn('source', 'VARCHAR(20) NOT NULL')
+            ->createColumn('created_at', 'DATETIME NOT NULL')
+            ->createColumn('status', "VARCHAR(20) NOT NULL DEFAULT 'pending'")
+            ->createKey('UNIQUE KEY IF NOT EXISTS request_key (request_key)')
+            ->createKey('KEY IF NOT EXISTS pending (status,id)')
+            ->createKey('KEY IF NOT EXISTS report_id (report_id)');
+        $this->getTable('df_reporting_delivery', 'id')
+            ->createTable()
+            ->createColumn('run_id', 'INT(19) NOT NULL')
+            ->createColumn('user_id', 'INT(19) NOT NULL')
+            ->createColumn('address', 'VARCHAR(254) NOT NULL')
+            ->createColumn('address_key', 'VARCHAR(64) NOT NULL')
+            ->createColumn('status', "VARCHAR(20) NOT NULL DEFAULT 'pending'")
+            ->createColumn('message', 'TEXT NULL')
+            ->createColumn('updated_at', 'DATETIME NULL')
+            ->createColumn('email_id', 'INT(19) NULL')
+            ->createColumn('document_ids', 'TEXT NULL')
+            ->createKey('UNIQUE KEY IF NOT EXISTS run_address (run_id,address_key)');
 
         $this->createPicklistTable('vtiger_primary_module', 'primary_moduleid', 'primary_module');
         $this->createPicklistTable('vtiger_folder', 'folderid', 'folder');
