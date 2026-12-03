@@ -1,7 +1,8 @@
 # Reporting changelog
 
-## 1.7 - 2026-12-02
+## 1.7 - 2026-12-03
 
+- Payment amounts show their own currency symbol. Their default-currency columns are available for filtering, sorting, totals and charts, including related payments.
 - Amount fields with their own currency now use that field's currency and saved rate in report results, separate currency totals and exports.
 - Large reports, including grouped invoice reports and charts, load with fewer database requests.
 

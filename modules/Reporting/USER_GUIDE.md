@@ -45,7 +45,9 @@ Select a report currency to view monetary values in a common currency. To keep c
 
 The currency selector appears only when the primary module or its related modules in the report contain currency fields. The option to keep original currencies appears only when currency fields are selected as columns. Enabling it disables the common currency selector. When comparing results, check whether the amounts use one currency or are shown separately by currency.
 
-Payment amounts and other amount fields with their own currency use the currency and saved conversion rate belonging to that specific field, including related-record fields. **Keep calculations in original currencies** shows their original symbols and separate totals for each currency. Otherwise, amounts and totals are converted into the selected report currency.
+Payment amounts and other amount fields with their own currency always display the original amount and its currency symbol, including related-record fields. **Keep calculations in original currencies** keeps their totals separate by currency. Otherwise, calculations use the selected report currency and the field's saved conversion rate.
+
+For comparisons across currencies, select the amount column marked **Default Currency**. It uses the stored amount in the CRM's main currency, regardless of the report currency or the original-currencies option. Use this column for filters, ascending or descending sorting, sums, averages, minimums, maximums and charts. Its availability follows the permissions of the original amount field. The original amount column's filters and sorting continue to compare the original numeric amounts.
 
 ## 4. Columns
 

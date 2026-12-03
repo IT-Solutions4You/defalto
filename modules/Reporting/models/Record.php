@@ -460,6 +460,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         }
 
         $query = Core_QueryGenerator_Model::getInstance($this->getPrimaryModule());
+        Reporting_Fields_Model::registerQueryFields($query);
         $fields = $this->getQueryFields();
 
         if (in_array('label', $fields, true)) {
@@ -505,6 +506,13 @@ class Reporting_Record_Model extends Vtiger_Record_Model
     protected function getReportFields(): array
     {
         $fields = array_merge(['id'], $this->getFields(), $this->getCalculationFields());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
+
+        foreach ($this->getSortConfigurations() as $sort) {
+            if (isset($availableFields[$sort['field']])) {
+                $fields[] = $sort['field'];
+            }
+        }
 
         if ($this->isSummaryReport()) {
             $fields = array_merge(
@@ -776,17 +784,24 @@ class Reporting_Record_Model extends Vtiger_Record_Model
     public function getOrderByColumns(): array
     {
         $primaryModule = Vtiger_Module_Model::getInstance($this->getPrimaryModule());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
         $data = [];
 
         foreach ($this->getSortConfigurations() as $sortConfiguration) {
+            if (!isset($availableFields[$sortConfiguration['field']])) {
+                continue;
+            }
+
             $orderBy = $sortConfiguration['field'];
             $sortOrder = $sortConfiguration['direction'];
-            [$orderBy] = explode(':', $orderBy);
+            [$orderBy, $referenceModule, $referenceField] = array_pad(explode(':', $orderBy), 3, null);
 
-            $field = Reporting_Fields_Model::getField($primaryModule, $orderBy);
+            $module = $referenceModule ? Vtiger_Module_Model::getInstance($referenceModule) : $primaryModule;
+            $field = Reporting_Fields_Model::getField($module, $referenceField ?: $orderBy);
 
             if ($field) {
-                $data[$field->get('table') . '.' . $field->get('column')] = $sortOrder;
+                $table = $field->get('table') . ($referenceField ? $orderBy : '');
+                $data[$table . '.' . $field->get('column')] = $sortOrder;
             }
         }
 
