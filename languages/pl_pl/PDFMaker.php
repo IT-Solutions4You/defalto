@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Cena katalogowa bez podatku',
     'LBL_VARIABLE_PRODUCTCODE' => 'Kod produktu / usługi',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Obraz produktu / usługi',
+    'LBL_PORTAL_TEMPLATE' => 'Portal klienta',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Klienci mogą pobrać PDF z tego szablonu w portalu klienta',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Brakuje pól wymaganych:',

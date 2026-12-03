@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Preț de listă fără taxă',
     'LBL_VARIABLE_PRODUCTCODE' => 'Cod produs / serviciu',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Imagine produs / serviciu',
+    'LBL_PORTAL_TEMPLATE' => 'Portal clienți',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Clienții pot descărca PDF-ul din acest șablon în portalul clienților',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Câmpuri obligatorii lipsă:',

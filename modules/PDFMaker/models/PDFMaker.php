@@ -546,6 +546,33 @@ class PDFMaker_PDFMaker_Model extends Vtiger_Module_Model
         return $templatesInfo;
     }
 
+    /**
+     * Returns the ids of the templates of a module that customers may download in the customer portal
+     * (option "Customer portal" in the template settings), in the order of their ids. Static, so callers outside
+     * PDF Maker (the Api module) do not run the debugger initialization of the constructor.
+     *
+     * @param string $moduleName Module of the templates
+     * @return int[] Template ids
+     */
+    public static function getPortalTemplateIds(string $moduleName): array
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT vtiger_pdfmaker.templateid FROM vtiger_pdfmaker
+                INNER JOIN vtiger_pdfmaker_settings ON vtiger_pdfmaker_settings.templateid = vtiger_pdfmaker.templateid
+                WHERE vtiger_pdfmaker.module = ? AND vtiger_pdfmaker.deleted = 0 AND vtiger_pdfmaker_settings.is_portal = 1
+                ORDER BY vtiger_pdfmaker.templateid',
+            [$moduleName]
+        );
+        $templateIds = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $templateIds[] = (int)$row['templateid'];
+        }
+
+        return $templateIds;
+    }
+
     public function getAvailableTemplate($module, $forListView = false, $recordId = false)
     {
         $templates = $this->getAvailableTemplates($module);

@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Listaár adó nélkül',
     'LBL_VARIABLE_PRODUCTCODE' => 'Termék / Szolgáltatás kód',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Termék / Szolgáltatás kép',
+    'LBL_PORTAL_TEMPLATE' => 'Ügyfélportál',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Az ügyfelek az ügyfélportálon letölthetik a sablonból készült PDF-et',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Hiányzó kötelező mezők:',

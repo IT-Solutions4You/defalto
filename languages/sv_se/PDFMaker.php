@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Listpris utan skatt',
     'LBL_VARIABLE_PRODUCTCODE' => 'Produkt-/Tjänstekod',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Produkt / Tjänst bild',
+    'LBL_PORTAL_TEMPLATE' => 'Kundportal',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Kunder kan ladda ner PDF-filen från den här mallen i kundportalen',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Saknade obligatoriska fält:',

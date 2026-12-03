@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'سعر القائمة بدون ضريبة',
     'LBL_VARIABLE_PRODUCTCODE' => 'كود المنتج / الخدمة',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'صورة المنتج / الخدمة',
+    'LBL_PORTAL_TEMPLATE' => 'بوابة العملاء',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'يمكن للعملاء تنزيل ملف PDF من هذا القالب في بوابة العملاء',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'الحقول الإلزامية مفقودة:',

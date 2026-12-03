@@ -10,6 +10,10 @@ PDF Maker follows the language selected in Defalto. All languages included with 
 
 Only users whose profile allows PDF Maker editing can save changes to templates. Template previews display the document layout in an isolated frame, so embedded scripts are not run in the CRM interface.
 
+## Templates for the customer portal
+
+In the template editor, open the **Settings** tab and select **Customer portal** to let customers download PDFs from this template in the customer portal (for example their invoices or quotes). Templates without this option are never offered in the portal, so keep it off for internal templates that show margins, notes or other data customers should not see. A module offers PDF download in the portal only when at least one of its templates has this option.
+
 ## Product block templates
 
 Open **Product block templates** (Settings, Inventory section) to manage reusable Inventory Item layouts. Choose the inventory document module, then create or edit a block and select the columns it should contain. PDFMaker, PDFMaker Pro, and EMAILMaker use the same templates. A new empty installation includes basic and detailed starter layouts.

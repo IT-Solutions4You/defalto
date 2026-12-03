@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_EXECUTE_AFTER_SAVE' => 'Nach dem Speichern ausführen',
     'LBL_SELECT_LABEL' => 'Etikett auswählen',
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Listenpreis ohne Mehrwertsteuer',
+    'LBL_PORTAL_TEMPLATE' => 'Kundenportal',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Kunden können das PDF aus dieser Vorlage im Kundenportal herunterladen',
 ];
 $jsLanguageStrings = [
     'ARE_YOU_SURE' => 'Bist du sicher?',

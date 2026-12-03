@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_EXECUTE_AFTER_SAVE' => 'Run after saving',
     'LBL_SELECT_LABEL' => 'Select label',
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'List price without tax',
+    'LBL_PORTAL_TEMPLATE' => 'Customer portal',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Customers can download the PDF from this template in the customer portal',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Missing mandatory fields:',

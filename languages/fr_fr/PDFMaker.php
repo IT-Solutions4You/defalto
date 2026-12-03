@@ -650,6 +650,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Prix catalogue hors taxe',
     'LBL_VARIABLE_PRODUCTCODE' => 'Code produit/service',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Image du produit/service',
+    'LBL_PORTAL_TEMPLATE' => 'Portail client',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Les clients peuvent télécharger le PDF de ce modèle dans le portail client',
 ];
 
 $jsLanguageStrings = [

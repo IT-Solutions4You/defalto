@@ -1,3 +1,7 @@
+## 0.8 - 2026-12-03
+
+- New template option **Customer portal**: only templates with this option are offered to customers for PDF download in the customer portal.
+
 ## 0.7 - 2026-10-29
 
 - Protected template saving with profile permissions and request validation, and isolated template previews from executable content.
