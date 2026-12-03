@@ -9,10 +9,13 @@
  */
 
 /**
- * Lists the public comments of a record visible to the contact, newest first.
+ * Lists the public comments of a record visible to the contact, oldest first, with their attachments.
  */
 class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
 {
+    /** Largest number of comments returned by one call. */
+    protected const MAX_COMMENTS = 200;
+
     /**
      * Returns the operation name.
      *
@@ -30,11 +33,11 @@ class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
      */
     public function getDescription(): string
     {
-        return 'Lists the public comments of a record visible to the signed-in contact, newest first. Internal (private) comments are never returned.';
+        return 'Lists the public comments of a record visible to the signed-in contact, oldest first, with their attachments. Internal (private) comments are never returned.';
     }
 
     /**
-     * Returns the input schema: module, record id and paging.
+     * Returns the input schema: module, record id and optional paging (all comments up to 200 by default).
      *
      * @return array Object schema
      */
@@ -47,13 +50,13 @@ class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
                 'module' => $this->getModuleSchema(),
                 'id' => $this->getRecordIdSchema(),
                 'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100000, 'default' => 1],
-                'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => Api_Config_Model::getInt('max_page_size'), 'default' => 20],
+                'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => self::MAX_COMMENTS, 'default' => self::MAX_COMMENTS],
             ],
         ];
     }
 
     /**
-     * Returns the output schema: comments and paging.
+     * Returns the output schema: comments, oldest first; paging is sent in meta.
      *
      * @return array Object schema
      */
@@ -61,6 +64,7 @@ class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
     {
         return [
             'type' => 'object',
+            'description' => 'Paging is sent in meta: page, limit and total',
             'properties' => [
                 'comments' => [
                     'type' => 'array',
@@ -68,26 +72,24 @@ class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
                         'type' => 'object',
                         'properties' => [
                             'id' => ['type' => 'integer'],
-                            'text' => ['type' => 'string'],
-                            'author' => ['type' => 'string'],
-                            'byContact' => ['type' => 'boolean', 'description' => 'Written by the signed-in contact'],
-                            'createdAt' => ['type' => 'string', 'format' => 'date-time'],
+                            'text' => ['type' => 'string', 'description' => 'Plain text with line breaks'],
+                            'author' => ['type' => 'object', 'description' => '{name, type: contact|user}'],
+                            'own' => ['type' => 'boolean', 'description' => 'Written by the signed-in contact'],
+                            'created' => ['type' => 'string', 'format' => 'date-time'],
+                            'attachments' => ['type' => 'array', 'description' => 'Files {id, name, size} for portal.files.download'],
                         ],
                     ],
                 ],
-                'page' => ['type' => 'integer'],
-                'limit' => ['type' => 'integer'],
-                'total' => ['type' => 'integer'],
             ],
         ];
     }
 
     /**
-     * Checks access to the record and returns one page of its public comments.
+     * Checks access to the record and returns its public comments, oldest first.
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  Validated parameters
-     * @return array Comments and paging
+     * @return array ['comments' => list]
      * @throws Exception ACCESS_DENIED or NOT_FOUND
      */
     protected function execute(Core_OperationContext_Model $context, array $params): array
@@ -95,38 +97,27 @@ class Api_CommentsListOperation_Model extends Api_PortalOperation_Model
         $policy = $this->getPolicy($context);
         $policy->checkRecordAccess($params['id'], $params['module'], Core_RecordScope_Model::ACTION_VIEW);
 
-        if (!$policy->isCommentModule($params['module']) || !vtlib_isModuleActive('ModComments') || !Users_Privileges_Model::isPermitted('ModComments', 'DetailView')) {
+        if (!$policy->hasComments($params['module'])) {
             throw new Exception('Comments are not available', Core_OperationError_Helper::ACCESS_DENIED);
         }
 
-        $commentsModel = Vtiger_Module_Model::getInstance('ModComments');
         $queryGenerator = Core_QueryGenerator_Model::getInstance('ModComments');
         $queryGenerator->setFields(['id', 'commentcontent', 'customer', 'assigned_user_id', 'createdtime']);
         $queryGenerator->addFieldColumnCondition('related_to', '=', $params['id']);
         $queryGenerator->addFieldColumnCondition('is_private', '=', 0);
         $total = $queryGenerator->countRecords();
-        $queryGenerator->setOrderByColumns(['vtiger_crmentity.createdtime' => 'DESC', $queryGenerator->getBaseTableIndexColumn() => 'DESC']);
+        $queryGenerator->setOrderByColumns(['vtiger_crmentity.createdtime' => 'ASC', $queryGenerator->getBaseTableIndexColumn() => 'ASC']);
         $queryGenerator->setOrderByClauseRequired(true);
         $queryGenerator->setLimit($params['limit']);
         $queryGenerator->setOffset(($params['page'] - 1) * $params['limit']);
         $comments = [];
 
         foreach ($queryGenerator->getProjectedRows() as $commentId => $row) {
-            $customerId = (int)$row['customer'];
-            $comments[] = [
-                'id' => (int)$commentId,
-                'text' => Api_RecordData_Helper::getFieldData($commentsModel->getField('commentcontent'), $row['commentcontent'])['display'],
-                'author' => decode_html($customerId > 0 ? (string)Vtiger_Functions::getCRMRecordLabel($customerId) : (string)getUserFullName((int)$row['assigned_user_id'])),
-                'byContact' => $customerId === $policy->getContactId(),
-                'createdAt' => Api_RecordData_Helper::convertValue($commentsModel->getField('createdtime'), $row['createdtime']),
-            ];
+            $comments[] = Api_RecordData_Helper::getCommentValue((int)$commentId, $row, $policy->getContactId());
         }
 
-        return [
-            'comments' => $comments,
-            'page' => $params['page'],
-            'limit' => $params['limit'],
-            'total' => $total,
-        ];
+        $context->setResponseMeta(['page' => $params['page'], 'limit' => $params['limit'], 'total' => $total]);
+
+        return ['comments' => $comments];
     }
 }

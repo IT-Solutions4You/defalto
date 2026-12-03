@@ -21,6 +21,8 @@ class Api_Server_Model
     protected ?int $contactId = null;
     protected string $ip = '';
     protected float $startTime = 0.0;
+    protected string $language = '';
+    protected ?Core_OperationContext_Model $context = null;
 
     /**
      * Processes the request and returns the response of the operation.
@@ -34,6 +36,7 @@ class Api_Server_Model
         $this->startTime = microtime(true);
         $this->ip = $request->getIp();
         $this->operationName = $request->getOperationName();
+        $this->language = $request->getLanguage();
 
         if (!Api_Config_Model::isIpAllowed($this->ip)) {
             throw new Exception('The client address is not allowed', Core_OperationError_Helper::ACCESS_DENIED);
@@ -42,8 +45,10 @@ class Api_Server_Model
         $request->validate();
         $operation = (new Api_Registry_Model())->getOperation($this->operationName, Core_Operation_Model::CHANNEL_PORTAL);
         $context = $this->getContext($request, $operation);
+        $this->context = $context;
         $context->activate();
-        $response = Api_Response_Model::getSuccessInstance($operation->run($context, $request->getParams()));
+        $result = $operation->run($context, $request->getParams());
+        $response = Api_Response_Model::getSuccessInstance($result, $context->getResponseMeta());
         $this->contactId ??= $context->getClientInfo('contactId');
         $this->saveCall(null);
 
@@ -109,7 +114,7 @@ class Api_Server_Model
      */
     public function handleException(Throwable $exception): void
     {
-        $response = Api_Response_Model::getErrorInstance($exception);
+        $response = Api_Response_Model::getErrorInstance($exception, $this->language, $this->context?->getErrorDetails() ?? []);
 
         if ($response->getErrorCode() === 'INTERNAL') {
             Core_Logger_Helper::getLogger('api')->error(

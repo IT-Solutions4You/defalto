@@ -39,6 +39,8 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
         'HelpDesk' => ['ticketstatus', 'ticketpriorities'],
         'Quotes' => ['quotestage'],
     ];
+    /** Modules of the profile: the contact itself and its organization. */
+    public const PROFILE_MODULES = ['Contacts', 'Accounts'];
     /** Modules whose records belong to a project. */
     protected const PROJECT_CHILD_MODULES = ['ProjectTask', 'ProjectMilestone'];
 
@@ -179,6 +181,20 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Tells whether the contact may read and add comments on records of the module: comments are allowed for the
+     * module (isCommentModule()), ModComments is active and permitted to the technical user.
+     *
+     * @param string $moduleName Module name
+     * @return bool True when the portal may show comments
+     */
+    public function hasComments(string $moduleName): bool
+    {
+        return $this->isCommentModule($moduleName)
+            && vtlib_isModuleActive('ModComments')
+            && Users_Privileges_Model::isPermitted('ModComments', 'DetailView');
+    }
+
+    /**
      * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active and the
      * module has at least one template marked for the customer portal.
      *
@@ -208,36 +224,38 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
      * portal client is not trusted, so the check always runs here.
      *
      * @param array $uploadedFiles List of uploaded files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
-     * @return void
-     * @throws Exception VALIDATION_FAILED when a file breaks a limit or was not uploaded completely
+     * @return array|null Null when all files are allowed, otherwise the Api translation key of the first problem
+     *                    followed by its placeholder values, e.g. ['LBL_FILE_TOO_LARGE', 'scan.pdf', 10]
      */
-    public function checkUploadedFiles(array $uploadedFiles): void
+    public function getUploadedFilesError(array $uploadedFiles): ?array
     {
         if (empty($uploadedFiles)) {
-            return;
+            return null;
         }
 
         $limits = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal')->getUploadLimits();
 
         if (count($uploadedFiles) > $limits['max_files']) {
-            throw new Exception(sprintf('At most %d files can be uploaded at once', $limits['max_files']), Core_OperationError_Helper::VALIDATION_FAILED);
+            return ['LBL_FILES_TOO_MANY', $limits['max_files']];
         }
 
         foreach ($uploadedFiles as $file) {
             $name = (string)$file['name'];
 
             if (!$this->isCompleteUpload($file)) {
-                throw new Exception(sprintf('The file %s was not uploaded', $name), Core_OperationError_Helper::VALIDATION_FAILED);
+                return ['LBL_FILE_NOT_UPLOADED', $name];
             }
 
             if ($file['size'] > $limits['max_size_mb'] * 1048576) {
-                throw new Exception(sprintf('The file %s is larger than %d MB', $name, $limits['max_size_mb']), Core_OperationError_Helper::VALIDATION_FAILED);
+                return ['LBL_FILE_TOO_LARGE', $name, $limits['max_size_mb']];
             }
 
             if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), $limits['extensions'], true)) {
-                throw new Exception(sprintf('The file type of %s is not allowed', $name), Core_OperationError_Helper::VALIDATION_FAILED);
+                return ['LBL_FILE_TYPE_NOT_ALLOWED', $name];
             }
         }
+
+        return null;
     }
 
     /**
@@ -321,6 +339,28 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Returns the visible fields shown as columns of the record list: the columns of the module filter "All"
+     * that the contact may see, in the order of the visible fields, or the first five visible fields when the
+     * filter has none of them.
+     *
+     * @param string $moduleName Module name
+     * @return array Field names
+     */
+    public function getListFieldNames(string $moduleName): array
+    {
+        $visibleFields = $this->getFieldNames($moduleName, self::ACTION_VIEW);
+        $filterFields = [];
+
+        foreach (CustomView_Record_Model::getAllFilterByModule($moduleName)->getSelectedFields() as $column) {
+            $filterFields[] = explode(':', (string)$column)[2] ?? '';
+        }
+
+        $listFields = array_values(array_intersect($visibleFields, $filterFields));
+
+        return $listFields ?: array_slice($visibleFields, 0, 5);
+    }
+
+    /**
      * {@inheritdoc}
      *
      * @param string $moduleName Module name
@@ -333,7 +373,63 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
             return [];
         }
 
-        $fieldInfo = $this->getFieldInfo($moduleName);
+        return $this->getSettingsFieldNames($moduleName, $this->getFieldInfo($moduleName), $action);
+    }
+
+    /**
+     * Returns the profile fields of the contact (Contacts) or of its organization (Accounts) selected in
+     * Settings → Customer Portal. Both modules are never listed as portal modules (the settings refuse to enable
+     * them), so their fields are read from the settings directly. The organization is always read only; the
+     * contact may change its fields only when the settings allow editing Contacts.
+     *
+     * @param string $moduleName Contacts or Accounts
+     * @param string $action     ACTION_VIEW for readable fields, ACTION_EDIT for changeable fields
+     * @return array Field names
+     */
+    public function getProfileFieldNames(string $moduleName, string $action): array
+    {
+        if (!in_array($moduleName, self::PROFILE_MODULES, true) || !Users_Privileges_Model::isPermitted($moduleName, 'DetailView')) {
+            return [];
+        }
+
+        if ($action !== self::ACTION_VIEW && !$this->isProfileEditable($moduleName)) {
+            return [];
+        }
+
+        $settingsModel = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal');
+        $fieldInfo = json_decode(decode_html((string)$settingsModel->getSelectedFields(getTabid($moduleName))), true);
+
+        return $this->getSettingsFieldNames($moduleName, is_array($fieldInfo) ? $fieldInfo : [], $action);
+    }
+
+    /**
+     * Tells whether the contact may change profile fields of the module: only its own contact record, and only
+     * when Settings → Customer Portal allows editing Contacts.
+     *
+     * @param string $moduleName Contacts or Accounts
+     * @return bool True when the profile fields of the module are changeable
+     */
+    public function isProfileEditable(string $moduleName): bool
+    {
+        if ($moduleName !== 'Contacts' || !Users_Privileges_Model::isPermitted($moduleName, 'EditView')) {
+            return false;
+        }
+
+        $moduleModel = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal')->getModulesList()[getTabid($moduleName)] ?? null;
+
+        return $moduleModel !== null && (int)$moduleModel->get('editrecord') === 1;
+    }
+
+    /**
+     * Returns the active, viewable fields of the portal field settings; for writing only the writable ones.
+     *
+     * @param string $moduleName Module name
+     * @param array  $fieldInfo  Field name => 1 when the portal settings mark it editable
+     * @param string $action     ACTION_VIEW, ACTION_CREATE or ACTION_EDIT
+     * @return array Field names
+     */
+    protected function getSettingsFieldNames(string $moduleName, array $fieldInfo, string $action): array
+    {
         $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
         $fieldNames = [];
 

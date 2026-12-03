@@ -46,7 +46,8 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
      */
     public function getDescription(): string
     {
-        return 'Creates a record (without id) or updates a record (with id) of a portal module. Only fields writable according to portal.module.describe are accepted; dates use YYYY-MM-DD, references the record id.';
+        return 'Creates a record (id 0 or omitted) or updates a record (with id) of a portal module. Only fields editable according to portal.module.describe are accepted; '
+            . 'dates use YYYY-MM-DD, currency a number, multi-select picklists a list of values. All invalid fields are reported at once in error.details.fields.';
     }
 
     /**
@@ -60,7 +61,7 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Returns the input schema: module, optional record id and field values.
+     * Returns the input schema: module, record id (0 or omitted for a new record) and field values.
      *
      * @return array Object schema
      */
@@ -71,20 +72,20 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
             'required' => ['module', 'values'],
             'properties' => [
                 'module' => $this->getModuleSchema(),
-                'id' => $this->getRecordIdSchema() + ['description' => 'Record id to update; omit to create a record'],
+                'id' => ['type' => 'integer', 'minimum' => 0, 'default' => 0, 'description' => 'Record id to update; 0 or omitted to create a record'],
                 'values' => ['type' => 'object', 'description' => 'Field name => value'],
             ],
         ];
     }
 
     /**
-     * Returns the output schema: the saved record.
+     * Returns the output schema: id and label of the saved record.
      *
      * @return array Object schema
      */
     public function getOutputSchema(): array
     {
-        return ['type' => 'object', 'properties' => ['record' => $this->getRecordSchema()]];
+        return ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'label' => ['type' => 'string']]];
     }
 
     /**
@@ -92,8 +93,8 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  Validated parameters
-     * @return array ['record' => saved record data]
-     * @throws Exception ACCESS_DENIED, NOT_FOUND or VALIDATION_FAILED
+     * @return array ['id' => record id, 'label' => record label]
+     * @throws Exception ACCESS_DENIED, NOT_FOUND or VALIDATION_FAILED with details.fields
      */
     protected function execute(Core_OperationContext_Model $context, array $params): array
     {
@@ -112,19 +113,33 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
         $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
         $writableFields = $policy->getFieldNames($moduleName, $action);
         $element = [];
+        $fieldErrors = [];
 
         foreach ($params['values'] as $fieldName => $value) {
-            if (!in_array($fieldName, $writableFields, true)) {
-                throw new Exception('values.' . $fieldName . ' is not writable', Core_OperationError_Helper::VALIDATION_FAILED);
+            $fieldName = (string)$fieldName;
+            $fieldModel = in_array($fieldName, $writableFields, true) ? $moduleModel->getField($fieldName) : false;
+            $errorKey = $fieldModel ? $this->getInputErrorKey($policy, $fieldModel, $value) : 'LBL_FIELD_NOT_EDITABLE';
+
+            if ($errorKey !== null) {
+                $fieldErrors[$fieldName] = Api_Message_Helper::translate($context, $errorKey);
+
+                continue;
             }
 
-            $element[$fieldName] = $this->convertInputValue($policy, $moduleModel->getField($fieldName), $value);
+            $element[$fieldName] = $this->convertInputValue($fieldModel, $value);
         }
 
+        $requiredMessage = Api_Message_Helper::translate($context, 'LBL_FIELD_REQUIRED');
+
+        foreach ($this->getMissingMandatoryFields($moduleModel, $element, $writableFields, $isCreate) as $fieldName) {
+            $fieldErrors[$fieldName] ??= $requiredMessage;
+        }
+
+        Api_Message_Helper::checkFieldErrors($context, $fieldErrors);
         $user = $context->getUser();
 
         if ($isCreate) {
-            $element = $this->addCreateValues($policy, $moduleModel, $element, $writableFields, $user);
+            $element = $this->addCreateValues($policy, $moduleModel, $element, $user);
             $result = vtws_create($moduleName, $element, $user);
             $recordId = (int)vtws_getIdComponents($result['id'])[1];
             $policy->saveContactRelation($recordId, $moduleName);
@@ -133,27 +148,52 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
             vtws_revise($element, $user);
         }
 
-        return [
-            'record' => Api_RecordData_Helper::getRecordData(
-                Vtiger_Record_Model::getInstanceById($recordId, $moduleName),
-                $policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_VIEW)
-            ),
-        ];
+        return ['id' => $recordId, 'label' => $this->getRecordLabel($recordId)];
+    }
+
+    /**
+     * Returns the mandatory fields the contact must fill but left empty: on a new record mandatory editable
+     * fields without a default value that were not sent, on an update mandatory fields sent empty.
+     *
+     * @param Vtiger_Module_Model $moduleModel    Module
+     * @param array               $element        Converted values sent by the contact
+     * @param array               $writableFields Fields the contact may write
+     * @param bool                $isCreate       True for a new record
+     * @return array Field names
+     */
+    protected function getMissingMandatoryFields(Vtiger_Module_Model $moduleModel, array $element, array $writableFields, bool $isCreate): array
+    {
+        $missingFields = [];
+
+        foreach ($moduleModel->getMandatoryFieldModels() as $fieldModel) {
+            $fieldName = $fieldModel->getName();
+
+            if (!in_array($fieldName, $writableFields, true) || !$fieldModel->isEditable()) {
+                continue;
+            }
+
+            $isEmpty = !isset($element[$fieldName]) || $element[$fieldName] === '';
+            $isMissing = $isCreate ? $isEmpty && !$this->hasDefaultValue($fieldModel) : array_key_exists($fieldName, $element) && $isEmpty;
+
+            if ($isMissing) {
+                $missingFields[] = $fieldName;
+            }
+        }
+
+        return $missingFields;
     }
 
     /**
      * Adds the values a contact never sets on a new record: assignee, link to the contact and its organization,
-     * source and defaults of mandatory fields the contact cannot write.
+     * source and defaults of mandatory fields left empty.
      *
-     * @param Api_PortalPolicy_Model $policy         Contact policy
-     * @param Vtiger_Module_Model    $moduleModel    Module
-     * @param array                  $element        Values sent by the contact, converted for the web service layer
-     * @param array                  $writableFields Fields the contact may write
-     * @param Users                  $user           Technical portal user
+     * @param Api_PortalPolicy_Model $policy      Contact policy
+     * @param Vtiger_Module_Model    $moduleModel Module
+     * @param array                  $element     Values sent by the contact, converted for the web service layer
+     * @param Users                  $user        Technical portal user
      * @return array Complete values of the new record
-     * @throws Exception VALIDATION_FAILED for a missing mandatory field the contact must fill
      */
-    protected function addCreateValues(Api_PortalPolicy_Model $policy, Vtiger_Module_Model $moduleModel, array $element, array $writableFields, Users $user): array
+    protected function addCreateValues(Api_PortalPolicy_Model $policy, Vtiger_Module_Model $moduleModel, array $element, Users $user): array
     {
         $moduleName = $moduleModel->getName();
         $assigneeId = (int)Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal')->getCurrentDefaultAssignee();
@@ -179,10 +219,6 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
 
             if ((isset($element[$fieldName]) && $element[$fieldName] !== '') || !$fieldModel->isEditable()) {
                 continue;
-            }
-
-            if (in_array($fieldName, $writableFields, true) && !$this->hasDefaultValue($fieldModel)) {
-                throw new Exception('values.' . $fieldName . ' is required', Core_OperationError_Helper::VALIDATION_FAILED);
             }
 
             $element[$fieldName] = $this->getMandatoryDefault($fieldModel, $moduleName);
@@ -233,54 +269,94 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
         return vtws_getOwnerType($ownerId) ?: 'Users';
     }
 
+
     /**
-     * Validates one value sent by the contact and converts it to the web service format.
+     * Returns the error of a value the contact sent, or null when the value can be saved.
      *
      * @param Api_PortalPolicy_Model $policy     Contact policy
-     * @param Vtiger_Field_Model     $fieldModel Field
+     * @param Vtiger_Field_Model     $fieldModel Writable field
      * @param mixed                  $value      Value sent by the contact
-     * @return mixed Converted value
-     * @throws Exception VALIDATION_FAILED for an unsupported type or an invalid value
+     * @return string|null Translation key of the error, e.g. LBL_FIELD_INVALID_NUMBER
      */
-    protected function convertInputValue(Api_PortalPolicy_Model $policy, Vtiger_Field_Model $fieldModel, mixed $value): mixed
+    protected function getInputErrorKey(Api_PortalPolicy_Model $policy, Vtiger_Field_Model $fieldModel, mixed $value): ?string
     {
-        $fieldName = $fieldModel->getName();
         $type = $fieldModel->getFieldDataType();
 
         if (!in_array($type, self::WRITABLE_TYPES, true)) {
-            $this->throwInvalid($fieldName, 'cannot be written through the API');
+            return 'LBL_FIELD_NOT_EDITABLE';
         }
 
-        if ($value === null || $value === '') {
-            return '';
+        if ($value === null || $value === '' || $value === []) {
+            return null;
         }
 
         if ($type === 'multipicklist') {
-            if (!is_array($value)) {
-                $this->throwInvalid($fieldName, 'must be a list of values');
+            foreach ((array)$value as $item) {
+                if (!$this->isPicklistValue($fieldModel, $item)) {
+                    return 'LBL_FIELD_INVALID_OPTION';
+                }
             }
 
-            foreach ($value as $item) {
-                $this->checkPicklistValue($fieldModel, $item);
-            }
+            return null;
+        }
 
-            return implode(self::MULTI_VALUE_SEPARATOR, $value);
+        if ($type === 'currency' && is_array($value)) {
+            $value = $value['amount'] ?? null;
         }
 
         if (!is_scalar($value)) {
-            $this->throwInvalid($fieldName, 'must be a single value');
+            return 'LBL_FIELD_INVALID';
+        }
+
+        $isValid = match ($type) {
+            'picklist' => $this->isPicklistValue($fieldModel, $value),
+            'integer' => is_numeric($value) && (int)$value == $value,
+            'double', 'currency', 'percentage' => is_numeric($value),
+            'date' => $this->isDate((string)$value),
+            'reference' => $this->isReferenceAvailable($policy, $fieldModel, (int)$value),
+            default => true,
+        };
+
+        if ($isValid) {
+            return null;
         }
 
         return match ($type) {
-            'picklist' => $this->checkPicklistValue($fieldModel, $value),
+            'picklist' => 'LBL_FIELD_INVALID_OPTION',
+            'integer', 'double', 'currency', 'percentage' => 'LBL_FIELD_INVALID_NUMBER',
+            'date' => 'LBL_FIELD_INVALID_DATE',
+            'reference' => 'LBL_FIELD_INVALID_REFERENCE',
+            default => 'LBL_FIELD_INVALID',
+        };
+    }
+
+    /**
+     * Converts a value checked by getInputErrorKey() to the web service format.
+     *
+     * @param Vtiger_Field_Model $fieldModel Writable field
+     * @param mixed              $value      Valid value sent by the contact
+     * @return mixed Value for vtws_create() / vtws_revise()
+     */
+    protected function convertInputValue(Vtiger_Field_Model $fieldModel, mixed $value): mixed
+    {
+        $type = $fieldModel->getFieldDataType();
+
+        if ($value === null || $value === '' || $value === []) {
+            return '';
+        }
+
+        if ($type === 'currency' && is_array($value)) {
+            $value = $value['amount'];
+        }
+
+        return match ($type) {
+            'multipicklist' => implode(self::MULTI_VALUE_SEPARATOR, array_map('strval', (array)$value)),
+            'picklist' => (string)$value,
             'boolean' => in_array($value, [true, 1, '1', 'true', 'on'], true) ? 1 : 0,
-            'integer' => is_numeric($value) && (int)$value == $value ? (int)$value : $this->throwInvalid($fieldName, 'must be an integer'),
-            'double', 'currency', 'percentage' => is_numeric($value) ? $value + 0 : $this->throwInvalid($fieldName, 'must be a number'),
-            'date' => Core_OperationSchema_Helper::validate(
-                ['type' => 'object', 'properties' => [$fieldName => ['type' => 'string', 'format' => 'date']]],
-                [$fieldName => (string)$value]
-            )[$fieldName],
-            'reference' => $this->convertReference($policy, $fieldModel, (int)$value),
+            'integer' => (int)$value,
+            'double', 'currency', 'percentage' => $value + 0,
+            'date' => (string)$value,
+            'reference' => vtws_getWebserviceEntityId((string)Vtiger_Functions::getCRMRecordType((int)$value), (int)$value),
             // The web service layer does not purify input like Vtiger_Request does in the web UI; rich text
             // keeps only the markup HTML Purifier allows, exactly as when a CRM user saves it.
             default => vtlib_purify((string)$value),
@@ -288,54 +364,44 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Checks a picklist value against the values available to the technical user.
+     * Tells whether a value is one of the picklist values of the field.
      *
      * @param Vtiger_Field_Model $fieldModel Picklist field
      * @param mixed              $value      Value sent by the contact
-     * @return string Valid value
-     * @throws Exception VALIDATION_FAILED for an unknown value
+     * @return bool True for a known value
      */
-    protected function checkPicklistValue(Vtiger_Field_Model $fieldModel, mixed $value): string
+    protected function isPicklistValue(Vtiger_Field_Model $fieldModel, mixed $value): bool
     {
         $values = array_map(fn($item) => decode_html((string)$item), array_keys((array)$fieldModel->getPicklistValues()));
 
-        if (!is_scalar($value) || !in_array((string)$value, $values, true)) {
-            $this->throwInvalid($fieldModel->getName(), 'has an unknown value');
-        }
-
-        return (string)$value;
+        return is_scalar($value) && in_array((string)$value, $values, true);
     }
 
     /**
-     * Checks that a referenced record is allowed for the field and visible to the contact.
+     * Tells whether a value is a valid calendar date in the format YYYY-MM-DD.
+     *
+     * @param string $value Value sent by the contact
+     * @return bool True for a valid date
+     */
+    protected function isDate(string $value): bool
+    {
+        $date = DateTime::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false && $date->format('Y-m-d') === $value;
+    }
+
+    /**
+     * Tells whether a reference points to a record of an allowed module that the contact may see.
      *
      * @param Api_PortalPolicy_Model $policy     Contact policy
      * @param Vtiger_Field_Model     $fieldModel Reference field
      * @param int                    $recordId   Referenced record id
-     * @return string Web service id of the record
-     * @throws Exception VALIDATION_FAILED for a record of another module or outside the contact scope
+     * @return bool True for an available record
      */
-    protected function convertReference(Api_PortalPolicy_Model $policy, Vtiger_Field_Model $fieldModel, int $recordId): string
+    protected function isReferenceAvailable(Api_PortalPolicy_Model $policy, Vtiger_Field_Model $fieldModel, int $recordId): bool
     {
         $moduleName = $recordId > 0 ? (string)Vtiger_Functions::getCRMRecordType($recordId) : '';
 
-        if (!in_array($moduleName, (array)$fieldModel->getReferenceList(), true) || !$policy->isRecordAccessible($recordId, $moduleName)) {
-            $this->throwInvalid($fieldModel->getName(), 'refers to an unavailable record');
-        }
-
-        return vtws_getWebserviceEntityId($moduleName, $recordId);
-    }
-
-    /**
-     * Throws the validation error of one value.
-     *
-     * @param string $fieldName Field name
-     * @param string $message   What is wrong with the value
-     * @return never
-     * @throws Exception VALIDATION_FAILED
-     */
-    protected function throwInvalid(string $fieldName, string $message): never
-    {
-        throw new Exception('values.' . $fieldName . ' ' . $message, Core_OperationError_Helper::VALIDATION_FAILED);
+        return in_array($moduleName, (array)$fieldModel->getReferenceList(), true) && $policy->isRecordAccessible($recordId, $moduleName);
     }
 }

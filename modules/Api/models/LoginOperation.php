@@ -95,8 +95,8 @@ class Api_LoginOperation_Model extends Core_Operation_Model
             'type' => 'object',
             'properties' => [
                 'token' => ['type' => 'string', 'description' => 'Bearer token'],
-                'expiresAt' => ['type' => 'string', 'format' => 'date-time', 'description' => 'Expiry in UTC; every call extends it up to the maximum lifetime'],
-                'contactId' => ['type' => 'integer'],
+                'expires_at' => ['type' => 'string', 'format' => 'date-time', 'description' => 'Expiry in UTC; every call extends it up to the maximum lifetime'],
+                'contact' => ['type' => 'object', 'description' => 'Signed-in contact: id, firstname, lastname, email, account (organization name or empty)'],
             ],
         ];
     }
@@ -133,7 +133,7 @@ class Api_LoginOperation_Model extends Core_Operation_Model
             password_verify($params['password'], self::DUMMY_PASSWORD_HASH);
             $attemptModel->saveFailedAttempt($userName, $ip);
 
-            throw new Exception('Invalid user name or password', Core_OperationError_Helper::AUTH_FAILED);
+            throw new Exception('LBL_ERROR_AUTH_FAILED', Core_OperationError_Helper::AUTH_FAILED);
         }
 
         $contactId = (int)$logins[0]['id'];
@@ -143,7 +143,7 @@ class Api_LoginOperation_Model extends Core_Operation_Model
             $attemptModel->saveFailedAttempt($userName, $ip);
             $attemptModel->saveFailedAccountAttempt($contactId, $ip);
 
-            throw new Exception('Invalid user name or password', Core_OperationError_Helper::AUTH_FAILED);
+            throw new Exception('LBL_ERROR_AUTH_FAILED', Core_OperationError_Helper::AUTH_FAILED);
         }
 
         // The portal must be usable before a token is issued.
@@ -161,8 +161,8 @@ class Api_LoginOperation_Model extends Core_Operation_Model
 
         return [
             'token' => $token['token'],
-            'expiresAt' => $token['expires_at'],
-            'contactId' => $contactId,
+            'expires_at' => $token['expires_at'],
+            'contact' => Api_RecordData_Helper::getContactSummary($contactId),
         ];
     }
 }

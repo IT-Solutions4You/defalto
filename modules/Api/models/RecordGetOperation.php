@@ -57,7 +57,7 @@ class Api_RecordGetOperation_Model extends Api_PortalOperation_Model
      */
     public function getOutputSchema(): array
     {
-        return ['type' => 'object', 'properties' => ['record' => $this->getRecordSchema()]];
+        return ['type' => 'object', 'properties' => ['record' => $this->getRecordSchema(), 'label' => ['type' => 'string']]];
     }
 
     /**
@@ -75,10 +75,11 @@ class Api_RecordGetOperation_Model extends Api_PortalOperation_Model
         $recordModel = Vtiger_Record_Model::getInstanceById($params['id'], $params['module']);
 
         return [
-            'record' => Api_RecordData_Helper::getRecordData(
+            'record' => Api_RecordData_Helper::getRecordValues(
                 $recordModel,
                 $policy->getFieldNames($params['module'], Core_RecordScope_Model::ACTION_VIEW)
             ),
+            'label' => $this->getRecordLabel((int)$params['id']),
         ];
     }
 }

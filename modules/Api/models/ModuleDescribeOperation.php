@@ -58,11 +58,13 @@ class Api_ModuleDescribeOperation_Model extends Api_PortalOperation_Model
         return [
             'type' => 'object',
             'properties' => [
-                'name' => ['type' => 'string'],
+                'module' => ['type' => 'string'],
                 'label' => ['type' => 'string'],
-                'create' => ['type' => 'boolean'],
-                'edit' => ['type' => 'boolean'],
-                'fields' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'fields' => [
+                    'type' => 'array',
+                    'description' => 'Fields in the order of the CRM detail: name, label, type, block, list, editable, mandatory, options [{value, label}], default',
+                    'items' => ['type' => 'object'],
+                ],
             ],
         ];
     }
@@ -87,17 +89,20 @@ class Api_ModuleDescribeOperation_Model extends Api_PortalOperation_Model
             $canCreate ? $policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_CREATE) : [],
             $canEdit ? $policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_EDIT) : []
         ));
+        $listFields = $policy->getListFieldNames($moduleName);
         $fields = [];
 
         foreach ($policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_VIEW) as $fieldName) {
-            $fields[] = Api_RecordData_Helper::getFieldDescription($moduleModel->getField($fieldName), in_array($fieldName, $writableFields, true));
+            $fields[] = Api_RecordData_Helper::getFieldDescription(
+                $moduleModel->getField($fieldName),
+                in_array($fieldName, $writableFields, true),
+                in_array($fieldName, $listFields, true)
+            );
         }
 
         return [
-            'name' => $moduleName,
+            'module' => $moduleName,
             'label' => decode_html(vtranslate($moduleName, $moduleName)),
-            'create' => $canCreate,
-            'edit' => $canEdit,
             'fields' => $fields,
         ];
     }

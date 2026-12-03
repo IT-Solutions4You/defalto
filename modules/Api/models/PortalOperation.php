@@ -79,7 +79,7 @@ abstract class Api_PortalOperation_Model extends Core_Operation_Model
     }
 
     /**
-     * Returns the schema of the record data returned by Api_RecordData_Helper::getRecordData().
+     * Returns the schema of a flat record returned by Api_RecordData_Helper::getRecordValues().
      *
      * @return array Object schema
      */
@@ -87,15 +87,20 @@ abstract class Api_PortalOperation_Model extends Core_Operation_Model
     {
         return [
             'type' => 'object',
-            'properties' => [
-                'id' => ['type' => 'integer'],
-                'module' => ['type' => 'string'],
-                'label' => ['type' => 'string'],
-                'fields' => [
-                    'type' => 'object',
-                    'description' => 'Field name => {value: raw value (ids as integers, dates as ISO 8601), display: translated text}',
-                ],
-            ],
+            'description' => 'Flat record {id, field: value}: picklists as stored values, currency as {amount, currency}, '
+                . 'references and owners as {id, label, module}, files as {id, name, size}, dates YYYY-MM-DD, date-times ISO 8601',
+            'properties' => ['id' => ['type' => 'integer']],
         ];
+    }
+
+    /**
+     * Returns the record label (the CRM record name) shown as the title of a record in the portal.
+     *
+     * @param int $recordId Record id
+     * @return string Label
+     */
+    protected function getRecordLabel(int $recordId): string
+    {
+        return decode_html((string)Vtiger_Functions::getCRMRecordLabel($recordId));
     }
 }

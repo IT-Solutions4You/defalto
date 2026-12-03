@@ -70,13 +70,13 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Returns the output schema: id of the new comment.
+     * Returns the output schema: the new comment as in portal.comments.list.
      *
      * @return array Object schema
      */
     public function getOutputSchema(): array
     {
-        return ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]];
+        return ['type' => 'object', 'properties' => ['comment' => ['type' => 'object', 'description' => 'Comment as in portal.comments.list']]];
     }
 
     /**
@@ -84,8 +84,8 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  Validated parameters
-     * @return array ['id' => comment id]
-     * @throws Exception ACCESS_DENIED, NOT_FOUND or VALIDATION_FAILED
+     * @return array ['comment' => new comment]
+     * @throws Exception ACCESS_DENIED, NOT_FOUND or VALIDATION_FAILED with details.fields (text, files)
      */
     protected function execute(Core_OperationContext_Model $context, array $params): array
     {
@@ -94,15 +94,22 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
         $text = trim((string)($params['text'] ?? ''));
         $uploadedFiles = $context->getUploadedFiles();
 
-        if ($text === '' && empty($uploadedFiles)) {
-            throw new Exception('params.text or an attachment is required', Core_OperationError_Helper::VALIDATION_FAILED);
-        }
-
-        if (!$policy->isCommentModule($params['module']) || !vtlib_isModuleActive('ModComments') || !Users_Privileges_Model::isPermitted('ModComments', 'CreateView')) {
+        if (!$policy->hasComments($params['module']) || !Users_Privileges_Model::isPermitted('ModComments', 'CreateView')) {
             throw new Exception('Comments are not available', Core_OperationError_Helper::ACCESS_DENIED);
         }
 
-        $policy->checkUploadedFiles($uploadedFiles);
+        $fieldErrors = [];
+        $filesError = $policy->getUploadedFilesError($uploadedFiles);
+
+        if ($text === '' && empty($uploadedFiles)) {
+            $fieldErrors['text'] = Api_Message_Helper::translate($context, 'LBL_COMMENT_EMPTY');
+        }
+
+        if ($filesError !== null) {
+            $fieldErrors['files'] = Api_Message_Helper::translate($context, ...$filesError);
+        }
+
+        Api_Message_Helper::checkFieldErrors($context, $fieldErrors);
 
         // The comment text is mandatory in the CRM; a comment with attachments only shows their names.
         if ($text === '') {
@@ -129,7 +136,10 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
         $result = vtws_create('ModComments', $fields, $user);
         $_FILES = $previousFiles;
 
-        return ['id' => (int)vtws_getIdComponents($result['id'])[1]];
+        $commentId = (int)vtws_getIdComponents($result['id'])[1];
+        $commentModel = Vtiger_Record_Model::getInstanceById($commentId, 'ModComments');
+
+        return ['comment' => Api_RecordData_Helper::getCommentValue($commentId, $commentModel->getData(), $policy->getContactId())];
     }
 
     /**

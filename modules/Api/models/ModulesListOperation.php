@@ -50,9 +50,9 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
                         'properties' => [
                             'name' => ['type' => 'string'],
                             'label' => ['type' => 'string'],
-                            'singularLabel' => ['type' => 'string'],
-                            'create' => ['type' => 'boolean'],
-                            'edit' => ['type' => 'boolean'],
+                            'createable' => ['type' => 'boolean', 'description' => 'The contact may create records'],
+                            'editable' => ['type' => 'boolean', 'description' => 'The contact may edit its records'],
+                            'comments' => ['type' => 'boolean', 'description' => 'Records have comments the contact may read and add'],
                             'pdf' => ['type' => 'boolean', 'description' => 'Records can be downloaded as PDF from a template marked for the customer portal'],
                         ],
                     ],
@@ -77,9 +77,9 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
             $modules[] = [
                 'name' => $moduleName,
                 'label' => decode_html(vtranslate($moduleName, $moduleName)),
-                'singularLabel' => decode_html(vtranslate('SINGLE_' . $moduleName, $moduleName)),
-                'create' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_CREATE),
-                'edit' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_EDIT),
+                'createable' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_CREATE),
+                'editable' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_EDIT),
+                'comments' => $policy->hasComments($moduleName),
                 'pdf' => $policy->isPdfModule($moduleName),
             ];
         }

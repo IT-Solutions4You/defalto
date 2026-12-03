@@ -18,41 +18,79 @@ class Api_Response_Model
     protected array $body = [];
 
     /**
-     * Creates a successful response.
+     * Creates a successful response. meta is always present (an empty object when there is nothing to say),
+     * paging (page, limit, total) is sent only there.
      *
      * @param array $result Operation result
+     * @param array $meta   Meta information of the result, e.g. paging
      * @return self
      */
-    public static function getSuccessInstance(array $result): self
+    public static function getSuccessInstance(array $result, array $meta = []): self
     {
         $instance = new self();
-        $instance->body = ['success' => true, 'result' => $result ?: new stdClass()];
+        $instance->body = ['success' => true, 'result' => $result ?: new stdClass(), 'meta' => $meta ?: new stdClass()];
 
         return $instance;
     }
 
     /**
-     * Creates an error response from an exception. Only stable operation errors keep their message;
-     * any other exception is reported as INTERNAL without details.
+     * Creates an error response from an exception. The message is shown to customers, so it is translated to the
+     * language of the request: operations throw translation keys of languages/<language>/Api.php (LBL_...);
+     * any other message is replaced by the general message of the error code and kept in details.reason for
+     * developers (never for AUTH_FAILED). Exceptions that are not stable operation errors are reported as INTERNAL
+     * without details.
      *
      * @param Throwable $exception Error of the call
+     * @param string    $language  Language prefix of the response, e.g. sk_sk; empty for the default CRM language
+     * @param array     $details   Error details stored by the operation, e.g. ['fields' => [field => message]]
      * @return self
      */
-    public static function getErrorInstance(Throwable $exception): self
+    public static function getErrorInstance(Throwable $exception, string $language = '', array $details = []): self
     {
         $code = self::getOperationErrorCode($exception);
         $isOperationError = Core_OperationError_Helper::isOperationError($code);
+        $codeName = $isOperationError ? Core_OperationError_Helper::getErrorName($code) : 'INTERNAL';
+        $message = $isOperationError ? (string)$exception->getMessage() : '';
+        $translatedMessage = self::getTranslation($message, $language);
+
+        if ($translatedMessage === null) {
+            $translatedMessage = (string)self::getTranslation('LBL_ERROR_' . $codeName, $language);
+
+            // A failed sign-in never says more than "wrong e-mail or password".
+            if ($isOperationError && $message !== '' && !in_array($codeName, ['INTERNAL', 'AUTH_FAILED'], true)) {
+                $details['reason'] = $message;
+            }
+        }
+
+        $error = ['code' => $codeName, 'message' => $translatedMessage];
+
+        if ($isOperationError && !empty($details)) {
+            $error['details'] = $details;
+        }
+
         $instance = new self();
         $instance->httpStatus = $isOperationError ? Core_OperationError_Helper::getHttpStatus($code) : 500;
-        $instance->body = [
-            'success' => false,
-            'error' => [
-                'code' => $isOperationError ? Core_OperationError_Helper::getErrorName($code) : 'INTERNAL',
-                'message' => $isOperationError ? $exception->getMessage() : 'Internal error',
-            ],
-        ];
+        $instance->body = ['success' => false, 'error' => $error];
 
         return $instance;
+    }
+
+    /**
+     * Returns the translation of an Api language key, or null when the text is not a known key.
+     *
+     * @param string $key      Translation key, e.g. LBL_ERROR_NOT_FOUND
+     * @param string $language Language prefix, empty for the default CRM language
+     * @return string|null Translated text
+     */
+    public static function getTranslation(string $key, string $language): ?string
+    {
+        if (!preg_match('/^LBL_[A-Z0-9_]+$/', $key)) {
+            return null;
+        }
+
+        $translation = Vtiger_Language_Handler::getTranslatedString($key, 'Api', $language ?: (string)vglobal('default_language'));
+
+        return $translation === $key ? null : decode_html((string)$translation);
     }
 
     /**

@@ -9,83 +9,159 @@
  */
 
 /**
- * Converts records and field metadata to the plain API format: raw values with clean types (record ids as
- * integers, dates as ISO 8601, numbers as numbers) and a translated display text without HTML.
+ * Converts records and field metadata to the API format of docs/Api-portal-kontrakt.md, chapter 2:
+ * a record is a flat object {id, field: value}; values have clean types (numbers, booleans, ISO 8601 dates,
+ * {amount, currency} for money, {id, label, module} for references and owners, {id, name, size} for files).
  */
 class Api_RecordData_Helper
 {
     protected const MULTI_VALUE_SEPARATOR = ' |##| ';
 
+    /** API field types by Defalto field data type; types not listed are sent as string. */
+    protected const API_TYPES = [
+        'string' => 'string',
+        'email' => 'email',
+        'phone' => 'phone',
+        'url' => 'url',
+        'text' => 'text',
+        'CKEditor' => 'html',
+        'picklist' => 'picklist',
+        'multipicklist' => 'multipicklist',
+        'boolean' => 'boolean',
+        'integer' => 'integer',
+        'double' => 'number',
+        'percentage' => 'percentage',
+        'currency' => 'currency',
+        'date' => 'date',
+        'datetime' => 'datetime',
+        'reference' => 'reference',
+        'owner' => 'owner',
+        'documentsFileUpload' => 'file',
+    ];
+
     /**
-     * Returns the API data of a record with the given fields.
+     * Returns the API type of a field.
+     *
+     * @param Vtiger_Field_Model $fieldModel Field
+     * @return string API type, e.g. currency
+     */
+    public static function getApiType(Vtiger_Field_Model $fieldModel): string
+    {
+        return self::API_TYPES[$fieldModel->getFieldDataType()] ?? 'string';
+    }
+
+    /**
+     * Returns a record as a flat object with the given fields.
      *
      * @param Vtiger_Record_Model $recordModel Record
      * @param array               $fieldNames  Fields to return
-     * @return array ['id', 'module', 'label', 'fields' => [name => ['value', 'display']], an empty object when none]
+     * @return array ['id' => int, field => API value, ...]
      */
-    public static function getRecordData(Vtiger_Record_Model $recordModel, array $fieldNames): array
+    public static function getRecordValues(Vtiger_Record_Model $recordModel, array $fieldNames): array
     {
         $moduleModel = $recordModel->getModule();
-        $fields = [];
+        $currencyCode = self::getRecordCurrencyCode($moduleModel, $recordModel->get('currency_id'));
+        $values = ['id' => (int)$recordModel->getId()];
 
         foreach ($fieldNames as $fieldName) {
             $fieldModel = $moduleModel->getField($fieldName);
 
             if ($fieldModel) {
-                $fields[$fieldName] = self::getFieldData($fieldModel, $recordModel->get($fieldName), $recordModel);
+                $values[$fieldName] = self::convertValue($fieldModel, $recordModel->get($fieldName), (int)$recordModel->getId(), $currencyCode);
             }
         }
 
-        return [
-            'id' => (int)$recordModel->getId(),
-            'module' => $recordModel->getModuleName(),
-            'label' => decode_html((string)$recordModel->getName()),
-            'fields' => $fields ?: new stdClass(),
-        ];
+        return $values;
     }
 
     /**
-     * Returns the raw value and the display text of one field value.
+     * Returns a row of a list query as a flat object. The row may contain currency_id of the record; without it
+     * money values are in the base currency.
      *
-     * @param Vtiger_Field_Model             $fieldModel  Field
-     * @param mixed                          $value       Stored value
-     * @param Vtiger_Record_Model|false|null $recordModel Record of the value, when known
-     * @return array ['value' => mixed, 'display' => string]
+     * @param Vtiger_Module_Model $moduleModel Module of the row
+     * @param int                 $recordId    Record id
+     * @param array               $row         Stored values by field name
+     * @param array               $fieldNames  Fields to return
+     * @return array ['id' => int, field => API value, ...]
      */
-    public static function getFieldData(Vtiger_Field_Model $fieldModel, mixed $value, Vtiger_Record_Model|false|null $recordModel = null): array
+    public static function getRowValues(Vtiger_Module_Model $moduleModel, int $recordId, array $row, array $fieldNames): array
     {
-        $recordId = $recordModel ? $recordModel->getId() : false;
-        $display = $value === null || $value === '' ? '' : $fieldModel->getDisplayValue($value, $recordId, $recordModel ?: false);
+        $currencyCode = self::getRecordCurrencyCode($moduleModel, $row['currency_id'] ?? null);
+        $values = ['id' => $recordId];
 
-        return [
-            'value' => self::convertValue($fieldModel, $value),
-            'display' => self::convertToText((string)$display),
-        ];
+        foreach ($fieldNames as $fieldName) {
+            $values[$fieldName] = self::convertValue($moduleModel->getField($fieldName), $row[$fieldName] ?? null, $recordId, $currencyCode);
+        }
+
+        return $values;
     }
 
     /**
-     * Converts a stored value to its API type.
+     * Returns the fields a list query must read besides the returned ones: currency_id of modules whose money
+     * fields are stored in the record currency.
      *
-     * @param Vtiger_Field_Model $fieldModel Field
-     * @param mixed              $value      Stored value
-     * @return mixed Integer ids, booleans, numbers, ISO 8601 dates, lists for multi-value fields or strings
+     * @param Vtiger_Module_Model $moduleModel Module
+     * @param array               $fieldNames  Returned fields
+     * @return array Additional field names
      */
-    public static function convertValue(Vtiger_Field_Model $fieldModel, mixed $value): mixed
+    public static function getAdditionalListFields(Vtiger_Module_Model $moduleModel, array $fieldNames): array
     {
+        if (!$moduleModel->getField('currency_id') || in_array('currency_id', $fieldNames, true)) {
+            return [];
+        }
+
+        foreach ($fieldNames as $fieldName) {
+            if ($moduleModel->getField($fieldName)->getFieldDataType() === 'currency') {
+                return ['currency_id'];
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Converts a stored value to its API value.
+     *
+     * @param Vtiger_Field_Model $fieldModel   Field
+     * @param mixed              $value        Stored value
+     * @param int                $recordId     Record of the value
+     * @param string             $currencyCode Currency of money values of the record, e.g. EUR
+     * @return mixed API value, null for an empty value
+     */
+    public static function convertValue(Vtiger_Field_Model $fieldModel, mixed $value, int $recordId, string $currencyCode): mixed
+    {
+        $type = self::getApiType($fieldModel);
+
+        if ($type === 'boolean') {
+            return in_array((string)$value, ['1', 'on', 'yes'], true);
+        }
+
+        if ($type === 'file') {
+            return self::getFileValue($fieldModel, $recordId);
+        }
+
         if ($value === null || $value === '') {
             return null;
         }
 
+        // The currency of a document is stored as an internal id; clients get its code, e.g. EUR.
+        if ($fieldModel->getFieldDataType() === 'currencyList') {
+            return Vtiger_Functions::getCurrencyInfo((int)$value)['currency_code'] ?? null;
+        }
+
         $value = decode_html((string)$value);
 
-        return match ($fieldModel->getFieldDataType()) {
-            'reference', 'owner' => (int)$value ?: null,
+        return match ($type) {
+            'reference' => self::getReferenceValue((int)$value),
+            'owner' => self::getOwnerValue((int)$value),
             'integer' => (int)$value,
-            'boolean' => in_array($value, ['1', 'on', 'yes'], true),
-            'double', 'currency', 'percentage' => is_numeric($value) ? $value + 0 : null,
+            'number', 'percentage' => is_numeric($value) ? $value + 0 : null,
+            'currency' => is_numeric($value) ? ['amount' => (float)$value, 'currency' => $currencyCode] : null,
             'date' => self::convertDate($value),
             'datetime' => self::convertDateTime($value),
-            'multipicklist', 'multireference' => array_values(array_filter(explode(self::MULTI_VALUE_SEPARATOR, $value), 'strlen')),
+            'multipicklist' => array_values(array_filter(explode(self::MULTI_VALUE_SEPARATOR, $value), 'strlen')),
+            'text' => self::convertToText($value),
+            'html' => vtlib_purify($value),
             default => $value,
         };
     }
@@ -94,35 +170,179 @@ class Api_RecordData_Helper
      * Returns the field metadata for portal.module.describe.
      *
      * @param Vtiger_Field_Model $fieldModel Field
-     * @param bool               $isWritable The contact may write the field
-     * @return array Field description
+     * @param bool               $isEditable The contact may fill in or change the field
+     * @param bool               $isList     The field is a column of the record list
+     * @return array ['name', 'label', 'type', 'block', 'list', 'editable', 'mandatory', 'options', 'default']
      */
-    public static function getFieldDescription(Vtiger_Field_Model $fieldModel, bool $isWritable): array
+    public static function getFieldDescription(Vtiger_Field_Model $fieldModel, bool $isEditable, bool $isList): array
     {
         $moduleName = $fieldModel->getModuleName();
-        $type = $fieldModel->getFieldDataType();
-        $description = [
-            'name' => $fieldModel->getName(),
-            'label' => decode_html(vtranslate($fieldModel->get('label'), $moduleName)),
-            'type' => $type,
-            'mandatory' => (bool)$fieldModel->isMandatory(),
-            'writable' => $isWritable,
-            'block' => $fieldModel->getBlockId() ? decode_html(vtranslate((string)$fieldModel->block->label, $moduleName)) : '',
-        ];
+        $type = self::getApiType($fieldModel);
+        $options = [];
 
         if (in_array($type, ['picklist', 'multipicklist'], true)) {
-            $description['values'] = [];
-
             foreach ((array)$fieldModel->getPicklistValues() as $value => $label) {
-                $description['values'][] = ['value' => decode_html((string)$value), 'label' => decode_html((string)$label)];
+                $options[] = ['value' => decode_html((string)$value), 'label' => decode_html((string)$label)];
             }
         }
 
-        if ($type === 'reference') {
-            $description['referenceModules'] = array_values((array)$fieldModel->getReferenceList());
+        return [
+            'name' => $fieldModel->getName(),
+            'label' => decode_html(vtranslate($fieldModel->get('label'), $moduleName)),
+            'type' => $type,
+            'block' => $fieldModel->getBlockId() ? decode_html(vtranslate((string)$fieldModel->block->label, $moduleName)) : '',
+            'list' => $isList,
+            // References need a record picker the portal does not have yet.
+            'editable' => $isEditable && $type !== 'reference',
+            'mandatory' => (bool)$fieldModel->isMandatory(),
+            'options' => $options,
+            'default' => decode_html((string)$fieldModel->getDefaultFieldValue()),
+        ];
+    }
+
+    /**
+     * Returns a public comment in the API format.
+     *
+     * @param int   $commentId Comment id
+     * @param array $values    Stored values: commentcontent, customer, assigned_user_id, createdtime
+     * @param int   $contactId Signed-in portal contact
+     * @return array ['id', 'text', 'author' => ['name', 'type' => contact|user], 'own', 'created', 'attachments']
+     */
+    public static function getCommentValue(int $commentId, array $values, int $contactId): array
+    {
+        $customerId = (int)($values['customer'] ?? 0);
+        $attachments = [];
+
+        foreach (Vtiger_Record_Model::getCleanInstance('ModComments')->set('id', $commentId)->getFileDetails() as $attachment) {
+            $attachments[] = self::getAttachmentValue($attachment);
         }
 
-        return $description;
+        return [
+            'id' => $commentId,
+            'text' => self::convertToText((string)($values['commentcontent'] ?? '')),
+            'author' => [
+                'name' => decode_html($customerId > 0 ? (string)Vtiger_Functions::getCRMRecordLabel($customerId) : (string)getUserFullName((int)($values['assigned_user_id'] ?? 0))),
+                'type' => $customerId > 0 ? 'contact' : 'user',
+            ],
+            'own' => $customerId === $contactId,
+            'created' => self::convertDateTime((string)($values['createdtime'] ?? '')),
+            'attachments' => $attachments,
+        ];
+    }
+
+    /**
+     * Returns the summary of a portal contact sent after sign-in and profile changes.
+     *
+     * @param int $contactId Contact id
+     * @return array ['id', 'firstname', 'lastname', 'email', 'account' => organization name or '']
+     */
+    public static function getContactSummary(int $contactId): array
+    {
+        $contactModel = Vtiger_Record_Model::getInstanceById($contactId, 'Contacts');
+        $accountId = (int)$contactModel->get('account_id');
+
+        return [
+            'id' => $contactId,
+            'firstname' => decode_html((string)$contactModel->get('firstname')),
+            'lastname' => decode_html((string)$contactModel->get('lastname')),
+            'email' => decode_html((string)$contactModel->get('email')),
+            'account' => $accountId > 0 ? decode_html((string)Vtiger_Functions::getCRMRecordLabel($accountId)) : '',
+        ];
+    }
+
+    /**
+     * Returns the currency code of money values of a record: the record currency when the module stores one
+     * (inventory documents), otherwise the base currency of the CRM.
+     *
+     * @param Vtiger_Module_Model $moduleModel Module of the record
+     * @param mixed               $currencyId  Stored currency_id of the record, null when not known
+     * @return string Currency code, e.g. EUR
+     */
+    public static function getRecordCurrencyCode(Vtiger_Module_Model $moduleModel, mixed $currencyId): string
+    {
+        $currencyId = $moduleModel->getField('currency_id') ? (int)$currencyId : 0;
+        $currencyInfo = $currencyId > 0 ? Vtiger_Functions::getCurrencyInfo($currencyId) : null;
+
+        if (empty($currencyInfo)) {
+            $currencyInfo = Vtiger_Util_Helper::getBaseCurrency();
+        }
+
+        return (string)($currencyInfo['currency_code'] ?? '');
+    }
+
+    /**
+     * Returns a referenced record as {id, label, module}.
+     *
+     * @param int $recordId Referenced record id
+     * @return array|null Reference, or null for an empty or deleted reference
+     */
+    protected static function getReferenceValue(int $recordId): ?array
+    {
+        $moduleName = $recordId > 0 ? (string)Vtiger_Functions::getCRMRecordType($recordId) : '';
+
+        if ($moduleName === '') {
+            return null;
+        }
+
+        return ['id' => $recordId, 'label' => decode_html((string)Vtiger_Functions::getCRMRecordLabel($recordId)), 'module' => $moduleName];
+    }
+
+    /**
+     * Returns the owner (a user or a group) as {id, label, module}.
+     *
+     * @param int $ownerId User or group id
+     * @return array|null Owner, or null when not set
+     */
+    protected static function getOwnerValue(int $ownerId): ?array
+    {
+        if ($ownerId < 1) {
+            return null;
+        }
+
+        return [
+            'id' => $ownerId,
+            'label' => decode_html((string)getOwnerName($ownerId)),
+            'module' => vtws_getOwnerType($ownerId) === 'Groups' ? 'Groups' : 'Users',
+        ];
+    }
+
+    /**
+     * Returns the file of a document as {id, name, size}; id is the opaque id for portal.files.download.
+     *
+     * @param Vtiger_Field_Model $fieldModel File field
+     * @param int                $recordId   Document id
+     * @return array|null File, or null when the document has no stored file
+     */
+    protected static function getFileValue(Vtiger_Field_Model $fieldModel, int $recordId): ?array
+    {
+        if ($fieldModel->getModuleName() !== 'Documents' || $recordId < 1) {
+            return null;
+        }
+
+        $fileDetails = Vtiger_Record_Model::getInstanceById($recordId, 'Documents')->getFileDetails();
+
+        if (empty($fileDetails['attachmentsid'])) {
+            return null;
+        }
+
+        return self::getAttachmentValue($fileDetails);
+    }
+
+    /**
+     * Returns a stored attachment (row of vtiger_attachments) as {id, name, size}.
+     *
+     * @param array $attachment Attachment row with attachmentsid, name, path, storedname
+     * @return array ['id' => 'a<attachmentsid>', 'name' => file name, 'size' => bytes]
+     */
+    public static function getAttachmentValue(array $attachment): array
+    {
+        $path = Core_Storage_Model::getInstance()->getAttachmentFilePath($attachment);
+
+        return [
+            'id' => 'a' . (int)$attachment['attachmentsid'],
+            'name' => decode_html((string)$attachment['name']),
+            'size' => is_file($path) ? (int)filesize($path) : 0,
+        ];
     }
 
     /**
@@ -144,9 +364,9 @@ class Api_RecordData_Helper
      * @param string $value Stored date and time
      * @return string|null ISO 8601 date and time, or null for an empty value
      */
-    protected static function convertDateTime(string $value): ?string
+    public static function convertDateTime(string $value): ?string
     {
-        if (str_starts_with($value, '0000-00-00')) {
+        if ($value === '' || str_starts_with($value, '0000-00-00')) {
             return null;
         }
 
@@ -156,14 +376,14 @@ class Api_RecordData_Helper
     }
 
     /**
-     * Converts a display value to plain text: HTML entities decoded, tags removed, line breaks kept.
+     * Converts stored text to plain text: HTML entities decoded, <br> as line breaks, other tags removed.
      *
-     * @param string $display Display value of the field model
+     * @param string $value Stored text
      * @return string Plain text
      */
-    protected static function convertToText(string $display): string
+    public static function convertToText(string $value): string
     {
-        $text = preg_replace('/<br\s*\/?>(\r?\n)?/i', "\n", decode_html($display));
+        $text = preg_replace('/<br\s*\/?>(\r?\n)?/i', "\n", decode_html($value));
 
         return trim(html_entity_decode(strip_tags((string)$text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }

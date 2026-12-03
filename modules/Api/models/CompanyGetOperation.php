@@ -19,11 +19,11 @@ class Api_CompanyGetOperation_Model extends Api_PortalOperation_Model
         'address' => 'address',
         'city' => 'city',
         'state' => 'state',
-        'postalCode' => 'code',
+        'postal_code' => 'code',
         'country' => 'country',
         'phone' => 'phone',
         'website' => 'website',
-        'vatId' => 'vatid',
+        'vat_id' => 'vatid',
     ];
 
     /**

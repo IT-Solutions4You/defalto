@@ -59,7 +59,7 @@ class Api_RecordsListOperation_Model extends Api_PortalOperation_Model
                         'direction' => ['type' => 'string', 'enum' => ['asc', 'desc'], 'default' => 'asc'],
                     ],
                 ],
-                'fields' => ['type' => 'array', 'maxItems' => 50, 'items' => ['type' => 'string', 'maxLength' => 100], 'description' => 'Fields to return; all visible fields when omitted'],
+                'fields' => ['type' => 'array', 'maxItems' => 50, 'items' => ['type' => 'string', 'maxLength' => 100], 'description' => 'Fields to return; the list fields (list: true in portal.module.describe) when omitted'],
                 'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100000, 'default' => 1],
                 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => Api_Config_Model::getInt('max_page_size'), 'default' => 20],
             ],
@@ -75,11 +75,9 @@ class Api_RecordsListOperation_Model extends Api_PortalOperation_Model
     {
         return [
             'type' => 'object',
+            'description' => 'Paging is sent in meta: page, limit (the limit actually used) and total',
             'properties' => [
                 'records' => ['type' => 'array', 'items' => $this->getRecordSchema()],
-                'page' => ['type' => 'integer'],
-                'limit' => ['type' => 'integer'],
-                'total' => ['type' => 'integer'],
             ],
         ];
     }
@@ -99,10 +97,10 @@ class Api_RecordsListOperation_Model extends Api_PortalOperation_Model
         $this->checkModuleAccess($policy, $moduleName, Core_RecordScope_Model::ACTION_VIEW);
         $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
         $visibleFields = $policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_VIEW);
-        $fieldNames = $this->getRequestedFields($params['fields'] ?? null, $visibleFields);
+        $fieldNames = $this->getRequestedFields($params['fields'] ?? null, $visibleFields, $policy->getListFieldNames($moduleName));
 
         $queryGenerator = Core_QueryGenerator_Model::getInstance($moduleName);
-        $queryGenerator->setFields(['id', ...$fieldNames]);
+        $queryGenerator->setFields(['id', ...$fieldNames, ...Api_RecordData_Helper::getAdditionalListFields($moduleModel, $fieldNames)]);
         $policy->addQueryConditions($queryGenerator, $moduleName);
         $this->addFilterConditions($queryGenerator, (array)($params['filter'] ?? []), $visibleFields);
 
@@ -119,40 +117,27 @@ class Api_RecordsListOperation_Model extends Api_PortalOperation_Model
         $records = [];
 
         foreach ($rows as $recordId => $row) {
-            $fields = [];
-
-            foreach ($fieldNames as $fieldName) {
-                $fields[$fieldName] = Api_RecordData_Helper::getFieldData($moduleModel->getField($fieldName), $row[$fieldName] ?? null);
-            }
-
-            $records[] = [
-                'id' => (int)$recordId,
-                'module' => $moduleName,
-                'label' => decode_html((string)Vtiger_Functions::getCRMRecordLabel($recordId)),
-                'fields' => $fields,
-            ];
+            $records[] = Api_RecordData_Helper::getRowValues($moduleModel, (int)$recordId, $row, $fieldNames);
         }
 
-        return [
-            'records' => $records,
-            'page' => $params['page'],
-            'limit' => $params['limit'],
-            'total' => $total,
-        ];
+        $context->setResponseMeta(['page' => $params['page'], 'limit' => $params['limit'], 'total' => $total]);
+
+        return ['records' => $records];
     }
 
     /**
-     * Returns the requested fields, or all visible fields when none were requested.
+     * Returns the requested fields, or the list fields when none were requested.
      *
      * @param array|null $requested     Field names sent by the client
      * @param array      $visibleFields Fields visible to the contact
+     * @param array      $listFields    Columns of the record list
      * @return array Field names
      * @throws Exception VALIDATION_FAILED for a field that is not visible
      */
-    protected function getRequestedFields(?array $requested, array $visibleFields): array
+    protected function getRequestedFields(?array $requested, array $visibleFields, array $listFields): array
     {
         if (empty($requested)) {
-            return $visibleFields;
+            return $listFields;
         }
 
         foreach ($requested as $fieldName) {

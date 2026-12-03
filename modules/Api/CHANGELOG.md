@@ -9,3 +9,6 @@
 - Customers can attach files to their comments; the size, number and types of files follow the limits in Settings → Customer Portal.
 - The portal offers PDF download only for modules with a PDF Maker template marked for the customer portal.
 - Czech is recognised both by the standard code cs and by the Defalto code cz.
+- Error messages are shown in the customer's language, and form errors list all invalid fields at once.
+- The portal home page shows open tickets, unpaid invoices, active projects and the most recently changed records.
+- Comments are shown oldest first with their attachments; the profile shows which contact details customers may change.

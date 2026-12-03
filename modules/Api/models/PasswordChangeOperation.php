@@ -57,7 +57,7 @@ class Api_PasswordChangeOperation_Model extends Api_PortalOperation_Model
             'required' => ['currentPassword', 'newPassword'],
             'properties' => [
                 'currentPassword' => ['type' => 'string', 'maxLength' => 255],
-                'newPassword' => ['type' => 'string', 'minLength' => self::MIN_PASSWORD_LENGTH, 'maxLength' => 255],
+                'newPassword' => ['type' => 'string', 'maxLength' => 255, 'description' => 'At least ' . self::MIN_PASSWORD_LENGTH . ' characters'],
             ],
         ];
     }
@@ -67,8 +67,8 @@ class Api_PasswordChangeOperation_Model extends Api_PortalOperation_Model
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  Validated parameters
-     * @return array ['changed' => true]
-     * @throws Exception AUTH_FAILED for a wrong current password
+     * @return array Empty result
+     * @throws Exception VALIDATION_FAILED with details.fields.currentPassword or newPassword, RATE_LIMITED
      */
     protected function execute(Core_OperationContext_Model $context, array $params): array
     {
@@ -78,15 +78,22 @@ class Api_PasswordChangeOperation_Model extends Api_PortalOperation_Model
         $attemptModel = Api_LoginAttempt_Model::getInstance();
         $attemptModel->checkAccountAllowed($contactId);
 
+        $fieldErrors = [];
+
         if ($login === null || !$portalInfoModel->isPasswordValid($login, $params['currentPassword'])) {
             $attemptModel->saveFailedAccountAttempt($contactId, (string)$context->getClientInfo('ip'));
-
-            throw new Exception('The current password is wrong', Core_OperationError_Helper::AUTH_FAILED);
+            $fieldErrors['currentPassword'] = Api_Message_Helper::translate($context, 'LBL_CURRENT_PASSWORD_WRONG');
         }
+
+        if (mb_strlen($params['newPassword']) < self::MIN_PASSWORD_LENGTH) {
+            $fieldErrors['newPassword'] = Api_Message_Helper::translate($context, 'LBL_PASSWORD_TOO_SHORT', self::MIN_PASSWORD_LENGTH);
+        }
+
+        Api_Message_Helper::checkFieldErrors($context, $fieldErrors);
 
         $portalInfoModel->savePassword($contactId, $params['newPassword']);
         Api_Token_Model::getInstance()->revokeContactTokens($contactId, (string)$context->getClientInfo('token'));
 
-        return ['changed' => true];
+        return [];
     }
 }

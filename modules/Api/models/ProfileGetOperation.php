@@ -9,7 +9,8 @@
  */
 
 /**
- * Returns the profile of the signed-in contact and of its organization with the fields enabled for the portal.
+ * Returns the profile of the signed-in contact (fields enabled for the portal, which of them the contact may change)
+ * and its organization (read only).
  */
 class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
 {
@@ -30,11 +31,11 @@ class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
      */
     public function getDescription(): string
     {
-        return 'Returns the signed-in contact and its organization with the fields enabled for the portal.';
+        return 'Returns the fields of the signed-in contact enabled for the portal with their values and whether the contact may change them, and the organization of the contact (read only).';
     }
 
     /**
-     * Returns the output schema: contact and organization records.
+     * Returns the output schema: contact fields and organization.
      *
      * @return array Object schema
      */
@@ -43,44 +44,72 @@ class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
         return [
             'type' => 'object',
             'properties' => [
-                'contact' => $this->getRecordSchema(),
-                'organization' => $this->getRecordSchema() + ['nullable' => true],
+                'fields' => ['type' => 'array', 'description' => 'Contact fields {name, label, type, block, editable, mandatory, value}; the e-mail (user name) is never editable'],
+                'account' => ['type' => 'object', 'nullable' => true, 'description' => 'Organization {name, fields: [{label, value (display text)}]}, null without an organization'],
             ],
         ];
     }
 
     /**
-     * Returns the contact and its organization. Without the Contacts or Accounts module in the portal
-     * settings only the name of the record is returned.
+     * Returns the contact fields and the organization of the contact.
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  No parameters
-     * @return array ['contact' => record data, 'organization' => record data or null]
+     * @return array ['fields' => list, 'account' => organization or null]
      */
     protected function execute(Core_OperationContext_Model $context, array $params): array
     {
         $policy = $this->getPolicy($context);
-        $accountId = $policy->getAccountId();
+        $contactId = $policy->getContactId();
+        $contactModel = Vtiger_Record_Model::getInstanceById($contactId, 'Contacts');
+        $visibleFields = $policy->getProfileFieldNames('Contacts', Core_RecordScope_Model::ACTION_VIEW);
+        $values = Api_RecordData_Helper::getRecordValues($contactModel, $visibleFields);
+        $editableFields = $policy->getProfileFieldNames('Contacts', Core_RecordScope_Model::ACTION_EDIT);
+        $fields = [];
 
-        return [
-            'contact' => $this->getProfileRecord($policy, $policy->getContactId(), 'Contacts'),
-            'organization' => $accountId > 0 ? $this->getProfileRecord($policy, $accountId, 'Accounts') : null,
-        ];
+        foreach ($visibleFields as $fieldName) {
+            $description = Api_RecordData_Helper::getFieldDescription($contactModel->getModule()->getField($fieldName), in_array($fieldName, $editableFields, true), false);
+            $fields[] = [
+                'name' => $description['name'],
+                'label' => $description['label'],
+                'type' => $description['type'],
+                'block' => $description['block'],
+                'editable' => $description['editable'],
+                'mandatory' => $description['mandatory'],
+                'value' => $values[$fieldName] ?? null,
+            ];
+        }
+
+        return ['fields' => $fields, 'account' => $this->getAccount($policy)];
     }
 
     /**
-     * Returns a profile record with the fields enabled for the portal.
+     * Returns the organization of the contact with the fields enabled for the portal as display texts.
      *
-     * @param Api_PortalPolicy_Model $policy     Contact policy
-     * @param int                    $recordId   Contact or organization id
-     * @param string                 $moduleName Contacts or Accounts
-     * @return array Record data
+     * @param Api_PortalPolicy_Model $policy Contact policy
+     * @return array|null ['name', 'fields' => [['label', 'value'], ...]], null without an organization
      */
-    protected function getProfileRecord(Api_PortalPolicy_Model $policy, int $recordId, string $moduleName): array
+    protected function getAccount(Api_PortalPolicy_Model $policy): ?array
     {
-        return Api_RecordData_Helper::getRecordData(
-            Vtiger_Record_Model::getInstanceById($recordId, $moduleName),
-            $policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_VIEW)
-        );
+        $accountId = $policy->getAccountId();
+
+        if ($accountId < 1) {
+            return null;
+        }
+
+        $accountModel = Vtiger_Record_Model::getInstanceById($accountId, 'Accounts');
+        $fields = [];
+
+        foreach ($policy->getProfileFieldNames('Accounts', Core_RecordScope_Model::ACTION_VIEW) as $fieldName) {
+            $fieldModel = $accountModel->getModule()->getField($fieldName);
+            $value = $accountModel->get($fieldName);
+            $display = $value === null || $value === '' ? '' : $fieldModel->getDisplayValue($value, $accountId, $accountModel);
+            $fields[] = [
+                'label' => decode_html(vtranslate($fieldModel->get('label'), 'Accounts')),
+                'value' => Api_RecordData_Helper::convertToText((string)$display),
+            ];
+        }
+
+        return ['name' => $this->getRecordLabel($accountId), 'fields' => $fields];
     }
 }
