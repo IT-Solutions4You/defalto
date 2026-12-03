@@ -53,6 +53,7 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
                             'singularLabel' => ['type' => 'string'],
                             'create' => ['type' => 'boolean'],
                             'edit' => ['type' => 'boolean'],
+                            'pdf' => ['type' => 'boolean', 'description' => 'Records can be downloaded as PDF from a template marked for the customer portal'],
                         ],
                     ],
                 ],
@@ -79,6 +80,7 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
                 'singularLabel' => decode_html(vtranslate('SINGLE_' . $moduleName, $moduleName)),
                 'create' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_CREATE),
                 'edit' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_EDIT),
+                'pdf' => $policy->isPdfModule($moduleName),
             ];
         }
 

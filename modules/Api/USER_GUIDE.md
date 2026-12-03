@@ -20,6 +20,11 @@ The API lets other applications work with Defalto securely. Its first client is 
 - When you disable portal access on a contact or the support period ends, the customer is signed out at the next action.
 - If two active portal contacts share the same e-mail address, sign-in with that address is refused until one of them is changed.
 
+## Attachments and PDF documents
+
+- Customers can attach files to comments in the portal. In Settings → Customer Portal, under **Files uploaded from the portal**, set the maximum file size, the maximum number of files at once and the allowed file types. The CRM checks these limits for every upload, whatever the portal application allows; the size can never exceed the CRM upload limit and file types blocked in the CRM are never accepted.
+- Customers can download PDFs only for modules that have a PDF Maker template with the option **Customer portal**. Keep the option off for internal templates.
+
 ## Tips
 
 - New tickets from the portal are assigned to the default assignee from the portal settings and linked to the customer and their organization.

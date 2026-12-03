@@ -6,3 +6,6 @@
 - Customers see only their own records and the fields enabled in Settings → Customer Portal; records of other customers are never returned.
 - Customers can list, view, create and edit records where the portal settings allow it, read and add comments, view their profile and change their password.
 - Portal calls run under a dedicated non-administrator CRM user, so the portal is also limited by its CRM profile.
+- Customers can attach files to their comments; the size, number and types of files follow the limits in Settings → Customer Portal.
+- The portal offers PDF download only for modules with a PDF Maker template marked for the customer portal.
+- Czech is recognised both by the standard code cs and by the Defalto code cz.

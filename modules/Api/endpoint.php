@@ -33,6 +33,7 @@ $apiServer->process(
         new Vtiger_Request($_REQUEST, $_REQUEST),
         $_SERVER,
         function_exists('getallheaders') ? (array)getallheaders() : [],
-        (string)file_get_contents('php://input')
+        (string)file_get_contents('php://input'),
+        $_FILES
     )
 )->send();

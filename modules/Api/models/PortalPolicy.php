@@ -179,6 +179,82 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active and the
+     * module has at least one template marked for the customer portal.
+     *
+     * @param string $moduleName Module name
+     * @return bool True when the portal may offer a PDF
+     */
+    public function isPdfModule(string $moduleName): bool
+    {
+        return vtlib_isModuleActive('PDFMaker') && !empty($this->getPdfTemplateIds($moduleName));
+    }
+
+    /**
+     * Returns the PDF Maker templates of the module marked for the customer portal. Other templates are never
+     * used for the portal.
+     *
+     * @param string $moduleName Module name
+     * @return int[] Template ids
+     */
+    public function getPdfTemplateIds(string $moduleName): array
+    {
+        return PDFMaker_PDFMaker_Model::getPortalTemplateIds($moduleName);
+    }
+
+    /**
+     * Checks files uploaded by the contact against the portal upload limits of Settings → Customer Portal
+     * (number of files, size of each file, allowed extensions). The limits never exceed the CRM limits, and the
+     * portal client is not trusted, so the check always runs here.
+     *
+     * @param array $uploadedFiles List of uploaded files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
+     * @return void
+     * @throws Exception VALIDATION_FAILED when a file breaks a limit or was not uploaded completely
+     */
+    public function checkUploadedFiles(array $uploadedFiles): void
+    {
+        if (empty($uploadedFiles)) {
+            return;
+        }
+
+        $limits = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal')->getUploadLimits();
+
+        if (count($uploadedFiles) > $limits['max_files']) {
+            throw new Exception(sprintf('At most %d files can be uploaded at once', $limits['max_files']), Core_OperationError_Helper::VALIDATION_FAILED);
+        }
+
+        foreach ($uploadedFiles as $file) {
+            $name = (string)$file['name'];
+
+            if (!$this->isCompleteUpload($file)) {
+                throw new Exception(sprintf('The file %s was not uploaded', $name), Core_OperationError_Helper::VALIDATION_FAILED);
+            }
+
+            if ($file['size'] > $limits['max_size_mb'] * 1048576) {
+                throw new Exception(sprintf('The file %s is larger than %d MB', $name, $limits['max_size_mb']), Core_OperationError_Helper::VALIDATION_FAILED);
+            }
+
+            if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), $limits['extensions'], true)) {
+                throw new Exception(sprintf('The file type of %s is not allowed', $name), Core_OperationError_Helper::VALIDATION_FAILED);
+            }
+        }
+    }
+
+    /**
+     * Tells whether a file was uploaded completely through HTTP POST and is not empty.
+     *
+     * @param array $file Uploaded file ['name', 'type', 'tmp_name', 'error', 'size']
+     * @return bool True for a complete, non-empty upload
+     */
+    protected function isCompleteUpload(array $file): bool
+    {
+        return $file['error'] === UPLOAD_ERR_OK
+            && $file['size'] > 0
+            && trim((string)$file['name']) !== ''
+            && is_uploaded_file((string)$file['tmp_name']);
+    }
+
+    /**
      * Tells whether the contact may see a record, without throwing.
      *
      * @param int    $recordId   CRM record id

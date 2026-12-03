@@ -12,10 +12,11 @@ include_once 'include/Webservices/Utils.php';
 include_once 'include/Webservices/Create.php';
 
 /**
- * Adds a public comment of the contact to a record visible to the contact.
+ * Adds a public comment of the contact to a record visible to the contact, with optional attachments.
  *
  * The comment is saved through the web service layer like comments of the previous portal API, so
- * workflows with the condition "is added from portal" and notifications keep working.
+ * workflows with the condition "is added from portal" and notifications keep working. Attachments are
+ * checked against the portal upload limits and saved by the ModComments file field like in the CRM.
  */
 class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
 {
@@ -36,7 +37,8 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
      */
     public function getDescription(): string
     {
-        return 'Adds a comment of the signed-in contact to a record visible to the contact, e.g. a reply to a ticket.';
+        return 'Adds a comment of the signed-in contact to a record visible to the contact, e.g. a reply to a ticket. '
+            . 'Attachments are sent as multipart files files[0], files[1], ...; text or at least one attachment is required.';
     }
 
     /**
@@ -50,7 +52,7 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Returns the input schema: module, record id and comment text.
+     * Returns the input schema: module, record id and comment text (may be empty when files are attached).
      *
      * @return array Object schema
      */
@@ -58,11 +60,11 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
     {
         return [
             'type' => 'object',
-            'required' => ['module', 'id', 'text'],
+            'required' => ['module', 'id'],
             'properties' => [
                 'module' => $this->getModuleSchema(),
                 'id' => $this->getRecordIdSchema(),
-                'text' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 65000, 'description' => 'Plain text of the comment'],
+                'text' => ['type' => 'string', 'maxLength' => 65000, 'description' => 'Plain text of the comment; may be empty when files are attached'],
             ],
         ];
     }
@@ -78,7 +80,7 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Checks access to the record and creates the comment of the contact.
+     * Checks access to the record and the attachments and creates the comment of the contact.
      *
      * @param Core_OperationContext_Model $context Call context
      * @param array                       $params  Validated parameters
@@ -89,18 +91,26 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
     {
         $policy = $this->getPolicy($context);
         $policy->checkRecordAccess($params['id'], $params['module'], Core_RecordScope_Model::ACTION_VIEW);
-        $text = trim($params['text']);
+        $text = trim((string)($params['text'] ?? ''));
+        $uploadedFiles = $context->getUploadedFiles();
 
-        if ($text === '') {
-            throw new Exception('params.text is required', Core_OperationError_Helper::VALIDATION_FAILED);
+        if ($text === '' && empty($uploadedFiles)) {
+            throw new Exception('params.text or an attachment is required', Core_OperationError_Helper::VALIDATION_FAILED);
         }
 
         if (!$policy->isCommentModule($params['module']) || !vtlib_isModuleActive('ModComments') || !Users_Privileges_Model::isPermitted('ModComments', 'CreateView')) {
             throw new Exception('Comments are not available', Core_OperationError_Helper::ACCESS_DENIED);
         }
 
+        $policy->checkUploadedFiles($uploadedFiles);
+
+        // The comment text is mandatory in the CRM; a comment with attachments only shows their names.
+        if ($text === '') {
+            $text = implode(', ', array_column($uploadedFiles, 'name'));
+        }
+
         $user = $context->getUser();
-        $result = vtws_create('ModComments', [
+        $fields = [
             'commentcontent' => nl2br(vtlib_purify($text)),
             'related_to' => vtws_getWebserviceEntityId($params['module'], $params['id']),
             'customer' => vtws_getWebserviceEntityId('Contacts', $policy->getContactId()),
@@ -108,8 +118,41 @@ class Api_CommentAddOperation_Model extends Api_PortalOperation_Model
             'is_private' => 0,
             'from_portal' => true,
             'comment_added_from_portal' => true,
-        ], $user);
+        ];
+
+        if (!empty($uploadedFiles)) {
+            $fields['filename'] = '';
+        }
+
+        $previousFiles = $_FILES;
+        $_FILES = $this->getCommentFiles($uploadedFiles);
+        $result = vtws_create('ModComments', $fields, $user);
+        $_FILES = $previousFiles;
 
         return ['id' => (int)vtws_getIdComponents($result['id'])[1]];
+    }
+
+    /**
+     * Returns the uploaded files in the $_FILES form the CRM entity save reads for the ModComments file field
+     * (uitype 61, field filename): CRMEntity saves each file as an attachment of the comment, as in the CRM.
+     *
+     * @param array $uploadedFiles Checked uploaded files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
+     * @return array $_FILES content, empty without files
+     */
+    protected function getCommentFiles(array $uploadedFiles): array
+    {
+        if (empty($uploadedFiles)) {
+            return [];
+        }
+
+        $files = ['name' => [], 'type' => [], 'tmp_name' => [], 'error' => [], 'size' => []];
+
+        foreach ($uploadedFiles as $file) {
+            foreach (array_keys($files) as $key) {
+                $files[$key][] = $file[$key];
+            }
+        }
+
+        return ['filename' => $files];
     }
 }

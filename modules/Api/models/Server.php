@@ -96,7 +96,8 @@ class Api_Server_Model
         )
             ->setClientInfo('ip', $this->ip)
             ->setClientInfo('token', $token)
-            ->setClientInfo('contactId', $this->contactId);
+            ->setClientInfo('contactId', $this->contactId)
+            ->setUploadedFiles($request->getUploadedFiles());
     }
 
     /**

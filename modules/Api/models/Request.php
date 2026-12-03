@@ -23,6 +23,7 @@ class Api_Request_Model
     protected string $languageHeader = '';
     protected string $ip = '';
     protected ?string $parseError = null;
+    protected array $uploadedFiles = [];
 
     /**
      * Builds the request from the form request, the server variables, the request headers and the raw body.
@@ -32,9 +33,10 @@ class Api_Request_Model
      * @param array          $headers     Request headers (getallheaders()); Apache with mod_php passes
      *                                    the Authorization header only here, not in $_SERVER
      * @param string         $body        Raw request body
+     * @param array          $files       Uploaded files ($_FILES); a multipart request sends them as files[0], files[1], ...
      * @return self
      */
-    public static function getInstance(Vtiger_Request $formRequest, array $server, array $headers, string $body): self
+    public static function getInstance(Vtiger_Request $formRequest, array $server, array $headers, string $body, array $files = []): self
     {
         $headers = array_change_key_case($headers, CASE_LOWER);
         $instance = new self();
@@ -49,9 +51,50 @@ class Api_Request_Model
             $instance->readJsonBody($body);
         } else {
             $instance->readFormFields($formRequest);
+            $instance->readUploadedFiles($files['files'] ?? []);
         }
 
         return $instance;
+    }
+
+    /**
+     * Reads the uploaded files of the form field files[] into a list. Empty file inputs are left out;
+     * files with an upload error stay in the list so the operation can report them.
+     *
+     * @param array $files Entry of $_FILES in the PHP format (name, type, tmp_name, error, size, each an array)
+     * @return void
+     */
+    protected function readUploadedFiles(array $files): void
+    {
+        if (!isset($files['name'])) {
+            return;
+        }
+
+        foreach ((array)$files['name'] as $index => $name) {
+            $error = (int)($files['error'][$index] ?? $files['error'] ?? UPLOAD_ERR_NO_FILE);
+
+            if ($error === UPLOAD_ERR_NO_FILE || !is_string($name)) {
+                continue;
+            }
+
+            $this->uploadedFiles[] = [
+                'name' => $name,
+                'type' => (string)($files['type'][$index] ?? ''),
+                'tmp_name' => (string)($files['tmp_name'][$index] ?? ''),
+                'error' => $error,
+                'size' => (int)($files['size'][$index] ?? 0),
+            ];
+        }
+    }
+
+    /**
+     * Returns the files uploaded with a multipart request.
+     *
+     * @return array List of files [['name', 'type', 'tmp_name', 'error', 'size'], ...]
+     */
+    public function getUploadedFiles(): array
+    {
+        return $this->uploadedFiles;
     }
 
     /**
@@ -186,7 +229,8 @@ class Api_Request_Model
 
     /**
      * Returns the response language: the first language of the Accept-Language header installed in the CRM,
-     * otherwise the default CRM language. Both sk and sk-SK select sk_sk.
+     * otherwise the default CRM language. Both sk and sk-SK select sk_sk; the standard Czech tags cs and cs-CZ
+     * select cz_cz like the Defalto tag cz.
      *
      * @return string Language prefix, e.g. sk_sk
      */
@@ -195,7 +239,7 @@ class Api_Request_Model
         $installedLanguages = array_keys(Vtiger_Language_Handler::getAllLanguages());
 
         foreach (explode(',', $this->languageHeader) as $part) {
-            $tag = strtolower(str_replace('-', '_', trim(explode(';', $part)[0])));
+            $tag = $this->convertLanguageTag(trim(explode(';', $part)[0]));
 
             if ($tag === '') {
                 continue;
@@ -209,5 +253,23 @@ class Api_Request_Model
         }
 
         return (string)vglobal('default_language');
+    }
+
+    /**
+     * Converts a language tag of the Accept-Language header to the form of Defalto language prefixes:
+     * lower case with an underscore, and the standard Czech code cs replaced by the Defalto code cz.
+     *
+     * @param string $tag Language tag, e.g. cs-CZ
+     * @return string Converted tag, e.g. cz_cz
+     */
+    protected function convertLanguageTag(string $tag): string
+    {
+        $tag = strtolower(str_replace('-', '_', $tag));
+
+        if ($tag === 'cs' || str_starts_with($tag, 'cs_')) {
+            return 'cz_cz';
+        }
+
+        return $tag;
     }
 }
