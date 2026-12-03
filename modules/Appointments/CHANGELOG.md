@@ -2,6 +2,8 @@
 
 ## 1.5 - 2026-12-02
 
+- Activity types and statuses now have consistent translations across supported languages; Slovak and Czech calls are labelled Telefonát.
+
 - Email reminder links no longer contain an extra slash after the CRM address.
 
 ## 1.4 - 2026-10-30

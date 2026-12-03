@@ -33,3 +33,7 @@ Required custom fields continue to appear directly in the task form. If an admin
 ## CRM links
 
 Email reminders link directly to the appointment without an extra slash in the CRM address.
+
+## Activity type and status labels
+
+Activity types and statuses use the same translated labels in the calendar, activity records and user calendar preferences. Slovak and Czech interfaces show **Telefonát** for calls. Changing the interface language changes the labels without changing saved activity types or statuses.

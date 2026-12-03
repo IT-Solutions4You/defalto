@@ -25,3 +25,8 @@
 ## CRM URL boundaries
 
 - Reminder::getBody() obtains its complete absolute record link from Core_Utils_Helper::getSiteUrl(). The format string must not add another slash. Reminder scheduling and record access remain unchanged.
+
+## Calendar value translations
+
+- `calendar_type` and `calendar_status` labels are owned by `languages/<locale>/PickList/`, resolved with `Vtiger_Language_Handler::buildPicklistModule()` and the Appointments fallback. Keep raw stored values unchanged.
+- Keep `Email` and `Reminder` module labels for non-picklist uses, including reminder subjects; do not restore other calendar value labels in Appointments translations.
