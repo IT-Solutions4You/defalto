@@ -27,7 +27,7 @@ On phones and touch devices, the checkbox and remove icon have larger touch area
 
 Modules can provide a Summary widget for a specific Checklist field. Project Tasks provides its Checklist widget in the right column by default. Administrators can enable, hide or rearrange it through Settings, under Widget editor. Module updates retain a hidden widget and its saved position. Adding another Checklist field does not automatically register another widget. The widget uses the same controls and permissions as Details and Edit.
 
-Details and editing use the same simple list, similar to Google Keep: a checkbox beside each item and a **+ List item** row below. There is no frame, large heading, percentage counter or progress bar. Enter text and press Enter to add an item and continue with the next one. For a new record, item texts are drafts until the record is saved; completion becomes available after that first save.
+Details and editing use the same simple list, similar to Google Keep: a checkbox beside each item and a **+ List item** row below. There is no frame, large heading or percentage counter. Enter text and press Enter to add an item and continue with the next one. For a new record, item texts and completion states are drafts until the record is saved.
 
 Pressing Enter turns the entered text into an item with a checkbox and moves the cursor into the empty text area below it. After confirming a text edit with Enter or the idle timer, the cursor also returns to the add row. Leaving the editor keeps focus where you clicked. Blank Enter presses do not add empty items.
 
@@ -35,7 +35,7 @@ The **+ List item** control is a single-line input. Paste several lines into it 
 
 Check a box to complete an item; clear it to reopen it. Completed text is crossed out. You can also check and uncheck items before saving a new record. Their text and completion states are saved together when you save the record. The small **Hide completed** and **Show completed** control appears when completed items exist and changes only the current display.
 
-For saved records, a line above the items shows completed items out of the total, for example **3/5**. It updates when items are completed, reopened, added or removed and includes hidden completed items. An empty checklist shows **0/0**. The count is also visible in read-only checklists. New-record forms, including Quick Create, show no count until the record is saved, even when draft items have been added.
+For saved records, a line above the items shows completed items out of the total, for example **3/5 steps completed**. A blue progress bar directly below the count shows the completed share in Details, Edit and the Summary widget. Both update when items are completed, reopened, added or removed and include hidden completed items. An empty checklist shows **0/0** with an empty bar. The count and bar are also visible in read-only checklists. New-record forms, including Quick Create, show no count or bar until the record is saved, even when draft items have been added.
 
 Hover over an item or focus it with the keyboard to highlight its row and reveal the remove icon. The highlighted row identifies the item that the remove icon belongs to. You can also remove that item while editing its text; removal cancels the unfinished text edit.
 

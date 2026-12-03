@@ -415,6 +415,7 @@ jQuery.Class('Vtiger_Checklist_Js', {
             completed = rows.filter(function () { return jQuery(this).find('.js-checklist-check').prop('checked'); }).length,
             value = completed + '/' + rows.length;
         card.find('.js-checklist-completed-count').text(value);
+        card.find('.js-checklist-progress').attr('max', Math.max(rows.length, 1)).val(completed).text(value);
         card.find('.js-checklist-hide').toggleClass('d-none', !completed);
         rows.each(function () {
             jQuery(this).toggleClass('d-none', !!card.data('hideCompleted') && jQuery(this).find('.js-checklist-check').prop('checked'));

@@ -52,6 +52,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'إظهار المكتمل',
     'LBL_CHECKLIST_INVALID_TEXT' => 'أدخل نصاً غير فارغ ضمن الطول المسموح.',
     'LBL_CHECKLIST_SAVED' => 'تم حفظ قائمة التحقق.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'خطوات مكتملة',
     'LBL_RELATED_RECORDS' => 'السجلات ذات الصلة',
     'LBL_RELATED_MODULES' => 'الوحدات ذات الصلة',
     'LBL_AI_SETUP' => 'إعداد الذكاء الاصطناعي',

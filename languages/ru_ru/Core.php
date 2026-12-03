@@ -51,6 +51,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Показать выполненные',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Введите непустой текст допустимой длины.',
     'LBL_CHECKLIST_SAVED' => 'Список сохранён.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'шагов выполнено',
     'LBL_RELATED_RECORDS' => 'Связанные записи',
     'LBL_RELATED_MODULES' => 'Связанные модули',
     'LBL_AI_SETUP' => 'Настройка ИИ',

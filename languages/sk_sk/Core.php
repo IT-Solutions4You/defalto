@@ -42,6 +42,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Zobraziť hotové',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Zadajte neprázdny text v povolenej dĺžke.',
     'LBL_CHECKLIST_SAVED' => 'Checklist bol uložený.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'vykonaných krokov',
     'LBL_RELATED_RECORDS' => 'Súvisiace záznamy',
     'LBL_RELATED_MODULES' => 'Súvisiace moduly',
     'LBL_AI_SETUP' => 'Ako sprístupniť AI',

@@ -52,6 +52,7 @@ $languageStrings = [
     'LBL_CHECKLIST_SHOW' => 'Mostra completati',
     'LBL_CHECKLIST_INVALID_TEXT' => 'Inserisci un testo non vuoto entro la lunghezza consentita.',
     'LBL_CHECKLIST_SAVED' => 'Lista salvata.',
+    'LBL_CHECKLIST_STEPS_COMPLETED' => 'passaggi completati',
     'LBL_RELATED_RECORDS' => 'Record correlati',
     'LBL_RELATED_MODULES' => 'Moduli correlati',
     'LBL_AI_SETUP' => 'Configurare l’IA',
