@@ -60,3 +60,8 @@ See LICENSE-AGPLv3.txt for more details.
 ## CRM URL boundaries
 
 - Both legacy and handlers/ForgotPassword.php handlers use Core_Utils_Helper::getSiteUrl() for logos and form actions. Record images use the same helper for relative public endpoints. Keep reset token/expiry and one-time ShortURL behavior unchanged.
+
+## Calendar value translations
+
+- `calendar_type` and `calendar_status` labels are owned by `languages/<locale>/PickList/`, resolved with `Vtiger_Language_Handler::buildPicklistModule()` and the Appointments fallback. Keep raw stored values unchanged.
+- `Users_Field_Model::CALENDAR_PICKLIST_FIELDS` maps `defaultactivitytype` and `defaulteventstatus` to their Appointments fields. Options delegate to the Appointments field model; saved display values use the same picklist namespace, including custom overrides. Do not duplicate calendar value labels in Users translations.

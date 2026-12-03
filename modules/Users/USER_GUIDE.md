@@ -59,3 +59,7 @@ In the user's currency preferences, choose the decimal and digit grouping separa
 ## CRM links
 
 Password recovery forms, company logos and profile images work whether the CRM address ends with a slash or not.
+
+## Activity type and status labels
+
+Activity types and statuses use the same translated labels in the calendar, activity records and user calendar preferences. Slovak and Czech interfaces show **Telefonát** for calls. Changing the interface language changes the labels without changing saved activity types or statuses.

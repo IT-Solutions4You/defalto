@@ -22,6 +22,10 @@
 class Users_Field_Model extends Vtiger_Field_Model
 {
     public const SEPARATOR_FIELDS = ['currency_decimal_separator', 'currency_grouping_separator'];
+    public const CALENDAR_PICKLIST_FIELDS = [
+        'defaultactivitytype' => 'calendar_type',
+        'defaulteventstatus' => 'calendar_status',
+    ];
 
     public array $htmlFields = ['signature'];
 
@@ -149,15 +153,11 @@ class Users_Field_Model extends Vtiger_Field_Model
             return $fieldPickListValues;
         }
 
-        $calendarFields = [
-            'defaulteventstatus' => 'calendar_status',
-            'defaultactivitytype' => 'calendar_type',
-        ];
-
-        if (!empty($calendarFields[$fieldName])) {
+        if (isset(self::CALENDAR_PICKLIST_FIELDS[$fieldName])) {
             $moduleModel = Vtiger_Module_Model::getInstance('Appointments');
+            $calendarField = Vtiger_Field_Model::getInstance(self::CALENDAR_PICKLIST_FIELDS[$fieldName], $moduleModel);
 
-            return Vtiger_Field_Model::getInstance($calendarFields[$fieldName], $moduleModel)->getPicklistValues();
+            return $calendarField->getPicklistValues();
         }
 
         $picklistValues = parent::getPicklistValues();
@@ -200,6 +200,14 @@ class Users_Field_Model extends Vtiger_Field_Model
      */
     public function getDisplayValue($value, $recordId = false, $recordInstance = false)
     {
+        $fieldName = $this->getName();
+
+        if (isset(self::CALENDAR_PICKLIST_FIELDS[$fieldName])) {
+            $picklistModule = Vtiger_Language_Handler::buildPicklistModule(self::CALENDAR_PICKLIST_FIELDS[$fieldName], 'Appointments');
+
+            return vtranslate($value, $picklistModule);
+        }
+
         if ($this->get('uitype') == 32) {
             return Vtiger_Language_Handler::getLanguageLabel($value);
         }

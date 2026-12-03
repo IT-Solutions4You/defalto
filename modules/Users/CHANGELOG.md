@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.12 - 2026-12-02
 
+- Default activity type and status now display the same translated labels as the calendar, including saved preferences.
+
 - New-user forms and missing currency preferences now follow consistent installation defaults, including symbol placement; existing users keep their saved formats.
 
 - Password recovery and profile image links now work with CRM addresses configured with or without a trailing slash.
