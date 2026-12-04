@@ -14,24 +14,32 @@ class Api_Install_Model extends Core_Install_Model
         ['ApiCleanup', 'modules/Api/cron/Cleanup.php', 86400, 'Api', 0, 'Deletes expired API tokens and password reset codes, old login attempts and old API call log entries'],
     ];
 
+    /** Settings → Customer Portal configures the portal served by this API, so the API owns its menu item. */
+    public array $registerSettingsLinks = [
+        ['LBL_CUSTOMER_PORTAL', 'index.php?module=CustomerPortal&parent=Settings&view=Index', 'LBL_CONFIGURATION'],
+    ];
+
     /**
-     * Registers the cleanup cron after install, enable or update.
+     * Registers the cleanup cron and the Settings → Customer Portal menu item after install, enable or update.
      *
      * @return void
      */
     public function addCustomLinks(): void
     {
         $this->updateCron();
+        $this->updateSettingsLinks();
     }
 
     /**
-     * Removes the cleanup cron before an update, a disable or an uninstall.
+     * Removes the cleanup cron and the Settings → Customer Portal menu item before an update, a disable or an
+     * uninstall.
      *
      * @return void
      */
     public function deleteCustomLinks(): void
     {
         $this->updateCron(false);
+        $this->updateSettingsLinks(false);
     }
 
     /**

@@ -20,7 +20,7 @@ class CustomerPortal_Install_Model extends Core_Install_Model
      */
     public function addCustomLinks(): void
     {
-        $this->updateSettingsLinks(false);
+        $this->removeSettingsLinks();
         $this->updateToStandardModule();
         $this->addModuleToCustomerPortal();
         $this->updateCustomerPortalModules();
@@ -88,6 +88,22 @@ class CustomerPortal_Install_Model extends Core_Install_Model
      */
     public function deleteCustomLinks(): void
     {
+        $this->removeSettingsLinks();
+    }
+
+    /**
+     * Removes the legacy Settings → Customer Portal menu item. The Api module owns the item while it is active,
+     * because the settings configure the portal served by the API.
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function removeSettingsLinks(): void
+    {
+        if (vtlib_isModuleActive('Api')) {
+            return;
+        }
+
         $this->updateSettingsLinks(false);
     }
 

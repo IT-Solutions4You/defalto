@@ -4,7 +4,7 @@ The API lets other applications work with Defalto securely. Its first client is 
 
 ## What the administrator sets up
 
-1. In Settings → Customer Portal press **Create or update portal user**: the CRM creates the user `portal-api` with its own role and profile (permissions for the saved portal modules, no deleting) and selects it. You can also select your own normal (non-administrator) user under **Portal API user**. Until a valid user is selected, the API refuses portal calls. An administrator cannot be used.
+1. Open Settings → Configuration → Customer Portal (the menu item is shown while the Api module is enabled) and press **Create or update portal user**: the CRM creates the user `portal-api` with its own role and profile (permissions for the saved portal modules, no deleting) and selects it. You can also select your own normal (non-administrator) user under **Portal API user**. Until a valid user is selected, the API refuses portal calls. An administrator cannot be used.
 2. Save the visible modules first and create the portal user afterwards, so its profile allows them. After you enable more modules or allow creating or editing, press **Create or update portal user** again: the profile of `portal-api` is updated. Configure CRM record sharing so the account can access the required customer records; Settings → Customer Portal warns about portal modules whose records are private.
 3. In Settings → Customer Portal choose the visible modules, their fields, which fields customers may edit, and whether customers may create or edit records in each module.
 4. Enable portal access on the contacts who should sign in.
