@@ -23,7 +23,7 @@
 							{assign var="NOTEBOOKWIDGET" value=$WIDGET} {* Defer to display as a separate group *}
 						{else}
 							<li>
-								<a class="dropdown-item" onclick="Vtiger_DashBoard_Js.addWidget(this, '{$WIDGET->getUrl()}')" href="javascript:void(0);" data-linkid="{$WIDGET->get('linkid')}" data-name="{$WIDGET->getName()}" data-width="{$WIDGET->getWidth()}" data-height="{$WIDGET->getHeight()}">
+								<a class="dropdown-item" onclick="Vtiger_DashBoard_Js.addWidget(this, '{$WIDGET->getUrl()}')" href="javascript:void(0);" data-linkid="{$WIDGET->get('linkid')}" data-name="{$WIDGET->getName()}" data-repeatable="{if $WIDGET->isRepeatable()}1{else}0{/if}" data-width="{$WIDGET->getWidth()}" data-height="{$WIDGET->getHeight()}">
 									{vtranslate($WIDGET->getTitle(), $MODULE_NAME)}
 								</a>
 							</li>

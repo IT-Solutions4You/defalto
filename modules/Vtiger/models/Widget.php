@@ -21,6 +21,23 @@
  */
 class Vtiger_Widget_Model extends Vtiger_Base_Model
 {
+    public function isRepeatable(): bool
+    {
+        return in_array($this->get('linklabel'), ['Mini List', 'Notebook', 'Reporting'], true);
+    }
+
+    public static function getInstanceFromLinkId(int $linkId): self
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT * FROM vtiger_links WHERE linkid=? AND linktype=?', [$linkId, 'DASHBOARDWIDGET']);
+
+        if (!$db->num_rows($result)) {
+            throw new Exception('Invalid dashboard widget link');
+        }
+
+        return self::getInstanceFromValues($db->query_result_rowdata($result, 0));
+    }
+
     public function getWidth()
     {
         $largerSizedWidgets = ['GroupedBySalesPerson', 'PipelinedAmountPerSalesPerson', 'GroupedBySalesStage', 'Funnel Amount'];
@@ -293,6 +310,22 @@ class Vtiger_Widget_Model extends Vtiger_Base_Model
             'DELETE FROM vtiger_module_dashboard_widgets WHERE id = ? AND userid = ?',
             [$this->get('id'), $this->get('userid')]
         );
+    }
+
+    public function saveConfiguration(array $configuration): void
+    {
+        $userId = Users_Record_Model::getCurrentUserModel()->getId();
+
+        if (!$this->get('id') || (int)$this->get('userid') !== (int)$userId) {
+            throw new Exception('Invalid dashboard widget');
+        }
+
+        $data = Zend_Json::encode($configuration);
+        PearDatabase::getInstance()->pquery(
+            'UPDATE vtiger_module_dashboard_widgets SET data=? WHERE id=? AND userid=?',
+            [$data, $this->get('id'), $userId]
+        );
+        $this->set('data', $data);
     }
 
     /**
