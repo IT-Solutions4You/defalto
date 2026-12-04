@@ -132,6 +132,14 @@ class Core_Utils_Helper
         $_SESSION['KCFINDER']['deniedExts'] = implode(' ', (array)vglobal('upload_badext'));
     }
 
+    /**
+     * Normalize encoded text before escaping it for HTML with the configured charset.
+     */
+    public static function getDecodedSafeHtml(mixed $value): string
+    {
+        return Vtiger_Util_Helper::toSafeHTML(decode_html($value));
+    }
+
     public static function markdownToHtml($text): string
     {
         $text = decode_html($text);

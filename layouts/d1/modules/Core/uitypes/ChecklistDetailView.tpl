@@ -26,7 +26,7 @@
      data-saved="{vtranslate('LBL_CHECKLIST_SAVED','Core')|escape:'html'}">
     {if !empty($CHECKLIST_FORM) && $FIELD_MODEL->isEditable() && !$FIELD_MODEL->isRecordActionLocked()}
         {if $CHECKLIST_CONTEXT.editable || !$CHECKLIST_RECORD_ID}
-            <textarea class="js-checklist-field-value d-none" name="{$FIELD_MODEL->getName()|escape:'html'}" aria-hidden="true">{$FIELD_MODEL->get('fieldvalue')|escape:'html':'UTF-8':false}</textarea>
+            <textarea class="js-checklist-field-value d-none" name="{$FIELD_MODEL->getName()|escape:'html'}" aria-hidden="true">{Core_Utils_Helper::getDecodedSafeHtml($FIELD_MODEL->get('fieldvalue'))}</textarea>
             {if !$CHECKLIST_RECORD_ID}
                 <input type="hidden" class="js-checklist-draft-states" name="checklist_drafts[{$FIELD_MODEL->getName()|escape:'html'}]" value="{$CHECKLIST_CONTEXT.draft_states|escape:'html'}" />
             {/if}

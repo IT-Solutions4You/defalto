@@ -87,6 +87,7 @@ class Vtiger_Viewer extends Smarty
         }
 
         $classes = [
+            'Core_Utils_Helper',
             'Vtiger_MenuStructure_Model',
             'Users_Privileges_Model',
             'Vtiger_Module_Model',

@@ -35,7 +35,7 @@
                                         {if $FIELD_MODEL->isEditable()}
                                             {include file=vtemplate_path($FIELD_MODEL->getUITypeModel()->getTemplateName(),$MODULE)}
                                         {else}
-                                            {$FIELD_MODEL->getDisplayValue($FIELD_MODEL->get('fieldvalue'), $RECORD)|strip_tags|escape:'html':'UTF-8':false}
+                                            {Core_Utils_Helper::getDecodedSafeHtml(strip_tags($FIELD_MODEL->getDisplayValue($FIELD_MODEL->get('fieldvalue'), $RECORD)))}
                                         {/if}
                                     </div>
                                 </div>
