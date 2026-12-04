@@ -17,6 +17,9 @@ class Api_RecordData_Helper
 {
     protected const MULTI_VALUE_SEPARATOR = ' |##| ';
 
+    /** Contact policy of the call; references outside it are returned empty. Set by Api_Server_Model. */
+    protected static ?Api_PortalPolicy_Model $policy = null;
+
     /** Defalto field data types portal.records.save accepts; fields of other types are never editable in the API. */
     public const WRITABLE_DATA_TYPES = [
         'string', 'text', 'email', 'phone', 'url', 'picklist', 'multipicklist', 'boolean', 'integer', 'double',
@@ -311,16 +314,27 @@ class Api_RecordData_Helper
     }
 
     /**
+     * Sets the contact policy that decides which referenced records may be shown with their names.
+     *
+     * @param Api_PortalPolicy_Model|null $policy Policy of the signed-in contact, null for no restriction
+     * @return void
+     */
+    public static function setPolicy(?Api_PortalPolicy_Model $policy): void
+    {
+        self::$policy = $policy;
+    }
+
+    /**
      * Returns a referenced record as {id, label, module}.
      *
      * @param int $recordId Referenced record id
-     * @return array|null Reference, or null for an empty or deleted reference
+     * @return array|null Reference, or null for an empty or deleted reference or a record the contact may not see
      */
     protected static function getReferenceValue(int $recordId): ?array
     {
         $moduleName = $recordId > 0 ? (string)Vtiger_Functions::getCRMRecordType($recordId) : '';
 
-        if ($moduleName === '') {
+        if ($moduleName === '' || (self::$policy !== null && !self::$policy->isReferenceVisible($recordId, $moduleName))) {
             return null;
         }
 

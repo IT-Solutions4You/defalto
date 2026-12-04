@@ -49,6 +49,8 @@ class Api_Server_Model
         $context = $this->getContext($request, $operation);
         $this->context = $context;
         $context->activate();
+        $recordScope = $context->getRecordScope();
+        Api_RecordData_Helper::setPolicy($recordScope instanceof Api_PortalPolicy_Model ? $recordScope : null);
         $result = $operation->run($context, $request->getParams());
         $responseFile = $context->getResponseFile();
         $response = $responseFile !== null
@@ -119,7 +121,13 @@ class Api_Server_Model
      */
     public function handleException(Throwable $exception): void
     {
-        $response = Api_Response_Model::getErrorInstance($exception, $this->language, $this->context?->getErrorDetails() ?? []);
+        $details = $this->context?->getErrorDetails() ?? [];
+
+        if ($details === [] && $this->context !== null && (int)$exception->getCode() === Core_OperationError_Helper::VALIDATION_FAILED) {
+            $details = Api_Message_Helper::getSchemaErrorDetails($this->context, $exception->getMessage());
+        }
+
+        $response = Api_Response_Model::getErrorInstance($exception, $this->language, $details);
 
         if ($response->getErrorCode() === 'INTERNAL') {
             Core_Logger_Helper::getLogger('api')->error(

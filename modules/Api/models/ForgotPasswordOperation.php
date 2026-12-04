@@ -144,7 +144,16 @@ class Api_ForgotPasswordOperation_Model extends Core_Operation_Model
         $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
         $mailer = ITS4YouEmails_Mailer_Model::getCleanInstance();
         $mailer->retrieveSMTPVtiger();
-        $mailer->setFrom($HELPDESK_SUPPORT_EMAIL_ID, $HELPDESK_SUPPORT_NAME);
+
+        // Keep the sender of the outgoing server settings (the relay and SPF accept it); the support address is
+        // the sender only when the server settings have none, otherwise it receives the replies.
+        if ($mailer->From === '' || $mailer->From === 'root@localhost') {
+            $mailer->setFrom($HELPDESK_SUPPORT_EMAIL_ID, $HELPDESK_SUPPORT_NAME);
+        } else {
+            $mailer->FromName = (string)$HELPDESK_SUPPORT_NAME;
+            $mailer->addReplyTo($HELPDESK_SUPPORT_EMAIL_ID, $HELPDESK_SUPPORT_NAME);
+        }
+
         $mailer->addAddress($email);
         $mailer->Subject = Api_Message_Helper::translate($context, 'LBL_RESET_EMAIL_SUBJECT');
         $mailer->Body = '<p>' . htmlspecialchars(Api_Message_Helper::translate($context, 'LBL_RESET_EMAIL_INTRO'), ENT_QUOTES, 'UTF-8') . '</p>'

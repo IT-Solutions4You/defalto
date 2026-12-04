@@ -59,7 +59,7 @@ class Api_DashboardOperation_Model extends Api_PortalOperation_Model
             'properties' => [
                 'announcement' => ['type' => 'string'],
                 'counters' => ['type' => 'array', 'description' => 'Items {module, label, count}'],
-                'recent' => ['type' => 'array', 'description' => 'Recently changed records {module, id, label, date (YYYY-MM-DD)}, newest first'],
+                'recent' => ['type' => 'array', 'description' => 'Recently changed records {module, id, label, date (YYYY-MM-DD in the database time zone), modified_at (ISO 8601 with offset)}, newest first'],
             ],
         ];
     }
@@ -129,7 +129,7 @@ class Api_DashboardOperation_Model extends Api_PortalOperation_Model
      *
      * @param Api_PortalPolicy_Model $policy        Contact policy
      * @param array                  $portalModules Portal module names
-     * @return array List of {module, id, label, date}, newest first
+     * @return array List of {module, id, label, date, modified_at}, newest first
      */
     protected function getRecentRecords(Api_PortalPolicy_Model $policy, array $portalModules): array
     {
@@ -152,11 +152,14 @@ class Api_DashboardOperation_Model extends Api_PortalOperation_Model
         $records = [];
 
         foreach (array_slice($recent, 0, self::RECENT_LIMIT) as $item) {
+            $modifiedAt = (string)Api_RecordData_Helper::convertDateTime($item['modified']);
             $records[] = [
                 'module' => $item['module'],
                 'id' => $item['id'],
                 'label' => $this->getRecordLabel($item['id']),
-                'date' => substr((string)Api_RecordData_Helper::convertDateTime($item['modified']), 0, 10),
+                // date is the database date; clients show modified_at in their own time zone.
+                'date' => substr($modifiedAt, 0, 10),
+                'modified_at' => $modifiedAt,
             ];
         }
 

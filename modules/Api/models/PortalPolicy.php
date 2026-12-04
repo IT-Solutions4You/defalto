@@ -280,7 +280,10 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
      */
     public function isPdfModule(string $moduleName): bool
     {
-        return vtlib_isModuleActive('PDFMaker') && !empty($this->getPdfTemplateIds($moduleName));
+        // The PDF is generated from the only template of the module; never offer it when that could be an internal one.
+        return vtlib_isModuleActive('PDFMaker')
+            && !empty($this->getPdfTemplateIds($moduleName))
+            && PDFMaker_PDFMaker_Model::isPortalTemplateGenerated($moduleName);
     }
 
     /**
@@ -347,6 +350,24 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
             && $file['size'] > 0
             && trim((string)$file['name']) !== ''
             && is_uploaded_file((string)$file['tmp_name']);
+    }
+
+    /**
+     * Tells whether a referenced record may be shown with its name in a field value: a record of a portal module
+     * in the contact scope, or a product or service (catalog records). Anything else (other customers' contacts or
+     * organizations, internal records) is returned as an empty value.
+     *
+     * @param int    $recordId   Referenced record id
+     * @param string $moduleName Module of the referenced record
+     * @return bool True when the name may be shown
+     */
+    public function isReferenceVisible(int $recordId, string $moduleName): bool
+    {
+        if (in_array($moduleName, ['Products', 'Services'], true)) {
+            return true;
+        }
+
+        return isset($this->getPortalModules()[$moduleName]) && $this->isRecordInScope($recordId, $moduleName);
     }
 
     /**
@@ -711,9 +732,9 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
         $parentRecordModel = Vtiger_Record_Model::getInstanceById($parentId, $parentModule);
         $relationListView = Vtiger_RelationListView_Model::getInstance($parentRecordModel, $moduleName, $relationModel->get('label'));
         $query = preg_replace('/[ \t\n\r]+/', ' ', (string)$relationListView->getRelationQuery());
-        $fromPosition = stripos($query, ' FROM ');
+        $fromPosition = $this->getMainFromPosition($query);
 
-        if ($fromPosition === false) {
+        if ($fromPosition === null) {
             return [];
         }
 
@@ -726,5 +747,45 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
         }
 
         return $recordIds;
+    }
+
+    /**
+     * Returns the position of the FROM keyword of the main query: the first " FROM " outside parentheses and quoted
+     * strings, so a sub-select in the select list of a relation query does not cut the query in the wrong place.
+     *
+     * @param string $query SQL query with single spaces
+     * @return int|null Position of " FROM ", or null when there is none
+     */
+    protected function getMainFromPosition(string $query): ?int
+    {
+        $depth = 0;
+        $quote = '';
+        $length = strlen($query);
+
+        for ($position = 0; $position < $length; $position++) {
+            $character = $query[$position];
+
+            if ($quote !== '') {
+                if ($character === '\\') {
+                    $position++;
+                } elseif ($character === $quote) {
+                    $quote = '';
+                }
+
+                continue;
+            }
+
+            if ($character === "'" || $character === '"' || $character === '`') {
+                $quote = $character;
+            } elseif ($character === '(') {
+                $depth++;
+            } elseif ($character === ')') {
+                $depth = max(0, $depth - 1);
+            } elseif ($depth === 0 && $character === ' ' && strcasecmp(substr($query, $position, 6), ' FROM ') === 0) {
+                return $position;
+            }
+        }
+
+        return null;
     }
 }

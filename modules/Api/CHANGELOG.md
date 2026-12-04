@@ -19,3 +19,7 @@
 - Limits against password guessing count each customer separately behind the portal server, and reset requests no longer block sign-in.
 - Forms offer only fields that can really be saved, and choice lists in the profile show their values.
 - Downloaded files that could run in a browser are always offered as plain downloads.
+- Names of referenced records that belong to other customers or to internal records are no longer shown in the portal.
+- Customers can download PDFs only when the module's PDF template is the one marked for the customer portal.
+- Invalid form values are reported at the field even when they are too long or of a wrong type, and recent changes on the portal home page show the date in the portal's time zone.
+- Password reset e-mails are sent with the sender of the outgoing mail server settings.

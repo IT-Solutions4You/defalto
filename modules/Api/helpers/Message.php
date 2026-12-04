@@ -48,4 +48,22 @@ class Api_Message_Helper
 
         throw new Exception('LBL_ERROR_VALIDATION_FAILED', Core_OperationError_Helper::VALIDATION_FAILED);
     }
+
+    /**
+     * Returns error details for a schema validation error (Core_OperationSchema_Helper), so a form shows it at its
+     * field too: "params.newPassword must have at most 255 characters" becomes fields.newPassword, and
+     * "params.values.ticket_title ..." becomes fields.ticket_title.
+     *
+     * @param Core_OperationContext_Model $context Call context
+     * @param string                      $message Message of the schema error
+     * @return array ['fields' => [name => translated message]], or an empty array when no field is named
+     */
+    public static function getSchemaErrorDetails(Core_OperationContext_Model $context, string $message): array
+    {
+        if (!preg_match('/^params\.(?:values\.)?([A-Za-z_][A-Za-z0-9_]*)/', $message, $matches)) {
+            return [];
+        }
+
+        return ['fields' => [$matches[1] => self::translate($context, 'LBL_FIELD_INVALID')]];
+    }
 }
