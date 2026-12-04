@@ -13,6 +13,27 @@ class Reporting_Table_Model extends Vtiger_Base_Model
     public const GROUP_SUMMARY_COLUMN = '__group_summary';
     public const RECORD_COUNT_COLUMN = '__record_count';
 
+    public static function getGroupLabelSpans(array $table, array $rowTypes): array
+    {
+        $spans = [];
+
+        foreach ($table as $index => $columns) {
+            if (($rowTypes[$index] ?? '') !== 'group') {
+                continue;
+            }
+
+            $span = 1;
+
+            while (isset($columns[$span]) && $columns[$span] === '') {
+                $span++;
+            }
+
+            $spans[$index] = $span;
+        }
+
+        return $spans;
+    }
+
     public static array $extensionModules = ['Users'];
     public array $fieldNames = [];
     public array $fields = [];

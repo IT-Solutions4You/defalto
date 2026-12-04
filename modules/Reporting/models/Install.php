@@ -26,6 +26,17 @@ class Reporting_Install_Model extends Core_Install_Model
     {
         $this->updateCron();
         $this->removeDistributionWorkflow();
+        $this->registerDashboardWidget();
+    }
+
+    public function registerDashboardWidget(): void
+    {
+        $home = Vtiger_Module::getInstance('Home');
+
+        if ($home) {
+            // addLink preserves the existing link ID and users' dashboard configurations on updates.
+            $home->addLink('DASHBOARDWIDGET', 'Reporting', Reporting_Dashboard_Model::WIDGET_URL);
+        }
     }
 
     public function removeDistributionWorkflow(): void
@@ -50,6 +61,11 @@ class Reporting_Install_Model extends Core_Install_Model
 
     public function deleteCustomLinks(): void
     {
+        $home = Vtiger_Module::getInstance('Home');
+
+        if ($home) {
+            $home->deleteLink('DASHBOARDWIDGET', 'Reporting');
+        }
     }
 
     public function installModule()
