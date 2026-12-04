@@ -22,19 +22,34 @@ class Project_Module_Model extends Vtiger_Module_Model
     {
         $links = parent::getModuleBasicLinks();
 
-        if (($_REQUEST['view'] ?? '') !== 'Gantt') {
-            return $links;
-        }
-
+        $viewLabels = ['LBL_GANTT_VIEW' => 'Gantt', 'LBL_ORGANIZATION_SCHEDULE' => 'Schedule'];
         foreach ($links as $index => $link) {
-            if ($link['linklabel'] === 'LBL_GANTT_VIEW') {
+            $view = $viewLabels[$link['linklabel']] ?? '';
+
+            if (!$view) {
+                continue;
+            }
+
+            if ($view === ($_REQUEST['view'] ?? '')) {
                 $links[$index]['linklabel'] = 'LBL_LIST_VIEW';
                 $links[$index]['linkicon'] = 'fa-solid fa-bars';
-                $links[$index]['linkurl'] = 'javascript:app.controller().showListView()';
+                $view = 'List';
             }
+
+            $links[$index]['linkurl'] = $this->getViewSwitchUrl($view);
         }
 
         return $links;
+    }
+
+    public function getViewSwitchUrl(string $view): string
+    {
+        if (!in_array($view, ['List', 'Gantt', 'Schedule'], true)) {
+            throw new Exception(vtranslate('LBL_PERMISSION_DENIED'));
+        }
+
+        return "javascript:window.location.href='index.php?module=Project&view=" . $view
+            . "&viewname='+encodeURIComponent(app.controller().getCurrentCvId?.() || '')+'&app='+encodeURIComponent(app.getAppName())";
     }
 
     public function getSideBarLinks($linkParams)

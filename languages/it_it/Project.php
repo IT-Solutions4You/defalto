@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Pianificazione',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Pianificazione',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'Le date del progetto non sono valide. Controllare le date di inizio e fine.',
     'LBL_GANTT_VIEW' => 'Vista Gantt',
     'LBL_GANTT_LIST_HELP' => 'Selezionare un elenco salvato per limitare i progetti, ad esempio a quelli attivi o recenti. Espandere un progetto per vedere attività e traguardi.',

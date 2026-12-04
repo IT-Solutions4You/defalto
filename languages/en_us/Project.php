@@ -18,6 +18,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Schedule',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Schedule',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'Project dates are invalid. Check the start and end dates.',
     'LBL_GANTT_VIEW' => 'Gantt View',
     'LBL_GANTT_LIST_HELP' => 'Select a saved list to limit projects, for example to active or recent projects. Expand a project to see its tasks and milestones.',

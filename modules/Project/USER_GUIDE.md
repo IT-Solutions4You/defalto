@@ -9,6 +9,16 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Projects
 
+## Schedule
+
+Open a project and select the **Schedule** tab. The tab stays inside the project detail and displays that project's tasks, with the controls directly below the tabs and no repeated heading. The existing More-menu shortcut is also available in the project detail. Both schedule views start with the controls, without an extra heading. From the Projects list, select Schedule and choose a saved project list from the top-left list menu, as in the ordinary list view. The List button returns to the ordinary Projects list with the selected saved list. Project paging is on the right and uses the usual project page size; worker and status filters apply within that page.
+
+The schedule reads existing project tasks: their assignee, Start Date and End Date. Users and groups appear only when they have a task in the displayed period matching the current filters. Project detail shows the full planned period and any tasks outside it. Empty time before the first task and after the last task remains visible. Green and purple vertical boundaries mark the planned start and end. The timeline has no repeated date-range caption; project dates remain in the project header. Only task portions outside the plan have a red background. Bootstrap tooltips on tasks and project boundary markers show their details. Tasks outside the plan also explain that their dates fall outside the planned project period. The left edge of each task uses its configured status color. Task blocks in project detail show the task name and status; the shared list view shows the project name first, with the task name and status below it. Project list mode shows one month at a time, labeled once above the weeks. Green and purple markers beside task lanes show project starts and planned ends falling within that month. Hover over a marker to see which project it belongs to; task tooltips also show known project dates when outside the month. Both have daily columns and no hours. Project detail has no month controls; scroll horizontally through the full project range. In list mode, use Previous, Next and Today on the left to change months, or open the calendar icon before Today to choose a month directly. The displayed month is labeled in the timeline header. Scroll horizontally to see the rest of the month. Worker avatars show the same profile picture or initials as the assignee filter, with initials using the CRM theme primary background color. The assignee filter works like Chart: search users or groups, choose several, then Apply; use Mine for yourself or All to clear the restriction. Days are grouped into weeks above the date headers; each week is labeled with its Monday date, including the first partial week of a month. Use the adjacent Status filter, as in Chart, to show tasks in one status or choose Status: All. It combines with the assignee filter and keeps your choice when changing months or refreshing; a month without matching tasks shows an empty-state message. Today has a softly tinted background throughout its column. Inside a project tab, the project selector is omitted because the schedule already belongs to that project.
+
+A task spans its configured start through its end date, including the last day. When only one date is filled in, the task appears on that known date. Tasks with no dates or an end before their start are omitted until corrected. Task status is shown where you may view it; completed tasks remain visible at their configured dates.
+
+Click a task block to open its quick preview while keeping the schedule visible underneath. Ctrl/Cmd-click opens the ordinary task detail in another tab. Change dates or the assignee on that task, then refresh the schedule. The schedule itself does not create separate allocations, save work hours, calculate free capacity or change task records. The workspace remains light, and task names and date headers remain visible while scrolling.
+
 ## Task summary tooltips
 
 In the project Summary task table, hover over a task name, priority flag, checklist counter, progress bar, assignee avatar or date range to see its details in a consistent tooltip. The task tooltip shows the full name even when it is shortened to two lines. Tooltips remain available after filtering or loading more tasks.
@@ -188,3 +198,13 @@ Administrators can inspect all registered Project actions in Settings → Module
 Module setup and updates remove the old basic Add Project Task and View History buttons. The current task creation actions remain available, and project change tracking continues.
 
 The Tasks summary widget is installed as a registered widget link. It includes the permitted task and milestone creation actions. The obsolete separate Milestones widget is removed during link registration; milestone records and their related list remain available.
+
+In the shared Schedule, use the project dropdown to show only tasks from one project on the current list page. Clear it to show all projects on that page. The selected month and existing timeline behavior remain unchanged. Switching between List, Gantt and Schedule retains your selected saved list.
+
+The Schedule project filter appears before Status. Use the refresh icon at the end of the toolbar to reload tasks while keeping the current filters.
+
+Hover over or focus the status filter icon to see that it filters project task statuses and which status is currently selected.
+
+The project filter has a project icon and searchable Select2 choices. Refresh follows the filters before pagination. Selected worker avatars keep the filter button compact.
+
+When choosing a month from the calendar icon, confirm with Apply or Enter after completing the month and year. Typing alone leaves the picker open. Refreshing an unchanged schedule page keeps the same project selection even when projects share a creation time.

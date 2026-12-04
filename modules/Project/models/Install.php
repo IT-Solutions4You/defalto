@@ -102,7 +102,10 @@ class Project_Install_Model extends Core_Install_Model
             ['path' => 'modules/Project/models/RelationListView.php', 'class' => 'Project_RelationListView_Model', 'method' => 'isCreateLinkPermitted']
         ],
         ['Project', 'DETAILVIEWTAB', 'LBL_CHART', 'index.php?module=Project&view=Detail&record=$RECORD$&mode=showChart', '<i class="fa-solid fa-chart-gantt"></i>', 0],
+        ['Project', 'DETAILVIEWTAB', 'LBL_ORGANIZATION_SCHEDULE', 'index.php?module=Project&view=Detail&record=$RECORD$&mode=showSchedule', '<i class="fa-solid fa-calendar-days"></i>', 1],
         ['Project', 'LISTVIEWBASIC', 'LBL_GANTT_VIEW', 'index.php?module=Project&view=Gantt', 'fa-solid fa-chart-gantt'],
+        ['Project', 'LISTVIEWBASIC', 'LBL_ORGANIZATION_SCHEDULE', 'index.php?module=Project&view=Schedule', 'fa-solid fa-calendar-days'],
+        ['Project', 'DETAILVIEW', 'LBL_ORGANIZATION_SCHEDULE', 'index.php?module=Project&view=Schedule&projectid=$RECORD$', '<i class="fa-solid fa-calendar-days"></i>', 50],
         [
             'Project',
             'LISTVIEWQUICK',

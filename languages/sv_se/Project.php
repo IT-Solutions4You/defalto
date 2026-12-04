@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Schema',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Schema',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'Projektets datum är ogiltiga. Kontrollera start- och slutdatum.',
     'LBL_GANTT_VIEW' => 'Ganttvy',
     'LBL_GANTT_LIST_HELP' => 'Välj en sparad lista för att begränsa projekten, till exempel till aktiva eller senaste projekt. Expandera ett projekt för att se uppgifter och milstolpar.',

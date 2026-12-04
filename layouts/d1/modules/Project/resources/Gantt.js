@@ -64,6 +64,10 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
         return {viewname: this.container.find('[name="viewname"]').val()};
     },
 
+    getCurrentCvId() {
+        return this.selection.viewname;
+    },
+
     showListView() {
         window.location.href = 'index.php?module=Project&view=List&viewname=' + encodeURIComponent(this.selection.viewname);
     },
