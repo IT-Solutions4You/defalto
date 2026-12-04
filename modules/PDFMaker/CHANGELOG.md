@@ -1,5 +1,6 @@
 ## 0.8 - 2026-12-02
 
+- Added PDF template listing and saving generated PDFs as Documents for the Defalto AI Connector, following the same record, PDF export, and Documents permissions as the CRM.
 - Amount fields with their own currency now retain their saved amount and show the correct currency symbol in PDFs.
 - Corrected company logo and relative PDF image URLs when the CRM address ends with a slash.
 

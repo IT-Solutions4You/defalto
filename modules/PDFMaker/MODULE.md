@@ -48,3 +48,16 @@
 # Amount currency rendering
 
 - Free `PDFContent::replaceFieldsToContent()` handles uitype 35 before generic currency conversion. It formats the stored amount using PDFMaker decimals and separators and delegates the symbol to `Core_AmountCurrency_Model` with the exact source record, including related records. Document and user currency rates must not be applied to these values.
+
+# Webservice model (AI Connector / MCP)
+
+- `models/Webservice.php` (`PDFMaker_Webservice_Model`) is the only PDF Maker API used by the core webservice operations `pdf_templates` and `pdf_generate` (`include/Webservices/Pdf.php`) and by the PDF attachment check of `email_send` (`ITS4YouEmails_Webservice_Model`). PDF Maker Pro ships its own class with the same name; both editions must keep exactly the same public API, return shapes, error codes and English messages:
+  - `getInstance(): self`;
+  - `getTemplates(int $recordId): array` – list of `['id' => string, 'name' => string, 'description' => string, 'default' => bool]`;
+  - `getLanguages(): array` – active CRM languages as `['code' => string, 'label' => string]`, read through `Vtiger_Language_Handler::getAllLanguages()` (never the `$_SESSION` cache of `GetAvailableLanguages()`);
+  - `canSaveDocument(): bool` – Documents active and `isPermitted('Documents', 'CreateView')`;
+  - `generateDocument(int $recordId, int $templateId, string $language = '', string $title = ''): array` – `['document_id' => int, 'file_name' => string]`.
+- Record access: existing non-deleted record (`RECORD_NOT_FOUND`), `DetailView` on the record, active PDF Maker with `checkPermissions('DETAIL')` (the free edition keeps its administrator shortcut) and the PdfExport record-action rule (`getPdfExportDenyReason()`). Permission failures throw `WebServiceException` with `ACCESS_DENIED`; an inactive language throws `INVALID_PARAMETER`.
+- Free edition: `getAvailableTemplates()` returns the one template of the record module (`is_default` 3, reported as default). `generateDocument()` only accepts an id from that list; `createPDFAndSaveFile()` renders the module template and names the file from the record number.
+- `generateDocument()` creates the Document like the Pro `SaveIntoDocuments` flow: Documents defaults, `notes_title` from the title or file name, internal file, assigned to the current user, `insertintonotesrel()`, then `createPDFAndSaveFile()`; the returned file name is read back from the Document.
+- `PDFMaker_PDFContent_Model` changes the current user model language while rendering; `generateDocument()` restores it sequentially after generation (no try/finally).
