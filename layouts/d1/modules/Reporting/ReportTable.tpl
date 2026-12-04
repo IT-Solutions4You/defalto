@@ -6,7 +6,7 @@
  * This file is licensed under the GNU AGPL v3 License.
  * See LICENSE-AGPLv3.txt for more details.
  *}
-<div class="table-responsive">
+<div class="{$TABLE_WRAPPER_CLASS|default:'table-responsive'|escape:'html'}">
     <table class="renderedTable table table-hover align-middle mb-0" style="{if !empty($TABLE_SCROLLABLE) && !empty($TABLE_STYLE['table'])}{$TABLE_STYLE['table']}{/if}">
         {assign var=TABLE_COLUMN_STYLES value=$TABLE_STYLE['col']}
         {if !empty($TABLE_SCROLLABLE) && !empty($TABLE_STYLE['web_col'])}
@@ -28,12 +28,17 @@
             {if 'group' eq $TABLE_ROW_TYPE}
                 {assign var=TABLE_GROUP_INDEX value=$TABLE_GROUP_INDEX+1}
             {/if}
-            <tr class="{if 'header' eq $TABLE_ROW_TYPE || (empty($TABLE_ROW_TYPES) && 0 eq $smarty.foreach.TABLE.index)}reportingTableHeader bg-body-secondary text-secondary border-bottom{elseif 'group' eq $TABLE_ROW_TYPE}reportingGroupHeader table-light fw-normal border-bottom{elseif 'record' eq $TABLE_ROW_TYPE}reportingGroupRecord border-bottom{elseif 'grand_total' eq $TABLE_ROW_TYPE}reportingGrandTotal table-primary fw-bold border-bottom{else}reportingTableRecord border-bottom{/if}"{if 'group' eq $TABLE_ROW_TYPE || 'record' eq $TABLE_ROW_TYPE} data-reporting-group="{$TABLE_GROUP_INDEX}"{/if}>
+            {assign var=TABLE_GROUP_LABEL_SPAN value=1}
+            {if isset($TABLE_GROUP_LABEL_SPANS[$smarty.foreach.TABLE.index])}
+                {assign var=TABLE_GROUP_LABEL_SPAN value=$TABLE_GROUP_LABEL_SPANS[$smarty.foreach.TABLE.index]}
+            {/if}
+            <tr class="{if 'header' eq $TABLE_ROW_TYPE || (empty($TABLE_ROW_TYPES) && 0 eq $smarty.foreach.TABLE.index)}reportingTableHeader bg-body-secondary text-secondary border-bottom{elseif 'group' eq $TABLE_ROW_TYPE}reportingGroupHeader table-light fw-normal border-bottom{if !empty($TABLE_GROUPS_COLLAPSIBLE)} cursorPointer{/if}{elseif 'record' eq $TABLE_ROW_TYPE}reportingGroupRecord border-bottom{elseif 'grand_total' eq $TABLE_ROW_TYPE}reportingGrandTotal table-primary fw-bold border-bottom{else}reportingTableRecord border-bottom{/if}"{if 'group' eq $TABLE_ROW_TYPE || 'record' eq $TABLE_ROW_TYPE} data-reporting-group="{$TABLE_GROUP_INDEX}"{/if}>
                 {foreach from=$TABLE_COLUMNS item=TABLE_COLUMN name=ROW}
+                    {if 'group' eq $TABLE_ROW_TYPE && $smarty.foreach.ROW.index gt 0 && $smarty.foreach.ROW.index lt $TABLE_GROUP_LABEL_SPAN}{continue}{/if}
                     {if 'header' eq $TABLE_ROW_TYPE || (empty($TABLE_ROW_TYPES) && 0 eq $smarty.foreach.TABLE.index)}
                         <th class="reportingTableHeaderCell bg-body-secondary text-secondary text-nowrap" scope="col" style="{$TABLE_STYLE['th'][$smarty.foreach.ROW.index]}{if !empty($TABLE_SCROLLABLE) && !empty($TABLE_STYLE['min'][$smarty.foreach.ROW.index])}{$TABLE_STYLE['min'][$smarty.foreach.ROW.index]}{/if}">{$TABLE_COLUMN}</th>
                     {else}
-                        <td class="reportingTableCell{if 'group' eq $TABLE_ROW_TYPE} text-secondary{/if}" style="{$TABLE_STYLE['td'][$smarty.foreach.ROW.index]}{if !empty($TABLE_SCROLLABLE) && !empty($TABLE_STYLE['min'][$smarty.foreach.ROW.index])}{$TABLE_STYLE['min'][$smarty.foreach.ROW.index]}{/if}">
+                        <td {if 'group' eq $TABLE_ROW_TYPE && 0 eq $smarty.foreach.ROW.index}colspan="{$TABLE_GROUP_LABEL_SPAN}"{/if} class="reportingTableCell{if 'group' eq $TABLE_ROW_TYPE} text-secondary{if 0 eq $smarty.foreach.ROW.index} text-nowrap{/if}{/if}" style="{$TABLE_STYLE['td'][$smarty.foreach.ROW.index]}{if !empty($TABLE_SCROLLABLE) && !empty($TABLE_STYLE['min'][$smarty.foreach.ROW.index])}{$TABLE_STYLE['min'][$smarty.foreach.ROW.index]}{/if}">
                             {if !empty($TABLE_GROUPS_COLLAPSIBLE) && 'group' eq $TABLE_ROW_TYPE && 0 eq $smarty.foreach.ROW.index}
                                 <button
                                     class="reportingGroupToggle btn btn-sm border-0 bg-transparent text-body-secondary p-0 me-2"
