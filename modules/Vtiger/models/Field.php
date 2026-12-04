@@ -1856,7 +1856,7 @@ class Vtiger_Field_Model extends Vtiger_Field
                             array_keys($picklistValues)
                         );
                         while ($row = $db->fetch_row($result)) {
-                            $picklistColors[$row[$fieldName]] = $row['color'];
+                            $picklistColors[decode_html($row[$fieldName])] = $row['color'];
                         }
                     }
                 }
