@@ -339,7 +339,12 @@
 .core-assignee-row { cursor: pointer; }
 .core-assignee-row:hover { background: var(--bs-tertiary-bg); }
 
-/* Shared checklist touch controls keep their icons at the normal size. */
+.js-checklists .js-checklist-check {
+    width: 22px;
+    height: 22px;
+}
+
+/* Shared checklist touch controls retain larger touch targets. */
 @media (max-width: 767.98px), (pointer: coarse) {
     .js-checklists .js-checklist-item {
         gap: .5rem !important;
@@ -403,4 +408,18 @@ progress.core-field-progress::-webkit-progress-value {
 }
 progress.core-field-progress::-moz-progress-bar {
     background: var(--bs-primary-color);
+}
+
+:root {
+    --dt-checklist-progress-color: #8FD6A7;
+}
+
+progress.js-checklist-progress {
+    accent-color: var(--dt-checklist-progress-color);
+}
+progress.js-checklist-progress::-webkit-progress-value {
+    background: var(--dt-checklist-progress-color);
+}
+progress.js-checklist-progress::-moz-progress-bar {
+    background: var(--dt-checklist-progress-color);
 }
