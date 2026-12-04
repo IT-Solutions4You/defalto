@@ -44,3 +44,5 @@
 # Customer portal templates
 
 - `vtiger_pdfmaker_settings.is_portal` marks templates customers may download in the customer portal. It is edited in the template editor (Settings tab, `SavePDFTemplate`) and read only through the static `PDFMaker_PDFMaker_Model::getPortalTemplateIds()`, which the Api module uses for `pdf` in `portal.modules.list`. Never offer a template without the flag to portal clients. `getPdfDocument()` returns the generated PDF of a record as a string without headers for the Api; callers check record access, the portal flag and `PDFMaker_Module_Model::getPdfExportDenyReason()` before calling it.
+- Customer portal: `getPortalTemplateIds()` lists templates marked `is_portal`; `isPortalTemplateGenerated()` tells whether the PDF of a module comes from the portal template. The free PDF Maker generates from the first template row of the module (`PDFMaker_PDFContent_Model::getTemplateData()`, deleted rows included), so the Api module offers a portal PDF only when the module has exactly one template row and it is a non-deleted portal template.
+

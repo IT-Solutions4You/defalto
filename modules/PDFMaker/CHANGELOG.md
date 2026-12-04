@@ -1,6 +1,7 @@
 ## 0.8 - 2026-12-03
 
 - New template option **Customer portal**: only templates with this option are offered to customers for PDF download in the customer portal.
+- The customer portal offers a PDF only when the module's template is the one marked **Customer portal**, so an internal template is never sent to customers.
 
 ## 0.7 - 2026-10-29
 

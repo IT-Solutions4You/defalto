@@ -12,7 +12,7 @@ Only users whose profile allows PDF Maker editing can save changes to templates.
 
 ## Templates for the customer portal
 
-In the template editor, open the **Settings** tab and select **Customer portal** to let customers download PDFs from this template in the customer portal (for example their invoices or quotes). Templates without this option are never offered in the portal, so keep it off for internal templates that show margins, notes or other data customers should not see. A module offers PDF download in the portal only when at least one of its templates has this option.
+In the template editor, open the **Settings** tab and select **Customer portal** to let customers download PDFs from this template in the customer portal (for example their invoices or quotes). Templates without this option are never offered in the portal, so keep it off for internal templates that show margins, notes or other data customers should not see. A module offers PDF download in the portal only when its template has this option; the free PDF Maker has one template per module, so if a module ever has more templates (also deleted ones), the portal offers no PDF for it rather than risk sending an internal one.
 
 ## Product block templates
 
