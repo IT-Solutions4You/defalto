@@ -459,6 +459,7 @@ $languageStrings = [
     'LBL_NO_DATA' => 'Žiadne dáta',
     'LBL_PERMISSION_DENIED' => 'Nemáte povolenie',
     'LBL_HANDLER_NOT_FOUND' => 'Chyba v scripte: Handler not found',
+    'LBL_RELATION_NOT_FOUND' => 'Požadovaný zoznam súvisiacich záznamov neexistuje',
     'LBL_FILTER' => 'Zoznam',
     'LBL_DUE' => 'splatné v',
     'LBL_COMPLETED' => 'ukončená',

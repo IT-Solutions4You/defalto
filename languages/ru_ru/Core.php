@@ -391,6 +391,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'Ничего не найдено',
     'LBL_PERMISSION_DENIED'                   => 'Доступ запрещен',
     'LBL_HANDLER_NOT_FOUND'                   => 'Проводник не найдено',
+    'LBL_RELATION_NOT_FOUND'                  => 'Запрошенный связанный список не существует',
     'LBL_FILTER'                              => 'Список',
     'LBL_DUE'                                 => 'должен быть представлен в',
     'LBL_COMPLETED'                           => 'завершено',

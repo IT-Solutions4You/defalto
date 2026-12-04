@@ -79,6 +79,11 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 - `SummaryViewWidget.tpl` omits the Details shortcut for `LBL_KEY_FIELDS`, including persisted widgets whose URLs still contain `showDetails=1`. Other widgets retain their configured Details shortcuts; full record details remain accessible through the record navigation tab.
 
+## Related list resolution
+
+- `Vtiger_RelationListView_Model::getInstance()` owns relation resolution for every related-list caller (RelatedList views, RelationAjax, Popup, webservice related queries). When a non-empty label (`tab_label`) matches neither a `vtiger_relatedlists` row nor a direct reference field, it throws a standard `Exception` with the Core label `LBL_RELATION_NOT_FOUND`, so the WebUI handler shows a translated message instead of a fatal error on a `false` relation model.
+- Without a label (`false` or `''`) the relation model may stay `false`; Detail activities and Popup rely on this to probe whether two modules are related. Do not move the guard to `getRelationModel()` or make it unconditional.
+
 ## Shared utilities and storage
 
 - The running application version is owned by `version.php` as `$defalto_current_version`. Shared runtime code must use that value and must not restore the removed `vtiger_current_version` global.

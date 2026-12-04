@@ -391,6 +391,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'Geen info gevonden',
     'LBL_PERMISSION_DENIED'                   => 'Toegang geweigerd',
     'LBL_HANDLER_NOT_FOUND'                   => 'Handler niet gevonden',
+    'LBL_RELATION_NOT_FOUND'                  => 'De gevraagde gerelateerde lijst bestaat niet',
     'LBL_FILTER'                              => 'Lijst',
     'LBL_DUE'                                 => 'due',
     'LBL_COMPLETED'                           => 'afgerond',

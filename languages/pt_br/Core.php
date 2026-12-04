@@ -468,6 +468,7 @@ $languageStrings = [
     'LBL_NO_DATA'                                   => 'Nenhum dado',
     'LBL_PERMISSION_DENIED'                         => 'Permissão negada',
     'LBL_HANDLER_NOT_FOUND'                         => 'Nenhum Almoxarife encontrado',
+    'LBL_RELATION_NOT_FOUND'                        => 'A lista relacionada solicitada não existe',
     'LBL_FILTER'                                    => 'Filtro',
     'LBL_DUE'                                       => 'Faltam',
     'LBL_DAYS'                                      => 'dias',
