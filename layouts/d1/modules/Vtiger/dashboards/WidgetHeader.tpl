@@ -15,7 +15,7 @@
     {/foreach}
         
     <div class="title">
-        <div class="dashboardTitle" title="{vtranslate($WIDGET->getTitle(), $MODULE_NAME)}">
+        <div class="dashboardTitle" title="{vtranslate($WIDGET->getTitle(), $MODULE_NAME)|escape:'html'}">
             <b>{vtranslate($WIDGET->getTitle(), $MODULE_NAME)|@escape:'html'}</b>
         </div>
     </div>

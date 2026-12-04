@@ -20,9 +20,7 @@
 					{foreach from=$WIDGETS item=WIDGET name=count}
 						{assign var=WIDGETDOMID value=$WIDGET->get('linkid')}
 
-						{if $WIDGET->getName() eq 'MiniList'}
-							{assign var=WIDGETDOMID value=$WIDGET->get('linkid')|cat:'-':$WIDGET->get('widgetid')}
-						{elseif $WIDGET->getName() eq 'Notebook'}
+						{if $WIDGET->isRepeatable()}
 							{assign var=WIDGETDOMID value=$WIDGET->get('linkid')|cat:'-':$WIDGET->get('widgetid')}
 						{/if}
 						{if $WIDGETDOMID}

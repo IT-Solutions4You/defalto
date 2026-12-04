@@ -9,6 +9,18 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+## Dashboard widget integration
+
+- Window resizing rebuilds the active Gridster locally from cached preferred widget geometry. Narrow viewports clamp widths and repack without saving positions or sizes; widening restores the preferred arrangement. Explicit drag/resize saves replace the cached preference. Loaded tabs are recalculated on activation instead of applying a fixed 500px minimum width.
+- Gridster rebuilding retains widget DOM/content/controllers, destroys old drag/resize APIs and handles, and emits the standard widget resize event. Validate desktop/narrow/mobile widths, widening back, loaded tab switching and a subsequent explicit layout change.
+
+- `Vtiger_Widget_Model::isRepeatable()` identifies Mini List, Notebook and Reporting links. Reporting stays selectable under Home after adding an instance. Repeatable widgets use `<linkid>-<widgetid>` DOM identities. A response may supply `data-widget-id`, `data-widget-linkid` and `data-widget-url` to replace a newly added placeholder with its persisted identity before JavaScript initialization.
+- ShowWidget creates rows only when no widget ID is supplied. New repeatable widgets receive an initial empty configuration so standard `add()` inserts a distinct row. Refresh, settings saves and reopening existing widgets retain their row. Widget metadata lookup remains in the shared model.
+
+- A widget response may identify its JavaScript owner with `data-widget-module`. DashBoard.js passes it to the standard widget factory; widgets without the marker retain the page-module/default fallback.
+- `Vtiger_Widget_Model::saveConfiguration()` saves JSON data for an existing widget owned by the current user. Feature models validate configuration first. It does not create widgets or change layout.
+- Widget headers escape both text and tooltip titles, including configured widget names.
+
 ## Read-only AJAX requests
 
 - Session capability checks use Core's `hasForClass()` registration predicate, never `getForClass()`: checking whether modifiers exist must not construct them before the normal rendering flow.
