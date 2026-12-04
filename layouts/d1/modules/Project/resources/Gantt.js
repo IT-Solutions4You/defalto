@@ -1,6 +1,10 @@
 /**
  * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
- * (c) IT-Solutions4You s.r.o. Licensed under the GNU AGPL v3 License.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
  */
 Vtiger_Index_Js('Project_Gantt_Js', {}, {
     registerEvents() {
@@ -62,6 +66,10 @@ Vtiger_Index_Js('Project_Gantt_Js', {}, {
 
     getSelection() {
         return {viewname: this.container.find('[name="viewname"]').val()};
+    },
+
+    getCurrentCvId() {
+        return this.selection.viewname;
     },
 
     showListView() {

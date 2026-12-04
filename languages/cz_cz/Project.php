@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Harmonogram',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Harmonogram',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'Projekt má nesprávně nastavená data. Zkontrolujte začátek a konec.',
     'LBL_GANTT_VIEW' => 'Ganttův diagram',
     'LBL_GANTT_LIST_HELP' => 'Vyberte uložený seznam pro omezení projektů, například na aktivní nebo nedávné projekty. Rozbalte projekt pro zobrazení úkolů a milníků.',

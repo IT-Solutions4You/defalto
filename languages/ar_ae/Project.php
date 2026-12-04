@@ -18,6 +18,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'الجدول',
+    'LBL_ORGANIZATION_SCHEDULE' => 'الجدول',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'تواريخ المشروع غير صحيحة. تحقق من تاريخي البداية والنهاية.',
     'LBL_GANTT_VIEW' => 'عرض جانت',
     'LBL_GANTT_LIST_HELP' => 'اختر قائمة محفوظة لحصر المشاريع، مثل المشاريع النشطة أو الحديثة. وسّع المشروع لعرض المهام والمراحل الرئيسية.',

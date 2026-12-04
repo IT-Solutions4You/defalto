@@ -566,6 +566,20 @@ Vtiger_Detail_Js('Project_Detail_Js', {
         }
     },
 
+    loadSchedule: function (container) {
+        const element = container.find('.project-schedule')[0];
+
+        if (this.projectSchedule && this.projectSchedule.root !== element) {
+            this.projectSchedule.destroy();
+            this.projectSchedule = null;
+        }
+
+        if (element && !this.projectSchedule) {
+            this.projectSchedule = new Project_Schedule_Js();
+            this.projectSchedule.initialize(element);
+        }
+    },
+
     loadContents: function (url, data) {
         const detailContentsHolder = this.getContentHolder(),
             thisInstance = this,
@@ -620,6 +634,11 @@ Vtiger_Detail_Js('Project_Detail_Js', {
                 Project_Detail_Js.gantt = false;
             }
 
+            if (thisInstance.projectSchedule) {
+                thisInstance.projectSchedule.destroy();
+                thisInstance.projectSchedule = null;
+            }
+
             detailContentsHolder.html(response);
             thisInstance.setForm(detailContentsHolder.find('form#detailView').first());
             thisInstance.registerBlockStatusCheckOnLoad();
@@ -628,7 +647,9 @@ Vtiger_Detail_Js('Project_Detail_Js', {
                 thisInstance.loadGanttChart(detailContentsHolder, viewState);
             }
 
-            // Consumers run only after the replacement chart is ready.
+            thisInstance.loadSchedule(detailContentsHolder);
+
+            // Consumers run only after the replacement chart and schedule are ready.
             deferred.resolve(response);
         }, function (error) {
             if (requestId === thisInstance.projectContentRequestId) {
@@ -803,5 +824,7 @@ Vtiger_Detail_Js('Project_Detail_Js', {
         if (detailViewContainer.find('.project-chart').length != 0) {
             this.loadGanttChart(detailViewContainer);
         }
+
+        this.loadSchedule(this.getContentHolder());
     }
 })

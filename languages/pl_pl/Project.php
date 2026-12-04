@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Harmonogram',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Harmonogram',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'Daty projektu są nieprawidłowe. Sprawdź datę rozpoczęcia i zakończenia.',
     'LBL_GANTT_VIEW' => 'Widok Gantta',
     'LBL_GANTT_LIST_HELP' => 'Wybierz zapisaną listę, aby ograniczyć projekty, na przykład do aktywnych lub ostatnich. Rozwiń projekt, aby zobaczyć zadania i kamienie milowe.',

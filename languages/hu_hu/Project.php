@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'Schedule' => 'Ütemterv',
+    'LBL_ORGANIZATION_SCHEDULE' => 'Ütemterv',
     'LBL_GANTT_INVALID_PROJECT_DATES' => 'A projekt dátumai érvénytelenek. Ellenőrizze a kezdő és a záró dátumot.',
     'LBL_GANTT_VIEW' => 'Gantt-nézet',
     'LBL_GANTT_LIST_HELP' => 'Válasszon mentett listát a projektek szűkítéséhez, például az aktív vagy friss projektekre. Nyissa le a projektet a feladatok és mérföldkövek megtekintéséhez.',

@@ -1,14 +1,14 @@
 {**
  * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
  *
- * (c) IT-Solutions4You s.r.o.
+ * (c) IT-Solutions4You s.r.o
  *
  * This file is licensed under the GNU AGPL v3 License.
  * See LICENSE-AGPLv3.txt for more details.
  *}
 
 <div class="js-checklist-card" data-id="{$CHECKLIST.id}">
-    {if $RECORD->getId()}
+    {if $CHECKLIST_RECORD_ID}
         <div class="mb-2">
             <div class="text-secondary" aria-live="polite"><span class="js-checklist-completed-count">{$CHECKLIST.completed}/{$CHECKLIST.total}</span> {vtranslate('LBL_CHECKLIST_STEPS_COMPLETED','Core')|escape:'html'}</div>
             <progress class="core-field-progress js-checklist-progress d-block mt-1" max="{if $CHECKLIST.total}{$CHECKLIST.total}{else}1{/if}" value="{$CHECKLIST.completed}" aria-label="{vtranslate($FIELD_MODEL->get('label'), $MODULE)|escape:'html'}">{$CHECKLIST.completed}/{$CHECKLIST.total}</progress>

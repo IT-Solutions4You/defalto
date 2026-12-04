@@ -23,6 +23,7 @@ class Project_Detail_View extends Vtiger_Detail_View
 		parent::__construct();
 		$this->exposeMethod('showRelatedRecords');
 		$this->exposeMethod('showChart');
+		$this->exposeMethod('showSchedule');
 	}
 
 	public function showModuleSummaryView($request)
@@ -143,6 +144,11 @@ class Project_Detail_View extends Vtiger_Detail_View
         return $viewer->view('ShowChart.tpl', 'Project', true);
     }
 
+    public function showSchedule(Vtiger_Request $request): string
+    {
+        return Project_Schedule_View::getInstance()->showContents($request, (int)$request->get('record'), true);
+    }
+
     public function getHeaderScripts(Vtiger_Request $request): array
     {
         $scripts = parent::getHeaderScripts($request);
@@ -150,6 +156,8 @@ class Project_Detail_View extends Vtiger_Detail_View
             'modules.ProjectTask.resources.Edit',
             '~/vendor/dhtmlx/gantt/codebase/dhtmlxgantt.js',
             'modules.Project.resources.Chart',
+            '~/vendor/fullcalendar/fullcalendar/lib/main.js',
+            'modules.Project.resources.Schedule',
             '~/libraries/jquery/colorpicker/js/colorpicker.js',
         ]);
 
@@ -163,6 +171,8 @@ class Project_Detail_View extends Vtiger_Detail_View
             '~/vendor/dhtmlx/gantt/codebase/dhtmlxgantt.css',
             '~/layouts/d1/modules/Project/resources/Chart.css',
             '~/layouts/d1/modules/Project/resources/Summary.css',
+            '~/vendor/fullcalendar/fullcalendar/lib/main.css',
+            '~/layouts/d1/modules/Project/resources/Schedule.css',
             '~/libraries/jquery/colorpicker/css/colorpicker.css',
         ]);
 
