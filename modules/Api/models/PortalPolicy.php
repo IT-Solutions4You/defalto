@@ -740,13 +740,20 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
         $parentModuleModel = Vtiger_Module_Model::getInstance($parentModule);
         $relationModel = Vtiger_Relation_Model::getInstance($parentModuleModel, Vtiger_Module_Model::getInstance($moduleName));
 
-        if (!$relationModel) {
+        if (!$relationModel || !$this->hasRelationQuery($relationModel, $moduleName, $parentModule)) {
             return [];
         }
 
+        global $currentModule;
+
         $parentRecordModel = Vtiger_Record_Model::getInstanceById($parentId, $parentModule);
         $relationListView = Vtiger_RelationListView_Model::getInstance($parentRecordModel, $moduleName, $relationModel->get('label'));
+        // CRMEntity::get_dependents_list() finds the relation field of a relation without relationfieldid through the
+        // global $currentModule, which the web UI sets from the request; the API sets it to the parent module.
+        $previousModule = $currentModule;
+        $currentModule = $parentModule;
         $query = preg_replace('/[ \t\n\r]+/', ' ', (string)$relationListView->getRelationQuery());
+        $currentModule = $previousModule;
         $fromPosition = $this->getMainFromPosition($query);
 
         if ($fromPosition === null) {
@@ -762,6 +769,42 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
         }
 
         return $recordIds;
+    }
+
+    /**
+     * Tells whether the related list of a relation can build its query. A dependent list (get_dependents_list)
+     * needs a relation field (uitype 10) of the related module registered for the parent module; without it the core
+     * throws "Invalid Dependent List missing UIType 10 fields" (e.g. a module whose reference field was registered
+     * for another module in vtiger_fieldmodulerel). Such a relation simply has no records in the scope.
+     *
+     * @param Vtiger_Relation_Model $relationModel Relation from the parent module
+     * @param string                $moduleName    Related module
+     * @param string                $parentModule  Parent module
+     * @return bool True when the relation query can be built
+     */
+    protected function hasRelationQuery(Vtiger_Relation_Model $relationModel, string $moduleName, string $parentModule): bool
+    {
+        if ($relationModel->get('name') !== 'get_dependents_list') {
+            return true;
+        }
+
+        $relationFieldId = (int)$relationModel->get('relationfieldid');
+
+        if ($relationFieldId > 0) {
+            $fieldModel = Vtiger_Field_Model::getInstance($relationFieldId);
+
+            return $fieldModel && (int)$fieldModel->get('uitype') === 10;
+        }
+
+        // The same lookup as CRMEntity::get_dependents_list(): a uitype 10 field registered in vtiger_fieldmodulerel
+        // for exactly this module and parent module.
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT 1 FROM vtiger_field WHERE uitype = 10 AND fieldid IN (SELECT fieldid FROM vtiger_fieldmodulerel WHERE relmodule = ? AND module = ?) LIMIT 1',
+            [$parentModule, $moduleName]
+        );
+
+        return (int)$db->num_rows($result) > 0;
     }
 
     /**

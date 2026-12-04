@@ -64,6 +64,8 @@ class Api_Message_Helper
             return [];
         }
 
-        return ['fields' => [$matches[1] => self::translate($context, 'LBL_FIELD_INVALID')]];
+        $key = str_ends_with($message, ' is required') ? 'LBL_FIELD_REQUIRED' : 'LBL_FIELD_INVALID';
+
+        return ['fields' => [$matches[1] => self::translate($context, $key)]];
     }
 }
