@@ -272,8 +272,9 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
-     * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active and the
-     * module has at least one template marked for the customer portal.
+     * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active, supports
+     * portal templates (the free PDF Maker of Defalto; the PDF Maker extension installed by the Installer replaces
+     * it with its own classes without them) and the module's template is marked for the customer portal.
      *
      * @param string $moduleName Module name
      * @return bool True when the portal may offer a PDF
@@ -282,8 +283,22 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     {
         // The PDF is generated from the only template of the module; never offer it when that could be an internal one.
         return vtlib_isModuleActive('PDFMaker')
+            && $this->isPortalPdfSupported()
             && !empty($this->getPdfTemplateIds($moduleName))
             && PDFMaker_PDFMaker_Model::isPortalTemplateGenerated($moduleName);
+    }
+
+    /**
+     * Tells whether the installed PDF Maker can generate portal PDFs.
+     *
+     * @return bool True when PDF Maker has the portal template methods
+     */
+    protected function isPortalPdfSupported(): bool
+    {
+        return class_exists('PDFMaker_PDFMaker_Model')
+            && method_exists('PDFMaker_PDFMaker_Model', 'getPortalTemplateIds')
+            && method_exists('PDFMaker_PDFMaker_Model', 'isPortalTemplateGenerated')
+            && method_exists('PDFMaker_PDFMaker_Model', 'getPdfDocument');
     }
 
     /**
