@@ -46,8 +46,12 @@ class Contacts_PortalInfo_Model extends Core_DatabaseData_Model
      * Returns the active portal sign-ins of a user name: portal enabled on a not deleted contact,
      * active sign-in and the support period covering today.
      *
+     * The database collation ignores case and accents, so "exämple.com" would find "example.com". Rows are
+     * therefore kept only when the stored user name equals the requested one apart from letter case; callers
+     * that send e-mails must use the stored user_name, never the requested address.
+     *
      * @param string $userName Portal user name (e-mail of the contact)
-     * @return array Rows with id, user_password and cryptmode
+     * @return array Rows with id, user_name, user_password and cryptmode
      */
     public function retrieveActiveLogins(string $userName): array
     {
@@ -59,10 +63,25 @@ class Contacts_PortalInfo_Model extends Core_DatabaseData_Model
         $rows = [];
 
         while ($row = $db->fetchByAssoc($result, -1, false)) {
-            $rows[] = $row;
+            if ($this->isSameUserName((string)$row['user_name'], $userName)) {
+                $rows[] = $row;
+            }
         }
 
         return $rows;
+    }
+
+    /**
+     * Tells whether two portal user names are the same e-mail address: equal after trimming, ignoring only
+     * letter case (never accents or other look-alike characters).
+     *
+     * @param string $storedUserName User name stored in vtiger_portalinfo
+     * @param string $userName       User name sent by the client
+     * @return bool True for the same user name
+     */
+    protected function isSameUserName(string $storedUserName, string $userName): bool
+    {
+        return mb_strtolower(trim($storedUserName), 'UTF-8') === mb_strtolower(trim($userName), 'UTF-8');
     }
 
     /**
@@ -163,7 +182,7 @@ class Contacts_PortalInfo_Model extends Core_DatabaseData_Model
      */
     protected function getActiveLoginQuery(): string
     {
-        return 'SELECT vtiger_portalinfo.id, vtiger_portalinfo.user_password, vtiger_portalinfo.cryptmode
+        return 'SELECT vtiger_portalinfo.id, vtiger_portalinfo.user_name, vtiger_portalinfo.user_password, vtiger_portalinfo.cryptmode
             FROM vtiger_portalinfo
             INNER JOIN vtiger_customerdetails ON vtiger_customerdetails.customerid = vtiger_portalinfo.id
             INNER JOIN vtiger_crmentity ON vtiger_crmentity.crmid = vtiger_portalinfo.id
