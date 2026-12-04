@@ -28,12 +28,17 @@ if (!vtlib_isModuleActive('Api')) {
     throw new Exception('The API is disabled', Core_OperationError_Helper::ACCESS_DENIED);
 }
 
-$apiServer->process(
-    Api_Request_Model::getInstance(
-        new Vtiger_Request($_REQUEST, $_REQUEST),
-        $_SERVER,
-        function_exists('getallheaders') ? (array)getallheaders() : [],
-        (string)file_get_contents('php://input'),
-        $_FILES
-    )
-)->send();
+$apiRequest = Api_Request_Model::getInstance(
+    new Vtiger_Request($_REQUEST, $_REQUEST),
+    $_SERVER,
+    function_exists('getallheaders') ? (array)getallheaders() : [],
+    (string)file_get_contents('php://input'),
+    $_FILES
+);
+
+// Operations get the client data only through Api_Request_Model. Legacy CRM code that runs during a save or
+// a PDF export (CRMEntity::saveentity with createmode/return_module/return_id, module save handlers storing
+// $_FILES, PDFMaker setdebug) reads the request superglobals directly, so a client must never reach it.
+$_REQUEST = $_GET = $_POST = $_FILES = [];
+
+$apiServer->process($apiRequest)->send();

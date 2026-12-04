@@ -118,7 +118,8 @@ class Api_ForgotPasswordOperation_Model extends Core_Operation_Model
         }
 
         $code = Api_PasswordReset_Model::getInstance()->createResetCode((int)$logins[0]['id'], $ip);
-        $this->sendResetEmail($context, $email, rtrim($portalUrl, '/') . '/index.php?module=Core&view=ResetPassword&code=' . $code);
+        // The code goes only to the address stored in the CRM, never to the address of the request.
+        $this->sendResetEmail($context, (string)$logins[0]['user_name'], rtrim($portalUrl, '/') . '/index.php?module=Core&view=ResetPassword&code=' . $code);
 
         return [];
     }
