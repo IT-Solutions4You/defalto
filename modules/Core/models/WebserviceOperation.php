@@ -35,9 +35,9 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
                 'filters' => 'Encoded',
             ],
         ],
-        'its4you_mcp_license' => [
-            'include' => 'include/Webservices/McpLicense.php',
-            'handler' => 'vtws_its4you_mcp_license',
+        'membership_license' => [
+            'include' => 'include/Webservices/MembershipLicense.php',
+            'handler' => 'vtws_membership_license',
             'type' => 'GET',
             'prelogin' => 0,
             'params' => [],

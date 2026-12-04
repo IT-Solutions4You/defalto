@@ -96,13 +96,14 @@ class Installer_License_Model extends Core_DatabaseData_Model
     }
 
     /**
-     * Returns membership license data for the webservice operation `its4you_mcp_license` used by the ITS4You AI Connector (MCP) server.
-     * The MCP server verifies the key on the license API for the CRM address it is connected to; the local state is informational only.
+     * Returns membership license data for the webservice operation `membership_license` used by trusted external services
+     * (the ITS4You AI Connector (MCP) server, a portal). The service verifies the key on the license API for the CRM address
+     * it is connected to; the local state is informational only.
      *
      * @return array{site_url: string, installer: bool, keys: string[], local: array|null}
      * @throws Exception
      */
-    public static function getMcpLicenseInfo(): array
+    public static function getMembershipLicenseInfo(): array
     {
         $license = self::getMembershipLicense();
         $key = $license ? trim($license->getName()) : '';
