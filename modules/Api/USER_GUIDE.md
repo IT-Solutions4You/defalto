@@ -33,3 +33,8 @@ Customers who forgot their password can ask for a link on the sign-in page. The 
 
 - New tickets from the portal are assigned to the default assignee from the portal settings and linked to the customer and their organization.
 - Sign-in sessions end after 8 hours without activity and after 30 days at the latest. Your administrator can change these limits in the configuration file.
+
+## Web server
+
+On servers managed by ISPConfig (nginx), add an nginx directive for `modules/Api/endpoint.php` that turns off `fastcgi_intercept_errors`; otherwise error messages of the API (wrong password, invalid form values, expired session) reach the portal as an error page instead of a readable message. Behind the portal server, list its IP address in `$api_config['trusted_proxies']` in `config_override.php`, so the protection against password guessing counts each customer separately.
+

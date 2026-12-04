@@ -24,3 +24,5 @@
 - `portal.dashboard` recent items carry `modified_at` (ISO 8601) besides the database `date`; clients show the date in their time zone.
 - Related record ids are read by cutting the relation query at its main `FROM` (`getMainFromPosition()`: outside parentheses and quotes), as `Vtiger_RelationListView_Model::getRelatedEntriesCount()` does.
 - The reset e-mail keeps the sender of the outgoing server settings and uses `$HELPDESK_SUPPORT_EMAIL_ID` as sender only when they have none (otherwise as Reply-To).
+- Web server: error responses of the API carry HTTP 4xx/5xx with a JSON body. nginx with `fastcgi_intercept_errors on` (ISPConfig default) replaces them by its error pages, so clients get HTML instead of the error code. Give the entry point its own location without interception, e.g. in ISPConfig → Sites → Options → nginx Directives: `location = /modules/Api/endpoint.php { include /etc/nginx/fastcgi_params; fastcgi_pass unix:/var/lib/php8.5-fpm/<web>.sock; fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; fastcgi_intercept_errors off; }` (socket of the site's PHP version).
+
