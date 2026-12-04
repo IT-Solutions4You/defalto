@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Schedule
 
+- `Project_Schedule_View::getInstance()` creates a fresh view for embedded rendering from Project detail; do not cache the view or its request-specific viewer.
+
 - The standalone project filter uses a 400px input-group wrapper capped at the available toolbar width. Select2 fills the remaining width beside the icon; its dropdown inherits the selection width. Keep this sizing in Schedule.css rather than a fixed Select2 pixel option.
 - Month navigation uses icon buttons with translated titles and aria-labels through getIconButton(); the calendar picker shares that helper. Today is inside the month-picker menu, beside Apply, and navigates to the user-local current month before closing the menu. Project-page pagination keeps its text labels and separate handlers.
 

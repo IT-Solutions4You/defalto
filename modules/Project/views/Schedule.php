@@ -9,6 +9,11 @@
  */
 class Project_Schedule_View extends Vtiger_Index_View
 {
+    public static function getInstance(): self
+    {
+        return new self();
+    }
+
     public function preProcess(Vtiger_Request $request, bool $display = true): void
     {
         parent::preProcess($request, false);

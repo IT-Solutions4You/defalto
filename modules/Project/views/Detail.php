@@ -146,7 +146,7 @@ class Project_Detail_View extends Vtiger_Detail_View
 
     public function showSchedule(Vtiger_Request $request): string
     {
-        return (new Project_Schedule_View())->showContents($request, (int)$request->get('record'), true);
+        return Project_Schedule_View::getInstance()->showContents($request, (int)$request->get('record'), true);
     }
 
     public function getHeaderScripts(Vtiger_Request $request): array
