@@ -625,6 +625,18 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Tells whether the module is a catalog shared by all contacts (published FAQ articles, or Products and
+     * Services in the mode "all") rather than records of the contact.
+     *
+     * @param string $moduleName Module name
+     * @return bool True for a shared catalog module
+     */
+    public function isSharedCatalogModule(string $moduleName): bool
+    {
+        return $moduleName === 'Faq' || $this->isWholeModuleInScope($moduleName);
+    }
+
+    /**
      * Tells whether all records of the module (within CRM permissions) are in the scope.
      *
      * @param string $moduleName Module name

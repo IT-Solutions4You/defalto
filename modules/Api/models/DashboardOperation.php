@@ -125,7 +125,8 @@ class Api_DashboardOperation_Model extends Api_PortalOperation_Model
     }
 
     /**
-     * Returns the records of all portal modules changed most recently, in the contact scope.
+     * Returns the records of the portal modules changed most recently, in the contact scope. Shared catalogs
+     * (FAQ, Products and Services visible to all contacts) are not records of the contact and are left out.
      *
      * @param Api_PortalPolicy_Model $policy        Contact policy
      * @param array                  $portalModules Portal module names
@@ -136,6 +137,10 @@ class Api_DashboardOperation_Model extends Api_PortalOperation_Model
         $recent = [];
 
         foreach ($portalModules as $moduleName) {
+            if ($policy->isSharedCatalogModule($moduleName)) {
+                continue;
+            }
+
             $queryGenerator = Core_QueryGenerator_Model::getInstance($moduleName);
             $queryGenerator->setFields(['id', 'modifiedtime']);
             $policy->addQueryConditions($queryGenerator, $moduleName);
