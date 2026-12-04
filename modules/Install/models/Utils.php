@@ -70,6 +70,7 @@ class Install_Utils_Model
         'Potentials',
         'Appointments',
         'ITS4YouEmails',
+        'Mention',
         'EMAILMaker',
         'PDFMaker',
         'Reporting',

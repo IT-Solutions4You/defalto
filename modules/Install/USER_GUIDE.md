@@ -16,4 +16,6 @@ License keys supplied to the installation process are activated after the admini
 
 Licenses, updates and extensions are managed afterwards in the Installer module.
 
+New installations and system updates automatically register Mention for addressing users and groups in comments. Mention email notifications require the Emails module and a configured outgoing mail server.
+
 The installation process does not send administrator registration details to upstream vtiger services.

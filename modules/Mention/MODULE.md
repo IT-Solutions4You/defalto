@@ -10,6 +10,8 @@
 
 ## Database and lifecycle
 
+- Install_Utils_Model registers Mention after ITS4YouEmails in its standard module list. Fresh installation and the system-update module registration use the same list; no separate Mention registration migration is needed. Mention.js remains a Composer dependency installed by the system-package workflow.
+
 - There are no Mention-owned data tables. Users, groups, comments and email records remain owned by their existing modules.
 - `Mention_Install_Model` uses Core installation to register the non-entity module and version in `vtiger_tab`, the global header script and the ModComments event handler. Enable/update registers links and handlers; disable/uninstall unregisters both.
 - Installation can rename a legacy ITS4YouMention registration while preserving its tab ID and permissions. It removes the legacy header script and event handler. Duplicate old/new module registrations stop migration for explicit reconciliation.
