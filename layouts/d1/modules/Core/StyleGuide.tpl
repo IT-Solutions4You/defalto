@@ -1,5 +1,10 @@
 {**
- * Defalto — Copyright (c) IT-Solutions4You s.r.o. GNU AGPL v3.
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
  *}
 <main class="container-fluid px-3 px-lg-4 pb-5" id="defalto-style-guide">
     <header class="card border-0 shadow-sm mb-4">

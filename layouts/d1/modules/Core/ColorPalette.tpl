@@ -1,7 +1,10 @@
 {**
  * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
- * Copyright (c) IT-Solutions4You s.r.o.
- * Licensed under the GNU AGPL v3 License. See LICENSE-AGPLv3.txt.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
  *}
 <section id="core-color-palette" data-invalid="{vtranslate('LBL_INVALID', 'Core:ColorPalette')|escape:'html'}">
     <header class="card border-0 shadow-sm mb-4">

@@ -1,4 +1,11 @@
-{* Defalto CRM, IT-Solutions4You s.r.o. AGPL-3.0; see LICENSE-AGPLv3.txt. *}
+{**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ *}
 <section class="project-schedule rounded" data-bs-theme="light" data-schedule="{$SCHEDULE_JSON|escape:'html'}">
     <div class="project-schedule-workspace px-3 pb-3">
         <div class="schedule-toolbar d-flex flex-wrap gap-2 align-items-center mb-3">
