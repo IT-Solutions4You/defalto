@@ -339,6 +339,26 @@ class Users_Record_Model extends Vtiger_Record_Model
         return $userModel->setData($userObject->column_fields)->setModule('Users')->setEntity($userObject);
     }
 
+    protected function getUserTable(): self
+    {
+        return $this->getTable('vtiger_users', 'id');
+    }
+
+    /** @return int[] Active IDs only; callers apply their own access restrictions. */
+    public function getActiveUserIds(): array
+    {
+        $userTable = $this->getUserTable();
+        $result = $userTable->selectResult(['id'], ['status' => 'Active']);
+        $db = $userTable->getDB();
+        $userIds = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $userIds[] = (int)$row['id'];
+        }
+
+        return $userIds;
+    }
+
     /**
      * Static Function to get the instance of all the User Record models
      * @return <Array> - List of Users_Record_Model instances
