@@ -7,7 +7,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  *}
 <section class="project-schedule rounded" data-bs-theme="light" data-schedule="{$SCHEDULE_JSON|escape:'html'}">
-    <div class="project-schedule-workspace px-3 pb-3">
+    <div class="project-schedule-workspace px-3 pb-3{if $SCHEDULE_EMBEDDED} pt-3{/if}">
         <div class="schedule-toolbar d-flex flex-wrap gap-2 align-items-center mb-3">
             {include file='AssigneeSelect.tpl'|vtemplate_path:'Core' ASSIGNEE_OPTIONS=$SCHEDULE_ASSIGNEES ASSIGNEE_CLASS='project-schedule-filter-owner'}
             <div class="schedule-status-filter input-group w-auto">
