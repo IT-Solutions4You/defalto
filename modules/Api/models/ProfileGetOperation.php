@@ -68,7 +68,10 @@ class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
         $fields = [];
 
         foreach ($visibleFields as $fieldName) {
-            $description = Api_RecordData_Helper::getFieldDescription($contactModel->getModule()->getField($fieldName), in_array($fieldName, $editableFields, true), false);
+            $fieldModel = $contactModel->getModule()->getField($fieldName);
+            // portal.reference.search serves portal modules only, so the profile never offers choosing a record.
+            $isEditable = in_array($fieldName, $editableFields, true) && Api_RecordData_Helper::getApiType($fieldModel) !== 'reference';
+            $description = Api_RecordData_Helper::getFieldDescription($fieldModel, $isEditable, false);
             $fields[] = [
                 'name' => $description['name'],
                 'label' => $description['label'],

@@ -202,9 +202,9 @@ class Api_RecordData_Helper
             'type' => $type,
             'block' => $fieldModel->getBlockId() ? decode_html(vtranslate((string)$fieldModel->block->label, $moduleName)) : '',
             'list' => $isList,
-            // References need a record picker the portal does not have yet; other types must be accepted by
-            // portal.records.save, otherwise a form with them could never be saved.
-            'editable' => $isEditable && $type !== 'reference' && self::isWritableField($fieldModel),
+            // Types must be accepted by portal.records.save, otherwise a form with them could never be saved; a
+            // reference also needs a referenced portal module to choose from (portal.reference.search).
+            'editable' => $isEditable && self::isWritableField($fieldModel) && ($type !== 'reference' || self::hasReferenceModules($fieldModel)),
             'mandatory' => (bool)$fieldModel->isMandatory(),
             'options' => $options,
             'default' => self::getDefaultValue($fieldModel, $type, $options),
@@ -220,6 +220,18 @@ class Api_RecordData_Helper
     public static function isWritableField(Vtiger_Field_Model $fieldModel): bool
     {
         return in_array($fieldModel->getFieldDataType(), self::WRITABLE_DATA_TYPES, true);
+    }
+
+    /**
+     * Tells whether the contact can choose a record in a reference field: the field refers to a module shown in the
+     * portal. Without the contact policy no reference is choosable.
+     *
+     * @param Vtiger_Field_Model $fieldModel Reference field
+     * @return bool True when portal.reference.search can offer records
+     */
+    protected static function hasReferenceModules(Vtiger_Field_Model $fieldModel): bool
+    {
+        return self::$policy !== null && !empty(self::$policy->getReferenceModuleNames($fieldModel));
     }
 
     /**

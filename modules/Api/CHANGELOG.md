@@ -12,6 +12,7 @@
 - Error messages are shown in the customer's language, and form errors list all invalid fields at once.
 - The recent changes on the portal home page list only the customer's own records, not the shared FAQ, product and service catalog.
 - Settings → Customer Portal is shown again in the Settings menu (Configuration) while the API is enabled.
+- Customers can choose a related record, such as the product of a ticket, in forms of the portal; only records of portal modules they may see are offered.
 - The portal home page shows open tickets, unpaid invoices, active projects and the most recently changed records.
 - Comments are shown oldest first with their attachments; the profile shows which contact details customers may change.
 - Customers can reset a forgotten password with a one-time link sent by e-mail.

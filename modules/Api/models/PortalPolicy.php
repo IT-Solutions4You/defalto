@@ -386,6 +386,44 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
+     * Returns the modules of a reference field whose records the contact may choose: the referenced modules shown
+     * in the portal. portal.records.save accepts only records of these modules in the contact scope.
+     *
+     * @param Vtiger_Field_Model $fieldModel Reference field
+     * @return array Module names
+     */
+    public function getReferenceModuleNames(Vtiger_Field_Model $fieldModel): array
+    {
+        return array_values(array_filter(
+            (array)$fieldModel->getReferenceList(),
+            fn(string $moduleName) => $this->isModuleAccessible($moduleName, self::ACTION_VIEW)
+        ));
+    }
+
+    /**
+     * Tells whether the contact may fill in a reference field of a portal module: the field is writable on create or
+     * edit (where the module allows it) and refers to at least one module shown in the portal.
+     *
+     * @param string             $moduleName Portal module of the form
+     * @param Vtiger_Field_Model $fieldModel Field of the module
+     * @return bool True when the contact may choose a record in the field
+     */
+    public function isReferenceFieldWritable(string $moduleName, Vtiger_Field_Model $fieldModel): bool
+    {
+        if ($fieldModel->getFieldDataType() !== 'reference' || empty($this->getReferenceModuleNames($fieldModel))) {
+            return false;
+        }
+
+        foreach ([self::ACTION_CREATE, self::ACTION_EDIT] as $action) {
+            if ($this->isModuleAccessible($moduleName, $action) && in_array($fieldModel->getName(), $this->getFieldNames($moduleName, $action), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Tells whether the contact may see a record, without throwing.
      *
      * @param int    $recordId   CRM record id

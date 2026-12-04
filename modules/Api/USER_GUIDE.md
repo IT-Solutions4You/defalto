@@ -12,7 +12,7 @@ The API lets other applications work with Defalto securely. Its first client is 
 ## How customers are protected
 
 - Every customer sees only records related to their own contact, or in the mode "all records" also records of their organization. FAQ articles are shown only when published.
-- Customers can change only the fields you mark as editable. Owner, portal access and relation fields can never be changed from the portal.
+- Customers can change only the fields you mark as editable. Owner, portal access and relation fields can never be changed from the portal. An editable field that points to another record (for example the product of a ticket) lets the customer choose from the records of that module they can see in the portal; it is offered only when the referenced module is shown in the portal.
 - Passwords are stored securely and older stored passwords are upgraded automatically at the next sign-in.
 - After several wrong passwords the sign-in is blocked for a while, also when the attempts come from different places.
 - Customers cannot change their e-mail address in the portal, because it is their portal user name.
