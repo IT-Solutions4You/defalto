@@ -120,4 +120,48 @@ class Settings_Workflows_Workflow_Model extends Core_DatabaseData_Model
         $workflow->createdtime = $createdtime;
         $workflow->creator = $creator;
     }
+
+    /**
+     * Returns the workflows of modules that are not removed (the same visibility as the workflow list in Settings)
+     * with their number of tasks, ordered by module and workflow id.
+     *
+     * @param string $moduleName Module name; empty for all modules.
+     * @return array list of rows: workflow_id, module_name, workflowname, summary, execution_condition, status, tasks
+     */
+    public function fetchWorkflowsWithTaskCount(string $moduleName = ''): array
+    {
+        $db = $this->retrieveDB()->getDB();
+        $sql = 'SELECT w.workflow_id, w.module_name, w.workflowname, w.summary, w.execution_condition, w.status,'
+            . ' (SELECT COUNT(*) FROM com_vtiger_workflowtasks t WHERE t.workflow_id = w.workflow_id) AS tasks'
+            . ' FROM com_vtiger_workflows w'
+            . ' INNER JOIN vtiger_tab ON vtiger_tab.name = w.module_name'
+            . ' WHERE vtiger_tab.presence IN (0,2)';
+        $params = [];
+
+        if ('' !== $moduleName) {
+            $sql .= ' AND w.module_name = ?';
+            $params[] = $moduleName;
+        }
+
+        $result = $db->pquery($sql . ' ORDER BY w.module_name, w.workflow_id', $params);
+        $workflows = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $workflows[] = $row;
+        }
+
+        return $workflows;
+    }
+
+    /**
+     * Checks whether a workflow with the given id exists.
+     *
+     * @param int $workflowId Workflow id.
+     * @return bool
+     * @throws Exception
+     */
+    public function hasWorkflow(int $workflowId): bool
+    {
+        return !empty($this->getWorkflowTable()->selectData(['workflow_id'], ['workflow_id' => $workflowId]));
+    }
 }

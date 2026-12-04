@@ -35,3 +35,7 @@ In **Update Fields**, **Create Entity** and **Create Calendar Record**, open a m
 ## Workflow list
 
 The list can be filtered by module and searched. It shows each workflow's name with its description below, a summary of its conditions (All and Any), its actions, and, in the last column, the creator with the creation date and time in your time zone and hour format. Workflows created before this information was recorded show the administrator and a dash instead of a time.
+
+## Defalto AI Connector
+
+Administrators can list workflows and enable or disable them through the Defalto AI Connector. The change is the same as using the status switch in the workflow list.

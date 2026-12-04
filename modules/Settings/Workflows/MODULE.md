@@ -67,3 +67,9 @@
 
 - PHP lint, the ITS4You ScriptsValidator for touched JavaScript, and a real editor round trip: save, reopen and re-save with mixed AND/OR connectors, empty and sparse groups, picklist values in SK and EN, and all three value types (`rawtext`, `fieldname`, `expression`) including popup save and reload.
 - Check normalization against the real `VTJsonCondition` evaluator, installation definitions, and old-template/new-controller combinations as well as the current shared template.
+
+## Webservice operations (AI Connector / MCP)
+
+- `Settings_Workflows_Webservice_Model` owns the core operations `workflow_list` and `workflow_status` (`include/Webservices/Workflow.php`); both are limited to administrators (`is_admin()`), as Settings.
+- `Settings_Workflows_Workflow_Model::fetchWorkflowsWithTaskCount()` lists workflows of modules with `vtiger_tab.presence IN (0,2)` (the Settings list visibility) with their task count; the name is `workflowname`, falling back to `summary`. Execution conditions map to `on_first_save`, `once`, `on_every_save`, `on_modify`, `scheduled` and `manual` through the `VTWorkflowManager` constants.
+- `workflow_status` checks existence with `hasWorkflow()` and changes the status through `Settings_Workflows_Record_Model::updateWorkflowStatus()`, the same call as the Settings list switch.

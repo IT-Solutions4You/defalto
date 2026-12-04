@@ -27,3 +27,7 @@ If sending emails is restricted for a record (for example while it waits for app
 When an EMAILMaker template has automatic recipients, the compose window shows Cc and Bcc separately for each source record. Select a record to review or change its addresses before sending. Removed recipients stay removed. An automatic sender copy follows changes to **From** while the automatic address remains selected. Duplicate copies are removed before each message is saved; **To** takes precedence over **Cc**, and **Cc** over **Bcc**. A record without copies does not inherit copies from a preceding record.
 
 When the sender address already appears in **To** or another copy, it is shown only once. Choosing a different **From** address updates the automatic sender copy again. Copies also added manually or through a fixed source remain unchanged.
+
+# Defalto AI Connector
+
+The Defalto AI Connector can prepare and send emails about a record for you. It offers the email addresses of the record and of the contacts, organizations, leads, and vendors it refers to that you are allowed to see; contacts that opted out of emails are not offered. You can also type another address. EMAILMaker templates and PDF attachments from PDF Maker are available when you may use them. Each recipient gets a separate email, saved in Emails and related to the record, exactly like an email sent from the compose window. Sending follows your permissions and the record's email restrictions.
