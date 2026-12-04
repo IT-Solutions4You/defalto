@@ -223,3 +223,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 ## Record request preparation
 
 - Standard Save/SaveAjax request assembly calls the inherited Core `retrieveFromRequest($request): void` model hook after normal field conversion, before record validation and persistence. Vtiger_Record_Model::retrieveFromRequest() calls its Core parent and prepares checklist drafts through Core_Checklist_Model. Module overrides must call parent. Reporting uses this hook directly without module Save/SaveAjax adapters. Existing actions which delegate to parent assembly inherit one call; fully custom assemblers remain responsible for their own contract. Keep Save's protected and SaveAjax's public `getRecordModelFromRequest(Vtiger_Request)` signatures unchanged.
+
+## Picklist colors
+
+- `Vtiger_Field_Model::getPicklistColors()` keys colors by the decoded picklist value, matching the keys of `getPicklistValues()`/`getEditablePicklistValues()` used by `uitypes/Picklist.tpl` and `Settings_Picklist_Module_Model::getPicklistColorMap()`. Database rows in web requests arrive HTML-encoded, so decode the value before using it as a key; otherwise values with diacritics or special characters (for example `Výkaz výmer a rozpočet`) lose their `data-picklist-color`.
