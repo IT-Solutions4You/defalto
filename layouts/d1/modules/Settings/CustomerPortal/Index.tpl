@@ -44,6 +44,31 @@
 				</div>
 				<div class="container-fluid px-3">
 					<div class="form-group row align-items-center">
+						<label for="portalUser" class="col-lg-3 control-label fieldLabel pb-3">
+							<span>{vtranslate('LBL_PORTAL_USER', $QUALIFIED_MODULE)}</span>
+						</label>
+						<div class="fieldValue col-lg-6 pb-3">
+							<div class="input-group">
+								<select id="portalUser" name="portalUser" class="select2 inputElement form-select">
+									<option value="">{vtranslate('LBL_SELECT_OPTION', 'Core')}</option>
+									{foreach key=USER_ID item=USER_NAME from=$PORTAL_USER_CANDIDATES}
+										<option value="{$USER_ID}" {if $CURRENT_PORTAL_USER eq $USER_ID}selected{/if}>{$USER_NAME|escape}</option>
+									{/foreach}
+								</select>
+								<button type="button" class="btn btn-outline-secondary" id="createPortalUser">{vtranslate('LBL_CREATE_PORTAL_USER', $QUALIFIED_MODULE)}</button>
+								<div class="input-group-text" data-bs-toggle="tooltip" title="{vtranslate('LBL_PORTAL_USER_MESSAGE', $QUALIFIED_MODULE)}">
+									<i class="fa fa-info-circle"></i>
+								</div>
+							</div>
+							<div class="alert alert-warning mt-2 mb-0 portalUserMissing {if $CURRENT_PORTAL_USER}hide{/if}">{vtranslate('LBL_PORTAL_USER_NOT_SET', $QUALIFIED_MODULE)}</div>
+							{if !empty($PORTAL_PRIVATE_SHARING_MODULES)}
+								<div class="alert alert-warning mt-2 mb-0">{vtranslate('LBL_PORTAL_PRIVATE_SHARING', $QUALIFIED_MODULE, implode(', ', $PORTAL_PRIVATE_SHARING_MODULES))|escape}</div>
+							{/if}
+						</div>
+					</div>
+				</div>
+				<div class="container-fluid px-3">
+					<div class="form-group row align-items-center">
 						<label for="portal-url" class="col-lg-3 control-label fieldLabel pb-3">
 							<span>{vtranslate('LBL_PORTAL_URL', $QUALIFIED_MODULE)}</span>
 						</label>

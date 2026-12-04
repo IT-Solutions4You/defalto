@@ -71,6 +71,17 @@ $languageStrings = [
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Najviac súborov naraz',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Povolené typy súborov',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Prípony súborov oddelené čiarkou, napríklad pdf, jpg, docx. Typy zakázané v CRM nie sú povolené nikdy.',
+    'LBL_PORTAL_USER' => 'Používateľ API portálu',
+    'LBL_PORTAL_USER_MESSAGE' => 'Všetky požiadavky zákazníckeho portálu bežia pod týmto používateľom CRM, takže jeho profil obmedzuje, čo portál smie vidieť a meniť. Musí to byť aktívny používateľ, ktorý nie je administrátor.',
+    'LBL_PORTAL_USER_NOT_SET' => 'Zákaznícky portál nefunguje, kým nie je vybraný používateľ API portálu. Vyberte používateľa alebo ho vytvorte tlačidlom.',
+    'LBL_CREATE_PORTAL_USER' => 'Vytvoriť alebo aktualizovať používateľa portálu',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Záznamy týchto modulov portálu sú súkromné (Nastavenia → Zdieľanie prístupu): %s. Používateľ portálu vidí len záznamy zdieľané s jeho rolou, preto pridajte pravidlá zdieľania pre rolu Customer Portal API.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'Profil „%s“ používajú aj iní používatelia (aj neaktívni), preto sa neaktualizoval. Upravte ho v Nastavenia → Profily alebo dajte ostatným používateľom iný profil.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'Nastavenie %s nezodpovedá portálu: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Vyberte aktívneho používateľa, ktorý nie je administrátor.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'Používateľa portálu sa nepodarilo vytvoriť.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'Používateľské meno %s patrí administrátorovi alebo neaktívnemu používateľovi. Premenujte tohto používateľa alebo vyberte iného používateľa portálu.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Práva používateľa API zákazníckeho portálu: zobraziť moduly portálu, vytvárať a upravovať tam, kde to portál dovoľuje, nikdy nemazať.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Nastavenia Zákaznického portálu boli uložené',
@@ -83,4 +94,5 @@ $jsLanguageStrings = [
     'JS_HIDE' => 'Skryté',
     'JS_NUMBERS' => 'Povolené sú iba kladné celé číslo s maximálne štyrmi číslicami.',
     'JS_MANDATORY_FIELDS_MISSING' => 'Polia sa nepodarilo uložiť. Vyberte všetky povinné polia.',
+    'JS_PORTAL_USER_NOT_CREATED' => 'Používateľa portálu sa nepodarilo vytvoriť.',
 ];

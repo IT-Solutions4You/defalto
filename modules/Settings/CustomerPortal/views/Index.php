@@ -48,7 +48,9 @@ class Settings_CustomerPortal_Index_View extends Settings_Vtiger_Index_View
         $viewer->assign('MODULES_MODELS', $moduleModelList);
         $viewer->assign('USER_MODELS', Users_Record_Model::getAll(true));
         $viewer->assign('GROUP_MODELS', Settings_Groups_Record_Model::getAll());
-        $viewer->assign('CURRENT_PORTAL_USER', $moduleModel->getCurrentPortalUser());
+        $viewer->assign('CURRENT_PORTAL_USER', Settings_CustomerPortal_PortalUser_Model::getValidUserId());
+        $viewer->assign('PORTAL_USER_CANDIDATES', Settings_CustomerPortal_PortalUser_Model::getCandidates());
+        $viewer->assign('PORTAL_PRIVATE_SHARING_MODULES', Settings_CustomerPortal_PortalUser_Model::getPrivateSharingModules());
         $viewer->assign('CURRENT_DEFAULT_ASSIGNEE', $moduleModel->getCurrentDefaultAssignee());
         $default_shortcuts = $dashboardInfo['shortcuts'];
         $announcement = $dashboardInfo['announcement'];

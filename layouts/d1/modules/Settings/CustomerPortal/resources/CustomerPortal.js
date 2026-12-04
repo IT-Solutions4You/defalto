@@ -638,8 +638,42 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
         }
         jQuery("#addFieldButton_" + targetModule).attr("disabled", "disabled");
     },
+    /*
+     * Creates (or reuses) the technical portal user and selects it without reloading the page.
+     */
+    registerCreatePortalUserEvent: function () {
+        const userSelect = jQuery('#portalUser'),
+            warning = jQuery('.portalUserMissing');
+
+        userSelect.on('change', function () {
+            warning.toggleClass('hide', !!userSelect.val());
+        });
+
+        jQuery('#createPortalUser').on('click', function () {
+            app.helper.showProgress();
+            app.request.post({
+                data: {module: app.getModuleName(), parent: app.getParentModuleName(), action: 'CreatePortalUser'}
+            }).then(function (error, data) {
+                app.helper.hideProgress();
+
+                if (error || !data) {
+                    app.helper.showErrorNotification({message: error && error.message ? error.message : app.vtranslate('JS_PORTAL_USER_NOT_CREATED')});
+
+                    return;
+                }
+
+                if (!userSelect.find('option[value="' + data.id + '"]').length) {
+                    userSelect.append(jQuery('<option>').val(data.id).text(data.name));
+                }
+
+                userSelect.val(String(data.id)).trigger('change');
+                app.helper.showSuccessNotification({message: jQuery('label[for="portalUser"]').text().trim() + ': ' + jQuery('<span>').text(data.name).html()});
+            });
+        });
+    },
     registerEvents: function (e) {
         jQuery("[rel='tooltip']").tooltip({placement: 'right', 'container': 'body'});
+        this.registerCreatePortalUserEvent();
         var thisInstance = this;
         thisInstance.activateNavPills();
         thisInstance.registerSaveFunction();

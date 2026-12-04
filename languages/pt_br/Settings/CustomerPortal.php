@@ -80,12 +80,24 @@ $languageStrings = [
     'LBL_RECORD_PERMISSIONS'       => 'Permissões Registro',
     'LBL_CREATE_RECORD'            => 'Criar Registro',
     'LBL_EDIT_RECORD'              => 'Editar Registro',
+    'SINGLE_CustomerPortal' => 'Portal do cliente',
     'LBL_PORTAL_UPLOADS' => 'Arquivos enviados pelo portal',
     'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Tamanho máximo do arquivo',
     'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Tamanho máximo de um arquivo que o cliente pode enviar no portal, por exemplo como anexo de um comentário. Não pode exceder o limite do CRM de %s MB.',
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Número máximo de arquivos por vez',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tipos de arquivo permitidos',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Extensões de arquivo separadas por vírgulas, por exemplo pdf, jpg, docx. Tipos bloqueados no CRM nunca são permitidos.',
+    'LBL_PORTAL_USER' => 'Usuário de API do portal',
+    'LBL_PORTAL_USER_MESSAGE' => 'Todas as solicitações do portal do cliente são executadas como este usuário do CRM, portanto o perfil dele limita o que o portal pode ver e alterar. Deve ser um usuário ativo que não seja administrador.',
+    'LBL_PORTAL_USER_NOT_SET' => 'O portal do cliente não funciona até que um usuário de API do portal seja selecionado. Selecione um usuário ou crie um com o botão.',
+    'LBL_CREATE_PORTAL_USER' => 'Criar ou atualizar o usuário do portal',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Os registros destes módulos do portal são privados (Configurações → Acesso de compartilhamento): %s. O usuário do portal vê apenas registros compartilhados com sua função; adicione regras de compartilhamento para a função Customer Portal API.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'O perfil "%s" também é usado por outros usuários (inclusive inativos), por isso não foi atualizado. Altere-o em Configurações → Perfis ou atribua outro perfil aos demais usuários.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'As configurações de %s não correspondem às do portal: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Selecione um usuário ativo que não seja administrador.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'Não foi possível criar o usuário do portal.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'O nome de usuário %s pertence a um administrador ou a um usuário inativo. Renomeie esse usuário ou selecione outro usuário do portal.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Permissões do usuário de API do portal do cliente: ver os módulos do portal, criar e editar onde o portal permite, nunca excluir.',
 ];
 
 $jsLanguageStrings = [
@@ -98,5 +110,6 @@ $jsLanguageStrings = [
     'JS_SHOW'                     => 'Visível',
     'JS_HIDE'                     => 'Oculto',
     'JS_NUMBERS'                  => 'Aceita somente um número inteiro positivo, com até quatro dígitos.',
-    'JS_MANDATORY_FIELDS_MISSING' => 'Os campos não podem ser salvos. Por favor, selecione todos os campos obrigatórios.'
+    'JS_MANDATORY_FIELDS_MISSING' => 'Os campos não podem ser salvos. Por favor, selecione todos os campos obrigatórios.',
+    'JS_PORTAL_USER_NOT_CREATED' => 'Não foi possível criar o usuário do portal.',
 ];

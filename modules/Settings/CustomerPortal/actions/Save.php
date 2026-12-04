@@ -38,6 +38,16 @@ class Settings_CustomerPortal_Save_Action extends Settings_Vtiger_Index_Action
             $moduleModel->set('recordsVisible', $request->get('recordsVisible'));
             $moduleModel->set('recordPermissions', $request->get('recordPermissions'));
 
+            if ($request->has('portalUser')) {
+                $portalUserId = (int)$request->get('portalUser');
+
+                if ($portalUserId > 0) {
+                    Settings_CustomerPortal_PortalUser_Model::savePortalUser($portalUserId);
+                } else {
+                    Settings_CustomerPortal_PortalUser_Model::clearPortalUser();
+                }
+            }
+
             if ($request->has('uploadMaxSize')) {
                 $moduleModel->set('uploadMaxSize', $request->get('uploadMaxSize'));
                 $moduleModel->set('uploadMaxFiles', $request->get('uploadMaxFiles'));

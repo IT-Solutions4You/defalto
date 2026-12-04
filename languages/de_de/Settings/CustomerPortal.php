@@ -80,6 +80,17 @@ $languageStrings = [
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maximale Anzahl Dateien auf einmal',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Erlaubte Dateitypen',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Dateiendungen durch Kommas getrennt, zum Beispiel pdf, jpg, docx. Im CRM gesperrte Typen sind nie erlaubt.',
+    'LBL_PORTAL_USER' => 'API-Benutzer des Portals',
+    'LBL_PORTAL_USER_MESSAGE' => 'Alle Anfragen des Kundenportals laufen unter diesem CRM-Benutzer, daher begrenzt sein Profil, was das Portal sehen und ändern darf. Es muss ein aktiver Benutzer sein, der kein Administrator ist.',
+    'LBL_PORTAL_USER_NOT_SET' => 'Das Kundenportal funktioniert erst, wenn ein API-Benutzer des Portals ausgewählt ist. Wählen Sie einen Benutzer aus oder erstellen Sie ihn mit der Schaltfläche.',
+    'LBL_CREATE_PORTAL_USER' => 'Portalbenutzer erstellen oder aktualisieren',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Datensätze dieser Portalmodule sind privat (Einstellungen → Freigabezugriff): %s. Der Portalbenutzer sieht nur Datensätze, die mit seiner Rolle geteilt werden; fügen Sie daher Freigaberegeln für die Rolle Customer Portal API hinzu.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'Das Profil „%s“ wird auch von anderen Benutzern verwendet (auch von inaktiven) und wurde daher nicht aktualisiert. Ändern Sie es unter Einstellungen → Profile oder weisen Sie den anderen Benutzern ein anderes Profil zu.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'Die Einstellungen für %s passen nicht zum Portal: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Wählen Sie einen aktiven Benutzer, der kein Administrator ist.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'Der Portalbenutzer konnte nicht erstellt werden.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'Der Benutzername %s gehört einem Administrator oder einem inaktiven Benutzer. Benennen Sie diesen Benutzer um oder wählen Sie einen anderen Portalbenutzer.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Rechte des API-Benutzers des Kundenportals: Portalmodule anzeigen, erstellen und bearbeiten, wo das Portal es erlaubt, niemals löschen.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Kundenportal Einstellungen gespeichert.',
@@ -92,4 +103,5 @@ $jsLanguageStrings = [
     'JS_HIDE' => 'Verbergen',
     'JS_NUMBERS' => 'Es sind nur positive ganze Zahl mit bis zu vier Ziffern.',
     'JS_MANDATORY_FIELDS_MISSING' => 'Felder konnte nicht saved.Please alle Pflichtfelder aus.',
+    'JS_PORTAL_USER_NOT_CREATED' => 'Der Portalbenutzer konnte nicht erstellt werden.',
 ];

@@ -80,6 +80,17 @@ $languageStrings = [
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maximum number of files at once',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Allowed file types',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'File extensions separated by commas, for example pdf, jpg, docx. Types blocked in the CRM are never allowed.',
+    'LBL_PORTAL_USER' => 'Portal API user',
+    'LBL_PORTAL_USER_MESSAGE' => 'Every request of the customer portal runs as this CRM user, so its profile limits what the portal may see and change. It must be an active user who is not an administrator.',
+    'LBL_PORTAL_USER_NOT_SET' => 'The customer portal does not work until a portal API user is selected. Select a user or create one with the button.',
+    'LBL_CREATE_PORTAL_USER' => 'Create or update portal user',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Records of these portal modules are private (Settings → Sharing Access): %s. The portal user sees only records shared with its role, so add sharing rules for the role Customer Portal API.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'The profile "%s" is also used by other users (including inactive ones), so it was not updated. Change it in Settings → Profiles, or give the other users another profile.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'The settings for %s do not match the portal: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Select an active user who is not an administrator.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'The portal user could not be created.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'The user name %s belongs to an administrator or an inactive user. Rename that user or select another portal user.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Rights of the customer portal API user: view the portal modules, create and edit where the portal allows it, never delete.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_INFO_SAVED' => 'Customer Portal settings saved',
@@ -92,4 +103,5 @@ $jsLanguageStrings = [
     'JS_HIDE' => 'Hidden',
     'JS_NUMBERS' => 'Accepts only positive whole number with upto four digits.',
     'JS_MANDATORY_FIELDS_MISSING' => 'Fields could not be saved.Please select all mandatory fields.',
+    'JS_PORTAL_USER_NOT_CREATED' => 'The portal user could not be created.',
 ];

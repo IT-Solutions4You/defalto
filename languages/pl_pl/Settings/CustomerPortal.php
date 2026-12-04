@@ -73,12 +73,24 @@ $languageStrings = [
     'LBL_OPEN_CASES'             => 'Otwarte Sprawy',
     'OpenCasesByPriority'        => 'Otwartych zadań według priorytetu',
     'CasesClosureTimeByPriority' => 'Przypadki rozdzielczość czasowa według priorytetu',
+    'SINGLE_CustomerPortal' => 'Portal klienta',
     'LBL_PORTAL_UPLOADS' => 'Pliki przesłane z portalu',
     'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Maksymalny rozmiar pliku',
     'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Największy rozmiar jednego pliku, który klient może przesłać w portalu, na przykład jako załącznik do komentarza. Nie może przekroczyć limitu CRM wynoszącego %s MB.',
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Maksymalna liczba plików naraz',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Dozwolone typy plików',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Rozszerzenia plików oddzielone przecinkami, na przykład pdf, jpg, docx. Typy zablokowane w CRM nigdy nie są dozwolone.',
+    'LBL_PORTAL_USER' => 'Użytkownik API portalu',
+    'LBL_PORTAL_USER_MESSAGE' => 'Wszystkie żądania portalu klienta są wykonywane jako ten użytkownik CRM, więc jego profil ogranicza, co portal może widzieć i zmieniać. Musi to być aktywny użytkownik, który nie jest administratorem.',
+    'LBL_PORTAL_USER_NOT_SET' => 'Portal klienta nie działa, dopóki nie zostanie wybrany użytkownik API portalu. Wybierz użytkownika lub utwórz go przyciskiem.',
+    'LBL_CREATE_PORTAL_USER' => 'Utwórz lub zaktualizuj użytkownika portalu',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Rekordy tych modułów portalu są prywatne (Ustawienia → Udostępnianie): %s. Użytkownik portalu widzi tylko rekordy udostępnione jego roli, dlatego dodaj reguły udostępniania dla roli Customer Portal API.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'Profil „%s” jest używany także przez innych użytkowników (również nieaktywnych), dlatego nie został zaktualizowany. Zmień go w Ustawienia → Profile lub przypisz innym użytkownikom inny profil.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'Ustawienia %s nie odpowiadają ustawieniom portalu: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Wybierz aktywnego użytkownika, który nie jest administratorem.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'Nie udało się utworzyć użytkownika portalu.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'Nazwa użytkownika %s należy do administratora lub nieaktywnego użytkownika. Zmień nazwę tego użytkownika lub wybierz innego użytkownika portalu.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Uprawnienia użytkownika API portalu klienta: przeglądanie modułów portalu, tworzenie i edycja tam, gdzie portal na to pozwala, nigdy usuwanie.',
 ];
 
 $jsLanguageStrings = [
@@ -91,5 +103,6 @@ $jsLanguageStrings = [
     "JS_SHOW"                     => "Widoczny",
     "JS_HIDE"                     => "Ukryć",
     "JS_NUMBERS"                  => "Przyjmujemy tylko pozytywny cały numer z zapisu do czterech cyfr.",
-    "JS_MANDATORY_FIELDS_MISSING" => "Pola nie może być saved.Please zaznacz wszystkie pola obowiązkowe."
+    "JS_MANDATORY_FIELDS_MISSING" => "Pola nie może być saved.Please zaznacz wszystkie pola obowiązkowe.",
+    'JS_PORTAL_USER_NOT_CREATED' => 'Nie udało się utworzyć użytkownika portalu.',
 ];

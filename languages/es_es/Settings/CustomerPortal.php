@@ -55,12 +55,11 @@ $languageStrings = [
     "Fields and privilege"         => "Campos y privilegio",
     //Record visiblity status
     "onlymine"                     => "Sólo %s vinculado a contactar",
-    "all"                          => "Mostrar% s relacionados con el contacto y organización",
-    "products_or_services"         => "Zeige alles %s",
+    "all"                          => 'Mostrar los registros de %s vinculados al contacto y a la organización',
+    "products_or_services"         => 'Mostrar todos los registros de %s',
     "faq"                          => "Mostrar todos publicados %s",
     'LBL_LAYOUT_HEADER'            => 'Portal Menú',
     'LBL_HOME'                     => 'Casa',
-    'LBL_CONT_NOTI'                => 'Comuníquese con el soporte Notificación',
     'LBL_DAYS_BEFORE'              => 'Días antes',
     'LBL_HOME_LAYOUT'              => 'Portal Inicio Layout',
     "LBL_RELATED_INFORMATION"      => "Información relacionada",
@@ -76,7 +75,6 @@ $languageStrings = [
     "LBL_SHORTCUTS"                => "Accesos directos",
     "LBL_SHOW"                     => "Visible",
     "History"                      => "Actualizaciones",
-    "LBL_VISIBILTY"                => "visibilidad",
     "LBL_RECORD_PERMISSIONS"       => "Permisos de Registros",
     "LBL_CREATE_RECORD"            => "Crear Record",
     "LBL_EDIT_RECORD"              => "Editar registro",
@@ -88,12 +86,24 @@ $languageStrings = [
     'LBL_CONTACT_NOTIFICATION'   => 'Contacto Con El Soporte De Notificación',
     'LBL_VISIBILITY'             => 'La visibilidad',
 
+    'SINGLE_CustomerPortal' => 'Portal de clientes',
     'LBL_PORTAL_UPLOADS' => 'Archivos subidos desde el portal',
     'LBL_PORTAL_UPLOAD_MAX_SIZE' => 'Tamaño máximo de archivo',
     'LBL_PORTAL_UPLOAD_MAX_SIZE_MESSAGE' => 'Tamaño máximo de un archivo que un cliente puede subir en el portal, por ejemplo como adjunto de un comentario. No puede superar el límite del CRM de %s MB.',
     'LBL_PORTAL_UPLOAD_MAX_FILES' => 'Número máximo de archivos a la vez',
     'LBL_PORTAL_UPLOAD_EXTENSIONS' => 'Tipos de archivo permitidos',
     'LBL_PORTAL_UPLOAD_EXTENSIONS_MESSAGE' => 'Extensiones de archivo separadas por comas, por ejemplo pdf, jpg, docx. Los tipos bloqueados en el CRM nunca se permiten.',
+    'LBL_PORTAL_USER' => 'Usuario API del portal',
+    'LBL_PORTAL_USER_MESSAGE' => 'Todas las solicitudes del portal de clientes se ejecutan como este usuario del CRM, por lo que su perfil limita lo que el portal puede ver y cambiar. Debe ser un usuario activo que no sea administrador.',
+    'LBL_PORTAL_USER_NOT_SET' => 'El portal de clientes no funciona hasta que se seleccione un usuario API del portal. Seleccione un usuario o créelo con el botón.',
+    'LBL_CREATE_PORTAL_USER' => 'Crear o actualizar el usuario del portal',
+    'LBL_PORTAL_PRIVATE_SHARING' => 'Los registros de estos módulos del portal son privados (Configuración → Acceso compartido): %s. El usuario del portal solo ve los registros compartidos con su rol, por lo que debe añadir reglas de uso compartido para el rol Customer Portal API.',
+    'LBL_PORTAL_PROFILE_SHARED' => 'El perfil «%s» también lo usan otros usuarios (incluidos los inactivos), por lo que no se actualizó. Modifíquelo en Configuración → Perfiles o asigne otro perfil a los demás usuarios.',
+    'LBL_PORTAL_PERMISSION_CONFLICT' => 'La configuración de %s no coincide con la del portal: %s.',
+    'LBL_PORTAL_USER_INVALID' => 'Seleccione un usuario activo que no sea administrador.',
+    'LBL_PORTAL_USER_NOT_CREATED' => 'No se pudo crear el usuario del portal.',
+    'LBL_PORTAL_USER_NAME_TAKEN' => 'El nombre de usuario %s pertenece a un administrador o a un usuario inactivo. Cambie el nombre de ese usuario o seleccione otro usuario del portal.',
+    'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Permisos del usuario API del portal de clientes: ver los módulos del portal, crear y editar donde el portal lo permite, nunca eliminar.',
 ];
 
 $jsLanguageStrings = [
@@ -106,5 +116,6 @@ $jsLanguageStrings = [
     "JS_SHOW"                     => "Visible",
     "JS_HIDE"                     => "Ocultar",
     "JS_NUMBERS"                  => "Acepta número entero único positivo con hasta cuatro dígitos.",
-    "JS_MANDATORY_FIELDS_MISSING" => "Los campos que no podían ser saved.Please seleccionar todos los campos obligatorios."
+    "JS_MANDATORY_FIELDS_MISSING" => "Los campos que no podían ser saved.Please seleccionar todos los campos obligatorios.",
+    'JS_PORTAL_USER_NOT_CREATED' => 'No se pudo crear el usuario del portal.',
 ];

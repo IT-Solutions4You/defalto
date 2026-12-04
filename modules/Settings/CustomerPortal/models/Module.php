@@ -172,6 +172,35 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
     }
 
     /**
+     * Stores the technical CRM user the customer portal API runs as (vtiger_customerportal_prefs, tabid 0, userid).
+     * The caller validates the user (Settings_CustomerPortal_PortalUser_Model).
+     *
+     * @param int $userId User id
+     * @return void
+     */
+    public function savePortalUserId(int $userId): void
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery("SELECT 1 FROM vtiger_customerportal_prefs WHERE tabid = 0 AND prefkey = 'userid'", []);
+
+        if ($db->num_rows($result)) {
+            $db->pquery("UPDATE vtiger_customerportal_prefs SET prefvalue = ? WHERE tabid = 0 AND prefkey = 'userid'", [$userId]);
+        } else {
+            $db->pquery("INSERT INTO vtiger_customerportal_prefs (tabid, prefkey, prefvalue) VALUES (0, 'userid', ?)", [$userId]);
+        }
+    }
+
+    /**
+     * Removes the technical CRM user of the customer portal API; the API then refuses portal calls.
+     *
+     * @return void
+     */
+    public function deletePortalUserId(): void
+    {
+        PearDatabase::getInstance()->pquery("DELETE FROM vtiger_customerportal_prefs WHERE tabid = 0 AND prefkey = 'userid'", []);
+    }
+
+    /**
      * Function to get current default assignee from portal
      * @return <Integer> userId
      */
