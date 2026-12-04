@@ -30,8 +30,13 @@ class Api_Config_Model
         'reset_code_minutes' => 60,
         // Days the call log is kept.
         'log_retention_days' => 90,
+        // Password reset requests allowed for one e-mail address within the window (any IP address).
+        'reset_requests_per_email' => 3,
         // Client IP addresses allowed to call the API; an empty list allows all.
         'allowed_ips' => [],
+        // IP addresses of portal servers trusted to send the address of the customer in the X-Portal-Client-IP
+        // header. Rate limits then count each customer separately instead of the whole portal server.
+        'trusted_proxies' => [],
         // Maximum records returned by one list call.
         'max_page_size' => 100,
     ];
@@ -68,6 +73,17 @@ class Api_Config_Model
         }
 
         return (int)$value;
+    }
+
+    /**
+     * Tells whether a connecting IP address is a portal server trusted to send the customer's address.
+     *
+     * @param string $ip Connecting IP address (REMOTE_ADDR)
+     * @return bool True for an address in trusted_proxies
+     */
+    public static function isTrustedProxy(string $ip): bool
+    {
+        return $ip !== '' && in_array($ip, (array)self::get('trusted_proxies'), true);
     }
 
     /**

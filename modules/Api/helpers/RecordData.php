@@ -17,6 +17,12 @@ class Api_RecordData_Helper
 {
     protected const MULTI_VALUE_SEPARATOR = ' |##| ';
 
+    /** Defalto field data types portal.records.save accepts; fields of other types are never editable in the API. */
+    public const WRITABLE_DATA_TYPES = [
+        'string', 'text', 'email', 'phone', 'url', 'picklist', 'multipicklist', 'boolean', 'integer', 'double',
+        'currency', 'percentage', 'date', 'reference', 'salutation', 'CKEditor',
+    ];
+
     /** API field types by Defalto field data type; types not listed are sent as string. */
     protected const API_TYPES = [
         'string' => 'string',
@@ -193,12 +199,24 @@ class Api_RecordData_Helper
             'type' => $type,
             'block' => $fieldModel->getBlockId() ? decode_html(vtranslate((string)$fieldModel->block->label, $moduleName)) : '',
             'list' => $isList,
-            // References need a record picker the portal does not have yet.
-            'editable' => $isEditable && $type !== 'reference',
+            // References need a record picker the portal does not have yet; other types must be accepted by
+            // portal.records.save, otherwise a form with them could never be saved.
+            'editable' => $isEditable && $type !== 'reference' && self::isWritableField($fieldModel),
             'mandatory' => (bool)$fieldModel->isMandatory(),
             'options' => $options,
             'default' => self::getDefaultValue($fieldModel, $type, $options),
         ];
+    }
+
+    /**
+     * Tells whether portal.records.save can write values of the field type.
+     *
+     * @param Vtiger_Field_Model $fieldModel Field
+     * @return bool True for a type in WRITABLE_DATA_TYPES
+     */
+    public static function isWritableField(Vtiger_Field_Model $fieldModel): bool
+    {
+        return in_array($fieldModel->getFieldDataType(), self::WRITABLE_DATA_TYPES, true);
     }
 
     /**

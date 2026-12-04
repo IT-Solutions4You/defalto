@@ -38,9 +38,12 @@ class Api_LoginAttempt_Model extends Core_DatabaseData_Model
     }
 
     /**
-     * Checks that the user name and IP address may try to sign in.
+     * Checks that the user name (or another attempt key) and IP address may try again.
      *
-     * @param string $userName User name sent by the client
+     * The per-IP limit counts only attempts of the same kind: failed sign-ins (plain user names), password reset
+     * requests (keys "#reset:<e-mail>") or wrong reset codes (key "#reset-code"), so one kind never blocks another.
+     *
+     * @param string $userName User name sent by the client, or a "#..." attempt key
      * @param string $ip       Client IP address
      * @return void
      * @throws Exception RATE_LIMITED when the failed attempts in the window reached a limit
@@ -49,11 +52,49 @@ class Api_LoginAttempt_Model extends Core_DatabaseData_Model
     {
         $since = gmdate('Y-m-d H:i:s', time() - Api_Config_Model::getInt('login_window_minutes') * 60);
         $userAttempts = $this->countAttempts('user_name = ? AND ip = ? AND attempted_at >= ?', [$this->normalizeUserName($userName), $ip, $since]);
-        $ipAttempts = $this->countAttempts('ip = ? AND attempted_at >= ?', [$ip, $since]);
+        [$kindCondition, $kindValue] = $this->getKindCondition($userName);
+        $ipAttempts = $this->countAttempts('ip = ? AND attempted_at >= ? AND ' . $kindCondition, [$ip, $since, $kindValue]);
 
         if ($userAttempts >= Api_Config_Model::getInt('login_attempts_per_user') || $ipAttempts >= Api_Config_Model::getInt('login_attempts_per_ip')) {
             throw new Exception('Too many failed sign-in attempts, try again later', Core_OperationError_Helper::RATE_LIMITED);
         }
+    }
+
+    /**
+     * Checks an attempt key from all IP addresses together, e.g. password reset requests of one e-mail address,
+     * so a mailbox cannot be flooded from many addresses.
+     *
+     * @param string $key       Attempt key, e.g. "#reset:<e-mail>"
+     * @param string $limitName Api_Config_Model key of the limit
+     * @return void
+     * @throws Exception RATE_LIMITED when the attempts in the window reached the limit
+     */
+    public function checkKeyAllowed(string $key, string $limitName): void
+    {
+        $since = gmdate('Y-m-d H:i:s', time() - Api_Config_Model::getInt('login_window_minutes') * 60);
+
+        if ($this->countAttempts('user_name = ? AND attempted_at >= ?', [$this->normalizeUserName($key), $since]) >= Api_Config_Model::getInt($limitName)) {
+            throw new Exception('Too many requests, try again later', Core_OperationError_Helper::RATE_LIMITED);
+        }
+    }
+
+    /**
+     * Returns the SQL condition that selects attempts of the same kind as a key.
+     *
+     * @param string $key User name or "#..." attempt key
+     * @return array [condition with one placeholder, value]
+     */
+    protected function getKindCondition(string $key): array
+    {
+        if (!str_starts_with($key, '#')) {
+            return ['user_name NOT LIKE ?', '#%'];
+        }
+
+        $prefixLength = strpos($key, ':');
+
+        return $prefixLength === false
+            ? ['user_name = ?', $this->normalizeUserName($key)]
+            : ['user_name LIKE ?', substr($key, 0, $prefixLength + 1) . '%'];
     }
 
     /**

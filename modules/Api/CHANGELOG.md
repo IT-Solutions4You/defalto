@@ -15,3 +15,7 @@
 - Customers can reset a forgotten password with a one-time link sent by e-mail.
 - Customers can download document files, comment attachments and PDFs of invoices and quotes, see related records of a record, change their contact details and see the payment state of their invoices.
 - Required choice lists of new records are preselected (for example the status of a new ticket), and texts with characters such as < and > are shown exactly as entered.
+- Password reset links are sent only to the e-mail address stored in the CRM, and the reply no longer reveals whether an account exists.
+- Limits against password guessing count each customer separately behind the portal server, and reset requests no longer block sign-in.
+- Forms offer only fields that can really be saved, and choice lists in the profile show their values.
+- Downloaded files that could run in a browser are always offered as plain downloads.

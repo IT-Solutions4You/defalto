@@ -23,11 +23,6 @@ include_once 'include/Webservices/Revise.php';
 class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
 {
     protected const MULTI_VALUE_SEPARATOR = ' |##| ';
-    /** Field types the portal can write in this version. */
-    protected const WRITABLE_TYPES = [
-        'string', 'text', 'email', 'phone', 'url', 'picklist', 'multipicklist', 'boolean', 'integer', 'double',
-        'currency', 'percentage', 'date', 'reference', 'salutation', 'CKEditor',
-    ];
 
     /**
      * Returns the operation name.
@@ -308,7 +303,7 @@ class Api_RecordSaveOperation_Model extends Api_PortalOperation_Model
     {
         $type = $fieldModel->getFieldDataType();
 
-        if (!in_array($type, self::WRITABLE_TYPES, true)) {
+        if (!Api_RecordData_Helper::isWritableField($fieldModel)) {
             return 'LBL_FIELD_NOT_EDITABLE';
         }
 

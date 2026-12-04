@@ -42,3 +42,4 @@ $apiRequest = Api_Request_Model::getInstance(
 $_REQUEST = $_GET = $_POST = $_FILES = [];
 
 $apiServer->process($apiRequest)->send();
+$apiServer->runAfterResponseTasks();

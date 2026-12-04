@@ -152,14 +152,19 @@ class Api_Response_Model
             return;
         }
 
+        $json = (string)json_encode($this->body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+
         if (!headers_sent()) {
             http_response_code($this->httpStatus);
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             header('X-Content-Type-Options: nosniff');
+            // Lets the client finish reading before after-response tasks run (Api_Server_Model::runAfterResponseTasks()).
+            header('Content-Length: ' . strlen($json));
+            header('Connection: close');
         }
 
-        echo json_encode($this->body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        echo $json;
     }
 
     /**

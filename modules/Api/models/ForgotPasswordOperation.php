@@ -101,6 +101,7 @@ class Api_ForgotPasswordOperation_Model extends Core_Operation_Model
         $ip = (string)$context->getClientInfo('ip');
         $attemptModel = Api_LoginAttempt_Model::getInstance();
         $attemptModel->checkAllowed(self::ATTEMPT_PREFIX . $email, $ip);
+        $attemptModel->checkKeyAllowed(self::ATTEMPT_PREFIX . $email, 'reset_requests_per_email');
         $attemptModel->saveFailedAttempt(self::ATTEMPT_PREFIX . $email, $ip);
         $portalUrl = (string)vglobal('PORTAL_URL');
 
@@ -118,8 +119,11 @@ class Api_ForgotPasswordOperation_Model extends Core_Operation_Model
         }
 
         $code = Api_PasswordReset_Model::getInstance()->createResetCode((int)$logins[0]['id'], $ip);
-        // The code goes only to the address stored in the CRM, never to the address of the request.
-        $this->sendResetEmail($context, (string)$logins[0]['user_name'], rtrim($portalUrl, '/') . '/index.php?module=Core&view=ResetPassword&code=' . $code);
+        $recipient = (string)$logins[0]['user_name'];
+        $link = rtrim($portalUrl, '/') . '/index.php?module=Core&view=ResetPassword&code=' . $code;
+        // The code goes only to the address stored in the CRM, never to the address of the request. The e-mail is
+        // sent after the response, so the response time does not reveal whether the account exists.
+        $context->addAfterResponseTask(fn() => $this->sendResetEmail($context, $recipient, $link));
 
         return [];
     }

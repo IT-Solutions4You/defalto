@@ -79,6 +79,24 @@ class Api_PasswordReset_Model extends Core_DatabaseData_Model
     }
 
     /**
+     * Uses up a valid reset code: deletes it in one statement, so of two parallel requests with the same code
+     * only one succeeds.
+     *
+     * @param string $code Plain code from the link
+     * @return bool True when this call deleted the still valid code
+     */
+    public function consumeResetCode(string $code): bool
+    {
+        $db = $this->getDB();
+        $result = $db->pquery(
+            'DELETE FROM ' . $this->table . ' WHERE code_hash = ? AND expires_at > ?',
+            [hash('sha256', $code), gmdate('Y-m-d H:i:s')]
+        );
+
+        return (int)$db->getAffectedRowCount($result) === 1;
+    }
+
+    /**
      * Deletes all reset codes of the contact, e.g. after the password was set.
      *
      * @param int $contactId Portal contact

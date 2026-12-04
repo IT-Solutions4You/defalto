@@ -22,6 +22,7 @@ class Api_Request_Model
     protected ?string $bearerToken = null;
     protected string $languageHeader = '';
     protected string $ip = '';
+    protected string $clientIp = '';
     protected ?string $parseError = null;
     protected array $uploadedFiles = [];
 
@@ -42,6 +43,7 @@ class Api_Request_Model
         $instance = new self();
         $instance->method = strtoupper((string)($server['REQUEST_METHOD'] ?? ''));
         $instance->ip = (string)($server['REMOTE_ADDR'] ?? '');
+        $instance->clientIp = $instance->readClientIp((string)($headers['x-portal-client-ip'] ?? ''));
         $instance->languageHeader = (string)($headers['accept-language'] ?? $server['HTTP_ACCEPT_LANGUAGE'] ?? '');
         $instance->bearerToken = $instance->readBearerToken(
             (string)($headers['authorization'] ?? $server['HTTP_AUTHORIZATION'] ?? $server['REDIRECT_HTTP_AUTHORIZATION'] ?? '')
@@ -218,12 +220,40 @@ class Api_Request_Model
     }
 
     /**
-     * Returns the client IP address.
+     * Returns the connecting IP address (REMOTE_ADDR), checked against allowed_ips.
      *
      * @return string IP address
      */
     public function getIp(): string
     {
+        return $this->ip;
+    }
+
+    /**
+     * Returns the IP address of the customer: the X-Portal-Client-IP header when the request comes from a trusted
+     * portal server, otherwise the connecting address. Rate limits and the call log use this address.
+     *
+     * @return string IP address
+     */
+    public function getClientIp(): string
+    {
+        return $this->clientIp;
+    }
+
+    /**
+     * Returns the customer's address from the X-Portal-Client-IP header of a trusted portal server.
+     *
+     * @param string $header Header value
+     * @return string Valid IP address from the header, or the connecting address
+     */
+    protected function readClientIp(string $header): string
+    {
+        $header = trim($header);
+
+        if (Api_Config_Model::isTrustedProxy($this->ip) && filter_var($header, FILTER_VALIDATE_IP) !== false) {
+            return $header;
+        }
+
         return $this->ip;
     }
 

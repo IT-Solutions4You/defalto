@@ -14,6 +14,16 @@
  */
 class Api_FilesDownloadOperation_Model extends Api_PortalOperation_Model
 {
+    /** Media types sent as stored; they cannot run scripts in a browser. */
+    protected const SAFE_MEDIA_TYPES = [
+        'application/pdf', 'text/plain', 'text/csv', 'image/png', 'image/jpeg', 'image/gif', 'image/webp',
+        'application/zip', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet',
+    ];
+
     /**
      * Returns the operation name.
      *
@@ -68,8 +78,26 @@ class Api_FilesDownloadOperation_Model extends Api_PortalOperation_Model
             throw new Exception('LBL_ERROR_NOT_FOUND', Core_OperationError_Helper::NOT_FOUND);
         }
 
-        $context->setResponseFile($attachment['name'], (string)$attachment['type'] ?: 'application/octet-stream', null, $path);
+        $context->setResponseFile($attachment['name'], $this->getSafeMediaType((string)$attachment['type']), null, $path);
 
         return [];
+    }
+
+    /**
+     * Returns the media type the file is sent with. The stored type comes from the uploader, so only types that
+     * browsers never run as a page are kept; anything else (HTML, SVG, scripts, unknown) is sent as binary data.
+     *
+     * @param string $storedType Media type stored with the attachment
+     * @return string Media type of the download
+     */
+    protected function getSafeMediaType(string $storedType): string
+    {
+        $type = strtolower(trim(explode(';', $storedType)[0]));
+
+        if (in_array($type, self::SAFE_MEDIA_TYPES, true)) {
+            return $type;
+        }
+
+        return 'application/octet-stream';
     }
 }

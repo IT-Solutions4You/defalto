@@ -116,6 +116,10 @@ class Api_ResetPasswordOperation_Model extends Core_Operation_Model
             ]);
         }
 
+        if (!$resetModel->consumeResetCode($code)) {
+            throw new Exception('LBL_ERROR_CODE_INVALID', Core_OperationError_Helper::CODE_INVALID);
+        }
+
         $portalInfoModel->savePassword($contactId, $params['newPassword']);
         $resetModel->deleteContactCodes($contactId);
         Api_Token_Model::getInstance()->revokeContactTokens($contactId);

@@ -44,7 +44,7 @@ class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
         return [
             'type' => 'object',
             'properties' => [
-                'fields' => ['type' => 'array', 'description' => 'Contact fields {name, label, type, block, editable, mandatory, value}; the e-mail (user name) is never editable'],
+                'fields' => ['type' => 'array', 'description' => 'Contact fields {name, label, type, block, editable, mandatory, options [{value, label}], value}; the e-mail (user name) is never editable'],
                 'account' => ['type' => 'object', 'nullable' => true, 'description' => 'Organization {name, fields: [{label, value (display text)}]}, null without an organization'],
             ],
         ];
@@ -76,6 +76,7 @@ class Api_ProfileGetOperation_Model extends Api_PortalOperation_Model
                 'block' => $description['block'],
                 'editable' => $description['editable'],
                 'mandatory' => $description['mandatory'],
+                'options' => $description['options'],
                 'value' => $values[$fieldName] ?? null,
             ];
         }

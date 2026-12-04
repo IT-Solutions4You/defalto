@@ -20,6 +20,7 @@ class Api_Server_Model
     protected string $operationName = '';
     protected ?int $contactId = null;
     protected string $ip = '';
+    protected string $clientIp = '';
     protected float $startTime = 0.0;
     protected string $language = '';
     protected ?Core_OperationContext_Model $context = null;
@@ -35,6 +36,7 @@ class Api_Server_Model
     {
         $this->startTime = microtime(true);
         $this->ip = $request->getIp();
+        $this->clientIp = $request->getClientIp();
         $this->operationName = $request->getOperationName();
         $this->language = $request->getLanguage();
 
@@ -74,7 +76,7 @@ class Api_Server_Model
 
         if (!$operation->requiresAuthentication()) {
             return Core_OperationContext_Model::getInstance(Core_Operation_Model::CHANNEL_PORTAL, null, $language)
-                ->setClientInfo('ip', $this->ip);
+                ->setClientInfo('ip', $this->clientIp);
         }
 
         if ($token === null) {
@@ -102,7 +104,7 @@ class Api_Server_Model
             $language,
             Api_PortalPolicy_Model::getInstance($this->contactId)
         )
-            ->setClientInfo('ip', $this->ip)
+            ->setClientInfo('ip', $this->clientIp)
             ->setClientInfo('token', $token)
             ->setClientInfo('contactId', $this->contactId)
             ->setUploadedFiles($request->getUploadedFiles());
@@ -133,6 +135,38 @@ class Api_Server_Model
     }
 
     /**
+     * Ends the HTTP response for the client and runs the after-response tasks of a successful call
+     * (Core_OperationContext_Model::addAfterResponseTask()). The response carries Content-Length and
+     * Connection: close, so the client gets it complete before the tasks start.
+     *
+     * @return void
+     */
+    public function runAfterResponseTasks(): void
+    {
+        $tasks = $this->context?->getAfterResponseTasks() ?? [];
+
+        if (empty($tasks)) {
+            return;
+        }
+
+        ignore_user_abort(true);
+
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } else {
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+
+            flush();
+        }
+
+        foreach ($tasks as $task) {
+            $task();
+        }
+    }
+
+    /**
      * Stores the call in the API log.
      *
      * @param string|null $errorCode Stable error code, null for a successful call
@@ -141,6 +175,6 @@ class Api_Server_Model
     protected function saveCall(?string $errorCode): void
     {
         $duration = $this->startTime > 0 ? (int)round((microtime(true) - $this->startTime) * 1000) : 0;
-        Api_Log_Model::getInstance()->saveCall($this->operationName, Api_Token_Model::CLIENT_PORTAL, $this->contactId, $this->ip, $errorCode, $duration);
+        Api_Log_Model::getInstance()->saveCall($this->operationName, Api_Token_Model::CLIENT_PORTAL, $this->contactId, $this->clientIp ?: $this->ip, $errorCode, $duration);
     }
 }
