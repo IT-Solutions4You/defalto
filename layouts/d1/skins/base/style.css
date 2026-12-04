@@ -65,9 +65,9 @@
     --dt-blue-color: #5e81f4;
     --dt-light-blue-color: #eff3fe;
     --dt-dark-blue-color: #475eab;
-    --dt-green-color: #5ce573;
-    --dt-light-green-color: #cffcdb;
-    --dt-dark-green-color: #47ab5e;
+    --dt-green-color: #198754;
+    --dt-light-green-color: #8FD6A7;
+    --dt-dark-green-color: #0A3622;
     --dt-red-color: #f5587d;
     --dt-light-red-color: #fcdee7;
     --dt-dark-red-color: #ab475e;
@@ -4877,14 +4877,27 @@ input[type=number] {
 }
 
 /* Shared checklist touch controls retain larger touch targets. */
+.js-checklists .js-checklist-item-create {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+}
+
 @media (max-width: 767.98px), (pointer: coarse) {
-    .js-checklists .js-checklist-item {
+    .js-checklists .js-checklist-item,
+    .js-checklists .js-checklist-add {
         gap: .5rem !important;
         padding-top: 0 !important;
         padding-bottom: 0 !important;
         min-height: 44px;
     }
     .js-checklists .js-checklist-check-target,
+    .js-checklists .js-checklist-item-create,
     .js-checklists .js-checklist-item-delete {
         width: 44px;
         height: 44px;
@@ -4930,7 +4943,7 @@ progress.core-field-progress::-moz-progress-bar {
 }
 
 :root {
-    --dt-checklist-progress-color: #8FD6A7;
+    --dt-checklist-progress-color: var(--dt-light-green-color);
 }
 
 progress.js-checklist-progress {
@@ -4945,6 +4958,9 @@ progress.js-checklist-progress::-moz-progress-bar {
 
 /* Defalto palette is the source for Bootstrap and component colors. */
 :root {
+    --dt-green-color: #198754;
+    --dt-light-green-color: #8FD6A7;
+    --dt-dark-green-color: #0A3622;
     --dt-gray-color: #8181A5;
     --dt-light-gray-color: #F5F5FA;
     --dt-dark-gray-color: #45455C;
@@ -4958,7 +4974,7 @@ progress.js-checklist-progress::-moz-progress-bar {
     --dt-light-color: #F8F9FA;
     --dt-dark-yellow-color: #664D03;
     --dt-blue-rgb: 94, 129, 244;
-    --dt-green-rgb: 92, 229, 115;
+    --dt-green-rgb: 25, 135, 84;
     --dt-red-rgb: 245, 88, 125;
     --dt-yellow-rgb: 244, 207, 94;
     --dt-gray-rgb: 129, 129, 165;
@@ -5120,10 +5136,10 @@ progress.js-checklist-progress::-moz-progress-bar {
     --bs-btn-hover-color: var(--bs-success-bg-subtle);
     --bs-btn-active-bg: var(--bs-success);
     --bs-btn-active-border-color: var(--bs-success);
-    --bs-btn-active-color: var(--bs-success-text-emphasis);
+    --bs-btn-active-color: var(--dt-white-color);
     --bs-btn-disabled-bg: var(--bs-success);
     --bs-btn-disabled-border-color: var(--bs-success);
-    --bs-btn-disabled-color: var(--bs-success-text-emphasis);
+    --bs-btn-disabled-color: var(--dt-white-color);
     --bs-btn-focus-shadow-rgb: var(--bs-success-rgb);
 }
 .btn-outline-success {
@@ -5134,7 +5150,7 @@ progress.js-checklist-progress::-moz-progress-bar {
     --bs-btn-hover-color: var(--bs-success-bg-subtle);
     --bs-btn-active-bg: var(--bs-success);
     --bs-btn-active-border-color: var(--bs-success);
-    --bs-btn-active-color: var(--bs-success-text-emphasis);
+    --bs-btn-active-color: var(--dt-white-color);
     --bs-btn-disabled-color: var(--bs-success);
     --bs-btn-disabled-border-color: var(--bs-success);
     --bs-btn-focus-shadow-rgb: var(--bs-success-rgb);

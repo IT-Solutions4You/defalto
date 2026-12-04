@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- Detail.loadSelectedTabContents() keeps URL-encoded navigation/history addresses but posts tab_label from data-label-key. Merge URL parameters first, the original label next and explicit caller overrides last. Tabs without label metadata retain their previous request path. Keep sidebar and Core dropdown label attributes HTML-escaped; do not broaden decoding in application.js.
+
+- `Vtiger_ListAjax_View::ShowListColumnsEdit()` delegates selected-column resolution to `CustomView_Record_Model::getSelectedFieldModels()` using its existing permitted filter structure, so renamed/retyped fields and related columns retain their selection and order. The dialog submits the resolved current identifiers through the existing CustomView save flow.
+
 ## Dashboard widget integration
 
 - Window resizing rebuilds the active Gridster locally from cached preferred widget geometry. Narrow viewports clamp widths and repack without saving positions or sizes; widening restores the preferred arrangement. Explicit drag/resize saves replace the cached preference. Loaded tabs are recalculated on activation instead of applying a fixed 500px minimum width.

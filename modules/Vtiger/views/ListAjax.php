@@ -120,19 +120,7 @@ class Vtiger_ListAjax_View extends Vtiger_List_View
         $recordStructureModel = Vtiger_RecordStructure_Model::getInstanceForModule($moduleModel, Vtiger_RecordStructure_Model::RECORD_STRUCTURE_MODE_FILTER);
         $recordStructure = $recordStructureModel->getStructure();
 
-        $cvSelectedFields = $cvModel->getSelectedFields();
-
-        $cvSelectedFieldModelsMapping = [];
-        foreach ($recordStructure as $blockFields) {
-            foreach ($blockFields as $field) {
-                $cvSelectedFieldModelsMapping[$field->getCustomViewColumnName()] = $field;
-            }
-        }
-
-        $selectedFields = [];
-        foreach ($cvSelectedFields as $cvFieldName) {
-            $selectedFields[$cvFieldName] = $cvSelectedFieldModelsMapping[$cvFieldName];
-        }
+        $selectedFields = $cvModel->getSelectedFieldModels($recordStructure);
 
         $viewer->assign('CV_MODEL', $cvModel);
         $viewer->assign('RECORD_STRUCTURE', $recordStructure);

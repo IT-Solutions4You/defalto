@@ -4,6 +4,8 @@ Create or edit a saved list to choose its columns, conditions, sorting and shari
 
 ## Conditions
 
+Selected columns remain visible in Configure Columns and the saved-list editor after field labels or types change. This includes fields from linked records, such as a project's organization in Project Tasks. Saving keeps the selected fields and their order; fields outside your current permissions are not offered.
+
 Saved-list names use your selected language when a translation is available, including built-in lists such as Prospect Accounts, Potentials Won and Open Quotes. Custom names without a translation keep their saved text. The same names appear in list selectors, Key Metrics and MiniList widgets.
 
 - A new list without conditions starts with one empty condition row. Choose a field in it; there is no need to click Add condition for the first rule.
