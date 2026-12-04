@@ -26,6 +26,7 @@ class Core_OperationContext_Model
     protected array $responseMeta = [];
     protected array $errorDetails = [];
     protected ?array $responseFile = null;
+    protected array $afterResponseTasks = [];
 
     /**
      * Builds the context of one call.
@@ -242,6 +243,31 @@ class Core_OperationContext_Model
     public function getResponseFile(): ?array
     {
         return $this->responseFile;
+    }
+
+    /**
+     * Adds work that runs only after the response was sent to the client, e.g. an e-mail whose delivery time must
+     * not show in the response time (it would reveal whether a portal account exists). The entry point runs the
+     * tasks of a successful call; a failed call drops them.
+     *
+     * @param Closure $task Work without parameters
+     * @return self
+     */
+    public function addAfterResponseTask(Closure $task): self
+    {
+        $this->afterResponseTasks[] = $task;
+
+        return $this;
+    }
+
+    /**
+     * Returns the work to run after the response was sent.
+     *
+     * @return array List of Closure
+     */
+    public function getAfterResponseTasks(): array
+    {
+        return $this->afterResponseTasks;
     }
 
     /**
