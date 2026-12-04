@@ -11,6 +11,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.7 - 2026-12-03
 
+- The Defalto AI Connector can list the reports you may view and show their results, with the same permissions and filters as the report detail.
 - Delivery history translates the manual sending source into the selected CRM language.
 - Delivery history uses the report table design and a summary-style next-run field; sending guidance is available from the information icon beside Close.
 - Report distribution settings are saved together with the report, with validation before saving and automatic schedule calculation.
