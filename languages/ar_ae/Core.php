@@ -18,6 +18,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'أدخل اسم مجموعة من 1 إلى 100 حرف دون فاصلة أو علامات اقتباس أو أقواس زاوية.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'اختر عضوًا واحدًا على الأقل للمجموعة.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'تم إنشاء المجموعة.',
     'Space' => 'مسافة',
     'LBL_LINK_DEFAULT_INSTALLED' => 'رابط افتراضي مثبت',
     'LBL_LINK_DEFAULT_MISSING' => 'رابط افتراضي غير مثبت',

@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Introduceți un nume de grup de 1–100 de caractere, fără virgule, ghilimele duble sau paranteze unghiulare.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Selectați cel puțin un membru al grupului.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Grup creat.',
     'Space' => 'Spațiu',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Legătură implicită instalată',
     'LBL_LINK_DEFAULT_MISSING' => 'Legătură implicită încă neinstalată',

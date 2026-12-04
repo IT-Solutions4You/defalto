@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Ange ett gruppnamn med 1–100 tecken utan kommatecken, dubbla citattecken eller vinkelparenteser.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Välj minst en gruppmedlem.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Gruppen har skapats.',
     'Space' => 'Mellanslag',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Standardlänk installerad',
     'LBL_LINK_DEFAULT_MISSING' => 'Standardlänk ännu inte installerad',

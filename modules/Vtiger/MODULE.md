@@ -99,6 +99,11 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 ## Shared utilities and storage
 
+- Owner uitype 53 exposes Core's AssigneeGroup field script. Only `uitypes/Owner.tpl` in the `Edit` view renders the add button; create and edit overlays use the same form. Detail headers, inline fields, Quick Create and mass edit only select existing users/groups. The inline Owner factory returns its ordinary select. Core owns group creation rules; Settings Groups owns persistence and privilege recalculation.
+- `Vtiger_Edit_Js::registerBasicEvents(form)` registers the AssigneeGroup widget, if its class was loaded by the field UI type, before initializing field widgets. Both registry insertion and event binding are idempotent. The field script must not register itself or start on DOM-ready; full-page and overlay Edit controllers own startup.
+- The Edit owner select and add button are direct children of the standard `input-group flex-nowrap`, matching Reference controls. The button uses `input-group-text`; the existing Bootstrap Select2 theme joins borders and expands the select from its 50% base width. Do not add a gap or an inner wrapper that breaks the theme's input-group selectors.
+- The header owner caption uses the already computed UI-type display value, stripped of link markup and escaped. A group is not a Users record with first/last names; do not derive its caption from `Users_Record_Model::getName()`. User avatars and the group-icon fallback remain independent of the caption. Verify both user and group owners after a page reload.
+
 - The running application version is owned by `version.php` as `$defalto_current_version`. Shared runtime code must use that value and must not restore the removed `vtiger_current_version` global.
 - `Vtiger_Header_View::getHeaderLinks()` builds only application-owned settings, user, and registered header links. Do not restore hard-coded upstream vtiger feedback, documentation, video, or marketing URLs.
 - Legacy layout help links must target the Core `Documentation` redirect route; never link directly to upstream vtiger documentation.

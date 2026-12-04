@@ -194,3 +194,11 @@ Record details can load supported read-only sections at the same time within one
 When a module provides an amount with its own currency, e-mail and PDF templates show that amount with its currency symbol, such as **$ 100.00**. Reports can keep these currencies separate or convert the amounts into the selected report currency.
 
 Related-record navigation supports relation names with spaces and special characters, such as ampersands and equals signs, in the Related records menu and when opening a direct link.
+
+## Create a group while assigning a record
+
+Open the record's **Edit** form, or its full creation form, and use the **+** beside **Assigned To**. Enter a unique group name, optionally add a description, choose members and save. Names can contain up to 100 characters; commas, double quotes and angle brackets are not supported.
+
+Regular users can choose active people available for assignment in that module. The creator remains a member of the group. Administrators can also choose roles or roles with their subordinates. This shortcut creates new groups; administrators manage existing groups in Settings.
+
+The new group is selected in the form. Save the record to store the assignment. Cancelling group creation preserves the current assignee. A created group remains available even if the record form is later cancelled. The detail header, inline editing, Quick Create and mass edit offer existing users and groups only.

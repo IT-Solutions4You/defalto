@@ -18,6 +18,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Inserisci un nome del gruppo da 1 a 100 caratteri senza virgole, virgolette doppie o parentesi angolari.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Seleziona almeno un membro del gruppo.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Gruppo creato.',
     'Space' => 'Spazio',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Collegamento predefinito installato',
     'LBL_LINK_DEFAULT_MISSING' => 'Collegamento predefinito non ancora installato',

@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Voer een groepsnaam van 1–100 tekens in zonder komma’s, dubbele aanhalingstekens of punthaken.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Selecteer minstens één groepslid.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Groep aangemaakt.',
     'Space' => 'Spatie',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Standaardlink geïnstalleerd',
     'LBL_LINK_DEFAULT_MISSING' => 'Standaardlink nog niet geïnstalleerd',

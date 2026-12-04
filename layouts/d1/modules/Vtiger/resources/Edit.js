@@ -340,6 +340,10 @@ Vtiger_Index_Js("Vtiger_Edit_Js", {
      * @returns {undefined}
      */
     registerBasicEvents: function (form) {
+        if (typeof Vtiger_AssigneeGroup_Js !== 'undefined') {
+            vtUtils.registerFieldWidget(Vtiger_AssigneeGroup_Js);
+        }
+
         vtUtils.initFieldWidgets(form);
         app.event.on('post.editView.load', function (event, container) {
         });

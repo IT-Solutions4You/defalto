@@ -17,7 +17,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 
-$patch_version = '2612040054';
+$patch_version = '2612040061';
 $modified_database = '';
-$defalto_display_version = $defalto_current_version = '1.11.420';
+$defalto_display_version = $defalto_current_version = '1.11.427';
 $_SESSION['defalto_version'] = $defalto_current_version;

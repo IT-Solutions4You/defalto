@@ -148,3 +148,9 @@ Notification links, template record links and record images work with CRM addres
 ## Picklist colors
 
 Administrators can assign a color to a value in Settings → Picklist Field Values. In record forms, the expanded selection shows that color as a narrow left border, including custom values with accented letters or special characters. The selected value keeps the form theme's normal appearance.
+
+## Groups in Assigned To
+
+The **+** beside **Assigned To** in the full create or **Edit** form opens group creation without leaving the form. Regular users select available active people; administrators can also select roles and their subordinates. After saving the group, the form selects it; save the record to keep the assignment. The detail header, inline editing, Quick Create and mass edit offer existing users and groups only. Existing groups remain managed by administrators in Settings.
+
+The detail header displays the assigned group's name after saving and reopening the record, just as it displays a user's name.

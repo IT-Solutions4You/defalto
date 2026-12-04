@@ -9,6 +9,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Zadajte názov skupiny s dĺžkou 1 až 100 znakov bez čiarky, úvodzoviek a ostrých zátvoriek.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Vyberte aspoň jedného člena skupiny.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Skupina bola vytvorená.',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Predvolený odkaz je nainštalovaný',
     'LBL_LINK_DEFAULT_MISSING' => 'Predvolený odkaz ešte nie je nainštalovaný',
     'View History' => 'Zobraziť históriu',
