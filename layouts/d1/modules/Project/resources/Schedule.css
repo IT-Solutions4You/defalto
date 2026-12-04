@@ -14,6 +14,8 @@
 .project-schedule .schedule-field { display: flex; flex-direction: column; min-width: 140px; gap: 2px; }
 .schedule-toolbar { align-items: end !important; }
 .schedule-toolbar .schedule-field { max-width: 230px; }
+.project-schedule .schedule-project-filter { width: 400px; max-width: 100%; }
+.project-schedule .schedule-project-filter > .select2-container { flex: 1 1 0; min-width: 0; }
 .schedule-toolbar .schedule-field select { min-width: 170px; }
 .schedule-tooltip .tooltip-inner { white-space: pre-line; text-align: left; }
 .schedule-scroll { overflow: auto; max-height: 72vh; border: 1px solid #dce4ee; border-radius: 10px; }

@@ -98,6 +98,17 @@ Vtiger_Index_Js('Project_Schedule_Js', {
         return button;
     },
 
+    getIconButton(key, iconClass, handler) {
+        const button = this.button(key, handler),
+            icon = this.node('i', iconClass);
+        button.textContent = '';
+        button.title = this.label(key);
+        button.setAttribute('aria-label', this.label(key));
+        icon.setAttribute('aria-hidden', 'true');
+        button.append(icon);
+        return button;
+    },
+
     select(options, selected = '') {
         const select = this.node('select', 'form-select');
         select.add(new Option(this.label('LBL_ALL'), ''));
@@ -109,18 +120,17 @@ Vtiger_Index_Js('Project_Schedule_Js', {
     getMonthPicker() {
         const picker = this.node('div', 'btn-group'),
             input = this.node('input', 'form-control'),
-            toggle = this.button('LBL_MONTH', () => { input.value = this.currentMonth; }),
-            icon = this.node('i', 'fa-solid fa-calendar-days'),
+            toggle = this.getIconButton('LBL_MONTH', 'fa-solid fa-calendar-days', () => { input.value = this.currentMonth; }),
             menu = this.node('form', 'dropdown-menu p-2'),
-            apply = this.node('button', 'btn btn-primary mt-2', this.label('LBL_APPLY'));
-        toggle.textContent = '';
-        toggle.title = this.label('LBL_MONTH');
-        toggle.setAttribute('aria-label', this.label('LBL_MONTH'));
+            apply = this.node('button', 'btn btn-primary', this.label('LBL_APPLY')),
+            today = this.button('LBL_TODAY', () => {
+                this.showMonth(this.data.today);
+                this.monthDropdown.hide();
+            }),
+            actions = this.node('div', 'd-flex justify-content-between gap-2 mt-2');
         toggle.setAttribute('data-bs-toggle', 'dropdown');
         toggle.setAttribute('data-bs-auto-close', 'outside');
         toggle.setAttribute('aria-expanded', 'false');
-        icon.setAttribute('aria-hidden', 'true');
-        toggle.append(icon);
         input.type = 'month';
         input.setAttribute('aria-label', this.label('LBL_MONTH'));
         input.required = true;
@@ -133,7 +143,8 @@ Vtiger_Index_Js('Project_Schedule_Js', {
                 this.monthDropdown.hide();
             }
         });
-        menu.append(input, apply);
+        actions.append(today, apply);
+        menu.append(input, actions);
         picker.append(toggle, menu);
         this.monthDropdown = new bootstrap.Dropdown(toggle);
         return picker;
@@ -147,9 +158,8 @@ Vtiger_Index_Js('Project_Schedule_Js', {
             const monthControls = this.node('div', 'schedule-month-controls d-flex flex-wrap gap-2 align-items-end'),
                 navigation = this.node('div', 'btn-group');
             this.currentMonth = this.data.today.slice(0, 7);
-            navigation.append(this.button('LBL_PREVIOUS', () => this.moveMonth(-1)), this.getMonthPicker(),
-                this.button('LBL_TODAY', () => this.showMonth(this.data.today)),
-                this.button('LBL_NEXT', () => this.moveMonth(1)));
+            navigation.append(this.getIconButton('LBL_PREVIOUS', 'fa-solid fa-chevron-left', () => this.moveMonth(-1)), this.getMonthPicker(),
+                this.getIconButton('LBL_NEXT', 'fa-solid fa-chevron-right', () => this.moveMonth(1)));
             monthControls.append(navigation);
             toolbar.append(monthControls);
         }
@@ -180,7 +190,7 @@ Vtiger_Index_Js('Project_Schedule_Js', {
             this.projectInput = this.select(this.listProjects.map(project => ({id: project.id, label: project.projectname})), this.projectFilter);
             this.projectInput.classList.add('w-auto');
             this.projectInput.setAttribute('aria-label', this.label('LBL_PROJECT'));
-            const projectField = this.node('div', 'schedule-project-filter input-group w-auto'),
+            const projectField = this.node('div', 'schedule-project-filter input-group'),
                 projectIcon = this.node('span', 'input-group-text'),
                 icon = this.node('i', 'vicon-project');
             icon.setAttribute('aria-hidden', 'true');
@@ -188,7 +198,7 @@ Vtiger_Index_Js('Project_Schedule_Js', {
             projectIcon.title = this.label('LBL_PROJECT');
             projectField.append(projectIcon, this.projectInput);
             toolbar.insertBefore(projectField, statusField);
-            vtUtils.showSelect2ElementView(jQuery(this.projectInput), {width: '220px', dropdownParent: jQuery(projectField)});
+            vtUtils.showSelect2ElementView(jQuery(this.projectInput), {width: '100%', dropdownParent: jQuery(projectField)});
             jQuery(this.projectInput).on('change.projectSchedule', () => this.showProject(this.projectInput.value));
             const paging = this.node('div', 'btn-group pagination-arrows ms-auto');
             this.previousPage = this.button('LBL_PREVIOUS', () => this.showPage(this.page - 1));
