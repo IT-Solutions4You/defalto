@@ -1855,8 +1855,10 @@ class Vtiger_Field_Model extends Vtiger_Field
                             "SELECT $fieldName, color FROM $tableName WHERE $fieldName IN (" . generateQuestionMarks($picklistValues) . ")",
                             array_keys($picklistValues)
                         );
-                        while ($row = $db->fetch_row($result)) {
-                            $picklistColors[$row[$fieldName]] = $row['color'];
+
+                        while ($row = $db->fetchByAssoc($result)) {
+                            $picklistValue = decode_html(decode_html($row[$fieldName]));
+                            $picklistColors[$picklistValue] = $row['color'];
                         }
                     }
                 }

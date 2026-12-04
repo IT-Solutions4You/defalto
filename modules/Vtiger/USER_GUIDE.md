@@ -144,3 +144,7 @@ Supported detail sections, comments, history, related-record counts, standard re
 ## CRM links
 
 Notification links, template record links and record images work with CRM addresses configured with or without a final slash.
+
+## Picklist colors
+
+Administrators can assign a color to a value in Settings → Picklist Field Values. In record forms, the expanded selection shows that color as a narrow left border, including custom values with accented letters or special characters. The selected value keeps the form theme's normal appearance.
