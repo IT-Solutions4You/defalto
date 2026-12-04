@@ -41,6 +41,7 @@ Installer manages licenses, Defalto system updates and extension packages. The i
 - Keep the non-forced check debounce and per-request/process locking. When license state changes, clear the license collection and all Installer runtime caches (`Installer_Cache_Model` holds the request-local collection and ID hydration caches; invalidate the affected entry and collection after persistence) and the system/extension session metadata.
 - `Installer_License_Model::getErrorHelp()` owns ordered, localized troubleshooting steps. Failed activation responses return them for the license modal; render response strings as text, retain the entered key and put support last. Opening the modal may show a stored error but must not trigger a license request. Unknown error codes use a translated inactive message and generic troubleshooting.
 - The activation response keeps `help` as an array of plain descriptions for older clients; titled step objects go in `helpSteps`, which the current renderer prefers while still accepting legacy text arrays. Do not change the type of an existing response field.
+- `Installer_License_Model::getMembershipLicenseInfo()` exposes the membership license key, site URL and local state to the webservice operation `membership_license` (registered by `Core_WebserviceOperation_Model`). It only reads stored data and never calls the license API; the calling service (AI Connector (MCP), portal) performs the check itself.
 
 ## API and Metadata Boundaries
 

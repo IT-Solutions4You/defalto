@@ -1,5 +1,9 @@
 # Installer changelog
 
+## 1.64 - 2026-12-04
+
+- Lets the ITS4You AI Connector (MCP) verify the Defalto membership, so connected AI assistants can use the paid features.
+
 ## 1.63 - 2026-11-27
 
 - Excludes obsolete-link removal instructions from missing link requirements.
