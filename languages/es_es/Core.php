@@ -365,6 +365,7 @@ $languageStrings = [
     'LBL_NO_DATA' => 'Sin Información',
     'LBL_PERMISSION_DENIED' => 'Permiso denegado',
     'LBL_HANDLER_NOT_FOUND' => 'Responsable no encontrado',
+    'LBL_RELATION_NOT_FOUND' => 'La lista relacionada solicitada no existe',
     'LBL_FILTER' => 'Lista',
     'LBL_DUE' => 'pendiente',
     'LBL_COMPLETED' => 'terminado',

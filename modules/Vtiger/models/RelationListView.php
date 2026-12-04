@@ -449,6 +449,18 @@ class Vtiger_RelationListView_Model extends Vtiger_Base_Model
         return $query;
     }
 
+    /**
+     * Create the related-list model for a parent record and related module.
+     * A requested relation label must resolve to a relation; without a label the relation model may stay false
+     * so callers can probe whether the modules are related at all.
+     *
+     * @param Vtiger_Record_Model $parentRecordModel Parent record whose related list is shown
+     * @param string $relationModuleName Related module name
+     * @param string|bool $label Relation label (tab_label); empty or false selects the first relation between the modules
+     *
+     * @return self
+     * @throws Exception When a non-empty label does not match any relation between the modules
+     */
     public static function getInstance($parentRecordModel, $relationModuleName, $label = false): self
     {
         $parentModuleName = $parentRecordModel->getModule()->get('name');
@@ -479,6 +491,10 @@ class Vtiger_RelationListView_Model extends Vtiger_Base_Model
         }
 
         if (!$relationModel) {
+            if (!empty($label)) {
+                throw new Exception(vtranslate('LBL_RELATION_NOT_FOUND'));
+            }
+
             $relationModel = false;
         }
 
