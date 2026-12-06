@@ -15,6 +15,10 @@ class EMAILMaker_AjaxRequestHandle_Action extends Core_Controller_Action
      */
     public function checkPermission(Vtiger_Request $request): bool
     {
+        if ('custom_labels_edit' === $request->get('handler') && !Users_Record_Model::getCurrentUserModel()->isAdminUser()) {
+            throw new Exception(vtranslate('LBL_PERMISSION_DENIED', 'Vtiger'));
+        }
+
         return true;
     }
 
