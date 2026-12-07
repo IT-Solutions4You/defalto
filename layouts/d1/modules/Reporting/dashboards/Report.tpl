@@ -1,3 +1,12 @@
+{**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o.
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ *}
+
 <div class="dashboardWidgetHeader text-secondary p-2" data-widget-module="Reporting" data-widget-id="{$WIDGET->get('id')}" data-widget-linkid="{$WIDGET->get('linkid')}" data-widget-url="{$WIDGET->getUrl()|escape:'html'}">
     {include file="dashboards/WidgetHeader.tpl"|vtemplate_path:$MODULE_NAME}
 </div>
