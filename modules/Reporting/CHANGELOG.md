@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.7 - 2026-12-04
 
+- Reports with Inventory Items as the primary module respect the permissions of the parent documents: users see only the items of quotes, orders, invoices and purchase orders they may view; items of deleted documents are left out.
+
 - Group names and arrows remain on one line; dashboard headings use available empty cells without shifting summary values.
 
 - Grouped report tables can be expanded or collapsed by clicking the entire group header row, as well as the arrow button.
