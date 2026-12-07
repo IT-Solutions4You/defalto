@@ -260,3 +260,7 @@ In the report detail, **More → Delivery history** opens a modal showing the ne
 The next scheduled run appears as a summary field above a table styled like report results. Open the information icon beside the modal's close button for guidance on interrupted sending.
 
 The Source column distinguishes manually triggered sending from scheduled sending, using your CRM language.
+
+## Defalto AI Connector
+
+The Defalto AI Connector can find the reports you are allowed to view and show their results in the chat. It uses the report's own filters and your permissions, and returns at most 200 rows; open the report in the CRM for the complete result.

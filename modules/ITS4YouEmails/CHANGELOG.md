@@ -1,5 +1,6 @@
 ## 1.8 - 2026-12-02
 
+- Added e-mail options, template previews and sending for the Defalto AI Connector. E-mails are saved and sent like e-mails from the compose window, with optional EMAIL Maker templates and PDF Maker attachments, and follow the same record, opt-out and sending restrictions.
 - Restored automatic sender copies after temporary address collisions and preserved copies also selected from another source.
 - Kept ordinary composing available when EMAILMaker is inactive.
 
