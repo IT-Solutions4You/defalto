@@ -47,6 +47,83 @@ class InventoryItem_ParentEntity_Model extends Vtiger_Base_Model
     }
 
     /**
+     * Decides whether an item may be created, changed or deleted outside the item editors (webservice): EditView of
+     * the current parent of an existing item and, when a parent is set, EditView of the new parent, which must be
+     * a document of an inventory module. An item without a parent has only its own permissions.
+     *
+     * @param int      $itemId      existing item, 0 for a new item
+     * @param int|null $newParentId parent set by the write; null when the write does not set it, 0 when it clears it
+     *
+     * @return bool
+     */
+    public static function isItemWritable(int $itemId, ?int $newParentId = null): bool
+    {
+        $currentParentId = $itemId ? (InventoryItem_Module_Model::fetchParentIds([$itemId])[$itemId] ?? 0) : 0;
+
+        if ($currentParentId && !self::isParentEditable($currentParentId)) {
+            return false;
+        }
+
+        if (!$newParentId || $newParentId === $currentParentId) {
+            return true;
+        }
+
+        $newParentModule = (string)getSalesEntityType($newParentId);
+
+        return in_array($newParentModule, InventoryItem_Utils_Helper::getInventoryItemModules(), true)
+            && self::isParentEditable($newParentId, $newParentModule);
+    }
+
+    /**
+     * Items have their own sharing (Public by default) and their owner does not follow the parent document, so read
+     * access to an item is decided by DetailView of its parent. Items without a parent, with a deleted parent or with
+     * a parent outside the inventory modules are not viewable. Permissions are checked once per parent document.
+     *
+     * @param array $itemIds
+     *
+     * @return array item id => bool for every requested id
+     */
+    public static function getParentViewPermissions(array $itemIds): array
+    {
+        $itemIds = array_values(array_unique(array_map('intval', $itemIds)));
+        $permissions = array_fill_keys($itemIds, false);
+        $parents = InventoryItem_Module_Model::fetchActiveParents($itemIds);
+        $inventoryModules = InventoryItem_Utils_Helper::getInventoryItemModules();
+        $parentIdsByModule = [];
+
+        foreach ($parents as $parent) {
+            if (in_array($parent['module'], $inventoryModules, true)) {
+                $parentIdsByModule[$parent['module']][$parent['parentid']] = $parent['parentid'];
+            }
+        }
+
+        $parentPermissions = [];
+
+        foreach ($parentIdsByModule as $moduleName => $parentIds) {
+            $parentPermissions[$moduleName] = Users_Privileges_Model::getDetailViewPermissions($moduleName, array_values($parentIds));
+        }
+
+        foreach ($parents as $itemId => $parent) {
+            $permissions[$itemId] = !empty($parentPermissions[$parent['module']][$parent['parentid']]);
+        }
+
+        return $permissions;
+    }
+
+    /**
+     * Limits an InventoryItem query to items whose parent document exists and is not deleted, so the record limit
+     * of the query counts only such items.
+     *
+     * @param Core_QueryGenerator_Model $query query with InventoryItem as the primary module
+     *
+     * @return void
+     */
+    public static function addActiveParentCondition(Core_QueryGenerator_Model $query): void
+    {
+        $query->addColumnReferencesActiveRecordCondition('df_inventoryitem', 'parentid');
+    }
+
+    /**
      * Fields of an item the discount permissions of the item discount (the "Discount" field) control
      */
     public const itemDiscountFields = ['discount_type', 'discount', 'discount_amount'];

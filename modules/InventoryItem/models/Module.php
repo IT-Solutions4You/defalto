@@ -155,4 +155,40 @@ class InventoryItem_Module_Model extends Vtiger_Module_Model
 
         return $parentIds;
     }
+
+    /**
+     * Reads the parent document of each item together with its module; items whose parent is missing or deleted
+     * are left out. Used for bulk permission checks through the parent document.
+     *
+     * @param array $itemIds
+     *
+     * @return array item id => ['parentid' => int, 'module' => string]
+     */
+    public static function fetchActiveParents(array $itemIds): array
+    {
+        $itemIds = array_values(array_unique(array_filter(array_map('intval', $itemIds))));
+
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT df_inventoryitem.inventoryitemid, df_inventoryitem.parentid, parent_entity.setype
+                FROM df_inventoryitem
+                INNER JOIN vtiger_crmentity parent_entity ON parent_entity.crmid = df_inventoryitem.parentid AND parent_entity.deleted = 0
+                WHERE df_inventoryitem.inventoryitemid IN (' . generateQuestionMarks($itemIds) . ')',
+            $itemIds
+        );
+        $parents = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $parents[(int)$row['inventoryitemid']] = [
+                'parentid' => (int)$row['parentid'],
+                'module'   => (string)$row['setype'],
+            ];
+        }
+
+        return $parents;
+    }
 }

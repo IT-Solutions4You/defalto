@@ -615,10 +615,43 @@ class InventoryItem_Install_Model extends Core_Install_Model
             ->createKey('CONSTRAINT `fk_1_df_inventoryitem_modules` FOREIGN KEY IF NOT EXISTS (`tabid`) REFERENCES `vtiger_tab` (`tabid`) ON DELETE CASCADE');
     }
 
+    /**
+     * Registers the default inventory modules on the first install and completes the parentid relations;
+     * runs on install and on every module update.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function postInstall(): void
     {
         parent::postInstall();
         $this->setupSupportedModules();
+        $this->updateParentRelations();
+    }
+
+    /**
+     * Runs on every system migration; only completes the parentid relations, it writes no record content.
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function migrate(): void
+    {
+        $this->updateParentRelations();
+    }
+
+    /**
+     * The fields are created before setupSupportedModules() fills df_inventoryitem_modules, so a fresh install
+     * had no vtiger_fieldmodulerel rows for parentid. Adds the missing relation for every supported module.
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function updateParentRelations(): void
+    {
+        foreach (InventoryItem_Utils_Helper::getInventoryItemModules() as $moduleName) {
+            InventoryItem_Utils_Helper::addParentRelation($moduleName);
+        }
     }
 
     protected function setupSupportedModules()
