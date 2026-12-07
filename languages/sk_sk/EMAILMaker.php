@@ -574,6 +574,11 @@ $languageStrings = [
     'LBL_PDF_TEMPLATES' => 'Šablóny PDF Maker',
     'LBL_PDF_TEMPLATES_HINT' => 'Odošlú sa s týmto e-mailom ako PDF prílohy: okno odoslania ich predvyberie a používateľ ich môže odobrať alebo pridať ďalšie. Ponúkajú sa len aktívne šablóny toho istého modulu.',
     'LBL_SENDING_OPTIONS' => 'Možnosti odoslania',
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatickí príjemcovia',
+    'LBL_RECIPIENT_OWNER' => 'Pridelený používateľ záznamu',
+    'LBL_RECIPIENT_SENDER' => 'Odosielateľ',
+    'LBL_RECIPIENT_SOURCE' => 'Zdroj príjemcu',
+    'LBL_RECIPIENT_HINT' => 'Príjemcovia sa určujú pre každý záznam zvlášť. Prázdne alebo nedostupné adresy sa preskočia. Kópie môžete pred odoslaním upraviť.',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Chýbajú povinné polia:',

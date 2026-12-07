@@ -102,9 +102,12 @@ if (defined('VTIGER_UPGRADE')) {
         $updateQuery .= " WHEN '$fieldName' THEN '$fieldLabel' ";
         $fieldNamesList[] = $fieldName;
     }
-    $updateQuery .= 'END WHERE fieldname in (' . generateQuestionMarks($fieldNamesList) . ')';
 
-    $db->pquery($updateQuery, $fieldNamesList);
+    if (!empty($fieldNamesList)) {
+        $updateQuery .= 'END WHERE fieldname in (' . generateQuestionMarks($fieldNamesList) . ')';
+        $db->pquery($updateQuery, $fieldNamesList);
+    }
+
     $db->pquery('UPDATE vtiger_field SET fieldlabel=? WHERE displaytype=? AND fieldname=?', ['Item Discount Amount', 5, 'discount_amount']);
 
     $columns = $db->getColumnNames('vtiger_products');

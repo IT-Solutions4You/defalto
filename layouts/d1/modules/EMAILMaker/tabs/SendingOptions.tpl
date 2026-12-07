@@ -10,6 +10,24 @@
 {strip}
     <div class="tab-pane" id="editTabSendingOptions">
         <div id="sending_options_div">
+            {if $TEMPLATE_RECIPIENT_DATA.available}
+                <div class="form-group row py-2">
+                    <label class="control-label fieldLabel col-sm-3 text-muted">{vtranslate('LBL_AUTOMATIC_RECIPIENTS', $MODULE)}:</label>
+                    <div class="controls col-sm-9" id="templateRecipientsEditor">
+                        <input type="hidden" name="template_recipients_sent" value="1">
+                        <div class="templateRecipientRows">
+                            {foreach from=$TEMPLATE_RECIPIENT_DATA.rules item=RECIPIENT key=RECIPIENT_INDEX}
+                                {include file='tabs/RecipientRow.tpl'|vtemplate_path:$MODULE RECIPIENT_ROW_INDEX=$RECIPIENT_INDEX}
+                            {/foreach}
+                        </div>
+                        <template class="templateRecipientPrototype">
+                            {include file='tabs/RecipientRow.tpl'|vtemplate_path:$MODULE RECIPIENT=[] RECIPIENT_ROW_INDEX='__INDEX__'}
+                        </template>
+                        <button type="button" class="btn btn-outline-secondary addTemplateRecipient">{vtranslate('LBL_ADD', 'Vtiger')}</button>
+                        <div class="form-text">{vtranslate('LBL_RECIPIENT_HINT', $MODULE)}</div>
+                    </div>
+                </div>
+            {/if}
             {* PDF Maker templates sent with this e-mail template (EMAILMaker_PDFTemplate_Model) *}
             {if $PDF_TEMPLATE_DATA.available}
                 <div class="form-group row py-2" id="EMAILMakerPDFTemplatesRow">

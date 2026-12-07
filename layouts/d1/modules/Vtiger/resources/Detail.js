@@ -593,10 +593,33 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
     deSelectAllrelatedTabs: function () {
         this.getRelatedTabs().removeClass('active');
+        this.getRelatedTabs().filter('.record-view-tab').removeClass('text-primary').addClass('text-body-secondary');
+        this.getRelatedTabs().find('a[aria-current]').removeAttr('aria-current');
+        this.getRelatedTabs().filter('.record-related-tab').find('a').removeClass('active fw-bold');
+        this.getContainer().find('.record-related-more > button').removeClass('active text-primary').addClass('text-body-secondary');
     },
 
     markRelatedTabAsSelected: function (tabElement) {
+        let relationId = tabElement.data('relationId');
+
+        if (typeof relationId !== 'undefined') {
+            let relatedTabs = this.getRelatedTabs().not('.d-none').filter(function () {
+                return String(jQuery(this).data('relationId')) === String(relationId);
+            });
+
+            if (relatedTabs.length) {
+                tabElement = relatedTabs;
+            }
+        }
+
         tabElement.addClass('active');
+        tabElement.filter('.record-view-tab').removeClass('text-body-secondary').addClass('text-primary');
+        tabElement.find('a').attr('aria-current', 'page');
+        tabElement.filter('.record-related-tab').find('a').addClass('active fw-bold');
+
+        if (tabElement.filter('.record-related-tab').length) {
+            this.getContainer().find('.record-related-more > button').removeClass('text-body-secondary').addClass('active text-primary');
+        }
     },
 
     /*
@@ -1072,7 +1095,7 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
     getSelectedTab: function () {
         var tabContainer = this.getTabContainer();
-        return tabContainer.find('li.active');
+        return tabContainer.find('li.active').first();
     },
 
     /**
@@ -1390,8 +1413,8 @@ Vtiger.Class("Vtiger_Detail_Js", {
                                 return true;
                             }
                             jQuery('.vt-notification').remove();
-                            let postSaveRecordDetails = response,
-                                displayValue = null;
+                            const postSaveRecordDetails = response,
+                                isHeaderProgress = currentTdElement.hasClass('headerAjaxEdit') && detailViewValue.find('[data-header-progress]').length > 0;
 
                             if ('picklist' === fieldBasicData.data('type') && self.isPicklistColorSupported(detailViewValue)) {
                                 let style = '',
@@ -1433,11 +1456,11 @@ Vtiger.Class("Vtiger_Detail_Js", {
                                 detailViewValue.html(picklistHtml);
                             } else if (fieldBasicData.data('type') == 'currency' && app.getModuleName() != 'Users') {
                                 detailViewValue.find('.currencyValue').html(postSaveRecordDetails[fieldName].display_value);
-                            } else {
+                            } else if (!isHeaderProgress) {
                                 detailViewValue.html(postSaveRecordDetails[fieldName].display_value);
                             }
 
-                            self.updateHeaderFieldValue(fieldName, detailViewValue.html());
+                            self.updateHeaderFieldValue(fieldName, detailViewValue.html(), postSaveRecordDetails[fieldName], isHeaderProgress ? detailViewValue : null);
 
                             fieldBasicData.data('displayvalue', postSaveRecordDetails[fieldName].display_value);
                             fieldBasicData.data('value', postSaveRecordDetails[fieldName].value);
@@ -1462,16 +1485,46 @@ Vtiger.Class("Vtiger_Detail_Js", {
                         });
                     }
                 };
+                if (self.getQuickPreviewDetailMode()) {
+                    const fieldInfo = contentHolder.data('quickPreviewFieldInfo');
+
+                    params.validationMeta = {field: {get: (name) => fieldInfo[name]}};
+                }
+
                 validateAndSubmitForm(form, params);
             }
         });
     },
-    updateHeaderFieldValue(fieldName, fieldValue) {
-        let self = this,
-            container = self.getContainer();
+    updateHeaderProgressValue(valueElement, fieldDetails) {
+        const progress = valueElement.find('[data-header-progress]'),
+            value = fieldDetails.value,
+            displayValue = fieldDetails.header_display_value ?? fieldDetails.display_value,
+            isEmpty = value === '' || value === null,
+            tooltip = bootstrap.Tooltip.getInstance(progress[0]);
 
-        container.find('.overlayDetailHeader').find('.' + fieldName).html(fieldValue)
-        container.find('.detailViewContainer').find('.' + fieldName).html(fieldValue)
+        if (tooltip) {
+            tooltip.dispose();
+        }
+
+        progress.toggleClass('d-none', isEmpty).attr('title', displayValue);
+        progress.find('progress').attr('value', isEmpty ? 0 : value).text(displayValue);
+        progress.find('[data-header-progress-label]').text(displayValue);
+        bootstrap.Tooltip.getOrCreateInstance(progress[0]);
+    },
+    updateHeaderFieldValue(fieldName, fieldValue, fieldDetails, sourceValueElement = null) {
+        let self = this,
+            container = self.getContainer(),
+            valueElements = container.find('.overlayDetailHeader, .detailViewContainer').find('.' + fieldName).add(sourceValueElement);
+
+        valueElements.each(function () {
+            const valueElement = jQuery(this);
+
+            if (fieldDetails && valueElement.find('[data-header-progress]').length) {
+                self.updateHeaderProgressValue(valueElement, fieldDetails);
+            } else {
+                valueElement.html(fieldValue);
+            }
+        });
     },
     handlePickListDependencyMap: function (sourcePicklistName) {
         var container = this.getForm();
@@ -1652,6 +1705,7 @@ Vtiger.Class("Vtiger_Detail_Js", {
         app.request.post(params).then(function (error, response) {
             detailContentsHolder.html(response);
             self.setForm(detailContentsHolder.find('form#detailView').first());
+            vtUtils.initFieldWidgets(detailContentsHolder);
             self.registerBlockStatusCheckOnLoad();
             aDeferred.resolve(response);
             app.helper.hideProgress();
@@ -1796,8 +1850,8 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
             let referenceModuleName = self.getWidgetRelatedModule(summaryWidgetContainer),
                 referenceFieldName = summaryWidgetContainer.find('[name="relatedField"]').val(),
-                recordId = recordElement.val(),
-                module = moduleElement.val(),
+                recordId = recordElement.val() ?? self.getRecordId(),
+                module = moduleElement.val() ?? self.getModuleName(),
                 quickCreateNode = jQuery('#quickCreateModules').find('[data-name="' + referenceModuleName + '"]'),
                 fieldName = referenceFieldName ?? self.referenceFieldNames[module],
                 customUrl = currentElement.data('url'),
@@ -2106,6 +2160,7 @@ Vtiger.Class("Vtiger_Detail_Js", {
             }
 
             contentContainer.html(data);
+            vtUtils.initFieldWidgets(contentContainer);
             widgetContainer.data('summaryWidgetLoaded', true);
             widgetContainer.data('summaryWidgetLoading', false);
             contentContainer.trigger(thisInstance.widgetPostLoad);
@@ -2333,21 +2388,42 @@ Vtiger.Class("Vtiger_Detail_Js", {
         return aDeferred.promise();
     },
 
-    updateRelatedRecordsCount: function () {
-        var self = this;
-        var recordId = self.getRecordId();
-        var moduleName = app.getModuleName();
+    updateRelatedRecordCount: function (relationId, count) {
+        let self = this,
+            tabs = self.getRelatedTabs().filter(function () {
+                return String(jQuery(this).data('relationId')) === String(relationId);
+            }),
+            links = tabs.find('a'),
+            shortcut = tabs.filter('.record-related-tab'),
+            hasRecords = Number(count) > 0,
+            selectedTab = tabs.filter('.active'),
+            targetTab = hasRecords ? shortcut : tabs.not('.record-related-tab');
+
+        links.find('.numberCircle').text(count).toggleClass('hide', !hasRecords);
+        links.attr('recordscount', count);
+        shortcut.toggleClass('d-none', !hasRecords);
+        self.getContainer().find('.record-related-more').toggleClass('d-none', !self.getRelatedTabs().filter('.record-related-tab:not(.d-none)').length);
+
+        if (selectedTab.length && targetTab.length) {
+            self.deSelectAllrelatedTabs();
+            self.markRelatedTabAsSelected(targetTab.first());
+        }
+    },
+
+    updateRelatedRecordsCount: function (recordId, moduleName) {
+        let self = this;
+
+        if (typeof recordId === 'undefined') {
+            recordId = self.getRecordId();
+        }
+
+        if (typeof moduleName === 'undefined') {
+            moduleName = app.getModuleName();
+        }
+
         self.getRelatedRecordsCount(recordId, moduleName).then(function (data) {
             jQuery.each(data, function (key, value) {
-                var element = new Object(jQuery("a", "li[data-relation-id=" + key + "]"));
-                var numberEle = element.find('.numberCircle');
-                numberEle.text(value);
-                if (parseInt(value) > 0) {
-                    numberEle.removeClass('hide');
-                } else {
-                    numberEle.addClass('hide');
-                }
-                element.attr("recordscount", value);
+                self.updateRelatedRecordCount(key, value);
             });
         });
     },
@@ -3512,6 +3588,7 @@ Vtiger.Class("Vtiger_Detail_Js", {
     //Events common for DetailView and OverlayDetailView
     registerBasicEvents: function () {
         var self = this;
+        vtUtils.initFieldWidgets(this.getContainer());
         this.registerAjaxEditEvent();
         this.registerAjaxEditSaveEvent();
         this.registerAjaxEditCancelEvent();

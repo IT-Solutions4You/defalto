@@ -20,3 +20,7 @@
 # Record action permissions
 
 - `layouts/d1/modules/Documents/ListViewRecordActions.tpl` hides the Edit and Delete row actions of a document whose record rule denies them (`Core_RecordActionPermission_Model`, preloaded by `Vtiger_List_View`), the same way as `Vtiger/ListViewRecordActions.tpl`.
+
+## CRM URL boundaries
+
+- FilePreview gets its normalized SITE_URL from Core_Utils_Helper::getSiteUrl() without a path because FilePreview.tpl supplies the separator for PDF, audio and video download URLs. Download authorization and storage resolution remain unchanged.

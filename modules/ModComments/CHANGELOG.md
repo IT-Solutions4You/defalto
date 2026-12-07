@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4 - 2026-12-02
+
+- Comment attachment preview links no longer contain an extra slash after the CRM address.
+
 ## 1.3 - 2026-10-29
 
 - Restricted individual, bulk, and Mail Manager comments to records the user is allowed to view.

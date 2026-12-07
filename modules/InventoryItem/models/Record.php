@@ -59,13 +59,18 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
         return parent::fetchCurrencyId();
     }
 
-    private function recalculate()
+    /**
+     * Calculates the totals of the row (subtotal, discounts, tax, price total) from its quantity and price
+     *
+     * @return void
+     */
+    public function recalculate()
     {
         $quantity = (float)$this->get('quantity');
         $price = (float)$this->get('price');
         $subtotal = round($quantity * $price, 2);
         $discountType = $this->get('discount_type');
-        $discount = $this->get('discount');
+        $discount = (float)$this->get('discount');
         $discountAmount = 0;
 
         switch ($discountType) {
@@ -73,14 +78,14 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
                 $discountAmount = $subtotal * $discount / 100;
                 break;
             case 'Direct':
-                $discountAmount = $this->get('discount_amount');
+                $discountAmount = (float)$this->get('discount_amount');
                 break;
             case 'Discount per Unit':
                 $discountAmount = $quantity * $discount;
         }
 
         $priceAfterDiscount = $subtotal - $discountAmount;
-        $overallDiscount = $this->get('overall_discount');
+        $overallDiscount = (float)$this->get('overall_discount');
         $overallDiscountAmount = 0;
 
         if ($overallDiscount > 0) {
@@ -103,7 +108,7 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
 
         $marginCombined = InventoryItem_Utils_Helper::buildMarginCombinedValue($marginAmount, $margin);
 
-        $tax = $this->get('tax');
+        $tax = (float)$this->get('tax');
         $taxAmount = round($priceAfterOverallDiscount * $tax / 100, 2);
         $priceTotal = $priceAfterOverallDiscount + $taxAmount;
 
@@ -157,7 +162,11 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
     }
 
     /**
-     * @param int $taxId
+     * Saves the tax selected for the item. Without a selected tax the tax record is removed. A selected active tax keeps
+     * its record also at 0 %, whatever type the percentage value has, so the line stays linked to it (for example an
+     * exemption or reverse charge). A tax that is not active is removed at 0 %, because the readers do not see it.
+     *
+     * @param int $taxId Tax selected for the line, 0 for no tax
      *
      * @return void
      * @throws Exception
@@ -182,14 +191,29 @@ class InventoryItem_Record_Model extends Vtiger_Record_Model
         $taxRecord->set('tax_id', $oldTaxId);
         $taxRecord->retrieveId();
 
-        if (empty($taxPercentage)) {
+        if (!$taxId || (0.0 === (float)$taxPercentage && !$this->isActiveTax($taxId))) {
             $taxRecord->delete();
         } else {
             $taxRecord->set('tax_id', $taxId);
-            $taxRecord->set('percentage', $taxPercentage);
-            $taxRecord->set('amount', $this->get('tax_amount'));
+            $taxRecord->set('percentage', (float)$taxPercentage);
+            $taxRecord->set('amount', (float)$this->get('tax_amount'));
             $taxRecord->save();
         }
+    }
+
+    /**
+     * Checks whether the tax exists, is not deleted and is active, so that the readers of the item tax record see it.
+     *
+     * @param int $taxId Tax id
+     *
+     * @return bool True for an active tax
+     * @throws Exception
+     */
+    public function isActiveTax(int $taxId): bool
+    {
+        $tax = Core_Tax_Model::getAllTaxes()[$taxId] ?? null;
+
+        return $tax && $tax->isActive();
     }
 
     /**

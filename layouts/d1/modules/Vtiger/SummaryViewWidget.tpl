@@ -16,11 +16,10 @@
                 <input type="hidden" name="relatedField" value="{$DETAIL_VIEW_WIDGET->get('relatedField')}"/>
             {/if}
             <h4 class="display-inline-block pull-left">{$WIDGET_LABEL}</h4>
-            {if $DETAIL_VIEW_WIDGET->get('showDetails')}
+            {if $DETAIL_VIEW_WIDGET->get('showDetails') && $DETAIL_VIEW_WIDGET->getLabel() ne 'LBL_KEY_FIELDS'}
                 <div class="pull-right">
                     <button type="button" class="btn btn-sm text-secondary fw-bold" onclick="Vtiger_Detail_Js.openDetail(this);" data-detail-url="{$RECORD->getFullDetailViewUrl()}">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span class="ms-2">{vtranslate('LBL_DETAILS', $QUALIFIED_MODULE)}</span>
+                        <span>{vtranslate('LBL_DETAILS', $QUALIFIED_MODULE)}</span>
                     </button>
                 </div>
             {/if}
@@ -54,7 +53,7 @@
                 <div class="widgetFilterProjectTask p-3 pb-0">
                     {assign var=RELATED_MODULE_MODEL value=Vtiger_Module_Model::getInstance('ProjectTask')}
                     {assign var=PROGRESS_FIELD_MODEL value=$RELATED_MODULE_MODEL->getField('projecttaskprogress')}
-                    {assign var=STATUS_FIELD_MODEL value=$RELATED_MODULE_MODEL->getField('projecttaskstatus')}modu
+                    {assign var=STATUS_FIELD_MODEL value=$RELATED_MODULE_MODEL->getField('projecttaskstatus')}
                     {if $PROGRESS_FIELD_MODEL->isViewableInDetailView()}
                         <div class="d-inline-block me-2">
                             {assign var=FIELD_INFO value=$PROGRESS_FIELD_MODEL->getFieldInfo()}

@@ -324,6 +324,13 @@ class Core_DatabaseData_Model extends Core_DatabaseTable_Model
         return $this;
     }
 
+    /**
+     * Hydrate declared request columns without persistence.
+     * Standard record Save/SaveAjax also call this after field/UI-type hydration.
+     * Record models may override it to validate or prepare module-specific values before saving.
+     *
+     * @param Vtiger_Request $request
+     */
     public function retrieveFromRequest($request): void
     {
         foreach ($request->getAll() as $key => $value) {

@@ -18,6 +18,12 @@
 
 class Vtiger_TooltipAjax_View extends Vtiger_PopupAjax_View
 {
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        return static::class === self::class
+            && !Core_Modifiers_Model::hasForClass(static::class, $request->getModule());
+    }
+
     /**
      * @inheritDoc
      */

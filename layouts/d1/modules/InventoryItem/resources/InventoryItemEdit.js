@@ -82,6 +82,16 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
         this.initializeVariables();
         this.registerEvents();
         this.registerBasicEvents(this.getForm());
+        this.registerSimplifiedEvents();
+    },
+
+    registerSimplifiedEvents: function () {
+        // The script is loaded only when the simplified product block is used
+        if (typeof InventoryItem_SimplifiedEdit_Js === 'undefined') {
+            return;
+        }
+
+        new InventoryItem_SimplifiedEdit_Js().registerEvents();
     },
 
     initializeVariables: function () {

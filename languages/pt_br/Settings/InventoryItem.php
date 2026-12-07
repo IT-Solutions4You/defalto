@@ -24,7 +24,15 @@ $languageStrings = [
     'LBL_CONVERSION_MAPPING_SOURCE' => 'De %s',
     'LBL_CONVERSION_MAPPING_ADD' => 'Adicionar mapeamento',
     'LBL_CONVERSION_MAPPING_NOT_COPIED' => 'Não copiado',
+    'LBL_PRODUCT_BLOCK' => 'Bloco de produtos',
+    'LBL_PRODUCT_BLOCK_TYPE' => 'Tipo de bloco de produtos',
+    'LBL_PRODUCT_BLOCK_STANDARD' => 'Bloco de produtos padrão',
+    'LBL_PRODUCT_BLOCK_STANDARD_DESCRIPTION' => 'Os itens são adicionados e editados na visualização de detalhes do registro, com todos os campos do item, descontos, impostos e tabelas de preços.',
+    'LBL_PRODUCT_BLOCK_SIMPLIFIED' => 'Bloco de produtos simplificado',
+    'LBL_PRODUCT_BLOCK_SIMPLIFIED_DESCRIPTION' => 'Os itens são adicionados e editados na visualização de edição do registro. Somente nome do item, quantidade, unidade, preço e total são exibidos; a visualização de detalhes é somente leitura.',
+    'LBL_FIELDS_LOCKED_SIMPLIFIED_BLOCK' => 'O bloco de produtos simplificado tem colunas fixas, portanto os campos dos itens não podem ser alterados enquanto ele estiver ativo. Mude para o bloco de produtos padrão para alterá-los.',
 ];
 $jsLanguageStrings = [
     'JS_CONVERSIONS_SAVED' => 'Configurações de conversão salvas',
+    'JS_PRODUCT_BLOCK_SAVED' => 'Configuração do bloco de produtos salva',
 ];

@@ -1,5 +1,9 @@
 # Documents changelog
 
+## 1.7 - 2026-12-02
+
+- PDF, audio and video preview links no longer contain an extra slash after the CRM address.
+
 ## 1.5 - 2026-10-27
 
 - Secured document list sorting so only available document fields and valid ascending or descending directions are accepted.

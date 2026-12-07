@@ -21,7 +21,28 @@
  */
 class Users_Field_Model extends Vtiger_Field_Model
 {
+    public const SEPARATOR_FIELDS = ['currency_decimal_separator', 'currency_grouping_separator'];
+    public const CALENDAR_PICKLIST_FIELDS = [
+        'defaultactivitytype' => 'calendar_type',
+        'defaulteventstatus' => 'calendar_status',
+    ];
+
     public array $htmlFields = ['signature'];
+
+    /**
+     * @inheritDoc
+     */
+    public function getDefaultFieldValue()
+    {
+        $defaults = Users_Record_Model::getDefaultCurrencyValues();
+        $fieldName = $this->getName();
+
+        if (array_key_exists($fieldName, $defaults)) {
+            return $defaults[$fieldName];
+        }
+
+        return parent::getDefaultFieldValue();
+    }
 
     /**
      * Function to check whether the current field is read-only
@@ -132,18 +153,24 @@ class Users_Field_Model extends Vtiger_Field_Model
             return $fieldPickListValues;
         }
 
-        $calendarFields = [
-            'defaulteventstatus' => 'calendar_status',
-            'defaultactivitytype' => 'calendar_type',
-        ];
-
-        if (!empty($calendarFields[$fieldName])) {
+        if (isset(self::CALENDAR_PICKLIST_FIELDS[$fieldName])) {
             $moduleModel = Vtiger_Module_Model::getInstance('Appointments');
+            $calendarField = Vtiger_Field_Model::getInstance(self::CALENDAR_PICKLIST_FIELDS[$fieldName], $moduleModel);
 
-            return Vtiger_Field_Model::getInstance($calendarFields[$fieldName], $moduleModel)->getPicklistValues();
+            return $calendarField->getPicklistValues();
         }
 
-        return parent::getPicklistValues();
+        $picklistValues = parent::getPicklistValues();
+
+        if (is_array($picklistValues)) {
+            foreach (array_keys($picklistValues) as $picklistValue) {
+                if ($this->isSpaceSeparatorValue($picklistValue)) {
+                    $picklistValues[$picklistValue] = vtranslate('Space', 'Users');
+                }
+            }
+        }
+
+        return $picklistValues;
     }
 
     /**
@@ -173,15 +200,35 @@ class Users_Field_Model extends Vtiger_Field_Model
      */
     public function getDisplayValue($value, $recordId = false, $recordInstance = false)
     {
+        $fieldName = $this->getName();
+
+        if (isset(self::CALENDAR_PICKLIST_FIELDS[$fieldName])) {
+            $picklistModule = Vtiger_Language_Handler::buildPicklistModule(self::CALENDAR_PICKLIST_FIELDS[$fieldName], 'Appointments');
+
+            return vtranslate($value, $picklistModule);
+        }
+
         if ($this->get('uitype') == 32) {
             return Vtiger_Language_Handler::getLanguageLabel($value);
         }
-        $fieldName = $this->getFieldName();
-        if (($fieldName == 'currency_decimal_separator' || $fieldName == 'currency_grouping_separator') && ($value == "&nbsp;")) {
+
+        if ($this->isSpaceSeparatorValue($value)) {
             return vtranslate('Space', 'Users');
         }
 
         return parent::getDisplayValue($value, $recordId);
+    }
+
+    /**
+     * Recognize stored spaces and HTML-encoded spaces without changing persisted values.
+     */
+    public function isSpaceSeparatorValue($value): bool
+    {
+        if (!in_array($this->getFieldName(), self::SEPARATOR_FIELDS, true) || !is_string($value) || '' === $value) {
+            return false;
+        }
+
+        return '' === trim(str_replace(["\xC2\xA0", '&nbsp;'], ' ', decode_html($value)));
     }
 
     /**

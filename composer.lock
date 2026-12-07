@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cf03686aab84cc120124d6335761393f",
+    "content-hash": "118688f948711ba380675e5dd9bf19b5",
     "packages": [
         {
             "name": "adodb/adodb-php",
@@ -374,6 +374,25 @@
                 "url": "https://github.com/IT-Solutions4You/defalto/archive/refs/heads/libraries.zip"
             },
             "type": "library"
+        },
+        {
+            "name": "dhtmlx/gantt",
+            "version": "10.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/DHTMLX/gantt.git",
+                "reference": "67d4425db50009705fbe41538d75c8f5f5ac9276"
+            },
+            "dist": {
+                "type": "tar",
+                "url": "https://registry.npmjs.org/dhtmlx-gantt/-/dhtmlx-gantt-10.0.3.tgz",
+                "reference": "67d4425db50009705fbe41538d75c8f5f5ac9276",
+                "shasum": "4c1c896b9d465892e72647cff335bf755d0ca910"
+            },
+            "type": "library",
+            "license": [
+                "MIT"
+            ]
         },
         {
             "name": "doctrine/inflector",
@@ -1423,6 +1442,24 @@
                 "source": "https://github.com/laravel/framework"
             },
             "time": "2025-10-06T14:47:22+00:00"
+        },
+        {
+            "name": "jakiestfu/mention",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/jakiestfu/Mention.js.git",
+                "reference": "1b588ef059bfd4c5164393eb686252abbf8c8ebd"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/jakiestfu/Mention.js/zipball/1b588ef059bfd4c5164393eb686252abbf8c8ebd",
+                "reference": "1b588ef059bfd4c5164393eb686252abbf8c8ebd"
+            },
+            "type": "library",
+            "license": [
+                "MIT"
+            ]
         },
         {
             "name": "kcfinder/kcfinder",
@@ -4448,7 +4485,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "jakiestfu/mention": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

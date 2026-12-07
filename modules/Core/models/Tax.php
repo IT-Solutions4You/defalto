@@ -86,6 +86,29 @@ class Core_Tax_Model extends Core_DatabaseData_Model
     }
 
     /**
+     * Register fresh-install defaults without changing existing tax settings.
+     * @throws Exception
+     */
+    public function createDefaultTaxes(): void
+    {
+        $table = $this->getTaxTable();
+
+        if ($table->selectData(['tax_id'], [])) {
+            return;
+        }
+
+        $table->insertData([
+            'tax_label'   => 'VAT',
+            'percentage'  => 23,
+            'method'      => 'Simple',
+            'compound_on' => '[]',
+            'regions'     => '[]',
+            'deleted'     => 0,
+            'active'      => 1,
+        ]);
+    }
+
+    /**
      * @return array
      * @throws Exception
      */

@@ -46,6 +46,6 @@ class Core_Redirect_Model extends Vtiger_Base_Model
             return $url;
         }
 
-        return rtrim((string)vglobal('site_URL'), '/') . '/' . $url;
+        return Core_Utils_Helper::getSiteUrl($url);
     }
 }

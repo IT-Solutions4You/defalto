@@ -709,59 +709,16 @@ Vtiger.Class("Vtiger_List_Js", {
         return listSearchParams;
     },
     pageJump: function () {
-        var thisInstance = this;
-        var listViewContainer = thisInstance.getListViewContainer();
-        var element = listViewContainer.find('#totalPageCount');
-        var totalPageNumber = element.text();
-        var pageCount;
-
-        if (totalPageNumber === "") {
-            var totalCountElem = listViewContainer.find('#totalCount');
-            var totalRecordCount = parseInt(totalCountElem.val(), 10);
-            if (!isNaN(totalRecordCount) && totalRecordCount > 0) {
-                var recordPerPage = listViewContainer.find('#pageLimit').val();
-                if (recordPerPage === '0')
-                    recordPerPage = 1;
-                pageCount = Math.ceil(totalRecordCount / recordPerPage);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-                return;
-            }
-
-            thisInstance.getPageCount().then(function (data) {
-                var pageCount = data.page;
-                totalCountElem.val(data.numberOfRecords);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-            });
-        }
+        return Vtiger_Pagination_Js.retrieveTotals(this.getListViewContainer(), () => this.getPageCount());
     },
-    pageJumpOnSubmit: function (element) {
-        var thisInstance = this;
-        var container = this.getListViewContainer();
-        var currentPageElement = container.find('#pageNumber');
-        var currentPageNumber = parseInt(currentPageElement.val());
-        var newPageNumber = parseInt(container.find('#pageToJump').val());
-        var totalPages = parseInt(container.find('#totalPageCount').text());
-        if (newPageNumber > totalPages) {
-            var message = app.vtranslate('JS_PAGE_NOT_EXIST');
-            app.helper.showErrorNotification({'message': message})
+    pageJumpOnSubmit: function (element, page = Vtiger_Pagination_Js.getPageJumpTarget(this.getListViewContainer())) {
+        if (page === null) {
             return;
         }
 
-        if (newPageNumber === currentPageNumber) {
-            var message = app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + " " + newPageNumber;
-            app.helper.showAlertNotification({'message': message});
-            return;
-        }
-
-        var urlParams = thisInstance.getPagingParams();
-        urlParams['page'] = newPageNumber;
-        thisInstance.loadListViewRecords(urlParams).then(function (data) {
+        const urlParams = this.getPagingParams();
+        urlParams.page = page;
+        this.loadListViewRecords(urlParams).then(() => {
             element.closest('.btn-group ').removeClass('open');
         });
     },
@@ -1942,49 +1899,34 @@ Vtiger.Class("Vtiger_List_Js", {
      * Function to get page count and total number of records in list
      */
     getPageCount: function () {
-        var aDeferred = jQuery.Deferred();
-        var pageCountParams = this.getPageJumpParams();
-        var params = {
-            "type": "GET",
-            "data": pageCountParams
-        }
-
-        app.request.get(params).then(
-            function (err, data) {
-                var response;
-                if (typeof data !== "object") {
-                    response = JSON.parse(data);
-                } else {
-                    response = data;
-                }
-                aDeferred.resolve(response);
-            }
-        );
-        return aDeferred.promise();
+        return app.request.get({data: this.getPageJumpParams()}).then(Vtiger_Pagination_Js.getTotalsResponse);
     },
     registerDeleteRecordClickEvent: function () {
         let thisInstance = this;
 
-        $('#page').on('click', '.deleteRecordButton', function (e) {
-            let elem = jQuery(e.currentTarget),
-                parent = elem,
-                params = {},
-                originalDropDownMenu = elem.closest('.dropdown-menu').data('original-menu');
+        jQuery('#page').off('click.vtigerDeleteRecord', '.deleteRecordButton')
+            .on('click.vtigerDeleteRecord', '.deleteRecordButton', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                let elem = jQuery(e.currentTarget),
+                    parent = elem,
+                    params = {},
+                    originalDropDownMenu = elem.closest('.dropdown-menu').data('original-menu');
 
-            if (originalDropDownMenu && typeof originalDropDownMenu != 'undefined') {
-                parent = app.helper.getDropDownmenuParent(originalDropDownMenu);
+                if (originalDropDownMenu && typeof originalDropDownMenu != 'undefined') {
+                    parent = app.helper.getDropDownmenuParent(originalDropDownMenu);
 
-                let moduleName = jQuery('#searchModuleList').val();
+                    let moduleName = jQuery('#searchModuleList').val();
 
-                if (moduleName && typeof moduleName != 'undefined') {
-                    params['module'] = moduleName;
+                    if (moduleName && typeof moduleName != 'undefined') {
+                        params['module'] = moduleName;
+                    }
                 }
-            }
 
-            let recordId = parent.closest('tr').data('id');
+                let recordId = parent.closest('tr').data('id');
 
-            thisInstance.deleteRecord(recordId, params);
-        });
+                thisInstance.deleteRecord(recordId, params);
+            });
     },
     _deleteRecord: function (recordId, extraParams) {
         var thisInstance = this;
@@ -2025,47 +1967,13 @@ Vtiger.Class("Vtiger_List_Js", {
             thisInstance._deleteRecord(recordId, extraParams);
         });
     },
-    totalNumOfRecords_performingAsyncAction: false,
-    totalNumOfRecords: function (currentEle) {
-        var thisInstance = this;
-        var listViewContainer = thisInstance.getListViewContainer();
-        var totalRecordsElement = listViewContainer.find('#totalCount');
-        var totalNumberOfRecords = totalRecordsElement.val();
-        totalNumberOfRecords = app.helper.purifyContent(totalNumberOfRecords);
-
-        if (thisInstance.totalNumOfRecords_performingAsyncAction) {
-            return;
-        }
-        currentEle.find('.showTotalCountIcon').addClass('hide');
-        if (totalNumberOfRecords == 0) {
-            thisInstance.totalNumOfRecords_performingAsyncAction = true;
-            thisInstance.getPageCount().then(function (data) {
-                currentEle.addClass('hide');
-                totalNumberOfRecords = data.numberOfRecords;
-                totalRecordsElement.val(totalNumberOfRecords);
-                listViewContainer.find('ul#PageJumpDropDown #totalPageCount').text(data.page);
-                thisInstance.showPagingInfo();
-                thisInstance.totalNumOfRecords_performingAsyncAction = false;
-            });
-        } else {
-            currentEle.addClass('hide');
-            thisInstance.showPagingInfo();
-        }
+    totalNumOfRecords: function () {
+        return this.pageJump();
     },
-    showPagingInfo: function () {
-        let thisInstance = this,
-            listViewContainer = thisInstance.getListViewContainer(),
-            totalNumberOfRecords = jQuery('#totalCount', listViewContainer).val(),
-            pageNumberElement = jQuery('.pageNumbersText', listViewContainer),
-            pageRange = pageNumberElement.text(),
-            newPagingInfo = pageRange.trim() + " " + app.vtranslate('of') + " " + app.helper.purifyContent(totalNumberOfRecords),
-            listViewEntriesCount = parseInt(jQuery('#noOfEntries', listViewContainer).val());
 
-        if (listViewEntriesCount !== 0) {
-            jQuery('.pageNumbersText', listViewContainer).html(newPagingInfo);
-        } else {
-            jQuery('.pageNumbersText', listViewContainer).html("");
-        }
+    showPagingInfo: function () {
+        const container = this.getListViewContainer();
+        Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
     registerEventToShowQuickPreview: function () {
         var self = this;
@@ -2165,19 +2073,11 @@ Vtiger.Class("Vtiger_List_Js", {
         var nextPageExist = jQuery('#nextPageExist', listViewContainer).val();
         var previousPageButton = jQuery('#PreviousPageButton', listViewContainer);
         var nextPageButton = jQuery('#NextPageButton', listViewContainer);
-        var pageJumpButton = jQuery('#PageJump', listViewContainer);
-        var listViewEntriesCount = parseInt(jQuery('#noOfEntries', listViewContainer).val());
-        var pageStartRange = parseInt(jQuery('#pageStartRange', listViewContainer).val());
-        var pageEndRange = parseInt(jQuery('#pageEndRange', listViewContainer).val());
-        var pages = jQuery('#totalPageCount', listViewContainer).text();
-        var totalNumberOfRecords = jQuery('.totalNumberOfRecords', listViewContainer);
-        var pageNumbersTextElem = jQuery('.pageNumbersText', listViewContainer);
         var currentPageNumber = jQuery('#pageNumber', listViewContainer).val();
         jQuery('#pageToJump', listViewContainer).val(currentPageNumber);
 
-        if (pages > 1) {
-            pageJumpButton.removeAttr('disabled');
-        }
+        Vtiger_Pagination_Js.updateRange(listViewContainer);
+
         if (previousPageExist !== "") {
             previousPageButton.removeAttr('disabled');
         } else if (previousPageExist === "") {
@@ -2186,19 +2086,8 @@ Vtiger.Class("Vtiger_List_Js", {
 
         if ((nextPageExist !== "")) {
             nextPageButton.removeAttr('disabled');
-        } else if ((nextPageExist === "") || (pages === 1)) {
-            nextPageButton.attr("disabled", "disabled");
-        }
-
-        if (listViewEntriesCount !== 0) {
-            var pageNumberText = pageStartRange + " " + app.vtranslate('to') + " " + pageEndRange;
-            pageNumbersTextElem.html(pageNumberText);
-            totalNumberOfRecords.removeClass('hide');
         } else {
-            pageNumbersTextElem.html("<span>&nbsp;</span>");
-            if (!totalNumberOfRecords.hasClass('hide')) {
-                totalNumberOfRecords.addClass('hide');
-            }
+            nextPageButton.attr("disabled", "disabled");
         }
 
     },
@@ -2240,8 +2129,8 @@ Vtiger.Class("Vtiger_List_Js", {
             thisInstance.totalNumOfRecords(currentEle);
         });
 
-        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle) {
-            thisInstance.pageJumpOnSubmit(currentEle);
+        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle, page) {
+            thisInstance.pageJumpOnSubmit(currentEle, page);
         });
     },
     saveTag: function (callerParams) {

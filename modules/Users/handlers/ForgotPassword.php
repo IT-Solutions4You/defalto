@@ -20,7 +20,6 @@ class Users_ForgotPassword_Handler
 {
     public function changePassword($data)
     {
-        global $site_URL;
         $request = new Vtiger_Request($data);
         $userName = $request->get('username');
         $viewer = Vtiger_Viewer::getInstance();
@@ -30,11 +29,11 @@ class Users_ForgotPassword_Handler
         $logoTitle = $organisationDetails->get('title');
         $logoName = $organisationDetails->get('imagename');
         $moduleName = 'Users';
-        $viewer->assign('LOGOURL', $site_URL . '/test/logo/' . $logoName);
+        $viewer->assign('LOGOURL', Core_Utils_Helper::getSiteUrl('test/logo/' . $logoName));
         $viewer->assign('TITLE', $logoTitle);
         $viewer->assign('COMPANYNAME', $companyName);
         $viewer->assign('USERNAME', $userName);
-        $changePasswordTrackUrl = $site_URL . "/modules/Users/actions/ForgotPassword.php";
+        $changePasswordTrackUrl = Core_Utils_Helper::getSiteUrl('modules/Users/actions/ForgotPassword.php');
 
         $expiryTime = (int)$request->get('time') + (60 * 60);
         $currentTime = time();

@@ -4,6 +4,12 @@ Inventory items are the product and service lines of inventory documents (Quotes
 
 The unit of an item (for example Hours, Carton or Pieces) comes from the product or service and is shown in your language in the item block, in the item window and in the review window. Units are translated with the translations of the product and the service.
 
+## Taxes at 0 %
+
+A line can use a tax with 0 %, for example an exemption, reverse charge or export. Create such a tax with 0 % in **Settings > Tax Management > Taxes**. If a product or service has its own taxes, enable the 0 % tax on it as well, because the item window offers only those taxes. Then select the tax on the line. The line keeps the selected tax also at 0 %: it stays selected when you edit the line, it is copied when another document is created from this one, and the VAT summary (for example in the PDF) lists it as its own 0 % group. To save a line without tax, choose no tax. A tax that is deactivated later is removed from a 0 % line the next time the line is saved.
+
+Through the API, a line keeps a 0 % tax when the request names the tax (`tax_id`). A line sent with 0 % and no `tax_id` gets no tax; on an existing line this removes a standard tax, while a 0 % tax already on the line is kept.
+
 ## Read-only documents
 
 When a document is read-only (or you are not allowed to edit it), its items are locked as well. The items block shows the lines and totals, but you cannot add, edit, duplicate, delete or reorder lines, nor change the overall discount, adjustment, price book, currency or region.
@@ -31,3 +37,29 @@ The **Field mapping** button of each conversion lets an administrator decide whi
 If creating another document from a quote, sales order or invoice is restricted (for example while the quote waits for approval), the conversion links are hidden and the item review dialog shows the reason instead of creating the document.
 
 When editing the document itself is restricted, its items cannot be added or changed either: the buttons for adding text, products and services are hidden and any attempt shows the reason of the restriction.
+
+## Discount permissions
+
+Discounts follow the field permissions of the **Inventory Items** module (Settings > Profiles), so a company can choose how discounts work for each profile:
+
+- **No discounts at all:** deactivate the Discount field (or make it invisible in every profile). The discount is hidden in the item dialog and in the items block.
+- **Hidden for some profiles:** make the Discount field invisible for that profile (for example sales representatives). Other profiles, such as a sales manager, still see and enter discounts. Prices and totals still include discounts already given.
+- **Visible but not editable:** set the Discount field to read-only. The user sees the discount but cannot change it.
+- **Anyone can set discounts:** keep the field editable for all profiles (default).
+
+The overall discount button of the items block follows the same rule for the Overall Discount field, together with the Overall Discount field of the document itself. A user who cannot see it does not get the button, and a user who can only view it cannot change it.
+
+Changing the quantity or price of a line never removes its existing discount: the discount stays and the line and totals are recalculated, even if the user cannot edit discounts. New lines take the overall discount already set on the document.
+
+## Simplified product block
+
+For small companies with very simple documents, an administrator can switch the product block in **Settings > Inventory Items > Product block**:
+
+- **Standard product block (default):** items are added and edited in the detail view of the record, with all item fields, discounts, taxes and price books.
+- **Simplified product block:** items are added, edited and removed directly in the edit view of the record. Each row has only the item name, quantity, unit, price and total, and the grand total is shown under the table. If taxes are defined in the settings, each row also has a **Tax** column (the taxes of the selected product, or no tax) and the totals show the price without VAT, the VAT and the price with VAT. A new document has no row at the start. Under the item names (left of the totals) are the same **Text**, **Products** and **Services** buttons as in the standard block; each adds a row. In a Products or Services row, start typing (or click into the empty name) to pick a record from the list: its name, unit and price are filled in and you can still change them (a product or service row must be chosen from the list). A **Text** row has the full width of the table and only the text. The detail view and the Inventory Item summary widget show the same columns, read-only: there is no Add menu and the items cannot be changed there.
+
+Above the items the simplified block has the **Currency**, **Tax Region** and **Price Book** of the document. Choosing a price book (or changing the currency) reloads the prices of the product and service rows from it; rows added later take their price from the selected price book. The **Unit** is a text field (like in the standard block), filled with the unit of the product or service when it is selected; you can write any other text. Below every product or service row is a **Description**: it is one line, grows to four lines when you click into it and shrinks back when you leave it. The **Total** of a row includes the tax. The symbol of the currency of the document is shown in the price, in the Total of the row and in all totals, also in the detail view and in the widget. Under the table are the totals of the document: Total, VAT, Total with VAT, **Adjustment** and Grand Total (without taxes only Total, Adjustment and Grand Total). The Adjustment is a number you can write under the items in the edit view (it can be negative) and it is added to the Grand Total. To change the order of the lines, drag the arrows icon in front of the item name up or down in the edit view; the order is saved when you save the document. In the detail view the item name is bold and the icon next to it opens the product or service in a new window. The purchase cost of the product is saved with the item and the margin is calculated when the document is saved (it is not shown in the block, but you can use it in reports); the totals of the document are recalculated from the items.
+
+The first total is called **Total without VAT** when taxes are defined. The amounts use your own currency settings (symbol before or after the number, decimal and thousands separator). While the simplified product block is on, the **Fields** tab in Settings > Inventory Items only shows the fields and cannot be changed (the simplified block has fixed columns); switch to the standard product block to change them.
+
+Switching the setting does not change the stored items. Existing items stay on the document; the discounts of older items are kept and applied in the row totals, but they cannot be changed in the simplified block.

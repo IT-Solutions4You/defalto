@@ -109,20 +109,6 @@ if (!defined('INSTALLATION_MODE')) {
     }
 }
 
-Migration_Index_View::ExecuteQuery(
-    "CREATE TABLE IF NOT EXISTS vtiger_shorturls (
-					id int(11) NOT NULL AUTO_INCREMENT,
-					uid varchar(50) DEFAULT NULL,
-					handler_path varchar(400) DEFAULT NULL,
-					handler_class varchar(100) DEFAULT NULL,
-					handler_function varchar(100) DEFAULT NULL,
-					handler_data varchar(255) DEFAULT NULL,
-					PRIMARY KEY (id),
-					KEY uid (uid)
-			) ENGINE=InnoDB DEFAULT CHARSET=utf8",
-    []
-);
-
 global $adb;
 
 // Change default Sales Man rolename to Sales Person
@@ -698,8 +684,10 @@ for ($i = 0; $i < $num_rows; $i++) {
     $tabIds[] = $adb->query_result($tabIdRes, 0, 'tabid');
 }
 
-$query = 'DELETE FROM vtiger_field WHERE tabid IN (' . generateQuestionMarks($tabIds) . ') AND fieldname IN (' . generateQuestionMarks($shippingTaxes) . ')';
-Migration_Index_View::ExecuteQuery($query, array_merge($tabIds, $shippingTaxes));
+if (!empty($shippingTaxes)) {
+    $query = 'DELETE FROM vtiger_field WHERE tabid IN (' . generateQuestionMarks($tabIds) . ') AND fieldname IN (' . generateQuestionMarks($shippingTaxes) . ')';
+    Migration_Index_View::ExecuteQuery($query, array_merge($tabIds, $shippingTaxes));
+}
 
 Migration_Index_View::ExecuteQuery(
     'UPDATE vtiger_currencies SET currency_name = ? where currency_name = ? and currency_code = ?',
@@ -878,8 +866,6 @@ for ($j = 0; $j < $filterColumnRows; $j++) {
     unset($filterResult);
 }
 unset($filterColumnList);
-
-Migration_Index_View::ExecuteQuery('ALTER TABLE vtiger_shorturls ADD COLUMN onetime int(5)', []);
 
 $checkQuery = 'SELECT 1 FROM vtiger_currencies  WHERE currency_name=?';
 $checkResult = $adb->pquery($checkQuery, ['Iraqi Dinar']);

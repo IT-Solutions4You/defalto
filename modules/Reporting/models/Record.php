@@ -14,6 +14,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
 
     public bool|Core_QueryGenerator_Model $query = false;
     public bool|Reporting_Table_Model $tableModel = false;
+    protected array $distributionLiteralValues = [];
 
     /**
      * @throws Exception
@@ -394,7 +395,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         }
 
         $table = Reporting_Table_Model::getInstance($this->getPrimaryModule());
-        $table->setTableRecords($this->getAccessibleRecords($this->query->getRecords()));
+        $table->setTableRecords($this->retrieveReportRecords($table));
         $table->setTableColumns($this->getFields());
         $table->setTableLabels($this->getLabels());
         $table->setTableCalculations($this->getCalculations());
@@ -408,18 +409,49 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $this->tableModel = $table;
     }
 
-    protected function getAccessibleRecords(array $records): array
+    protected function retrieveReportRecords(Reporting_Table_Model $table): array
     {
         $moduleName = $this->getPrimaryModule();
+        $focus = CRMEntity::getInstance($moduleName);
+        $queryFields = $this->getQueryFields();
+        $selectedFields = array_intersect_key(Vtiger_Module_Model::getInstance($moduleName)->getFields(), array_flip($queryFields));
+        $extraColumns = Reporting_Table_Model::getStorageColumns($focus, in_array('label', $queryFields, true), $selectedFields);
+        $rows = $this->query->getProjectedRows($extraColumns);
+        $records = [];
+        $directFields = array_filter($queryFields, static fn(string $field): bool => !str_starts_with($field, '('));
+        $hasProjectedFields = !$rows || !array_diff($directFields, array_keys(reset($rows)));
 
-        return array_filter(
-            $records,
-            static fn(Vtiger_Record_Model $record): bool => Users_Privileges_Model::isPermitted(
-                $moduleName,
-                'DetailView',
-                $record->getId(),
-            )
-        );
+        foreach (array_chunk(array_keys($rows), 500) as $ids) {
+            $permissions = Users_Privileges_Model::getDetailViewPermissions($moduleName, $ids);
+
+            foreach ($ids as $id) {
+                if (!$permissions[$id]) {
+                    unset($rows[$id]);
+                    continue;
+                }
+
+                if (!$hasProjectedFields) {
+                    // Some extensions expose fields only through their record loader.
+                    $records[$id] = Vtiger_Record_Model::getInstanceById($id, $moduleName);
+                    continue;
+                }
+
+                $record = Vtiger_Record_Model::getCleanInstance($moduleName);
+                $data = array_filter($rows[$id], static fn(string $field): bool => !str_starts_with($field, '('), ARRAY_FILTER_USE_KEY);
+
+                if (isset($extraColumns['label']) && empty($data['label'])) {
+                    $data['label'] = Vtiger_Record_Model::generateLabel($moduleName, $data);
+                }
+
+                $data['id'] = $id;
+                $data['__report_projection'] = true;
+                $records[$id] = $record->setData($data);
+            }
+        }
+
+        $table->preloadReferences($records, $rows, $queryFields, $this->getReportFields());
+
+        return $records;
     }
 
     public function retrieveQueryGenerator(): void
@@ -429,7 +461,19 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         }
 
         $query = Core_QueryGenerator_Model::getInstance($this->getPrimaryModule());
-        $query->setFields($this->getQueryFields());
+        Reporting_Fields_Model::registerQueryFields($query);
+        $fields = $this->getQueryFields();
+
+        if (in_array('label', $fields, true)) {
+            $module = Vtiger_Module_Model::getInstance($this->getPrimaryModule());
+            $fields = array_merge($fields, $module->getNameFields());
+        }
+
+        if ('InventoryItem' === $this->getPrimaryModule()) {
+            $fields[] = 'parentid';
+        }
+
+        $query->setFields(array_values(array_unique($fields)));
 
         if (!Users_Privileges_Model::isPermitted($this->getPrimaryModule(), 'DetailView')) {
             $query->addRecordIdsCondition([]);
@@ -444,7 +488,32 @@ class Reporting_Record_Model extends Vtiger_Record_Model
 
     public function getQueryFields(): array
     {
+        $queryFields = [];
+
+        foreach ($this->getReportFields() as $fieldName) {
+            [$fieldName, $referenceModule, $referenceField] = array_pad(explode(':', (string)$fieldName), 3, null);
+
+            if ($referenceModule && $referenceField) {
+                $queryFields[] = $fieldName;
+                $fieldName = sprintf('(%s ; (%s) %s)', $fieldName, $referenceModule, $referenceField);
+            }
+
+            $queryFields[] = $fieldName;
+        }
+
+        return array_values(array_unique(array_filter($queryFields)));
+    }
+
+    protected function getReportFields(): array
+    {
         $fields = array_merge(['id'], $this->getFields(), $this->getCalculationFields());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
+
+        foreach ($this->getSortConfigurations() as $sort) {
+            if (isset($availableFields[$sort['field']])) {
+                $fields[] = $sort['field'];
+            }
+        }
 
         if ($this->isSummaryReport()) {
             $fields = array_merge(
@@ -454,20 +523,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
             );
         }
 
-        $queryFields = [];
-
-        foreach (array_unique($fields) as $fieldName) {
-            $fieldName = (string)$fieldName;
-            [$fieldName, $referenceModule, $referenceField] = array_pad(explode(':', $fieldName), 3, null);
-
-            if ($referenceModule && $referenceField) {
-                $fieldName = sprintf('(%s ; (%s) %s)', $fieldName, $referenceModule, $referenceField);
-            }
-
-            $queryFields[] = $fieldName;
-        }
-
-        return array_values(array_unique(array_filter($queryFields)));
+        return array_unique($fields);
     }
 
     public function getMaxEntries(): int
@@ -684,7 +740,49 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $this->set('group_by', json_encode($this->getGroupByConfigurations()));
         $this->set('chart_config', json_encode($this->getChartConfiguration()));
 
+        if (!$this->distributionLiteralValues && $this->getId()) {
+            $schedule = Reporting_Schedule_Model::getInstance();
+            $options = $schedule->getOptions($schedule->getForReport((int)$this->getId()));
+            $this->distributionLiteralValues = ['distribution_subject' => $options['subject'], 'distribution_text' => $options['text']];
+        }
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            // Module saving decodes once; CRMEntity must retain the original literal text.
+            $encoded = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $this->getEntity()->column_fields->setRetrievedValue($name, $encoded, $value);
+            $this->set($name, htmlspecialchars($encoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
         parent::save();
+
+        foreach ($this->distributionLiteralValues as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        $this->distributionLiteralValues = [];
+    }
+
+    public function retrieveFromRequest($request): void
+    {
+        parent::retrieveFromRequest($request);
+        $options = Reporting_Schedule_Model::getInstance()->getRequestOptions($request);
+
+        if (null !== $options) {
+            $this->setDistributionOptions($options);
+        }
+    }
+
+    protected function setDistributionOptions(array $options): void
+    {
+        $values = Reporting_Schedule_Model::getInstance()->getRecordFieldValues($options);
+
+        foreach ($values as $name => $value) {
+            $this->set($name, $value);
+        }
+
+        foreach (['distribution_subject', 'distribution_text'] as $name) {
+            $this->distributionLiteralValues[$name] = $values[$name];
+        }
     }
 
     public function getChartType(): string
@@ -729,17 +827,24 @@ class Reporting_Record_Model extends Vtiger_Record_Model
     public function getOrderByColumns(): array
     {
         $primaryModule = Vtiger_Module_Model::getInstance($this->getPrimaryModule());
+        $availableFields = Reporting_Fields_Model::getFieldLabels($this->getPrimaryModule());
         $data = [];
 
         foreach ($this->getSortConfigurations() as $sortConfiguration) {
+            if (!isset($availableFields[$sortConfiguration['field']])) {
+                continue;
+            }
+
             $orderBy = $sortConfiguration['field'];
             $sortOrder = $sortConfiguration['direction'];
-            [$orderBy] = explode(':', $orderBy);
+            [$orderBy, $referenceModule, $referenceField] = array_pad(explode(':', $orderBy), 3, null);
 
-            $field = Reporting_Fields_Model::getField($primaryModule, $orderBy);
+            $module = $referenceModule ? Vtiger_Module_Model::getInstance($referenceModule) : $primaryModule;
+            $field = Reporting_Fields_Model::getField($module, $referenceField ?: $orderBy);
 
             if ($field) {
-                $data[$field->get('table') . '.' . $field->get('column')] = $sortOrder;
+                $table = $field->get('table') . ($referenceField ? $orderBy : '');
+                $data[$table . '.' . $field->get('column')] = $sortOrder;
             }
         }
 

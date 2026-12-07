@@ -199,10 +199,65 @@ class Reporting_Fields_Model extends Vtiger_Base_Model
             return [];
         }
 
-        return array_filter(
+        $fields = array_filter(
             $module->getFields(),
             static fn(Vtiger_Field_Model $field): bool => $field->isViewable()
         );
+
+        foreach ($fields as $field) {
+            if (Core_AmountCurrency_Model::isAmountCurrencyField($field)) {
+                $baseField = self::getBaseCurrencyField($field);
+                $fields[$baseField->getName()] ??= $baseField;
+            }
+        }
+
+        return $fields;
+    }
+
+    public static function getBaseCurrencyField(Vtiger_Field_Model $field): Vtiger_Field_Model
+    {
+        $base = clone $field;
+        $base->set('name', $field->getName() . '_base');
+        $base->set('column', $field->get('column') . '_base');
+        $base->set('label', vtranslate($field->get('label'), $field->getModuleName()) . ' (' . vtranslate('LBL_BASE_CURRENCY', 'Core') . ')');
+        $base->set('uitype', 7);
+        $base->set('typeofdata', 'N~O');
+        $base->set('reporting_base_currency', true);
+        $base->fieldDataType = 'double';
+        $base->webserviceField = false;
+        $base->uitype_instance = false;
+
+        return $base;
+    }
+
+    public static function registerQueryFields(Core_QueryGenerator_Model $query): void
+    {
+        foreach ($query->getModuleFields() ?? [] as $name => $definition) {
+            if (35 !== (int)$definition->getUIType()) {
+                continue;
+            }
+
+            $module = $query->getModule();
+            $fieldName = $name;
+            $queryName = $name . '_base';
+
+            if (preg_match('/^\((\w+) ; \((\w+)\) (\w+)\)$/D', $name, $parts)) {
+                [, $source, $module, $fieldName] = $parts;
+                $queryName = sprintf('(%s ; (%s) %s_base)', $source, $module, $fieldName);
+            }
+
+            $field = self::getField(Vtiger_Module_Model::getInstance($module), $fieldName . '_base');
+
+            if (!$field || !$field->get('reporting_base_currency')) {
+                continue;
+            }
+
+            $base = clone $field->getWebserviceFieldObject();
+            $base->setFieldDataType('double');
+            $base->parentReferenceField = $definition->parentReferenceField;
+            $base->referenceFieldName = $definition->parentReferenceField ? $queryName : null;
+            $query->registerField($queryName, $base);
+        }
     }
 
     public static function isModuleViewable(Vtiger_Module_Model $module): bool
@@ -235,7 +290,7 @@ class Reporting_Fields_Model extends Vtiger_Base_Model
             return self::getCustomFieldsForModule($module)[$fieldName] ?? false;
         }
 
-        $field = $module->getField($fieldName);
+        $field = self::getViewableFields($module)[$fieldName] ?? false;
 
         return $field && $field->isViewable() ? $field : false;
     }

@@ -46,6 +46,12 @@ class Vtiger_Install_Model extends Core_Install_Model
         return [];
     }
 
+    /**
+     * Installs the system-level setup owned by Vtiger: shared tables, cron jobs, field types and Defalto webservice operations.
+     *
+     * @return void
+     * @throws Exception
+     */
     public function installModule()
     {
         if ($this->isRequiredInstallTables()) {
@@ -54,6 +60,7 @@ class Vtiger_Install_Model extends Core_Install_Model
 
         $this->updateCron();
         $this->updateFieldTypes();
+        (new Core_WebserviceOperation_Model())->registerOperations();
     }
 
     /**
@@ -76,6 +83,10 @@ class Vtiger_Install_Model extends Core_Install_Model
      */
     public function migrate()
     {
+        // Registered first so that a failure in a later migration step cannot leave the operations missing.
+        (new Core_WebserviceOperation_Model())->registerOperations();
+        self::logSuccess('Webservice operations registered');
+
         $fieldTable = (new Vtiger_Field_Model())->getFieldTable();
         $fieldTable->updateData(['columnname' => 'assigned_user_id', 'fieldname' => 'assigned_user_id'], ['columnname' => 'smownerid']);
         $fieldTable->updateData(['columnname' => 'creator_user_id', 'fieldname' => 'creator_user_id'], ['columnname' => 'smcreatorid']);

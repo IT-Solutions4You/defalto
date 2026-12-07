@@ -42,6 +42,7 @@ class EMAILMaker_Module_Model extends EMAILMaker_EMAILMaker_Model
         $db = PearDatabase::getInstance();
         $db->pquery('DELETE FROM vtiger_emakertemplates WHERE templateid = ? ', [$recordId]);
         EMAILMaker_PDFTemplate_Model::deleteLinks([(int)$recordId]);
+        Core_TemplateRecipient_Model::getInstance()->deleteByTemplate('EMAILMaker', [(int)$recordId]);
     }
 
     public function deleteAllRecords()
@@ -49,6 +50,7 @@ class EMAILMaker_Module_Model extends EMAILMaker_EMAILMaker_Model
         $db = PearDatabase::getInstance();
         $db->pquery('DELETE FROM vtiger_emakertemplates', []);
         EMAILMaker_PDFTemplate_Model::deleteAllLinks();
+        Core_TemplateRecipient_Model::getInstance()->deleteByModule('EMAILMaker');
     }
 
     public function getAllModuleEmailTemplateFields()

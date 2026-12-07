@@ -22,7 +22,29 @@ class Reporting_Filters_UIType extends Core_Data_UIType
         $moduleModel = $this->getModuleModel($moduleName);
         $recordStructure = Vtiger_RecordStructure_Model::getInstanceForModule($moduleModel, Vtiger_RecordStructure_Model::RECORD_STRUCTURE_MODE_FILTER);
 
-        return $recordStructure->getStructure();
+        $structure = $recordStructure->getStructure();
+
+        foreach ($structure as &$fields) {
+            foreach ($fields as $name => $field) {
+                if (!Core_AmountCurrency_Model::isAmountCurrencyField($field)) {
+                    continue;
+                }
+
+                $base = Reporting_Fields_Model::getBaseCurrencyField($field);
+                $baseName = $base->getName();
+
+                if (preg_match('/^\((\w+) ; \((\w+)\) (\w+)\)$/D', $name, $parts)) {
+                    $baseName = sprintf('(%s ; (%s) %s_base)', $parts[1], $parts[2], $parts[3]);
+                    $base->set('reference_fieldname', $baseName);
+                }
+
+                $fields[$baseName] ??= $base;
+            }
+        }
+
+        unset($fields);
+
+        return $structure;
     }
 
     public function getModuleModel(string $moduleName): object

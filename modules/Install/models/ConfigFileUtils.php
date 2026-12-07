@@ -33,6 +33,7 @@ class Install_ConfigFileUtils_Model
     private $adminEmail;
     private $currencyDecimalSeparator;
     private $currencyGroupingSeparator;
+    private $currencySymbolPlacement;
 
     function __construct($configFileParameters)
     {
@@ -81,6 +82,8 @@ class Install_ConfigFileUtils_Model
         if (isset($configFileParameters['currency_grouping_separator'])) {
             $this->currencyGroupingSeparator = $configFileParameters['currency_grouping_separator'];
         }
+
+        $this->currencySymbolPlacement = $configFileParameters['currency_symbol_placement'] ?? Users_Install_Model::getDefaultSymbolPlacement();
 
         // update default port
         if ($this->dbPort == '') {
@@ -145,6 +148,7 @@ class Install_ConfigFileUtils_Model
                     /* replace users config */
                     $buffer = str_replace("_CURRENCY_DECIMAL_SEPARATOR_", addslashes($this->currencyDecimalSeparator), $buffer);
                     $buffer = str_replace("_CURRENCY_GROUPING_SEPARATOR_", addslashes($this->currencyGroupingSeparator), $buffer);
+                    $buffer = str_replace("_CURRENCY_SYMBOL_PLACEMENT_", addslashes($this->currencySymbolPlacement), $buffer);
 
                     fwrite($includeHandle, $buffer);
                 }

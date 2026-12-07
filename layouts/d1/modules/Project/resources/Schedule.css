@@ -1,0 +1,64 @@
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+.project-schedule {
+    color-scheme: light;
+    color: #233247;
+    background: #fff;
+    --bs-body-color: #233247;
+    --bs-body-bg: #fff;
+    --bs-secondary-color: #64748b;
+    --bs-border-color: #dce4ee;
+}
+.project-schedule-workspace { background: #fff; }
+/* Override the legacy Bootstrap background utility with the active CRM primary token. */
+.project-schedule .core-assignee-avatar.bg-primary { background-color: var(--bs-primary-color) !important; }
+.project-schedule .schedule-field { display: flex; flex-direction: column; min-width: 140px; gap: 2px; }
+.schedule-toolbar { align-items: end !important; }
+.schedule-toolbar .schedule-field { max-width: 230px; }
+.project-schedule .schedule-project-filter { width: 400px; max-width: 100%; }
+.project-schedule .schedule-project-filter > .select2-container { flex: 1 1 0; min-width: 0; }
+.schedule-toolbar .schedule-field select { min-width: 170px; }
+.schedule-tooltip .tooltip-inner { white-space: pre-line; text-align: left; }
+.schedule-scroll { overflow: auto; max-height: 72vh; border: 1px solid #dce4ee; border-radius: 10px; }
+.schedule-grid { min-width: 900px; }
+.schedule-grid-header, .schedule-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.schedule-grid-header { position: sticky; top: 0; z-index: 4; background: #f7f9fc; }
+.schedule-worker { position: sticky; left: 0; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 14px; border-right: 1px solid #dce4ee; border-bottom: 1px solid #e6ebf2; background: #fff; font-weight: 600; }
+.schedule-corner { background: #f7f9fc; }
+.schedule-worker-name { overflow-wrap: anywhere; }
+.schedule-axis, .schedule-lane { display: grid; grid-template-columns: repeat(var(--schedule-columns, 7), minmax(0, 1fr)); }
+.schedule-headings { min-width: 0; }
+.schedule-week { padding: 8px; border-right: 1px solid #dce4ee; border-bottom: 1px solid #dce4ee; text-align: center; font-weight: 600; font-size: 12px; background: #edf1f7; }
+.schedule-axis-cell { padding: 14px 5px; border-right: 1px solid #e6ebf2; border-bottom: 1px solid #dce4ee; text-align: center; font-weight: 600; font-size: 12px; }
+.schedule-lane { position: relative; border-bottom: 1px solid #e6ebf2; }
+.project-schedule .schedule-slot { min-width: 0; padding: 0; border: 0; border-right: 1px solid #e6ebf2; border-radius: 0; background: #fff; }
+.project-schedule .schedule-weekend { background: #f5f7fa; }
+.project-schedule .schedule-today { background: #eef4ff; }
+.project-schedule .schedule-today-header { background: #e2edff; }
+.project-schedule .schedule-project-start { border-left: 3px solid #22806a; }
+.project-schedule .schedule-project-end { border-right: 3px solid #8a5cad; }
+.schedule-project-marker { position: absolute; z-index: 2; height: 50px; width: 3px; box-sizing: border-box; }
+.schedule-project-marker.schedule-project-end { transform: translateX(-100%); }
+.project-schedule .schedule-overflow { border-color: #cb8585; }
+.project-schedule .schedule-block { position: absolute; z-index: 1; height: 50px; min-width: 10px; padding: 5px 8px; overflow: hidden; border: 1px solid #91b8e3; border-left: 3px solid #3974ba; border-radius: 5px; background: #e9f2ff; color: #244b7a; text-align: left; font-size: 12px; line-height: 17px; box-sizing: border-box; text-decoration: none; }
+.project-schedule .schedule-block strong, .project-schedule .schedule-block span, .project-schedule .schedule-block small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.project-schedule .schedule-block:hover { background: #dbeaff; border-color: #3974ba; }
+.project-schedule button:focus-visible, .project-schedule a:focus-visible { outline: 3px solid #195ab4; outline-offset: -3px; }
+@media (max-width: 600px) {
+    .schedule-toolbar .schedule-field { max-width: 100%; }
+    .schedule-grid-header, .schedule-row { grid-template-columns: 160px minmax(0, 1fr); }
+    .schedule-worker { padding: 8px; font-size: 12px; }
+}
+
+
+.project-schedule .core-assignee-summary .core-assignee-avatar { width: 14px; height: 14px; min-width: 14px; max-width: 14px; min-height: 14px; max-height: 14px; flex-basis: 14px; font-size: 7px; line-height: 14px; }
+
+.project-schedule .core-assignee-summary .core-assignee-avatar img { width: 14px; height: 14px; max-width: 14px; }
+
+.project-schedule .schedule-feedback:empty { display: none; }

@@ -114,7 +114,7 @@ class Core_Storage_Model extends Vtiger_Base_Model
         $url = Vtiger_Functions::getFilePublicURL($attachmentId, $fileName);
 
         if ($absolute && $url !== '') {
-            $url = rtrim((string)vglobal('site_URL'), '/') . '/' . ltrim($url, '/');
+            $url = Core_Utils_Helper::getSiteUrl($url);
         }
 
         return $url;
