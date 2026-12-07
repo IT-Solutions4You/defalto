@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Virgül, çift tırnak veya açılı ayraç içermeyen 1–100 karakterlik bir grup adı girin.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'En az bir grup üyesi seçin.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Grup oluşturuldu.',
     'Space' => 'Boşluk',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Varsayılan bağlantı kurulu',
     'LBL_LINK_DEFAULT_MISSING' => 'Varsayılan bağlantı henüz kurulu değil',

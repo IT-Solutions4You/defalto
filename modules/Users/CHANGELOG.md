@@ -9,7 +9,9 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Users changelog
 
-## 1.12 - 2026-12-02
+## 1.12 - 2026-12-04
+
+- Active-user lookups used by group creation load faster while preserving available members and assignment permissions.
 
 - Default activity type and status now display the same translated labels as the calendar, including saved preferences.
 

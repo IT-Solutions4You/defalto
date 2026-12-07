@@ -21,9 +21,9 @@
                             {assign var=RELATEDMODULENAME value=$RELATED_LINK->getRelatedModuleName()}
                             {assign var=RELATEDFIELDNAME value=$RELATED_LINK->get('linkFieldName')}
                             {assign var=DETAILVIEWRELATEDLINKLBL value= vtranslate($RELATED_LINK->getLabel(),$RELATEDMODULENAME)}
-                            <li class="tab-item nav-link fs-6 {if (trim($RELATED_LINK->getLabel())== trim($SELECTED_TAB_LABEL)) && ($RELATED_LINK->getId() == $SELECTED_RELATION_ID)}active{/if}" data-url="{$RELATED_LINK->getUrl()}&tab_label={$RELATED_LINK->getLabel()}&app={$SELECTED_MENU_CATEGORY}" data-label-key="{$RELATED_LINK->getLabel()}"
+                            <li class="tab-item nav-link fs-6 {if (trim($RELATED_LINK->getLabel())== trim($SELECTED_TAB_LABEL)) && ($RELATED_LINK->getId() == $SELECTED_RELATION_ID)}active{/if}" data-url="{$RELATED_LINK->getUrl()}&amp;tab_label={$RELATED_LINK->getLabel()|escape:'url'}&app={$SELECTED_MENU_CATEGORY}" data-label-key="{$RELATED_LINK->getLabel()|escape:'html'}"
                                 data-module="{$RELATEDMODULENAME}" data-relation-id="{$RELATED_LINK->getId()}" title="{$DETAILVIEWRELATEDLINKLBL|escape}" {if $RELATEDFIELDNAME}data-relatedfield ="{$RELATEDFIELDNAME}"{/if}>
-                                <a href="index.php?{$RELATED_LINK->getUrl()}&tab_label={$RELATED_LINK->getLabel()}&app={$SELECTED_MENU_CATEGORY}" class="text-truncate" displaylabel="{$DETAILVIEWRELATEDLINKLBL}" recordsCount="" {if (trim($RELATED_LINK->getLabel())==trim($SELECTED_TAB_LABEL)) && ($RELATED_LINK->getId()==$SELECTED_RELATION_ID)}aria-current="page"{/if}>
+                                <a href="index.php?{$RELATED_LINK->getUrl()}&amp;tab_label={$RELATED_LINK->getLabel()|escape:'url'}&app={$SELECTED_MENU_CATEGORY}" class="text-truncate" displaylabel="{$DETAILVIEWRELATEDLINKLBL}" recordsCount="" {if (trim($RELATED_LINK->getLabel())==trim($SELECTED_TAB_LABEL)) && ($RELATED_LINK->getId()==$SELECTED_RELATION_ID)}aria-current="page"{/if}>
                                     <div class="row">
                                         <div class="col-1 tab-icon">
                                             {assign var=RELATED_MODULE_MODEL value=Vtiger_Module_Model::getInstance($RELATEDMODULENAME)}

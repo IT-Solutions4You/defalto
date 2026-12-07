@@ -92,7 +92,7 @@
                         </div>
                         <div class="col pe-0 overflow-hidden">
                             <div class="text-secondary h-2rem">{vtranslate($FIELD_MODEL->get('label'),$MODULE)}</div>
-                            <div class="fw-bold h-2rem text-truncate" data-assigned-user-name="">{$ASSIGNED_USER->getName()}</div>
+                            <div class="fw-bold h-2rem text-truncate" data-assigned-user-name="">{$DISPLAY_VALUE|strip_tags|escape}</div>
                         </div>
                         {if $IS_EDITABLE}
                             <div class="col-auto ps-0">

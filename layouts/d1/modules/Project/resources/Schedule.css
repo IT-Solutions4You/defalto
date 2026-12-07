@@ -16,6 +16,8 @@
     --bs-border-color: #dce4ee;
 }
 .project-schedule-workspace { background: #fff; }
+/* Restore the detail column gutters so schedule controls align with the record navigation. */
+.detailview-content > .details > .project-schedule { margin-inline: calc(var(--bs-gutter-x) * .5); }
 /* Override the legacy Bootstrap background utility with the active CRM primary token. */
 .project-schedule .core-assignee-avatar.bg-primary { background-color: var(--bs-primary-color) !important; }
 .project-schedule .schedule-field { display: flex; flex-direction: column; min-width: 140px; gap: 2px; }

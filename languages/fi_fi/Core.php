@@ -9,6 +9,10 @@
  */
 
 $languageStrings = [
+    'LBL_ADD_GROUP' => 'Lisää ryhmä',
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Anna ryhmälle 1–100 merkin nimi ilman pilkkuja, lainausmerkkejä tai kulmasulkeita.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Valitse vähintään yksi ryhmän jäsen.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Ryhmä luotu.',
     'Space' => 'Välilyönti',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Oletuslinkki asennettu',
     'LBL_LINK_DEFAULT_MISSING' => 'Oletuslinkkiä ei ole vielä asennettu',

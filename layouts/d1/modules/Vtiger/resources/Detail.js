@@ -720,8 +720,14 @@ Vtiger.Class("Vtiger_Detail_Js", {
         return !this.getOverlayDetailMode() && !this.getQuickPreviewDetailMode();
     },
     loadSelectedTabContents: function (tabElement, urlAttributes) {
-        let self = this,
-            url = self.getTabUrl(tabElement);
+        const self = this,
+            url = self.getTabUrl(tabElement),
+            label = tabElement.attr('data-label-key');
+
+        if (label !== undefined) {
+            // Keep the address URL-encoded while posting the original label exactly once.
+            urlAttributes = jQuery.extend({}, app.convertUrlToDataParams(url), {tab_label: label}, urlAttributes);
+        }
 
         if (self.isWindowUrlUpdateAllowed()) {
             vtUtils.updateWindowUrl(url);

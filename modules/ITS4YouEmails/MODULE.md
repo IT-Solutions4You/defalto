@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Ownership
 
 - ITS4YouEmails owns Emails records, composing, delivery, attachments and open/click tracking. EMAILMaker owns template rendering and MailManager owns IMAP mailboxes (see `modules/EMAILMaker/MODULE.md`); MailManager reply, reply all and forward are composed and sent here.
@@ -18,7 +27,7 @@
 - The non-membership branding link uses `Core_Redirect_Model::getRedirectUrl('Web', true)`. It must remain absolute because recipients open it outside the CRM, but the final Defalto destination stays owned by Core Redirect.
 - For records with source `WF`, `getProcessedBody()` calls `Core_SimpleHtmlDom_Helper::convertParagraphBreaks()` after variable/CSS conversion and before branding/tracking. It removes br runs adjacent to paragraphs (after signature insertion and recipient template expansion); newline conversion alone cannot. Other sources keep their spacing. Signature HTML and document wrappers stay intact, and signatures are not deduplicated.
 - `convertCssToInline()` and `InStyle::convert()` match `<style[^>]+>`, so bare `<style>...</style>` is not inlined while `<style type="text/css">...</style>` is. InStyle uses only the first matched style block and can apply fragment selectors globally; inspect actual output for margin/line-height rules and conflicting inline styles.
-- `getProcessedAltBody()` replaces only `<p>`, `<br>` and `<br />` with newlines before stripping tags, so its spacing differs from the HTML part. Diagnose the MIME part actually displayed.
+- `getProcessedAltBody()` preserves UTF-8 characters without ASCII transliteration; `ITS4YouEmails_Mailer_Model::CharSet` declares UTF-8 for MIME output. It replaces only `<p>`, `<br>` and `<br />` with newlines before stripping tags, so its spacing differs from the HTML part. Diagnose the MIME part actually displayed.
 - Validate automatic signature appending, composer insertion, both EMAILMaker passes, final HTML, plain alternative and CSS variants. Never send diagnostic mail without authorization; an isolated harness with fixture data and a stubbed database can exercise the transformations.
 
 # SMTP and send flags

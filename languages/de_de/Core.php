@@ -18,6 +18,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Geben Sie einen Gruppennamen mit 1 bis 100 Zeichen ohne Komma, Anführungszeichen oder spitze Klammern ein.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Wählen Sie mindestens ein Gruppenmitglied aus.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'Gruppe erstellt.',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Standardlink installiert',
     'LBL_LINK_DEFAULT_MISSING' => 'Standardlink noch nicht installiert',
     'View History' => 'Verlauf anzeigen',

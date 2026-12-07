@@ -9,6 +9,26 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Defalto Reports – User Guide
 
+## Reports on Home
+
+Open **Home**, select a dashboard tab and choose **Add widget → Reporting**. Select a report you can view, optionally enter a widget name, and choose **Display Type: Chart or Table**, then click **Save**. Repeat **Add widget → Reporting** to add more reports to the same tab. Each widget keeps its own report, name, display choice, size and position.
+
+A widget set to Chart displays the report chart when data is available; otherwise it displays the table or grouped summary. Table mode always displays the table. The widget uses the report's saved filters and record limit, together with your current record and field permissions.
+
+Dashboard charts show the numeric Y-axis scale without an additional axis title. The legend identifies the displayed calculation.
+
+Charts fill the available width and height of their widget. Resizing the widget or browser window adjusts the chart automatically. Narrow windows temporarily stack or narrow widgets; widening the window restores the original arrangement unless you deliberately save a different layout.
+
+Use the settings icon to change the report, widget name or display type, the external-link icon to open the report, and Refresh to retrieve current results. Resize or move the widget like other dashboard widgets; its size and position are remembered. Refreshing or reopening the dashboard keeps the saved display choice. Removing one Reporting widget leaves the others in place.
+
+For wide tables, use the horizontal scrollbar at the bottom of the widget's visible content area. You can scroll to additional columns without first scrolling to the last report row.
+
+Click a group header row to collapse or expand its records. The arrow button also works with the keyboard. Other groups and widgets retain their own expanded state.
+
+Group names and their arrows stay on one line. Dashboard group names use the empty cells before the summary values, while totals remain aligned with their report columns.
+
+If the report is deleted, no longer shared with you, or its primary module becomes unavailable, an informational message replaces its contents. Choose another accessible report or remove the widget. Removing the widget does not delete the report.
+
 Reports let you display selected CRM data, narrow the results with filters, and prepare an overview for further work or export. Summary reports also organize records into groups and display the results in a chart.
 
 Report results always follow the permissions of the person viewing or exporting the report. Fields hidden by that person's profile are not offered or displayed, and records outside their sharing access are omitted. A shared report can therefore show different columns or rows to different users.

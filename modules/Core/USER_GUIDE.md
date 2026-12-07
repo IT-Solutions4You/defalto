@@ -15,6 +15,8 @@ Project and Project Task headers show Progress as a bar with the percentage visi
 
 # Checklists
 
+The plus icon aligns with the checkboxes, and the new-item input aligns with existing item text. On touch screens, both controls keep larger touch targets.
+
 Checklist fields placed in a record header or the Key Fields summary show a compact completed/total count, including **0/0** for an empty list. Adding, removing or checking items updates these counts immediately on the same page. The full checklist remains available in Details, Edit and its dedicated Summary widget.
 
 In a project's Summary task table, a counter beside the task name shows completed checklist items out of the total, such as **3/4**. It combines the task's Checklist fields you can view; empty checklists show no counter. Refresh the table after checklist changes to update the count.
@@ -71,7 +73,7 @@ Click **AI** in the top bar to check your Membership license, whether the AI ext
 
 Administrators can open `index.php?module=Core&view=StyleGuide` to review the colors and common interface components currently rendered by Defalto. The page includes semantic colors, alerts, buttons, badges, form controls, navigation, cards, lists, tables, progress indicators, loading states, and their common variants. It is a visual reference only and does not change application data or settings.
 
-The **System color palette** is part of Style Guide, beside all component examples (above them on smaller screens). Old ColorPalette links open this same workspace. It shows only the Defalto colors explicitly defined in the system stylesheet. Bootstrap and individual component colors follow these source colors automatically and are not separate settings. Each swatch shows its CSS variable, declared value, current hexadecimal color and original value. Transparent colors keep their transparency. Use the color picker or enter a six-digit hexadecimal color (or eight digits including transparency) to update the complete page immediately, including the matching button, badge, navigation and progress examples. The checklist progress preview uses its own color (#8FD6A7), shown as --dt-checklist-progress-color in the Defalto group.
+The **System color palette** is part of Style Guide, beside all component examples (above them on smaller screens). Old ColorPalette links open this same workspace. It shows only the Defalto colors explicitly defined in the system stylesheet. Bootstrap and individual component colors follow these source colors automatically and are not separate settings. Each swatch shows its CSS variable, declared value, current hexadecimal color and original value. Transparent colors keep their transparency. Use the color picker or enter a six-digit hexadecimal color (or eight digits including transparency) to update the complete page immediately, including the matching button, badge, navigation and progress examples. Success indicators use the original darker green (#198754). Light-green backgrounds and checklist progress share the same palette color (#8FD6A7), so changing Light Green also changes checklist progress. Success buttons use contrasting text in their normal and active states.
 
 Record action cards include all eight semantic colors with solid and outline actions; expand Details to inspect default, hover, focus, active, disabled and loading states. Use the size controls to compare small, default and large buttons. The same workspace includes natural notification, status, form, navigation, record-list, comment, attachment, confirmation, loading and empty-state examples. Search filters only the example list; checkboxes select example rows. Menus and the confirmation dialog can be opened and closed. File inputs do not upload files, and action buttons do not save or delete CRM records. These examples do not save or change CRM records.
 
@@ -190,3 +192,13 @@ Record details can load supported read-only sections at the same time within one
 # Amount fields with their own currency
 
 When a module provides an amount with its own currency, e-mail and PDF templates show that amount with its currency symbol, such as **$ 100.00**. Reports can keep these currencies separate or convert the amounts into the selected report currency.
+
+Related-record navigation supports relation names with spaces and special characters, such as ampersands and equals signs, in the Related records menu and when opening a direct link.
+
+## Create a group while assigning a record
+
+Open the record's **Edit** form, or its full creation form, and use the **+** beside **Assigned To**. Enter a unique group name, optionally add a description, choose members and save. Names can contain up to 100 characters; commas, double quotes and angle brackets are not supported.
+
+Regular users can choose active people available for assignment in that module. The creator remains a member of the group. Administrators can also choose roles or roles with their subordinates. This shortcut creates new groups; administrators manage existing groups in Settings.
+
+The new group is selected in the form. Save the record to store the assignment. Cancelling group creation preserves the current assignee. A created group remains available even if the record form is later cancelled. The detail header, inline editing, Quick Create and mass edit offer existing users and groups only.

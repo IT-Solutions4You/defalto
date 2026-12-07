@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Mention
 
 ## Runtime ownership
@@ -9,6 +18,8 @@
 - Optional source-module selectors use `modules/Mention/models/<SourceModule>Users.php`, class `Mention_<SourceModule>Users_Model`, with `selectUsers($sourceModule, $sourceRecord, array $users): array`. Return candidates with `id`, `username`, `name`, `image`, `type`. Keep customer selectors out of shared packages.
 
 ## Database and lifecycle
+
+- Install_Utils_Model registers Mention after ITS4YouEmails in its standard module list. Fresh installation and the system-update module registration use the same list; no separate Mention registration migration is needed. Mention.js remains a Composer dependency installed by the system-package workflow.
 
 - There are no Mention-owned data tables. Users, groups, comments and email records remain owned by their existing modules.
 - `Mention_Install_Model` uses Core installation to register the non-entity module and version in `vtiger_tab`, the global header script and the ModComments event handler. Enable/update registers links and handlers; disable/uninstall unregisters both.

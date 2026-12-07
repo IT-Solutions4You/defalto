@@ -9,7 +9,23 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Reporting changelog
 
-## 1.7 - 2026-12-03
+## 1.7 - 2026-12-04
+
+- Group names and arrows remain on one line; dashboard headings use available empty cells without shifting summary values.
+
+- Grouped report tables can be expanded or collapsed by clicking the entire group header row, as well as the arrow button.
+
+- Dashboard charts use the available widget width and height and adjust when the widget or browser window is resized.
+
+- Dashboard charts omit the Y-axis title while keeping the numeric scale and legend.
+
+- Multiple Reporting widgets can display different reports on the same dashboard tab, each with its own name and layout.
+- Chart or Table is chosen in widget settings and remains selected after refreshing or reopening the dashboard.
+- Dashboard charts use the widget's title without an additional Chart heading.
+- Wide report tables can be scrolled horizontally at the bottom of the widget's visible area, independently of the current row.
+
+- Home dashboards support a Reporting widget with report selection, a custom name, chart/table views, refresh and a link to the report. Widget size and position are remembered.
+- Dashboard reports respect current sharing and module permissions; deleted or inaccessible reports show an informational message and the widget can still be removed.
 
 - The Defalto AI Connector can list the reports you may view and show their results, with the same permissions and filters as the report detail.
 - Delivery history translates the manual sending source into the selected CRM language.

@@ -17,6 +17,9 @@
  */
 
 $languageStrings = [
+    'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Adjon meg egy 1–100 karakteres csoportnevet vessző, idézőjel és csúcsos zárójel nélkül.',
+    'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Válasszon legalább egy csoporttagot.',
+    'LBL_ASSIGNEE_GROUP_CREATED' => 'A csoport létrejött.',
     'Space' => 'Szóköz',
     'LBL_LINK_DEFAULT_INSTALLED' => 'Alapértelmezett hivatkozás telepítve',
     'LBL_LINK_DEFAULT_MISSING' => 'Alapértelmezett hivatkozás még nincs telepítve',

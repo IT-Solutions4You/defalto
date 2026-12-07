@@ -1,4 +1,15 @@
-## 1.8 - 2026-12-02
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
+## 1.8 - 2026-12-07
+
+- Preserved diacritics and other Unicode characters in the plain-text part of outgoing emails, including messages sent from Mail Manager.
 
 - Added e-mail options, template previews and sending for the Defalto AI Connector. E-mails are saved and sent like e-mails from the compose window, with optional EMAIL Maker templates and PDF Maker attachments, and follow the same record, opt-out and sending restrictions.
 - Restored automatic sender copies after temporary address collisions and preserved copies also selected from another source.

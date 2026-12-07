@@ -10,6 +10,7 @@ See LICENSE-AGPLv3.txt for more details.
 # Users ownership
 
 - `Users` owns user records in `vtiger_users`; `Users_Install_Model` owns field and schema setup, and `Users::$moduleVersion` is the install/update version.
+- `Users_Record_Model::getActiveUserIds()` reads only IDs through the configured clone returned by `getUserTable()`, without hydrating user records. Its `status = Active` condition matches `getAll(true)`, including the existing deleted-row semantics. It is not an authorization API: consumers must separately intersect these IDs with their permitted user list; Core's assignee-group member selection does this on display and save.
 - The legacy `DefaultDataPopulator.php` holds system seed data owned by Install and is called only by `Install_InitSchema_Model::initialize()`. It is not part of user creation or updates; see `modules/Install/MODULE.md` for fresh-install tax defaults.
 - `Users_Privileges_Model::recalculateSharingRules()` rebuilds the privilege and sharing files of every active user. The global `RecalculateSharingRules()` in `include/utils/UserInfoUtil.php` is only a compatibility facade.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.

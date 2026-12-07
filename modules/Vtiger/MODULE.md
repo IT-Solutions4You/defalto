@@ -9,6 +9,22 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- Detail.loadSelectedTabContents() keeps URL-encoded navigation/history addresses but posts tab_label from data-label-key. Merge URL parameters first, the original label next and explicit caller overrides last. Tabs without label metadata retain their previous request path. Keep sidebar and Core dropdown label attributes HTML-escaped; do not broaden decoding in application.js.
+
+- `Vtiger_ListAjax_View::ShowListColumnsEdit()` delegates selected-column resolution to `CustomView_Record_Model::getSelectedFieldModels()` using its existing permitted filter structure, so renamed/retyped fields and related columns retain their selection and order. The dialog submits the resolved current identifiers through the existing CustomView save flow.
+
+## Dashboard widget integration
+
+- Window resizing rebuilds the active Gridster locally from cached preferred widget geometry. Narrow viewports clamp widths and repack without saving positions or sizes; widening restores the preferred arrangement. Explicit drag/resize saves replace the cached preference. Loaded tabs are recalculated on activation instead of applying a fixed 500px minimum width.
+- Gridster rebuilding retains widget DOM/content/controllers, destroys old drag/resize APIs and handles, and emits the standard widget resize event. Validate desktop/narrow/mobile widths, widening back, loaded tab switching and a subsequent explicit layout change.
+
+- `Vtiger_Widget_Model::isRepeatable()` identifies Mini List, Notebook and Reporting links. Reporting stays selectable under Home after adding an instance. Repeatable widgets use `<linkid>-<widgetid>` DOM identities. A response may supply `data-widget-id`, `data-widget-linkid` and `data-widget-url` to replace a newly added placeholder with its persisted identity before JavaScript initialization.
+- ShowWidget creates rows only when no widget ID is supplied. New repeatable widgets receive an initial empty configuration so standard `add()` inserts a distinct row. Refresh, settings saves and reopening existing widgets retain their row. Widget metadata lookup remains in the shared model.
+
+- A widget response may identify its JavaScript owner with `data-widget-module`. DashBoard.js passes it to the standard widget factory; widgets without the marker retain the page-module/default fallback.
+- `Vtiger_Widget_Model::saveConfiguration()` saves JSON data for an existing widget owned by the current user. Feature models validate configuration first. It does not create widgets or change layout.
+- Widget headers escape both text and tooltip titles, including configured widget names.
+
 ## Read-only AJAX requests
 
 - Session capability checks use Core's `hasForClass()` registration predicate, never `getForClass()`: checking whether modifiers exist must not construct them before the normal rendering flow.
@@ -52,6 +68,8 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 ## Picklist presentation
 
+- `Field_Model::getPicklistColors()` normalizes fetched value keys with the same double HTML decoding as `Util_Helper::getPickListValues()`. Color maps must use the original picklist value, including Unicode, quotes and ampersands; templates and dynamic field factories apply escaping at their output boundary. Test values belong only in the authorized CRM configuration, never in runtime defaults.
+
 - Shared record edit forms render standard fields through `blocks/Fields.tpl`; label containers omit `text-secondary` and inherit normal theme text color. The same template serves full create/edit forms, overlays and mass edit. Address blocks use Core-owned edit templates. Quick Create and summary labels have independent styling.
 
 - The d1 Picklist and MultiPicklist edit and list search templates and their Field.js factories carry configured colors on the corresponding option as `data-picklist-color`. `vtUtils.showSelect2ElementView()` applies it to the result row's left border only. The theme owns text, background and selected values. The base skin maps the picklist-specific Select2 class to Bootstrap dark-mode variables. Stored record labels use the display path independently.
@@ -85,6 +103,11 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - Without a label (`false` or `''`) the relation model may stay `false`; Detail activities and Popup rely on this to probe whether two modules are related. Do not move the guard to `getRelationModel()` or make it unconditional.
 
 ## Shared utilities and storage
+
+- Owner uitype 53 exposes Core's AssigneeGroup field script. Only `uitypes/Owner.tpl` in the `Edit` view renders the add button; create and edit overlays use the same form. Detail headers, inline fields, Quick Create and mass edit only select existing users/groups. The inline Owner factory returns its ordinary select. Core owns group creation rules; Settings Groups owns persistence and privilege recalculation.
+- `Vtiger_Edit_Js::registerBasicEvents(form)` registers the AssigneeGroup widget, if its class was loaded by the field UI type, before initializing field widgets. Both registry insertion and event binding are idempotent. The field script must not register itself or start on DOM-ready; full-page and overlay Edit controllers own startup.
+- The Edit owner select and add button are direct children of the standard `input-group flex-nowrap`, matching Reference controls. The button uses `input-group-text`; the existing Bootstrap Select2 theme joins borders and expands the select from its 50% base width. Do not add a gap or an inner wrapper that breaks the theme's input-group selectors.
+- The header owner caption uses the already computed UI-type display value, stripped of link markup and escaped. A group is not a Users record with first/last names; do not derive its caption from `Users_Record_Model::getName()`. User avatars and the group-icon fallback remain independent of the caption. Verify both user and group owners after a page reload.
 
 - The running application version is owned by `version.php` as `$defalto_current_version`. Shared runtime code must use that value and must not restore the removed `vtiger_current_version` global.
 - `Vtiger_Header_View::getHeaderLinks()` builds only application-owned settings, user, and registered header links. Do not restore hard-coded upstream vtiger feedback, documentation, video, or marketing URLs.

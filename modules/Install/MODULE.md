@@ -1,6 +1,17 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Installation and data migration
 
 Install is the setup wizard and the shared installation/migration helpers. Licenses, updates and extensions belong to Installer, not to this module.
+
+- `Install_Utils_Model::$registerModules` includes Mention after ITS4YouEmails. Fresh setup and `Migration_Index_View::applyDBChanges()` both call `installAdditionalModulesAndLanguages()`, which delegates each module through `installModule()` to its Core install model. Mention's own lifecycle registers its header script and ModComments handler; its Composer-managed JavaScript dependency remains a system-package dependency. Do not duplicate module registration or add a data migration for this list entry.
 
 - `Install_InitSchema_Model::initialize()` runs a fresh installation. It creates the base tables, calls `Install_Utils_Model::installTables()`, creates the default roles and profiles, then calls `initProfileModulePermissions()`. `upgrade()` runs the legacy schema files, `installMigrations()`, `saveSMTPServer()` and `saveInstallerLicenses()`.
 - `vtiger_role2picklist` schema belongs exclusively to `Core_Role2Picklist_Model`, registered in `Core_CreateTables_Config`. `installTables()` prepares it before default role and picklist assignments are populated and also runs during system upgrades through `Migration_Index_View::applyDBChanges()`. No separate timestamped migration is needed; do not recreate this table or its foreign keys in the base XML schema.

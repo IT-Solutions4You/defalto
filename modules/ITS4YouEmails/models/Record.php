@@ -481,7 +481,6 @@ class ITS4YouEmails_Record_Model extends Vtiger_Record_Model
         $plainBody = preg_replace('/<\s*style.+?<\s*\/\s*style.*?>/si', '', $plainBody);
         $plainBody = preg_replace(["/<p>/i", "/<br>/i", "/<br \/>/i"], ["\n", "\n", "\n"], $plainBody);
         $plainBody = strip_tags($plainBody);
-        $plainBody = (new ToAscii())->convertToAscii($plainBody, '');
 
         return $this->convertUrlsToTrackUrls($plainBody, 'plain');
     }

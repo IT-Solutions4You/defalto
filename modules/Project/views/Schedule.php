@@ -74,6 +74,7 @@ class Project_Schedule_View extends Vtiger_Index_View
         $viewer = $this->getViewer($request);
         $viewer->assign('MODULE', 'Project')
             ->assign('SCHEDULE_ASSIGNEES', $assignees)
+            ->assign('SCHEDULE_EMBEDDED', $embedded)
             ->assign('SCHEDULE_JSON', json_encode($data, JSON_THROW_ON_ERROR));
 
         return $viewer->view($embedded ? 'ScheduleContents.tpl' : 'Schedule.tpl', 'Project', true);

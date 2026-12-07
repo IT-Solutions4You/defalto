@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Installation
 
 The installation wizard prepares the database, installs the bundled modules, creates the default profiles and gives them access to every installed module.
@@ -15,5 +24,7 @@ New installations and system upgrades prepare faster picklist lookups across mul
 License keys supplied to the installation process are activated after the administrator account is created. Multiple different keys are supported; duplicate keys are activated only once, and an invalid new key is not stored.
 
 Licenses, updates and extensions are managed afterwards in the Installer module.
+
+New installations and system updates automatically register Mention for addressing users and groups in comments. Mention email notifications require the Emails module and a configured outgoing mail server.
 
 The installation process does not send administrator registration details to upstream vtiger services.
