@@ -27,6 +27,7 @@ See LICENSE-AGPLv3.txt for more details.
 - Home dashboards support a Reporting widget with report selection, a custom name, chart/table views, refresh and a link to the report. Widget size and position are remembered.
 - Dashboard reports respect current sharing and module permissions; deleted or inaccessible reports show an informational message and the widget can still be removed.
 
+- The Defalto AI Connector can list the reports you may view and show their results, with the same permissions and filters as the report detail.
 - Delivery history translates the manual sending source into the selected CRM language.
 - Delivery history uses the report table design and a summary-style next-run field; sending guidance is available from the information icon beside Close.
 - Report distribution settings are saved together with the report, with validation before saving and automatic schedule calculation.

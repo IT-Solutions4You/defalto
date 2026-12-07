@@ -1456,6 +1456,7 @@ $languageStrings = [
     'LBL_INTERNAL_COMMENT_TOOTLTIP' => 'Zákazníci tento komentář nevidí',
     'LBL_EXTERNAL_COMMENT_TOOTLTIP' => 'Zákazníci mohou tento komentář vidět prostřednictvím notifikací nebo zákaznického portálu',
     'LBL_HANDLER_NOT_FOUND' => 'Chyba: Handler nenalezen',
+    'LBL_RELATION_NOT_FOUND' => 'Požadovaný seznam souvisejících záznamů neexistuje',
     'LBL_NEXT_7_DAYS' => 'Dalších 7 dní',
     'LBL_NEXT_14_DAYS' => 'Dalších 14 dní',
     'LBL_HAS_CHANGED' => 'se změnilo',

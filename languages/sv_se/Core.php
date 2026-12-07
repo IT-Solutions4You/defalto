@@ -444,6 +444,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'Ingen Data',
     'LBL_PERMISSION_DENIED'                   => 'Tillstånd nekad',
     'LBL_HANDLER_NOT_FOUND'                   => 'Hanterare hittades inte',
+    'LBL_RELATION_NOT_FOUND'                  => 'Den begärda relaterade listan finns inte',
     'LBL_FILTER'                              => 'Lista',
     'LBL_DUE'                                 => 'skall vara klart på',
     'LBL_DAYS'                                => 'dagar',

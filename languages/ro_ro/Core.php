@@ -394,6 +394,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'Lipsa Info',
     'LBL_PERMISSION_DENIED'                   => 'Permission denied',
     'LBL_HANDLER_NOT_FOUND'                   => 'Handler not found',
+    'LBL_RELATION_NOT_FOUND'                  => 'Lista asociată solicitată nu există',
     'LBL_FILTER'                              => 'Listă',
     'LBL_DUE'                                 => 'due',
     'LBL_COMPLETED'                           => 'completed',

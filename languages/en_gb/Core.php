@@ -394,6 +394,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'No Data Found',
     'LBL_PERMISSION_DENIED'                   => 'Permission denied',
     'LBL_HANDLER_NOT_FOUND'                   => 'Handler not found',
+    'LBL_RELATION_NOT_FOUND'                  => 'The requested related list does not exist',
     'LBL_FILTER'                              => 'Filter',
     'LBL_DUE'                                 => 'due',
     'LBL_COMPLETED'                           => 'completed',

@@ -393,6 +393,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'Nincs ilyen adat',
     'LBL_PERMISSION_DENIED'                   => 'Hozzáférés megtagadva',
     'LBL_HANDLER_NOT_FOUND'                   => 'Feldolgozó program nem található',
+    'LBL_RELATION_NOT_FOUND'                  => 'A kért kapcsolódó lista nem létezik',
     'LBL_FILTER'                              => 'Lista',
     'LBL_DUE'                                 => 'késésben',
     'LBL_COMPLETED'                           => 'elkészült',

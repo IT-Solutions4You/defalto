@@ -411,6 +411,7 @@ $languageStrings = [
     'LBL_NO_RECENT_UPDATES'                   => 'Brak aktualizacji',
     'LBL_PERMISSION_DENIED'                   => 'Brak dostępu',
     'LBL_HANDLER_NOT_FOUND'                   => 'Handler nieodnaleziony',
+    'LBL_RELATION_NOT_FOUND'                  => 'Żądana lista powiązanych rekordów nie istnieje',
     'LBL_FILTER'                              => 'Lista',
     'LBL_DUE'                                 => 'należny w',
     'LBL_DAYS'                                => 'dni',

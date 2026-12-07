@@ -55,7 +55,7 @@ $languageStrings = [
     "Fields and privilege"         => "Campos y privilegio",
     //Record visiblity status
     "onlymine"                     => "Sólo %s vinculado a contactar",
-    "all"                          => "Mostrar% s relacionados con el contacto y organización",
+    "all"                          => "Mostrar %s relacionados con el contacto y organización",
     "products_or_services"         => "Zeige alles %s",
     "faq"                          => "Mostrar todos publicados %s",
     'LBL_LAYOUT_HEADER'            => 'Portal Menú',

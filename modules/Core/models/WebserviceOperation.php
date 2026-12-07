@@ -42,6 +42,102 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
             'prelogin' => 0,
             'params' => [],
         ],
+        'pdf_templates' => [
+            'include' => 'include/Webservices/Pdf.php',
+            'handler' => 'vtws_pdf_templates',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'record' => 'String',
+            ],
+        ],
+        'pdf_generate' => [
+            'include' => 'include/Webservices/Pdf.php',
+            'handler' => 'vtws_pdf_generate',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'record' => 'String',
+                'template_id' => 'String',
+                'language' => 'String',
+                'title' => 'String',
+            ],
+        ],
+        'email_options' => [
+            'include' => 'include/Webservices/Email.php',
+            'handler' => 'vtws_email_options',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'record' => 'String',
+            ],
+        ],
+        'email_prepare' => [
+            'include' => 'include/Webservices/Email.php',
+            'handler' => 'vtws_email_prepare',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'record' => 'String',
+                'template_id' => 'String',
+                'language' => 'String',
+                'recipient' => 'String',
+            ],
+        ],
+        'email_send' => [
+            'include' => 'include/Webservices/Email.php',
+            'handler' => 'vtws_email_send',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'record' => 'String',
+                'template_id' => 'String',
+                'language' => 'String',
+                'to' => 'String',
+                'cc' => 'String',
+                'pdf_template_ids' => 'String',
+                'subject' => 'String',
+                'body' => 'String',
+            ],
+        ],
+        'report_list' => [
+            'include' => 'include/Webservices/Report.php',
+            'handler' => 'vtws_report_list',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'search' => 'String',
+            ],
+        ],
+        'report_run' => [
+            'include' => 'include/Webservices/Report.php',
+            'handler' => 'vtws_report_run',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'report_id' => 'String',
+                'limit' => 'String',
+            ],
+        ],
+        'workflow_list' => [
+            'include' => 'include/Webservices/Workflow.php',
+            'handler' => 'vtws_workflow_list',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'module' => 'String',
+            ],
+        ],
+        'workflow_status' => [
+            'include' => 'include/Webservices/Workflow.php',
+            'handler' => 'vtws_workflow_status',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'workflow_id' => 'String',
+                'active' => 'String',
+            ],
+        ],
     ];
 
     /**

@@ -629,6 +629,7 @@ $languageStrings = [
     'LBL_GROUP_TAX' => 'Gruppensteuer',
     'LBL_GUIDER' => 'Leitfaden',
     'LBL_HANDLER_NOT_FOUND' => 'Handler nicht gefunden',
+    'LBL_RELATION_NOT_FOUND' => 'Die angeforderte verknüpfte Liste existiert nicht',
     'LBL_HAPPENED' => 'passiert',
     'LBL_HAPPENED_ON' => 'Passiert am',
     'LBL_HAS_CHANGED' => 'hat sich verändert',

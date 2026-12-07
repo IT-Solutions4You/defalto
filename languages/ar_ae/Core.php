@@ -444,6 +444,7 @@ $languageStrings = [
     'LBL_NO_DATA'                             => 'لا توجد بيانات',
     'LBL_PERMISSION_DENIED'                   => 'تعذر في الوصول',
     'LBL_HANDLER_NOT_FOUND'                   => 'لم يتم العثور على المعالج',
+    'LBL_RELATION_NOT_FOUND'                  => 'القائمة المرتبطة المطلوبة غير موجودة',
     'LBL_FILTER'                              => 'لائحة',
     'LBL_DUE'                                 => 'يرجع الى',
     'LBL_DAYS'                                => 'ايام',

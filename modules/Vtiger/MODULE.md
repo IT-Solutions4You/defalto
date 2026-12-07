@@ -97,6 +97,11 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 - `SummaryViewWidget.tpl` omits the Details shortcut for `LBL_KEY_FIELDS`, including persisted widgets whose URLs still contain `showDetails=1`. Other widgets retain their configured Details shortcuts; full record details remain accessible through the record navigation tab.
 
+## Related list resolution
+
+- `Vtiger_RelationListView_Model::getInstance()` owns relation resolution for every related-list caller (RelatedList views, RelationAjax, Popup, webservice related queries). When a non-empty label (`tab_label`) matches neither a `vtiger_relatedlists` row nor a direct reference field, it throws a standard `Exception` with the Core label `LBL_RELATION_NOT_FOUND`, so the WebUI handler shows a translated message instead of a fatal error on a `false` relation model.
+- Without a label (`false` or `''`) the relation model may stay `false`; Detail activities and Popup rely on this to probe whether two modules are related. Do not move the guard to `getRelationModel()` or make it unconditional.
+
 ## Shared utilities and storage
 
 - Owner uitype 53 exposes Core's AssigneeGroup field script. Only `uitypes/Owner.tpl` in the `Edit` view renders the add button; create and edit overlays use the same form. Detail headers, inline fields, Quick Create and mass edit only select existing users/groups. The inline Owner factory returns its ordinary select. Core owns group creation rules; Settings Groups owns persistence and privilege recalculation.

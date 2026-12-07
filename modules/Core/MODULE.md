@@ -134,6 +134,17 @@ See LICENSE-AGPLv3.txt for more details.
 - `Core_WebserviceOperation_Model::registerOperations()` registers missing Defalto operations idempotently (by name); it runs from `Vtiger_Install_Model::installModule()` (new installations) and at the start of `migrate()` (system updates). Add new Defalto operations to its `$operations` list.
 - `membership_license` (GET, session required, no parameters) serves trusted external services such as the ITS4You AI Connector (MCP) server or a portal. Handler `include/Webservices/MembershipLicense.php::vtws_membership_license()` returns `Installer_License_Model::getMembershipLicenseInfo()`: `site_url`, `installer`, `keys` (the membership license key, or empty) and `local` (informational Installer state). The CRM does not decide about paid features: the external service verifies the key on the Defalto license API for the CRM address it connects to and compares `site_url` with it, so a changed response or a foreign key does not unlock anything. The operation returns the key to any session user because the external service connects as the individual user; this is acceptable because a membership license can be active on one installation only, so a copied key cannot be activated elsewhere.
 - `webservice.php` creates the `OperationManager` inside the request `try` block, so an unknown operation returns the JSON error `UNKNOWN_OPERATION` instead of an HTTP 500 page.
+- `OperationManager::runOperation()` calls handlers with named arguments, so handler parameter names must equal the registered parameter names (plus `$user`). Missing or `"0"` parameters arrive as `null`; handlers cast them.
+
+## AI Connector operations (PDF, e-mail, reports, workflows)
+
+- Session operations for the ITS4You AI Connector (MCP), all with `String` parameters; JSON shapes match the vtiger ITS4YouMCP reference handlers. The CRM checks only normal user permissions; paid features are gated by the MCP server. Handlers in `include/Webservices/{Pdf,Email,Report,Workflow}.php` stay thin and delegate to the owning module model:
+  - `pdf_templates` (GET `record`), `pdf_generate` (POST `record, template_id, language, title`) → `PDFMaker_Webservice_Model` (shared free/Pro contract, see `modules/PDFMaker/MODULE.md`);
+  - `email_options` (GET `record`), `email_prepare` (GET `record, template_id, language, recipient`), `email_send` (POST `record, template_id, language, to, cc, pdf_template_ids, subject, body`) → `ITS4YouEmails_Webservice_Model`;
+  - `report_list` (GET `search`), `report_run` (GET `report_id, limit`) → `Reporting_Webservice_Model`;
+  - `workflow_list` (GET `module`), `workflow_status` (POST `workflow_id, active`) → `Settings_Workflows_Webservice_Model` (administrators only).
+- `Core_Webservice_Helper` holds the shared conversions: `getRecordInfo()` (webservice id → `[crmid, module]`; `INVALID_PARAMETER`, `RECORD_NOT_FOUND`, `ACCESS_DENIED` without DetailView), active languages and `getLanguage()` (empty → user language, inactive → `INVALID_PARAMETER`), webservice ids, detail URLs, comma lists and HTML/text conversion.
+- Errors are `WebServiceException` with `ACCESS_DENIED`, `RECORD_NOT_FOUND` or `INVALID_PARAMETER` and plain English messages for the assistant; other exceptions reach the generic webservice error.
 
 ## Editor and short-link URL boundaries
 

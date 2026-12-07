@@ -20,3 +20,7 @@ Company logos in the template editor and relative images in generated PDFs use c
 ## Amounts with their own currency
 
 Amount fields with their own currency show the saved amount and its currency symbol in generated PDFs. For example, a USD payment amount displays **$** even when your user currency is EUR. PDF template decimal places and separators still apply. The same rule applies to amount fields from related records.
+
+## Defalto AI Connector
+
+The Defalto AI Connector can list the PDF template available for a record and save a generated PDF as a Document related to the record. It uses the active CRM languages and follows the same record, PDF export, and Documents permissions as the CRM.
