@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Installation
 
 The installation wizard prepares the database, installs the bundled modules, creates the default profiles and gives them access to every installed module.

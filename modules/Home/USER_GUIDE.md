@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Home dashboard
 
 Home displays your dashboard tabs and widgets. Choose a tab, then use **Add widget** to add an available widget. Move or resize widgets to arrange the dashboard; the layout is remembered for your user account.

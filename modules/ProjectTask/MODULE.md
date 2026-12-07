@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # ProjectTask runtime ownership
 
 - The completion action explanation matches Progress.tpl: initially closed native details, escaped translated summary, trusted translated Markdown rendered through Core_Utils_Helper::markdownToHtml(), with the same border/spacing classes. Settings/Workflows owns its title and description language keys; the module template owns presentation.

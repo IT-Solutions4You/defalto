@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Ownership and contracts
 
 - CustomView owns saved list views, selected columns, standard/advanced criteria, sort order and sharing. `EditAjax` renders the editor (`layouts/d1/modules/CustomView/EditView.tpl`, `resources/CustomView.js`); `Save` requires DetailView permission on `source_module` and delegates persistence to `CustomView_Record_Model`. The built-in component has no independent install model or explicit module version; shared application changes use `version.php`.

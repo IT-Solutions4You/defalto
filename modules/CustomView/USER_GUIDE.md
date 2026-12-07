@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Saved lists
 
 Create or edit a saved list to choose its columns, conditions, sorting and sharing. There is no maximum number of columns; pick the fields you need and arrange their order. Use Cancel or Save in the editor's footer when you are done.
