@@ -1,4 +1,6 @@
-## 1.8 - 2026-12-02
+## 1.8 - 2026-12-07
+
+- Preserved diacritics and other Unicode characters in the plain-text part of outgoing emails, including messages sent from Mail Manager.
 
 - Restored automatic sender copies after temporary address collisions and preserved copies also selected from another source.
 - Kept ordinary composing available when EMAILMaker is inactive.
