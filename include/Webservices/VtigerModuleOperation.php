@@ -46,6 +46,7 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         $crmObject = new VtigerCRMObject($elementType, false);
 
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
+        $this->requireWritableInventoryItem(0, $element);
         $this->logCurrencyDebug('create_sanitized', $elementType, $element);
         $element = $this->ensureCurrencyId($element);
         $this->logCurrencyDebug('create_currency', $elementType, $element);
@@ -81,6 +82,30 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         }
 
         return DataTransform::filterAndSanitize($crmObject->getFields(), $this->meta);
+    }
+
+    /**
+     * Inventory items are separate records, but writing them changes their parent document, so webservice writes of
+     * InventoryItem require EditView of the current parent and of a newly set parent (an inventory document).
+     * Other modules are not affected.
+     *
+     * @param int   $itemId  existing item, 0 for create
+     * @param array $element sanitized element; a present parentid is the new parent crmid
+     *
+     * @return void
+     * @throws WebServiceException
+     */
+    protected function requireWritableInventoryItem(int $itemId, array $element = []): void
+    {
+        if ('InventoryItem' !== $this->webserviceObject->getEntityName()) {
+            return;
+        }
+
+        $newParentId = array_key_exists('parentid', $element) ? (int)$element['parentid'] : null;
+
+        if (!InventoryItem_ParentEntity_Model::isItemWritable($itemId, $newParentId)) {
+            throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'Permission to edit the parent document is denied');
+        }
     }
 
     /**
@@ -232,6 +257,7 @@ class VtigerModuleOperation extends WebserviceEntityOperation
     {
         $ids = vtws_getIdComponents($element["id"]);
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
+        $this->requireWritableInventoryItem((int)$ids[1], $element);
 
         $crmObject = new VtigerCRMObject($this->tabId, true);
         $crmObject->setObjectId($ids[1]);
@@ -266,6 +292,7 @@ class VtigerModuleOperation extends WebserviceEntityOperation
     {
         $ids = vtws_getIdComponents($element["id"]);
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
+        $this->requireWritableInventoryItem((int)$ids[1], $element);
 
         $crmObject = new VtigerCRMObject($this->tabId, true);
         $crmObject->setObjectId($ids[1]);
@@ -300,6 +327,7 @@ class VtigerModuleOperation extends WebserviceEntityOperation
     {
         $ids = vtws_getIdComponents($id);
         $elemid = $ids[1];
+        $this->requireWritableInventoryItem((int)$elemid);
 
         $crmObject = new VtigerCRMObject($this->tabId, true);
 

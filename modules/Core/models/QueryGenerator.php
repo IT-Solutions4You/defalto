@@ -275,6 +275,23 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         );
     }
 
+    /**
+     * Keeps only rows whose reference column points to an existing, not deleted CRM record.
+     * Rows with an empty reference or a reference to a deleted record are left out.
+     *
+     * @param string $tableName  Table of the reference column; it must be part of the query.
+     * @param string $columnName Column holding the referenced crmid.
+     * @return self
+     */
+    public function addColumnReferencesActiveRecordCondition(string $tableName, string $columnName): self
+    {
+        return $this->addStructuredWhereCondition(
+            'EXISTS (SELECT 1 FROM vtiger_crmentity df_active_reference WHERE df_active_reference.crmid = '
+            . $this->getQualifiedColumn($tableName, $columnName)
+            . ' AND df_active_reference.deleted = 0)'
+        );
+    }
+
     public function addRecordIdsCondition(array $recordIds, bool $exclude = false): self
     {
         return $this->addColumnValuesCondition(
