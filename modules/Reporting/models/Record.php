@@ -422,7 +422,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         $hasProjectedFields = !$rows || !array_diff($directFields, array_keys(reset($rows)));
 
         foreach (array_chunk(array_keys($rows), 500) as $ids) {
-            $permissions = Users_Privileges_Model::getDetailViewPermissions($moduleName, $ids);
+            $permissions = $this->getPrimaryRecordPermissions($moduleName, $ids);
 
             foreach ($ids as $id) {
                 if (!$permissions[$id]) {
@@ -454,6 +454,32 @@ class Reporting_Record_Model extends Vtiger_Record_Model
         return $records;
     }
 
+    /**
+     * DetailView of the primary records; inventory items additionally require DetailView of their parent document,
+     * because their own sharing does not protect the prices and quantities of private documents.
+     *
+     * @param string $moduleName primary module of the report
+     * @param array  $ids        record ids of one batch
+     *
+     * @return array record id => bool
+     */
+    protected function getPrimaryRecordPermissions(string $moduleName, array $ids): array
+    {
+        $permissions = Users_Privileges_Model::getDetailViewPermissions($moduleName, $ids);
+
+        if ('InventoryItem' !== $moduleName) {
+            return $permissions;
+        }
+
+        $parentPermissions = InventoryItem_ParentEntity_Model::getParentViewPermissions(array_keys(array_filter($permissions)));
+
+        foreach ($permissions as $id => $permission) {
+            $permissions[$id] = $permission && !empty($parentPermissions[$id]);
+        }
+
+        return $permissions;
+    }
+
     public function retrieveQueryGenerator(): void
     {
         if ($this->query) {
@@ -471,6 +497,7 @@ class Reporting_Record_Model extends Vtiger_Record_Model
 
         if ('InventoryItem' === $this->getPrimaryModule()) {
             $fields[] = 'parentid';
+            InventoryItem_ParentEntity_Model::addActiveParentCondition($query);
         }
 
         $query->setFields(array_values(array_unique($fields)));

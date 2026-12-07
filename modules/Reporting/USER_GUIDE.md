@@ -251,7 +251,7 @@ The result is a table grouped by status and a chart showing the total amount for
 | **The chart has no data.** | Check grouping, the selected Y-axis calculation, and whether the filters return records. |
 | **Grouping and Charts tabs are missing.** | These tabs are available for Summary reports. |
 | **Save is disabled.** | Review the marked tabs and complete the missing settings. |
-| **Fewer records or columns appear than expected.** | Check the filters, primary module, field visibility, and record-sharing permissions for the current user. |
+| **Fewer records or columns appear than expected.** | Check the filters, primary module, field visibility, and record-sharing permissions for the current user. For Inventory Items reports, only items of documents you may view are shown, and items of deleted documents are left out. |
 | **Amounts differ from expectations.** | Check the currency, grouping by original currency, selected field, and filters. |
 | **A colleague cannot see the report.** | Check report sharing and their CRM permissions. |
 
