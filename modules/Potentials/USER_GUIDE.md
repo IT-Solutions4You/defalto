@@ -1,5 +1,7 @@
 # Opportunities – User Guide
 
+Administrators can configure [Opportunity to Project Mapping](../Settings/Potentials/USER_GUIDE.md) to prepare project fields when converting an opportunity.
+
 Opportunities represent active sales deals that have progressed beyond an initial lead. Use them to track the customer, expected value, sales stage, probability, next action, and expected closing date.
 
 The module is also the centre of the sales pipeline. An opportunity can be linked to an organization, contact, products, services, quotes, sales orders, invoices, projects, appointments, emails, and documents.

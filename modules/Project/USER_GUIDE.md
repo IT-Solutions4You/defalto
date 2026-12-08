@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Projects
 
+## Adding documents
+
+Use **File Upload** in the project's **Documents** widget to add a document. The legacy **Add Document** action in the project header is removed when the module configuration is updated. Other project actions remain available.
+
 ## Schedule
 
 The project selector in the standalone schedule has extra width so longer project names are easier to read. It shrinks to fit the available space on smaller screens. Schedule filters have a single gap below the action bar in the list and below the tabs in project detail; the detail controls align with the record navigation.

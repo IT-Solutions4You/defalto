@@ -67,7 +67,13 @@ Record details separate the main record views from linked modules. Use the icon 
 
 # AI setup
 
-Click **AI** in the top bar to check your Membership license, whether the AI extension is installed, and whether it is enabled and configured. The window shows the next step. Administrators can open Installer, Module Manager or AI settings from the window when needed. If AI is ready and your profile has access, choose **Open AI** and send a message to test the connection.
+## AI Chat Bot
+
+Use the **AI** button in the top bar to open the setup check, then choose **Open AI** when it is offered. Enter a message in the AI extension's chat to check that the configured connection responds. The setup check itself does not send a message to an AI provider.
+
+The dialog distinguishes an active Membership license, an installed AI extension, and readiness. If setup is incomplete, administrators follow the offered link to activate Membership, install or enable the extension, or configure its API key. Other users should contact their administrator when an administrative step is required. A configured extension still requires the user's permission to access AI; a ready indicator alone does not grant that access.
+
+The installed AI extension owns the chat, provider settings and supported tools. This CRM guide describes the shared entry point and setup checks; extension-specific features depend on the installed extension version.
 
 # Style Guide
 

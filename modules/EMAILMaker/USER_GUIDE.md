@@ -20,6 +20,10 @@ Amounts and other numeric fields use the decimal count and separators configured
 
 In the **Display conditions** section of a template (**Edit Conditions**), the main record blocks are listed first and the **Item Details** fields of an inventory document are listed last. Select the field, comparison and value required by the template rule.
 
+# Self-defined labels
+
+Administrators can open **EMAIL Maker → Settings → Self-defined labels** to add reusable labels and their language-specific values. Only administrators can save labels or translations, delete a single label, or delete multiple selected labels. EMAILMaker template editing permission does not grant access to these administrative changes.
+
 # Product block templates
 
 Open **Product block templates** (Settings, Inventory section) to manage reusable Inventory Item layouts. Choose the inventory document module, then create or edit a block and select the columns it should contain. The same templates are available in EMAILMaker, PDFMaker, and PDFMaker Pro. A new empty installation includes basic and detailed starter layouts.

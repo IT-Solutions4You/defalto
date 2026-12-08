@@ -55,7 +55,7 @@ class EMAILMaker_IndexAjax_Action extends Core_Controller_Action
     {
         $mode = $request->getMode();
 
-        if ('SaveProfilesPrivilegies' === $mode) {
+        if (in_array($mode, ['SaveProfilesPrivilegies', 'SaveCustomLabel', 'SaveCustomLabelValues', 'deleteCustomLabel', 'DeleteCustomLabels'], true)) {
             $currentUser = Users_Record_Model::getCurrentUserModel();
 
             if (!$currentUser->isAdminUser()) {
