@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # User management
 
+See [Login History](../Settings/LoginHistory/USER_GUIDE.md) for recorded sign-ins and sign-outs, and [My Tags](../Settings/Tags/USER_GUIDE.md) for managing your personal tags.
+
 Administrators create and maintain CRM users in Settings, under Users: names, contact details, role, profile, language, time zone, currency, calendar preferences, signature and account status. Changes to role, profile, status and preferences take effect through the normal access and privilege flows.
 
 ## Calendar preferences

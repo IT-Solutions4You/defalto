@@ -146,8 +146,8 @@ Apply this section when changing Installer/Install licensing or related system-u
 ### `summary`
 
 - Print a concise customer-facing summary in the user's language, grouped by owning module with separate headings; shared Core/Vtiger has its own group.
-- Under each module, use two subsections: added/repaired functionality and restricted/removed functionality. Use short bullets, one change each, no nested lists. State briefly when there are no restrictions/removals.
-- Start each change bullet with `**Place → Screen:**` using visible UI labels, then describe completed behavior and practical benefit/restriction. Put relevant roles/conditions after the location. A no-restrictions statement needs no location.
+- Under each module, group changes into added/repaired functionality and restricted/removed functionality. Include a subsection only when it contains actual changes; omit empty subsections and statements such as "No restrictions or removals" or "No added or repaired functionality". Omit modules with no completed changes. Use short bullets, one change each, no nested lists.
+- Start each change bullet with `**Place → Screen:**` using visible UI labels, then describe completed behavior and practical benefit/restriction. Put relevant roles/conditions after the location.
 - Exclude manual scenarios (they belong in `testing`), implementation details, filenames, test output, hashes, and unnecessary introductions unless requested.
 - Append relevant completed commits as links only, one per line, using each verified full GitHub commit URL as both text and destination. No titles, separate hashes, bullets, numbering, or code blocks. Omit when no commits belong to the summarized work.
 

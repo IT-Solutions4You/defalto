@@ -1,5 +1,12 @@
 # Settings Vtiger
 
+## Outgoing server and document terms
+
+- `OutgoingServerDetail`/`OutgoingServerEdit` use `Settings_Vtiger_OutgoingServer_Model`, extending `Systems`, for the shared `vtiger_systems` email connection. `OutgoingServerSaveAjax` delegates persistence to the model. Saving sends a test through `ITS4YouEmails_Mailer_Model` to the current user's email before the parent save; never exercise it against a real mailbox merely for a read-only check.
+- `OutgoingServer_Model::loadDefaultValues()` reads `DEFAULT_OUTGOING_SERVER_DETAILS`; an empty default deletes the shared email server configuration. Document this side effect rather than describing reset as a preview.
+- `TermsAndConditionsEdit` obtains the module selector from `InventoryItem_Utils_Helper::getInventoryItemModules()`. Its JavaScript calls `TermsAndConditionsAjax` modes `save` and `getModuleTermsAndConditions`; the separate `TermsAndConditionsSaveAjax` action is not the screen's save route.
+- `Settings_Vtiger_TermsAndConditions_Model` stores per-module text in `vtiger_inventory_tandc` (`type`, `tandc`). Inventory field models such as `Invoice_Field_Model` supply defaults through `Vtiger_Functions::getInventoryTermsAndCondition()`. Defaults do not backfill saved document content. EMAILMaker/PDFMaker also read shared terms through `Core_Utils_Helper` with their Inventory fallback.
+
 ## Settings menu
 
 - Navigation is owned by `Settings_Vtiger_Menu_Model` (`vtiger_settings_blocks`) and `Settings_Vtiger_MenuItem_Model` (`vtiger_settings_field`). The sidebar reads persisted items, not `$defaultMenuItemLinks` directly, so additions for existing installations need a migration through these model APIs; keep the default definition for new installations. `active = 0` means visible.

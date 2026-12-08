@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Project runtime ownership
 
+- `registerCustomLinks` removes the legacy `DETAILVIEWBASIC` action `Add Document` through Core's `delete:link` declaration on module registration/update. The Documents summary widget and its File Upload action remain registered independently.
+
 ## Schedule
 
 - The shared ScheduleContents workspace uses `px-3 pb-3`, adding `pt-3` only when `SCHEDULE_EMBEDDED` is true. Standalone Schedule relies on the existing module action bar bottom padding; adding workspace top padding there would double the gap above filters. The detail tab needs its own top padding below record navigation. Schedule.css restores half of the Bootstrap row gutter on each inline side of the embedded section because the detail column uses `px-0`; controls and calendar then align with the record navigation instead of extending into the row's negative margins. Keep this adjustment scoped to Schedule, including AJAX tab replacement.
