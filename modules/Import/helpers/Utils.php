@@ -55,9 +55,7 @@ class Import_Utils_Helper
 
     public static function getMaxUploadSize()
     {
-        global $upload_maxsize;
-
-        return $upload_maxsize * 1048576;
+        return Vtiger_Util_Helper::getMaxUploadSizeInBytes();
     }
 
     public static function getImportDirectory()

@@ -19,6 +19,9 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Email composition and delivery
 
+- ComposeEmail decodes framework-encoded record names once before constructing ordinary recipient labels. Keep JSON encoding and Select2 text escaping intact; never decode whole composer HTML or repeatedly decode stored record content.
+- Attachment-size validation uses Vtiger_Util_Helper::getMaxUploadSizeInBytes(), including legacy configurations stored in bytes.
+
 - `retrieveContent()` resolves EMAILMaker recipient content (when EMAILMaker is active), then assigns the processed HTML body and a separate plain-text `AltBody` to the mailer.
 - Record action rules (`Core_RecordActionPermission_Model::ACTION_EMAIL_SEND`): `ComposeEmail::checkSendableRecords()` refuses composing when every source record is denied; `MassSaveAjax::getSendableRecords()` drops denied source records (ids that are not records, e.g. 0, stay) before the addresses are collected and throws the reason when none is left; when every source record is denied nothing is saved and the result shows the reason. With PDF templates `saveEmails()` asks `isPdfAttachmentPermitted()` for the related record of each email: a record whose PDF export is denied gets its email without `pdf_template_ids` (no PDF) and is listed in `PDF_SKIPPED_MESSAGE`; `retrievePDFTemplates()` offers no PDF when the export of every source record is denied (`RECORD_ACTION_PDF_SKIPPED_MESSAGE`). Skipped records (`$skippedRecords`) are shown in the compose form and the send result. Workflow emails do not pass through these views.
 - `getSubjectForMode()` owns reply and forward subject prefixes for stored Emails and MailManager messages. It recognizes reply prefixes `Re`, `Aw`, `Odp`, `Sv` and forward prefixes `Fwd`, `Fw`, `Tr` (case-insensitive, optional whitespace), preserves an existing prefix, and otherwise adds `Re: ` or `Fwd: `.

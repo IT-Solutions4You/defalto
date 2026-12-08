@@ -758,7 +758,7 @@ class ITS4YouEmails_ComposeEmail_View extends Vtiger_Footer_View
                             $emailName = $emailAddress = 'email' === $fieldListId ? $fieldListField : $recordModel->get($fieldListField);
 
                             if ($recordModel) {
-                                $emailName = $recordModel->getName();
+                                $emailName = decode_html($recordModel->getName());
                                 $emailRecordId = $recordModel->getId();
                                 $emailOptOutValue = $recordModel->get('emailoptout');
                             }

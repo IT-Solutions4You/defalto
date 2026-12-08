@@ -7,7 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
-## 1.8 - 2026-12-07
+## 1.8 - 2026-12-08
+
+- Fixed accented recipient names in the compose window when selecting email templates.
+- Applied the configured attachment limit correctly on installations with older upload settings.
 
 - Preserved diacritics and other Unicode characters in the plain-text part of outgoing emails, including messages sent from Mail Manager.
 

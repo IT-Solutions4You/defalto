@@ -11,7 +11,9 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Adding documents
 
-Use **File Upload** in the project's **Documents** widget to add a document. The legacy **Add Document** action in the project header is removed when the module configuration is updated. Other project actions remain available.
+If the chart cannot initialize, you can still switch to Summary, Comments or Schedule without reloading the project.
+
+Use **File Upload** in the project's **Documents** widget to add a document. The legacy **Add Document** action is removed from the project header when the module configuration is updated, including older registrations. Other project actions remain available.
 
 ## Schedule
 
@@ -196,7 +198,7 @@ The **Project manager** field identifies the user or group responsible for the p
 
 Use Add Project Task on the right, immediately before More, to open Quick Create with this project selected. The standard header action keeps the task icon and opens the same project-prefilled form as the Tasks widget. Saving refreshes the Tasks widget. The Tasks widget also offers Add Project Task and Add Project Milestone for Quick Create with the project selected. If Quick Create is unavailable for Project Tasks, the button opens the full form. More offers full forms for related records you may create, including Project Tasks, Project Milestones, Project Team and Tickets when the corresponding relation permits adding records. Available actions follow your permissions and enabled relations.
 
-New installations no longer register the separate Add Document header button. Existing buttons remain available according to normal permissions. Add files with document drag-and-drop. Existing related documents remain available. Quotes remains an optional relation for selecting existing quotations.
+The separate Add Document header button is removed during module configuration updates, including older registrations. Add files with File Upload in the Documents widget or document drag-and-drop. Existing related documents remain available. Quotes remains an optional relation for selecting existing quotations.
 
 The status menu beside a task opens over surrounding content so all available statuses remain visible even when the widget has only one task or the table is scrolled horizontally. Choose a permitted status to update that task.
 

@@ -104,7 +104,6 @@ abstract class WebserviceEntityOperation
 
     function getFieldTypeDetails($webserviceField)
     {
-        global $upload_maxsize;
         $typeDetails = [];
         switch ($webserviceField->getFieldDataType()) {
             case 'reference':
@@ -125,9 +124,12 @@ abstract class WebserviceEntityOperation
                     $maxUploadSize = 0;
                 }
                 $maxUploadSize = $maxUploadSize * 1000000;
-                if ($upload_maxsize * 1048576 > $maxUploadSize) {
-                    $maxUploadSize = $upload_maxsize * 1048576;
+                $configuredUploadSize = Vtiger_Util_Helper::getMaxUploadSizeInBytes();
+
+                if ($configuredUploadSize > $maxUploadSize) {
+                    $maxUploadSize = $configuredUploadSize;
                 }
+
                 $typeDetails['maxUploadFileSize'] = $maxUploadSize;
                 break;
             case 'date':

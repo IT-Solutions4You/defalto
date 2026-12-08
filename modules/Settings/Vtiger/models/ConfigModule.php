@@ -90,7 +90,7 @@ class Settings_Vtiger_ConfigModule_Model extends Settings_Vtiger_Module_Model
                         $fieldValue = explode(' = ', $configContent);
                         $fieldValue = $fieldValue[1];
                         if ($fieldName === 'upload_maxsize') {
-                            $fieldValue = intval(trim($fieldValue, ' ;'));
+                            $fieldValue = Vtiger_Util_Helper::getUploadSizeInMegabytes((float)trim($fieldValue, ' ;'));
                         }
 
                         $data[$fieldName] = str_replace(";", '', str_replace("'", '', $fieldValue));
