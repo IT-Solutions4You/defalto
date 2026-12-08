@@ -53,6 +53,8 @@
 
 # Template authorization
 
+- Self-defined label management is administrator-only, independently of template profile permissions. `CustomLabels::checkPermission()` protects the settings page; `IndexAjax_Action::checkPermission()` checks `SaveCustomLabel`, `SaveCustomLabelValues`, `deleteCustomLabel` and `DeleteCustomLabels` before dispatch, alongside the existing administrator check for `SaveProfilesPrivilegies`. The four label write modes cover both translation saves and single/bulk deletion.
+
 - Template writes, including display-condition updates, are enforced in action `checkPermission()` methods, not only in list and edit views. Creating a template requires EMAILMaker editing permission; a selected module also requires module access. The target module is optional for both ordinary templates and themes. Updating requires edit access to the stored template through the existing owner/sharing rules as well as permission for the requested target module when selected.
 - Deleting a theme requires the EMAILMaker `DELETE` profile permission, access through the existing owner/sharing rules, and a non-deleted `is_theme = 1` record. Only administrators may save EMAILMaker profile-permission settings.
 - `EMAILMaker_EMAILMaker_Model::{isTemplateCreatable,isTemplateEditable,isThemeDeletable}()` own these action-level authorization decisions. Do not authorize an existing template from request-supplied module, owner, sharing, or theme fields.

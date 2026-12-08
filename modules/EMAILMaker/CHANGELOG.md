@@ -1,4 +1,6 @@
-## 1.7 - 2026-12-02
+## 1.7 - 2026-12-08
+
+- Restricted saving and deleting self-defined labels and their translations to administrators, including direct requests and bulk deletion.
 
 - Added missing English labels to every supported language for EMAILMaker screens, settings and confirmation messages while retaining existing translations.
 - Amount fields with their own currency now include the correct currency symbol in e-mail templates, including related-record amounts.
