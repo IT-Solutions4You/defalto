@@ -171,7 +171,7 @@ Vtiger.Class('Project_Chart_Js', {
 
         container.projectChartController = this;
         this.container = container;
-        this.chart = window.Gantt.getGanttInstance();
+        this.chart = null;
         this.events = [];
         this.hasChart = false;
         this.originalTasks = new Map();
@@ -180,6 +180,7 @@ Vtiger.Class('Project_Chart_Js', {
         this.restoring = true;
         this.dependencySaving = false;
         this.printView = container.dataset.print === 'true';
+        this.chart = window.Gantt.getGanttInstance();
 
         if (!this.printView) {
             Project_Chart_Js.active = this;
@@ -399,8 +400,9 @@ Vtiger.Class('Project_Chart_Js', {
     },
 
     getViewState() {
-        return {...this.viewState, ...this.filters, scale: this.scale ?? this.viewState.scale ?? 1,
-            show_grid: this.hasChart && !this.destroyed ? this.chart.config.show_grid : this.viewState.show_grid !== false};
+        const viewState = this.viewState || {};
+        return {...viewState, ...this.filters, scale: this.scale ?? viewState.scale ?? 1,
+            show_grid: this.hasChart && !this.destroyed ? this.chart.config.show_grid : viewState.show_grid !== false};
     },
 
     registerViewControls() {
@@ -1038,7 +1040,7 @@ Vtiger.Class('Project_Chart_Js', {
             this.chart.removeShortcut('enter', 'taskRow');
         }
 
-        this.chart.destructor();
+        this.chart?.destructor();
         this.hasChart = false;
         this.originalTasks.clear();
 

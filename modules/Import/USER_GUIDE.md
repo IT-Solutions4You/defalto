@@ -1,5 +1,7 @@
 # Import
 
+Uploaded import files follow the same configured size limit as ordinary CRM attachments, including on older installations.
+
 Import creates or updates records from an uploaded file using your field mapping. Review successful, failed and skipped rows before retrying.
 
 Imports of up to 5,000 records start immediately and continue in batches while the import window remains open. Larger imports are scheduled for background processing by cron.

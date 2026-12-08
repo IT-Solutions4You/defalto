@@ -517,7 +517,13 @@ class Vtiger_Util_Helper
      */
     public static function getMaxUploadSize()
     {
-        return vglobal('upload_maxsize');
+        return self::getUploadSizeInMegabytes((float)vglobal('upload_maxsize'));
+    }
+
+    public static function getUploadSizeInMegabytes(float $size): float
+    {
+        // Legacy config.inc.php files store bytes; current settings store MB.
+        return $size >= 1048576 ? $size / 1048576 : $size;
     }
 
     /**

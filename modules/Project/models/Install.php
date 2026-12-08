@@ -41,6 +41,7 @@ class Project_Install_Model extends Core_Install_Model
      */
     public array $registerCustomLinks = [
         ['Project', 'DETAILVIEWBASIC', 'Add Document', 'delete:link'],
+        ['Project', 'DETAILVIEWBASIC', 'Add Note', 'delete:link'],
         ['Project', 'DETAILVIEWWIDGET', 'LBL_KEY_METRICS', 'delete:link'],
         ['Project', 'DETAILVIEWBASIC', 'Add Project Task', 'delete:link'],
         ['Project', 'DETAILVIEWBASIC', 'View History', 'delete:link'],

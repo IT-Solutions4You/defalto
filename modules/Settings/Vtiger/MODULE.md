@@ -1,5 +1,7 @@
 # Settings Vtiger
 
+- ConfigModule displays legacy byte-based upload limits through Vtiger_Util_Helper::getUploadSizeInMegabytes(). Ordinary settings saves retain the existing integer-MB contract; opening settings never rewrites config.inc.php.
+
 ## Outgoing server and document terms
 
 - `OutgoingServerDetail`/`OutgoingServerEdit` use `Settings_Vtiger_OutgoingServer_Model`, extending `Systems`, for the shared `vtiger_systems` email connection. `OutgoingServerSaveAjax` delegates persistence to the model. Saving sends a test through `ITS4YouEmails_Mailer_Model` to the current user's email before the parent save; never exercise it against a real mailbox merely for a read-only check.

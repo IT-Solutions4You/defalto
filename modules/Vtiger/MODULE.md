@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- Vtiger_Util_Helper::getUploadSizeInMegabytes() normalizes upload limits: current values below 1048576 are MB; legacy values at or above 1048576 are bytes. getMaxUploadSize()/getMaxUploadSizeInBytes() share this conversion without rewriting configuration. Settings, imports, task uploads, email attachments and webservice field metadata use these helpers. Preserve fractional MB when reading legacy byte limits.
+
 - Detail.loadSelectedTabContents() keeps URL-encoded navigation/history addresses but posts tab_label from data-label-key. Merge URL parameters first, the original label next and explicit caller overrides last. Tabs without label metadata retain their previous request path. Keep sidebar and Core dropdown label attributes HTML-escaped; do not broaden decoding in application.js.
 
 - `Vtiger_ListAjax_View::ShowListColumnsEdit()` delegates selected-column resolution to `CustomView_Record_Model::getSelectedFieldModels()` using its existing permitted filter structure, so renamed/retyped fields and related columns retain their selection and order. The dialog submits the resolved current identifiers through the existing CustomView save flow.

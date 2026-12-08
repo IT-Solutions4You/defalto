@@ -1,5 +1,7 @@
 # Import
 
+- Import_Utils_Helper::getMaxUploadSize() delegates to Vtiger_Util_Helper::getMaxUploadSizeInBytes(), sharing legacy byte/current MB configuration handling with ordinary uploads.
+
 - `Import_Install_Model` owns the tables `vtiger_import_locks`, `vtiger_import_queue` and `vtiger_import_maps` and registers the `Scheduled Import` cron (900 s, handler `cron/modules/Import/ScheduledImport.php`, which calls `Import_Data_Action::runScheduledImport()`). Import actions own the queue and lock rows and the per-user import tables (`vtiger_import_<userid>`, prefix from `Import_Config_Model`).
 - `Import_Config_Model` holds the limits: `importBatchLimit` 250 records per request, `immediateImportLimit` 5,000 and `importPagingLimit` 10,000. `Import_Main_View::queueDataImport()` schedules an import through cron only when the record count is greater than 5,000, so 5,000 runs immediately and 5,001 is scheduled. Immediate imports run in the browser, 250 records per request.
 - Readers in `readers/` handle `csv`, `vcf` and `ics`; any other type uses `Import_FileReader_Reader`.

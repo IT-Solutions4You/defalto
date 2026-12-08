@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # ProjectTask runtime ownership
 
+- QuickEditAjax supplies MAX_UPLOAD_LIMIT in bytes through Vtiger_Util_Helper::getMaxUploadSizeInBytes(), matching comment/file upload validation for legacy and current configurations.
+
 - The completion action explanation matches Progress.tpl: initially closed native details, escaped translated summary, trusted translated Markdown rendered through Core_Utils_Helper::markdownToHtml(), with the same border/spacing classes. Settings/Workflows owns its title and description language keys; the module template owns presentation.
 
 - The existing ProjectTask → Project percentage UI-type inheritance selects Core's optional header progress-bar template. Header inline saves update the existing progress, label and tooltip nodes; detail/edit values and workflow calculation stay numeric percentages.

@@ -84,7 +84,7 @@ class ProjectTask_QuickEditAjax_View extends Vtiger_IndexAjax_View
         $viewer->assign('SCRIPTS', $request->get('chart') ? [] : $this->getHeaderScripts($request));
 
         $viewer->assign('MAX_UPLOAD_LIMIT_MB', Vtiger_Util_Helper::getMaxUploadSize());
-        $viewer->assign('MAX_UPLOAD_LIMIT', vglobal('upload_maxsize') * 1048576);
+        $viewer->assign('MAX_UPLOAD_LIMIT', Vtiger_Util_Helper::getMaxUploadSizeInBytes());
         $viewer->assign('RETURN_VIEW', $request->get('returnview'));
         $viewer->assign('RETURN_MODE', $request->get('returnmode'));
         $viewer->assign('RETURN_MODULE', $request->get('returnmodule'));

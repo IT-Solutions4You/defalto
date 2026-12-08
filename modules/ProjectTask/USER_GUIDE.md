@@ -72,4 +72,6 @@ The **Assignee** field (Riešiteľ in Slovak) identifies the user or group respo
 
 ## Documents
 
+Task file uploads use the same configured size limit as other CRM attachments, including on older installations.
+
 New installations no longer register the separate Add Document header button. Existing buttons remain available according to normal permissions. Use document drag-and-drop to add files; existing related documents remain available.
