@@ -11,6 +11,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 - `Core_Install_Model::$requiredLibraries` is a list of Composer package names required by a module (for example `['jakiestfu/mention']`). It is diagnostic metadata only: it never installs packages, writes data or changes the install lifecycle. Installer module requirements check the declared `vendor/<package-name>` directories; an empty list adds no library section.
 
+## Webservice reference types
+
+- `Core_WebserviceReferenceType_Model` owns targeted repair in `vtiger_ws_referencetype`. Resolve reference IDs through `vtiger_ws_fieldtype.uitype`, never numeric IDs from historical databases. The authorized repair deletes only the invalid Campaigns reference on `uitype=101`; it never updates user records or other reference pairs. Campaigns references remain owned by the standard fresh-install seed; do not register them again in legacy migrations.
+
 ## Fresh-install tax defaults
 
 - `Core_Tax_Model::createDefaultTaxes()` registers one active VAT 23% directly through `getTaxTable()` and shared CRUD. It does nothing when any tax row exists, including inactive/deleted taxes, preserving administrator choices on repeated calls. Only `Install_InitSchema_Model::initialize()` calls it, after shared table creation; `createTables()` and system updates must never seed tax data. Default calculation is Simple, with empty JSON regions and compound taxes.
@@ -45,6 +49,8 @@ See LICENSE-AGPLv3.txt for more details.
 - Consumers are Project aggregate persistence and VTUpdateFieldsTask source/reference updates. Preserve saveentity() and ModTracker attribution semantics; do not replace them with a full save() chain.
 
 ## Checklists
+
+- `Core_Checklist_Model::createTables()` only creates schema. Vtiger's install model registers the Checklist webservice field type and after-save handler through `registerFieldTypes` and `registerEventHandler` after the legacy field-type seed has run. Never register field types during shared table creation: an early insert shifts auto-increment IDs used by legacy migrations.
 
 - getRecordSummaries() accepts already authorized projected records and visible Checklist field models from its caller. It batch-loads checklist/item metadata and aggregates current field lines without writes. ChecklistItem getChecklistMetadata() returns raw rows grouped by checklist ID; getItemsFromMetadata() is the shared hash-and-occurrence matcher for ordinary reads and summary counts. Stale metadata is never counted without a matching current line. Missing metadata means unchecked items.
 

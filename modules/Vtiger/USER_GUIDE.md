@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+# Installation and updates
+
+New installations and system updates register Checklist fields and their save handler through the normal module setup. Checklist editing and saving remain available after installation and repeated updates.
+
 # Navigation from filtered lists
 
 Attachment limits display in MB. Older installations with upload limits stored in bytes use the equivalent MB limit without changing their configuration.
