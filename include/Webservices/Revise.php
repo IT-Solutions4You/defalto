@@ -75,7 +75,8 @@ function vtws_revise($element, $user)
                 );
             }
             if ($referenceObject->getEntityName() == 'Users') {
-                if (!$meta->hasAssignPrivilege($element[$fieldName])) {
+                if ($meta->isFieldValueChanged((int)$idList[1], $fieldName, (string)$element[$fieldName]) &&
+                    !$meta->hasAssignPrivilege($element[$fieldName])) {
                     throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, "Cannot assign record to the given user");
                 }
             }
@@ -101,7 +102,8 @@ function vtws_revise($element, $user)
     if (is_array($ownerFields) && php7_count($ownerFields) > 0) {
         foreach ($ownerFields as $ownerField) {
             if (isset($element[$ownerField]) && $element[$ownerField] !== null &&
-                !$meta->hasAssignPrivilege($element[$ownerField])) {
+                $meta->isFieldValueChanged((int)$idList[1], $ownerField, (string)$element[$ownerField]) &&
+                !$meta->hasOwnerAssignPrivilege((string)$element[$ownerField])) {
                 throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, "Cannot assign record to the given user");
             }
         }
