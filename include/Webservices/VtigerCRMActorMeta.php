@@ -265,9 +265,9 @@ class VtigerCRMActorMeta extends EntityMeta
         if (is_admin($this->user)) {
             return true;
         } else {
-            $idComponents = vtws_getIdComponents($webserviceId);
+            $idComponents = vtws_getIdComponents($ownerWebserviceId);
             $userId = $idComponents[1];
-            if ($this->user->id === $userId) {
+            if ((int)$this->user->id === (int)$userId) {
                 return true;
             }
 

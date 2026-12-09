@@ -89,7 +89,7 @@ function vtws_create($elementType, $element, $user)
         if (is_array($ownerFields) && php7_count($ownerFields) > 0) {
             foreach ($ownerFields as $ownerField) {
                 if (isset($element[$ownerField]) && $element[$ownerField] !== null &&
-                    !$meta->hasAssignPrivilege($element[$ownerField])) {
+                    !$meta->hasOwnerAssignPrivilege((string)$element[$ownerField])) {
                     throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, "Cannot assign record to the given user");
                 }
             }
