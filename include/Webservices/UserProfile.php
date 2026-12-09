@@ -19,16 +19,18 @@
  */
 function vtws_user_profile($user)
 {
-    $fields = (array)$user->column_fields;
+    // The session user object of webservice requests has no column_fields, so read the saved profile.
+    $userModel = Users_Record_Model::getInstanceById((int)$user->id, 'Users');
+    $value = static fn(string $field): string => decode_html((string)$userModel->get($field));
 
     return [
         'id' => vtws_getWebserviceEntityId('Users', $user->id),
-        'user_name' => decode_html((string)($fields['user_name'] ?? $user->user_name)),
-        'first_name' => decode_html((string)($fields['first_name'] ?? '')),
-        'last_name' => decode_html((string)($fields['last_name'] ?? '')),
-        'email1' => decode_html((string)($fields['email1'] ?? '')),
-        'language' => (string)($fields['language'] ?? ''),
-        'time_zone' => (string)($fields['time_zone'] ?? ''),
+        'user_name' => $value('user_name'),
+        'first_name' => $value('first_name'),
+        'last_name' => $value('last_name'),
+        'email1' => $value('email1'),
+        'language' => $value('language'),
+        'time_zone' => $value('time_zone'),
         'is_admin' => is_admin($user) ? 'on' : 'off',
     ];
 }
