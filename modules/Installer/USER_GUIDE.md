@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Installer
 
 In Requirements, select Mention, Appointments (Calendar) or Project to see the Libraries section for that module. Mention checks its mention editor, Calendar checks FullCalendar, and Project checks Gantt and FullCalendar. Green text and a check mark mean the required directory exists; red text identifies a missing library. Modules without a declared library list show no Libraries section. These checks do not install or repair packages.
