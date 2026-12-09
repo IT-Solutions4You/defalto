@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Installer changelog
 
+## 1.64 - 2026-12-09
+
+- Aligns the Installer version and package metadata at 1.64.
+
 ## 1.63 - 2026-12-09
 
 - Preserves the original Composer failure instead of running further library checks after an unsuccessful dependency installation.
