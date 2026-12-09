@@ -439,6 +439,9 @@ abstract class Core_Install_Model extends Core_DatabaseData_Model
      * @return array
      */
     public array $registerCustomLinks = [];
+
+    /** Composer package names checked by module requirements; no installation is performed. */
+    public array $requiredLibraries = [];
     /**
      * Summary widget links in the format
      * [module, label, url, icon, sequence, handlerInfo, legacyLabels].

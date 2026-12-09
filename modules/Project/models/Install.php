@@ -10,6 +10,7 @@
 
 class Project_Install_Model extends Core_Install_Model
 {
+    public array $requiredLibraries = ['dhtmlx/gantt', 'fullcalendar/fullcalendar'];
     public bool $registerDefaultSummaryWidgets = false;
     public array $registerSummaryWidgets = [
         ['Project', 'LBL_KEY_FIELDS', 'module=Project&view=Widget&record=$RECORD$&mode=showKeyFields&showDetails=1', '', 2],

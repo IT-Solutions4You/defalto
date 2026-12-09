@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments
 
+Administrators can select Appointments in Installer > Requirements to check that the FullCalendar library directory is present. A missing library is shown in red; this diagnostic check does not install packages or change calendar records.
+
 Appointments provides the CRM calendar and supports creating calendar records automatically from workflows.
 
 The Appointments record Summary displays the available standard widgets, such as key fields, related documents, comments, or related appointments according to the installed relations and the current user's permissions.

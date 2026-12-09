@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'Knižnice',
+    'LBL_CHECK_LIBRARIES' => 'Skontrolovať knižnice',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'Pred inštaláciou systému alebo rozšírení aktualizujte Inštalátor.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'Najnovšiu verziu Inštalátora sa nepodarilo overiť. Pred inštaláciou systému alebo rozšírení zopakujte kontrolu aktualizácií.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'Použite balík Inštalátora, ktorý nie je starší než nainštalovaná ani najnovšia dostupná verzia.',

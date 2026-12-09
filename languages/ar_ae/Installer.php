@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'المكتبات',
+    'LBL_CHECK_LIBRARIES' => 'التحقق من المكتبات',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'حدّث Installer قبل تثبيت النظام أو أي إضافات.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'تعذر التحقق من أحدث إصدار من Installer. أعد البحث عن التحديثات قبل تثبيت النظام أو الإضافات.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'استخدم حزمة Installer بإصدار لا يقل عن الإصدار المثبت وأحدث إصدار متاح.',

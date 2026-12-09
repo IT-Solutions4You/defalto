@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'Könyvtárak',
+    'LBL_CHECK_LIBRARIES' => 'Könyvtárak ellenőrzése',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'A rendszer vagy a bővítmények telepítése előtt frissítse az Installert.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'Nem sikerült ellenőrizni az Installer legújabb verzióját. A rendszer vagy a bővítmények telepítése előtt ismételje meg a frissítések keresését.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'Használjon olyan Installer-csomagot, amely legalább olyan új, mint a telepített és a legújabb elérhető verzió.',

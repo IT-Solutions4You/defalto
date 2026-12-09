@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'Kirjastot',
+    'LBL_CHECK_LIBRARIES' => 'Tarkista kirjastot',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'Päivitä Installer ennen järjestelmän tai laajennusten asentamista.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'Installerin uusinta versiota ei voitu tarkistaa. Tarkista päivitykset uudelleen ennen järjestelmän tai laajennusten asentamista.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'Käytä Installer-pakettia, jonka versio on vähintään asennetun ja uusimman saatavilla olevan version tasolla.',

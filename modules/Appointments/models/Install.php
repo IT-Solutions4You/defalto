@@ -10,6 +10,8 @@
 
 class Appointments_Install_Model extends Core_Install_Model
 {
+    public array $requiredLibraries = ['fullcalendar/fullcalendar'];
+
     /**
      * @var array
      * [name, handler, frequency, module, sequence, description]

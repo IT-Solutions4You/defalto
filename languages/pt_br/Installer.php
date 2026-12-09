@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'Bibliotecas',
+    'LBL_CHECK_LIBRARIES' => 'Verificar bibliotecas',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'Atualize o Installer antes de instalar o sistema ou extensões.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'Não foi possível verificar a versão mais recente do Installer. Repita a busca por atualizações antes de instalar o sistema ou extensões.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'Use um pacote do Installer com versão igual ou superior à instalada e à mais recente disponível.',
