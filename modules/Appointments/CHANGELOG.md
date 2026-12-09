@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments changelog
 
+## 1.6 - 2026-12-09
+
+- Shows whether the FullCalendar library directory is installed in Installer module requirements.
+
 ## 1.5 - 2026-12-02
 
 - Activity types and statuses now have consistent translations across supported languages; Slovak and Czech calls are labelled Telefonát.

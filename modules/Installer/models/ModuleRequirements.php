@@ -129,6 +129,11 @@ class Installer_ModuleRequirements_Model extends Vtiger_Base_Model
     public function getHeaders($type)
     {
         switch ($type) {
+            case 'libraries':
+                return [
+                    'LBL_NAME' => 'name',
+                    'LBL_LOCATION' => 'directory',
+                ];
             case 'links':
                 return [
                     'LBL_MODULE'   => 'module',
@@ -175,6 +180,24 @@ class Installer_ModuleRequirements_Model extends Vtiger_Base_Model
         }
 
         return $this->installModel;
+    }
+
+    public function getLibraries(): array
+    {
+        $install = $this->getInstallModel();
+        $libraries = Installer_Composer_Model::getLibraryDirectories(
+            rtrim(Core_Utils_Helper::getRootDirectory(), '/\\'),
+            $install ? $install->requiredLibraries : []
+        );
+
+        foreach ($libraries as &$library) {
+            $library['validate'] = $library['installed'];
+            $library['validate_message'] = $library['installed'] ? 'LBL_INSTALLED' : 'LBL_NOT_INSTALLED';
+        }
+
+        unset($library);
+
+        return $libraries;
     }
 
     /**
@@ -269,6 +292,11 @@ class Installer_ModuleRequirements_Model extends Vtiger_Base_Model
     {
         $defaultValidation = [
             [
+                'type'     => 'libraries',
+                'label'    => 'LBL_LIBRARIES',
+                'function' => 'getLibraries',
+            ],
+            [
                 'type'     => 'links',
                 'label'    => 'LBL_CUSTOM_LINKS',
                 'function' => 'getCustomLinks',
@@ -297,6 +325,27 @@ class Installer_ModuleRequirements_Model extends Vtiger_Base_Model
         }
 
         return array_merge($defaultValidation, $validations);
+    }
+
+    public function getValidationSections(): array
+    {
+        $sections = [];
+
+        foreach ($this->getValidations() as $validation) {
+            $rows = $this->getDataFromFunction($validation['function']);
+
+            if (!$rows) {
+                continue;
+            }
+
+            $sections[] = [
+                'label' => $validation['label'],
+                'headers' => $this->getHeaders($validation['type']),
+                'rows' => $rows,
+            ];
+        }
+
+        return $sections;
     }
 
     public function retrieveCron(): void

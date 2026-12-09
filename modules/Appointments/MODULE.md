@@ -9,6 +9,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments
 
+- `Appointments_Install_Model::$requiredLibraries` declares `fullcalendar/fullcalendar` for Installer's read-only module requirements. Appointments owns the CRM Calendar screen; this declaration only checks the dependency directory and does not install packages or change appointment data.
 - `Appointments_Install_Model` inherits `Core_Install_Model::install()` so post-install, enable, and post-update flows call both `addCustomLinks()` and `updateSummaryWidgets()`. Do not restore a module-local lifecycle override that omits the shared summary-widget registration. Appointments summary widgets are persisted as `DETAILVIEWWIDGET` links and are removed by the inherited pre-uninstall flow.
 - `VTCalendarTask` is the Appointments-owned workflow task registered by `Appointments_Install_Model`. Its runtime implementation is in `workflow/VTCalendarTask.php`, while its editor template and task-specific UI behavior are under `layouts/d1/modules/Appointments/taskforms`.
 - The task stores its standard calendar values as task properties. Required additional Appointments fields retain their legacy task properties; optional and custom field mappings are stored in `field_value_mapping` as JSON entries containing `fieldname`, `value`, and `valuetype`.

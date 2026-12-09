@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## Library requirements
+
+- `Project_Install_Model::$requiredLibraries` declares `dhtmlx/gantt` and `fullcalendar/fullcalendar` for Installer's read-only module requirements. The declarations cover the Gantt and Schedule views and only check dependency directories; they do not install packages or change project data.
+
 # Project runtime ownership
 
 - `registerCustomLinks` removes the legacy `DETAILVIEWBASIC` action through Core's `delete:link` declarations for both `Add Document` and its stored technical label `Add Note` on module registration/update. The Documents summary widget and its File Upload action remain registered independently.

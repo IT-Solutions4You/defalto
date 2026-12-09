@@ -38,13 +38,17 @@ class Installer_Requirements_View extends Installer_Index_View
             $requirements->retrieveData();
         }
 
+        $sourceModules = Installer_ModuleRequirements_Model::getSourceModules();
+        $requirementSections = $requirements ? $requirements->getValidationSections() : [];
+        $requirementModuleLabel = $requirements ? $requirements->getModuleLabel() : '';
         $viewer = $this->getViewer($request);
 
         $viewer->assign('QUALIFIED_MODULE', $qualifiedModule);
-        $viewer->assign('SOURCE_MODULES', Installer_ModuleRequirements_Model::getSourceModules());
+        $viewer->assign('SOURCE_MODULES', $sourceModules);
         $viewer->assign('SOURCE_MODULE_NAME', $sourceModule);
         $viewer->assign('REQUIREMENTS', $requirements);
-        $viewer->assign('REQUIREMENT_VALIDATIONS', $requirements ? $requirements->getValidations() : []);
+        $viewer->assign('REQUIREMENT_SECTIONS', $requirementSections);
+        $viewer->assign('REQUIREMENT_MODULE_LABEL', $requirementModuleLabel);
         $viewer->assign('TEMPLATE', 'RequirementsModule.tpl');
 
         $viewer->view('Index.tpl', $qualifiedModule);
