@@ -15,6 +15,11 @@ class Vtiger_Install_Model extends Core_Install_Model
         [Vtiger_Field_Model::UITYPE_REGION, 'region'],
         [Vtiger_Field_Model::UITYPE_TAX, 'tax'],
         [Vtiger_Field_Model::UITYPE_COUNTRY, 'country'],
+        [Core_Checklist_Model::UI_TYPE, 'checklist'],
+    ];
+
+    public array $registerEventHandler = [
+        ['vtiger.entity.aftersave.final', 'modules/Core/handlers/Checklist.php', 'Core_Checklist_Handler', '[]', []],
     ];
 
     /**
@@ -60,6 +65,7 @@ class Vtiger_Install_Model extends Core_Install_Model
 
         $this->updateCron();
         $this->updateFieldTypes();
+        $this->updateEventHandler();
         (new Core_WebserviceOperation_Model())->registerOperations();
     }
 

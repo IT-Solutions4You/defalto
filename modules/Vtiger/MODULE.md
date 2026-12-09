@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- `Vtiger_Install_Model::installModule()` registers Checklist through the shared field-type and event-handler registries after schema creation and the fresh-install legacy field-type seed. `installTables()` must not seed `vtiger_ws_fieldtype` or register handlers. Repeated setup must retain one Checklist field type and the ordinary after-save handler.
+
 - Vtiger_Util_Helper::getUploadSizeInMegabytes() normalizes upload limits: current values below 1048576 are MB; legacy values at or above 1048576 are bytes. getMaxUploadSize()/getMaxUploadSizeInBytes() share this conversion without rewriting configuration. Settings, imports, task uploads, email attachments and webservice field metadata use these helpers. Preserve fractional MB when reading legacy byte limits.
 
 - Detail.loadSelectedTabContents() keeps URL-encoded navigation/history addresses but posts tab_label from data-label-key. Merge URL parameters first, the original label next and explicit caller overrides last. Tabs without label metadata retain their previous request path. Keep sidebar and Core dropdown label attributes HTML-escaped; do not broaden decoding in application.js.
