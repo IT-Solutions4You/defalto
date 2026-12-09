@@ -308,6 +308,34 @@ abstract class EntityMeta
 
     abstract function hasAssignPrivilege($ownerWebserviceId);
 
+    /**
+     * Checks whether the user may set the owner field ("Assigned To") of a record to the given user or group.
+     * Entity modules apply the same role and sharing rules as the "Assigned To" field in the CRM; other
+     * webservice objects keep the general assign check.
+     *
+     * @param string $ownerWebserviceId Webservice ID of the user or group, for example "19x5"
+     * @return bool true when the owner may be set
+     */
+    public function hasOwnerAssignPrivilege(string $ownerWebserviceId): bool
+    {
+        return (bool)$this->hasAssignPrivilege($ownerWebserviceId);
+    }
+
+    /**
+     * Checks whether an update changes the stored value of a field that references a user or group,
+     * so the assign checks run only for a new value (a full update always sends the current values).
+     * Objects without CRM records always report a change, so the checks always run for them.
+     *
+     * @param int $recordId Record ID
+     * @param string $fieldName Webservice field name, for example "assigned_user_id"
+     * @param string $webserviceId New value as a webservice ID, for example "19x5"
+     * @return bool true when the assign checks must run
+     */
+    public function isFieldValueChanged(int $recordId, string $fieldName, string $webserviceId): bool
+    {
+        return true;
+    }
+
     abstract function hasDeleteAccess();
 
     abstract function hasAccess();

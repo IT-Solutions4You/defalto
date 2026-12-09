@@ -42,6 +42,13 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
             'prelogin' => 0,
             'params' => [],
         ],
+        'user_profile' => [
+            'include' => 'include/Webservices/UserProfile.php',
+            'handler' => 'vtws_user_profile',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [],
+        ],
         'pdf_templates' => [
             'include' => 'include/Webservices/Pdf.php',
             'handler' => 'vtws_pdf_templates',
