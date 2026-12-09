@@ -591,8 +591,18 @@ class Installer_Download_Model
             rtrim(Core_Utils_Helper::getRootDirectory(), '/\\')
         );
 
-        if (!is_array($result) || !isset($result['exit_code'])) {
+        if (!isset($result['exit_code'])) {
             throw new RuntimeException('Composer update runner returned an invalid result');
+        }
+
+        if (0 === (int)$result['exit_code']) {
+            $missingDirectories = Installer_Composer_Model::getMissingLibraryDirectories(
+                rtrim(Core_Utils_Helper::getRootDirectory(), '/\\')
+            );
+
+            foreach ($missingDirectories as $directory) {
+                $this->error('Missing Composer library directory: ' . $this->escapeLogValue($directory));
+            }
         }
 
         return [

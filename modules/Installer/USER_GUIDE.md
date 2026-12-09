@@ -1,5 +1,9 @@
 # Installer
 
+In Requirements, select Mention, Appointments (Calendar) or Project to see the Libraries section for that module. Mention checks its mention editor, Calendar checks FullCalendar, and Project checks Gantt and FullCalendar. Green text and a check mark mean the required directory exists; red text identifies a missing library. Modules without a declared library list show no Libraries section. These checks do not install or repair packages.
+
+Select More > Libraries to check library directories independently of an installation. The table shows each production library, its directory and whether it is installed. Installed libraries have green text. Installed means the expected directory exists; it does not verify every file inside it. Select Check libraries to refresh the statuses after correcting a missing directory. This administrator-only check reads the same directory list used after Composer finishes; it does not run Composer or install packages.
+
 System release notes display each bullet point on its own line, including GitHub descriptions without a blank line between the introduction and the list.
 
 Installer lets administrators browse extensions, install or update available packages, manage license keys, and update Defalto.
@@ -53,5 +57,7 @@ If an extension installation fails, the progress dialog shows the specific packa
 Installation logs use a Markdown-style list with one step per item. Errors are emphasized in red; server output is displayed as text.
 
 System updates install the dependency versions supplied with the release, replacing the previous dependency lock file together with the dependency requirements. If an update fails, both files are restored through the update rollback. If the log reports a mismatch between `composer.json` and `composer.lock`, use a corrected complete release package before retrying.
+
+After Composer finishes successfully, Installer directly checks whether the production library directories listed in the release exist in `vendor`. It adds a warning to the installation log only for a missing directory, including its path. If all directories exist, this check adds no log entries. Metapackages do not need a directory, and development packages are excluded. If Composer fails, Installer reports that failure without running the directory check. A missing-directory warning does not stop the update or change the Composer result. The standalone dependency recovery script keeps its existing behavior.
 
 Module requirements list active link definitions. Instructions that remove obsolete links during an update are excluded, so a removed legacy action is not reported as a missing installation requirement.

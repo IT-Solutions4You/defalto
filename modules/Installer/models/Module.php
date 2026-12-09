@@ -40,6 +40,12 @@ class Installer_Module_Model extends Vtiger_Module_Model
                 'linkurl'   => 'index.php?module=Installer&view=Requirements',
                 'linkicon'  => 'fas fa-cogs',
             ],
+            [
+                'linktype'  => Vtiger_Link_Model::LINK_LISTVIEWSETTING,
+                'linklabel' => 'LBL_LIBRARIES',
+                'linkurl'   => 'index.php?module=Installer&view=Libraries',
+                'linkicon'  => 'fas fa-book',
+            ],
         ];
     }
 

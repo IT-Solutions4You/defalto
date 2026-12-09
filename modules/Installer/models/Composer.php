@@ -70,6 +70,54 @@ class Installer_Composer_Model
         }
     }
 
+    /** Returns missing production package directories relative to the project root. */
+    public static function getMissingLibraryDirectories(string $projectDirectory): array
+    {
+        $missingDirectories = [];
+
+        foreach (self::getLibraryDirectories($projectDirectory) as $library) {
+            if (!$library['installed']) {
+                $missingDirectories[] = $library['directory'];
+            }
+        }
+
+        return $missingDirectories;
+    }
+
+    /** Returns production libraries with their actual directory presence. */
+    public static function getLibraryDirectories(string $projectDirectory, ?array $packageNames = null): array
+    {
+        $projectDirectory = rtrim($projectDirectory, '/\\');
+
+        if (null === $packageNames) {
+            $lock = json_decode(file_get_contents($projectDirectory . '/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+            $packageNames = [];
+
+            foreach ($lock['packages'] as $package) {
+                // Metapackages only declare dependencies and have no installation directory.
+                if ('metapackage' === ($package['type'] ?? 'library')) {
+                    continue;
+                }
+
+                $packageNames[] = $package['name'];
+            }
+        }
+
+        $libraries = [];
+
+        foreach ($packageNames as $packageName) {
+            $directory = 'vendor/' . $packageName;
+
+            $libraries[] = [
+                'name' => $packageName,
+                'directory' => $directory,
+                'installed' => is_dir($projectDirectory . '/' . $directory),
+            ];
+        }
+
+        return $libraries;
+    }
+
     protected static function removeDirectory(string $directory): void
     {
         if (is_link($directory)) {

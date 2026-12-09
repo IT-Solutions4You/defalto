@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_LIBRARIES' => 'Kütüphaneler',
+    'LBL_CHECK_LIBRARIES' => 'Kütüphaneleri denetle',
     'LBL_INSTALLER_UPDATE_REQUIRED' => 'Sistemi veya eklentileri yüklemeden önce Installer uygulamasını güncelleyin.',
     'LBL_INSTALLER_VERSION_UNAVAILABLE' => 'En son Installer sürümü doğrulanamadı. Sistemi veya eklentileri yüklemeden önce güncelleme denetimini tekrarlayın.',
     'LBL_INSTALLER_PACKAGE_TOO_OLD' => 'En az yüklü sürüm ve kullanılabilir en son sürüm kadar yeni bir Installer paketi kullanın.',

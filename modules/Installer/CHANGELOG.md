@@ -9,11 +9,13 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Installer changelog
 
-## 1.64 - 2026-12-04
+## 1.63 - 2026-12-09
 
+- Preserves the original Composer failure instead of running further library checks after an unsuccessful dependency installation.
+- Checks module-declared libraries in Requirements for Mention, Calendar and Project, showing installed and missing directories.
+- Adds a Libraries table under More for administrators to check each library's directory and installed status, with green text for installed libraries, without running an installation.
+- Warns in the installation log only when a production library directory is missing after Composer finishes.
 - Lets the ITS4You AI Connector (MCP) verify the Defalto membership, so connected AI assistants can use the paid features.
-
-## 1.63 - 2026-11-27
 
 - Excludes obsolete-link removal instructions from missing link requirements.
 
