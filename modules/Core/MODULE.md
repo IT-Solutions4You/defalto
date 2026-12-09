@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## Module library requirements
+
+- `Core_Install_Model::$requiredLibraries` is a list of Composer package names required by a module (for example `['jakiestfu/mention']`). It is diagnostic metadata only: it never installs packages, writes data or changes the install lifecycle. Installer module requirements check the declared `vendor/<package-name>` directories; an empty list adds no library section.
+
 ## Fresh-install tax defaults
 
 - `Core_Tax_Model::createDefaultTaxes()` registers one active VAT 23% directly through `getTaxTable()` and shared CRUD. It does nothing when any tax row exists, including inactive/deleted taxes, preserving administrator choices on repeated calls. Only `Install_InitSchema_Model::initialize()` calls it, after shared table creation; `createTables()` and system updates must never seed tax data. Default calculation is Simple, with empty JSON regions and compound taxes.

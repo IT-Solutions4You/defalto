@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Projects
 
+Administrators can select Project in Installer > Requirements to check the Gantt and FullCalendar library directories. A missing library is shown in red; this diagnostic check does not install packages or change project records.
+
 ## Adding documents
 
 If the chart cannot initialize, you can still switch to Summary, Comments or Schedule without reloading the project.
