@@ -44,12 +44,6 @@ class Core_Checklist_Model extends Core_DatabaseData_Model
             ->createKey('KEY IF NOT EXISTS `record_field_idx` (`record_id`, `field_id`)')
             ->createKey('CONSTRAINT `fk_checklist_record` FOREIGN KEY IF NOT EXISTS (`record_id`) REFERENCES `vtiger_crmentity` (`crmid`) ON DELETE CASCADE')
             ->createKey('CONSTRAINT `fk_checklist_field` FOREIGN KEY IF NOT EXISTS (`field_id`) REFERENCES `vtiger_field` (`fieldid`) ON DELETE CASCADE');
-
-        (new Vtiger_Field_Model())->saveFieldType(self::UI_TYPE, 'checklist');
-        $this->retrieveDB();
-        (new VTEventsManager($this->getDB()))->registerHandler(
-            'vtiger.entity.aftersave.final', 'modules/Core/handlers/Checklist.php', 'Core_Checklist_Handler'
-        );
     }
 
     public function getContext(int $recordId, int $fieldId, bool $write = false): array

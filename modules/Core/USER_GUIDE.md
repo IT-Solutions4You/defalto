@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+# User references
+
+After updating an affected installation, the Reports To field in user forms selects users again without a Campaigns selector or a form error. Existing manager assignments stay unchanged.
+
 # Record header progress
 
 Screens with saved-list navigation can show the selected list beside the module name in the top bar. Open that dropdown to search and switch lists while staying in the current screen; Project Gantt uses this navigation. Mine and Shared List appear only when they contain available lists. In the standard List menu, Tags appears only when there are available tags.
