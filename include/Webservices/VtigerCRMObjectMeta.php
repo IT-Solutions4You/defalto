@@ -289,6 +289,79 @@ class VtigerCRMObjectMeta extends EntityMeta
         }
     }
 
+    /**
+     * Checks whether the user may set the owner field ("Assigned To") to the given user or group.
+     * Uses the same lists as the "Assigned To" field in the CRM: the role setting "Can assign records to",
+     * the sharing access of the module and the groups the user may assign to. Administrators may assign to
+     * anyone and every user may assign to himself. Like the CRM, the lists use the global $current_user,
+     * which webservice requests and the internal callers set to the same user as $this->user.
+     *
+     * @param string $ownerWebserviceId Webservice ID of the user or group, for example "19x5"
+     * @return bool true when the owner may be set
+     */
+    public function hasOwnerAssignPrivilege(string $ownerWebserviceId): bool
+    {
+        global $adb;
+
+        if (is_admin($this->user)) {
+            return true;
+        }
+
+        [$ownerTypeId, $ownerId] = array_pad(vtws_getIdComponents($ownerWebserviceId), 2, null);
+
+        if (empty($ownerTypeId) || empty($ownerId)) {
+            return false;
+        }
+
+        $ownerType = VtigerWebserviceObject::fromId($adb, $ownerTypeId)->getEntityName();
+        $userModel = Users_Record_Model::getInstanceFromUserObject($this->user);
+
+        if (0 === strcasecmp($ownerType, 'Users')) {
+            if ((int)$ownerId === (int)$this->user->id) {
+                return true;
+            }
+
+            return array_key_exists((int)$ownerId, (array)$userModel->getAccessibleUsersForModule($this->getTabName()));
+        }
+
+        if (0 === strcasecmp($ownerType, 'Groups')) {
+            return array_key_exists((int)$ownerId, (array)$userModel->getAccessibleGroupForModule($this->getTabName()));
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks whether an update changes the stored value of a field that references a user or group
+     * (owner, creator, last modified by, user reference fields). A full update always sends the current
+     * values, so unchanged values, also of inactive users, must not be checked again. Compares the numeric
+     * ID only: users and groups share one ID sequence.
+     *
+     * @param int $recordId CRM record ID
+     * @param string $fieldName Webservice field name, for example "assigned_user_id"
+     * @param string $webserviceId New value as a webservice ID, for example "19x5"
+     * @return bool true when the record gets another value
+     */
+    public function isFieldValueChanged(int $recordId, string $fieldName, string $webserviceId): bool
+    {
+        global $adb;
+
+        $field = $this->getModuleFields()[$fieldName] ?? null;
+        $tableIndex = $field ? ($this->getEntityTableIndexList()[$field->getTableName()] ?? null) : null;
+
+        if (!$field || !$tableIndex) {
+            return true;
+        }
+
+        $result = $adb->pquery(
+            'SELECT ' . $field->getColumnName() . ' AS value FROM ' . $field->getTableName() . ' WHERE ' . $tableIndex . ' = ?',
+            [$recordId]
+        );
+        $storedId = $adb->num_rows($result) ? (int)$adb->query_result($result, 0, 'value') : 0;
+
+        return $storedId !== (int)(vtws_getIdComponents($webserviceId)[1] ?? 0);
+    }
+
     function getUserAccessibleColumns()
     {
         if (!$this->meta) {
@@ -430,11 +503,19 @@ class VtigerCRMObjectMeta extends EntityMeta
         VTWS_PreserveGlobal::flush();
     }
 
+    /**
+     * Loads the users a general Users reference may point to: all active users, users of the same groups
+     * and the user himself, keyed by user ID. Does not use get_user_array(), whose static cache ignores
+     * its parameters and would leak this public list into the owner check of the same request.
+     *
+     * @return void
+     */
     private function retrieveUserHierarchy()
     {
-        $heirarchyUsers = get_user_array(false, "ACTIVE", $this->user->id);
+        $activeUsers = array_fill_keys((new Users_Record_Model())->getActiveUserIds(), true);
         $groupUsers = vtws_getUsersInTheSameGroup($this->user->id);
-        $this->assignUsers = array_merge($heirarchyUsers, $groupUsers);
+        // Keep the user IDs as keys (array_merge would renumber them).
+        $this->assignUsers = $activeUsers + $groupUsers + [(int)$this->user->id => true];
         $this->assign = true;
     }
 
