@@ -23,7 +23,6 @@ class FollowRecordHandler extends VTEventHandler
     function handleEvent($eventName, $entityData)
     {
         if ($eventName == 'vtiger.entity.aftersave') {
-            global $site_URL;
             $db = PearDatabase::getInstance();
 
             //current user details
@@ -95,7 +94,7 @@ class FollowRecordHandler extends VTEventHandler
                                 $userRecordModel = Users_Record_Model::getInstanceById($userId, $userModuleModel);
                                 if ($userRecordModel && $userRecordModel->get('status') == 'Active') {
                                     $changedFieldString = $this->getChangedFieldString($fieldModels, $changedValues, $userRecordModel);
-                                    $detailViewLink = "$site_URL/index.php?module=$moduleName&view=Detail&record=$recordId";
+                                    $detailViewLink = Core_Utils_Helper::getSiteUrl("index.php?module=$moduleName&view=Detail&record=$recordId");
                                     $recordDetailViewLink = '<a style="text-decoration:none;" target="_blank" href="' . $detailViewLink . '">' . $label . '</a>';
 
                                     $data = vtranslate('LBL_STARRED_RECORD_UPDATED', $moduleName, $currentUserModel->getName(), $recordDetailViewLink) . $changedFieldString;

@@ -63,6 +63,7 @@ class Install_InitSchema_Model
 
         $defaultDataPopulator = new DefaultDataPopulator();
         $defaultDataPopulator->create_tables();
+        Core_Tax_Model::getInstance()->createDefaultTaxes();
 
         self::createDefaultUsersAccess();
         Install_Utils_Model::initProfileModulePermissions();
@@ -870,31 +871,11 @@ class Install_InitSchema_Model
         $user->column_fields['currency_decimal_separator'] = $_SESSION['config_file_info']['currency_decimal_separator'];
         $user->column_fields['currency_grouping_separator'] = $_SESSION['config_file_info']['currency_grouping_separator'];
         $user->column_fields['currency_grouping_pattern'] = '123,456,789';
-        $user->column_fields['currency_symbol_placement'] = '$1.0';
+        $user->column_fields['currency_symbol_placement'] = $_SESSION['config_file_info']['currency_symbol_placement'] ?? Users_Install_Model::getDefaultSymbolPlacement();
 
         $user->save('Users');
 
         $adminUserId = $user->id;
-
-        //Inserting into vtiger_groups table
-        $groupId1 = $adb->getUniqueID("vtiger_users");
-        $groupId2 = $adb->getUniqueID("vtiger_users");
-        $groupId3 = $adb->getUniqueID("vtiger_users");
-
-        $adb->pquery("INSERT INTO vtiger_groups VALUES ('" . $groupId1 . "','Team Selling','Group Related to Sales')", []);
-        $adb->pquery("INSERT INTO vtiger_group2role VALUES ('" . $groupId1 . "','H" . $roleId4 . "')", []);
-        $adb->pquery("INSERT INTO vtiger_group2rs VALUES ('" . $groupId1 . "','H" . $roleId5 . "')", []);
-
-        $adb->pquery("INSERT INTO vtiger_groups VALUES ('" . $groupId2 . "','Marketing Group','Group Related to Marketing Activities')", []);
-        $adb->pquery("INSERT INTO vtiger_group2role VALUES ('" . $groupId2 . "','H" . $roleId2 . "')", []);
-        $adb->pquery("INSERT INTO vtiger_group2rs VALUES ('" . $groupId2 . "','H" . $roleId3 . "')", []);
-
-        $adb->pquery("INSERT INTO vtiger_groups VALUES ('" . $groupId3 . "','Support Group','Group Related to providing Support to Customers')", []);
-        $adb->pquery("INSERT INTO vtiger_group2role VALUES ('" . $groupId3 . "','H" . $roleId3 . "')", []);
-        $adb->pquery("INSERT INTO vtiger_group2rs VALUES ('" . $groupId3 . "','H" . $roleId3 . "')", []);
-
-        // Setting user group relation for admin user
-        $adb->pquery("INSERT INTO vtiger_users2group VALUES (?,?)", [$groupId2, $adminUserId], []);
 
         //Creating the flat files for admin user
         createUserPrivilegesfile($adminUserId);

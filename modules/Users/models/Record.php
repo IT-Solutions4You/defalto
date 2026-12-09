@@ -35,10 +35,8 @@ class Users_Record_Model extends Vtiger_Record_Model
         'calendarsharedtype'          => 'public',
         'default_record_view'         => 'Summary',
         'status'                      => 'Active',
-        'currency_decimal_separator'  => '.',
-        'currency_grouping_separator' => ',',
         'lead_view'                   => 'Today',
-        'reminder_interval'           => '1 Minute',
+        'reminder_interval'           => '15 Minutes',
         'weekstart'                   => '1',
         'workdays'                    => '0,1,2,3,4,5,6,',
         'holidays'                    => 'de,en_uk,fr,it,us,',
@@ -67,7 +65,20 @@ class Users_Record_Model extends Vtiger_Record_Model
             'time_zone'   => DateTimeField::getDBTimeZone(),
         ];
 
-        return array_merge($defaultValues, self::$defaultValues);
+        return array_merge($defaultValues, self::getDefaultCurrencyValues(), self::$defaultValues);
+    }
+
+    public static function getDefaultCurrencyValues(): array
+    {
+        global $user_config;
+
+        $defaults = [
+            'currency_decimal_separator'  => $user_config['currency_decimal_separator'] ?? ',',
+            'currency_grouping_separator' => $user_config['currency_grouping_separator'] ?? ' ',
+            'currency_symbol_placement'   => $user_config['currency_symbol_placement'] ?? '1.0$',
+        ];
+
+        return array_replace($defaults, array_intersect_key(self::$defaultValues, $defaults));
     }
 
     /**
@@ -328,6 +339,26 @@ class Users_Record_Model extends Vtiger_Record_Model
         return $userModel->setData($userObject->column_fields)->setModule('Users')->setEntity($userObject);
     }
 
+    protected function getUserTable(): self
+    {
+        return $this->getTable('vtiger_users', 'id');
+    }
+
+    /** @return int[] Active IDs only; callers apply their own access restrictions. */
+    public function getActiveUserIds(): array
+    {
+        $userTable = $this->getUserTable();
+        $result = $userTable->selectResult(['id'], ['status' => 'Active']);
+        $db = $userTable->getDB();
+        $userIds = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $userIds[] = (int)$row['id'];
+        }
+
+        return $userIds;
+    }
+
     /**
      * Static Function to get the instance of all the User Record models
      * @return <Array> - List of Users_Record_Model instances
@@ -495,7 +526,6 @@ class Users_Record_Model extends Vtiger_Record_Model
      */
     public function getImageDetails()
     {
-        global $site_URL;
         $db = PearDatabase::getInstance();
 
         $imageDetails = [];
@@ -519,7 +549,7 @@ class Users_Record_Model extends Vtiger_Record_Model
             $imageOriginalName = urlencode($imageNameDecoded ?: '');
 
             if ($url) {
-                $url = $site_URL . $url;
+                $url = Core_Utils_Helper::getSiteUrl($url);
             }
 
             $imageDetails[] = [

@@ -44,8 +44,8 @@ class Vtiger_ShowWidget_View extends Vtiger_IndexAjax_View
         if (!empty($componentName)) {
             $className = Vtiger_Loader::getComponentClassName('Dashboard', $componentName, $moduleName);
             if (!empty($className)) {
-                if (!empty($linkId)) {
-                    $widget = new Vtiger_Widget_Model();
+                if (!empty($linkId) && !$request->get('widgetid')) {
+                    $widget = Vtiger_Widget_Model::getInstanceFromLinkId((int)$linkId);
                     $widget->set('linkid', $linkId);
                     $widget->set('userid', $currentUser->getId());
                     $widget->set('filterid', $request->get('filterid', null));
@@ -62,13 +62,11 @@ class Vtiger_ShowWidget_View extends Vtiger_IndexAjax_View
 
                     if ($request->has('data')) {
                         $widget->set('data', $request->get('data'));
+                    } elseif ($widget->isRepeatable()) {
+                        $widget->set('data', []);
                     }
 
                     $widget->add();
-
-                    if ($request->get('widgetid')) {
-                        $widget->set('id', $request->get('widgetid'));
-                    }
 
                     $request->set('widgetid', $widget->get('id'));
                 }

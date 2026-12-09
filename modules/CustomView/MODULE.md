@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Ownership and contracts
 
 - CustomView owns saved list views, selected columns, standard/advanced criteria, sort order and sharing. `EditAjax` renders the editor (`layouts/d1/modules/CustomView/EditView.tpl`, `resources/CustomView.js`); `Save` requires DetailView permission on `source_module` and delegates persistence to `CustomView_Record_Model`. The built-in component has no independent install model or explicit module version; shared application changes use `version.php`.
@@ -5,6 +14,12 @@
 - Editor footer: standard `modal-footer` spacing with `container-fluid p-0`. Preserve the `modal-overlay-footer`, `customViewSubmit`, `saveButton` and `cancelLink` hooks; avoid extra padding utilities or nonbreaking spaces around the actions.
 
 ## Criteria readback
+
+- `getEditorColumnData()` prepares option groups, mandatory columns and the ordered selected columns for EditAjax. Preserve the existing new-list defaults: source-module summary/header fields only, excluding relation-path fields and display type 6. Pass the request's new/edit state explicitly because a Save as filter draft retains its source model ID. Smarty only renders the prepared options; it must not mutate selected columns.
+
+- `CustomView_Record_Model::getSelectedFieldModels()` resolves saved columns against the supplied permitted filter structure by table, column and the complete field/relation path. Labels and data types are mutable metadata, not identity. It returns current column identifiers in saved order without writing storage. Both the column dialog and full saved-list editor use it; do not broaden the supplied field visibility or collapse different parent relations pointing to the same field.
+
+- `CustomView_Record_Model::getDisplayName()` owns saved-filter display labels: prefer the normalized `CV_*` key, then translate the stored name in the source module (with the language handler's Core fallback), then retain the stored name when no translation exists. List selectors, MiniList titles/wizard and Key Metrics use this contract; never persist the translated label.
 
 - `transformToNewAdvancedFilter()` (advanced criteria readback and Save as filter drafts) preserves each non-empty `column_condition`, including mixed AND/OR rows. Only missing connectors use the group's legacy fallback (first non-empty connector, otherwise `and`); the final row is always connector-free. Do not flatten row connectors to the first operator.
 - Empty advanced criteria normalize to a group with `columns: []` and connector metadata. The shared `AdvanceFilter.tpl` checks the columns to show a single initial blank row; do not remove the metadata to control presentation.

@@ -14,19 +14,25 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
     //static property which will store the instance of dashboard
     currentInstance: false,
     dashboardTabsLimit: 10,
+    pendingWidgetSequence: 0,
 
     addWidget: function (element, url) {
-        var element = jQuery(element);
-        var linkId = element.data('linkid');
-        var name = element.data('name');
+        element = jQuery(element);
+        const linkId = element.data('linkid'),
+            name = element.data('name'),
+            activeTabId = Vtiger_DashBoard_Js.currentInstance.getActiveTabId(),
+            repeatable = element.data('repeatable') === 1,
+            widgetId = repeatable ? linkId + '-new-' + (++Vtiger_DashBoard_Js.pendingWidgetSequence) : linkId;
 
-        // After adding widget, we should remove that widget from Add Widget drop down menu from active tab
-        var activeTabId = Vtiger_DashBoard_Js.currentInstance.getActiveTabId();
-        jQuery('a[data-name="' + name + '"]', "#tab_" + activeTabId).parent().hide();
-        var widgetContainer = jQuery('<li class="new dashboardWidget loadcompleted rounded bg-body d-flex flex-column" id="' + linkId + '" data-name="' + name + '" data-mode="open"></li>');
+        if (!repeatable) {
+            jQuery('a[data-name="' + name + '"]', "#tab_" + activeTabId).parent().hide();
+        }
+
+        const widgetContainer = jQuery('<li class="new dashboardWidget loadcompleted rounded bg-body d-flex flex-column" id="' + widgetId + '" data-name="' + name + '" data-mode="open"></li>');
         widgetContainer.data('url', url);
-        var width = element.data('width');
-        var height = element.data('height');
+        const width = element.data('width'),
+            height = element.data('height');
+
         Vtiger_DashBoard_Js.gridster.add_widget(widgetContainer, width, height);
         Vtiger_DashBoard_Js.currentInstance.loadWidget(widgetContainer);
     },
@@ -155,45 +161,76 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
 
 
         app.request.get({"url": "index.php?module=Home&view=AddNotePad"}).then(function (err, res) {
+            if (err) {
+                app.helper.showErrorNotification({message: err});
+
+                return;
+            }
+
             var callback = function (data) {
-                var wizardContainer = jQuery(data);
-                var form = jQuery('form', wizardContainer);
-                var params = {
+                const wizardContainer = jQuery(data),
+                    form = jQuery('form', wizardContainer),
+                    editor = new Vtiger_CkEditor_Js();
+
+                form.find('[name="saveButton"]').prop('disabled', true);
+                editor.loadCkEditor(form.find('[name="notePadContent"]'), editor.getNotebookConfig());
+                editor.getCkEditorInstanceFromName().on('instanceReady', function () {
+                    form.find('[name="saveButton"]').prop('disabled', false);
+                });
+                wizardContainer.closest('.modal').one('hide.bs.modal', function () {
+                    editor.removeCkEditor();
+                });
+
+                const params = {
                     submitHandler: function (form) {
-                        //To prevent multiple click on save
-                        var form = jQuery(form);
-                        jQuery("[name='saveButton']").attr('disabled', 'disabled');
-                        var notePadName = form.find('[name="notePadName"]').val();
-                        var notePadContent = form.find('[name="notePadContent"]').val();
-                        var linkId = element.data('linkid');
-                        var noteBookParams = {
+                        form = jQuery(form);
+                        const saveButton = form.find('[name="saveButton"]');
+
+                        if (saveButton.prop('disabled')) {
+                            return false;
+                        }
+
+                        saveButton.prop('disabled', true);
+
+                        const noteBookParams = {
                             'module': app.getModuleName(),
                             'action': 'NoteBook',
                             'mode': 'NoteBookCreate',
-                            'notePadName': notePadName,
-                            'notePadContent': notePadContent,
-                            'linkId': linkId,
+                            'notePadName': form.find('[name="notePadName"]').val(),
+                            'notePadContent': editor.getCkEditorInstanceFromName().getData(),
+                            'format': 'html',
+                            'linkId': element.data('linkid'),
                             'tab': jQuery(".tab-pane.active").data("tabid")
-                        }
+                        };
                         app.request.post({"data": noteBookParams}).then(function (err, data) {
+                            saveButton.prop('disabled', false);
+
+                            if (err) {
+                                app.helper.showErrorNotification({message: err});
+
+                                return;
+                            }
+
                             if (data) {
-                                var widgetId = data.widgetId;
+                                const widgetId = data.widgetId,
+                                    linkId = element.data('linkid');
                                 app.helper.hideModal();
 
                                 url += '&widgetid=' + widgetId;
 
-                                var name = element.data('name');
-                                var widgetContainer = jQuery('<li class="new dashboardWidget loadcompleted rounded bg-body d-flex flex-column" id="' + linkId + "-" + widgetId + '" data-name="' + name + '" data-mode="open"></li>');
+                                const name = element.data('name'),
+                                    widgetContainer = jQuery('<li class="new dashboardWidget loadcompleted rounded bg-body d-flex flex-column" id="' + linkId + "-" + widgetId + '" data-name="' + name + '" data-mode="open"></li>');
                                 widgetContainer.data('url', url);
-                                var width = element.data('width');
-                                var height = element.data('height');
+                                const width = element.data('width'),
+                                    height = element.data('height');
                                 Vtiger_DashBoard_Js.gridster.add_widget(widgetContainer, width, height);
                                 Vtiger_DashBoard_Js.currentInstance.loadWidget(widgetContainer);
+                                app.helper.showSuccessNotification({message: app.vtranslate('JS_SAVED_SUCCESSFULLY')});
                             }
                         });
                         return false;
                     }
-                }
+                };
                 form.vtValidate(params);
             }
             app.helper.showModal(res, {"cb": callback});
@@ -206,6 +243,7 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
 
     container: false,
     instancesCache: {},
+    windowResizeTimer: null,
 
     init: function () {
         Vtiger_DashBoard_Js.currentInstance = this;
@@ -230,8 +268,10 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
     getWidgetInstance: function (widgetContainer) {
         var id = widgetContainer.attr('id');
         if (!(id in this.instancesCache)) {
-            var widgetName = widgetContainer.data('name');
-            this.instancesCache[id] = Vtiger_Widget_Js.getInstance(widgetContainer, widgetName);
+            const widgetName = widgetContainer.data('name'),
+                widgetModule = widgetContainer.find('[data-widget-module]').first().data('widget-module');
+
+            this.instancesCache[id] = Vtiger_Widget_Js.getInstance(widgetContainer, widgetName, widgetModule);
         } else {
             this.instancesCache[id].init(widgetContainer);
         }
@@ -286,6 +326,11 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
     },
 
     saveWidgetLayout: function (widgets, changedWidget, resized) {
+        widgets.each(function () {
+            const widget = jQuery(this);
+
+            widget.removeData('dashboardPreferredLayout');
+        });
         this.showWidgetPlaceholder(changedWidget, 'JS_SAVING_PLEASE_WAIT', 'fa-spinner fa-spin');
         app.helper.showProgress(app.vtranslate('JS_SAVING_PLEASE_WAIT'));
         const thisInstance = this,
@@ -362,7 +407,21 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
             activeGridster = jQuery(".gridster_" + activeTabId),
             items = activeGridster.find('ul li');
 
+        items.each(function () {
+            const widget = jQuery(this);
+
+            if (!widget.data('dashboardPreferredLayout')) {
+                widget.data('dashboardPreferredLayout', {
+                    col: widget.attr('data-col'),
+                    row: widget.attr('data-row'),
+                    columns: widget.attr('data-sizex'),
+                    rows: widget.attr('data-sizey'),
+                    positioned: widget.attr('data-position') !== 'false'
+                });
+            }
+        });
         items.detach();
+        activeGridster.data('dashboardViewportWidth', activeGridster.width());
 
         // Constructing the grid based on window width
         let cols = this.getgridColumns(),
@@ -397,10 +456,10 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
         items.sort(function (a, b) {
             const widgetA = jQuery(a),
                 widgetB = jQuery(b),
-                rowA = parseInt(widgetA.attr('data-row'), 10),
-                rowB = parseInt(widgetB.attr('data-row'), 10),
-                colA = parseInt(widgetA.attr('data-col'), 10),
-                colB = parseInt(widgetB.attr('data-col'), 10);
+                rowA = parseInt(widgetA.data('dashboardPreferredLayout').row, 10),
+                rowB = parseInt(widgetB.data('dashboardPreferredLayout').row, 10),
+                colA = parseInt(widgetA.data('dashboardPreferredLayout').col, 10),
+                colB = parseInt(widgetB.data('dashboardPreferredLayout').col, 10);
 
             if (rowA === rowB && colA === colB) {
                 return 0;
@@ -414,12 +473,13 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
         });
         jQuery.each(items, function (i, e) {
             const item = $(this),
-                columns = Math.min(parseInt(item.attr('data-sizex'), 10), cols),
-                rows = parseInt(item.attr('data-sizey'), 10),
-                col = parseInt(item.attr('data-col'), 10),
-                row = parseInt(item.attr('data-row'), 10);
+                layout = item.data('dashboardPreferredLayout'),
+                columns = Math.min(parseInt(layout.columns, 10) || 1, cols),
+                rows = parseInt(layout.rows, 10) || 1,
+                col = parseInt(layout.col, 10),
+                row = parseInt(layout.row, 10);
 
-            if (item.attr('data-position') === 'false') {
+            if (!layout.positioned) {
                 Vtiger_DashBoard_Js.gridster.add_widget(item, columns, rows);
             } else if (col + columns - 1 <= cols) {
                 Vtiger_DashBoard_Js.gridster.add_widget(item, columns, rows, col, row);
@@ -429,6 +489,39 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
             }
         });
         // Loading a dashboard must not overwrite its saved layout.
+    },
+
+    resizeDashboard: function () {
+        const container = this.getContainer(),
+            gridster = container.data('gridster'),
+            wrapper = container.parent();
+
+        if (!gridster) {
+            return;
+        }
+
+        Vtiger_DashBoard_Js.gridster = gridster;
+
+        if (wrapper.data('dashboardViewportWidth') === wrapper.width() || container.find('.player').length) {
+            return;
+        }
+
+        gridster.resize_api.destroy();
+        gridster.destroy(false);
+        container.find('.gs-resize-handle').remove();
+        this.registerGridster();
+        container.find('.dashboardWidget').trigger(Vtiger_Widget_Js.widgetPostResizeEvent);
+    },
+
+    registerWindowResize: function () {
+        const self = this;
+
+        jQuery(window).off('resize.dashboardLayout').on('resize.dashboardLayout', function () {
+            clearTimeout(self.windowResizeTimer);
+            self.windowResizeTimer = setTimeout(function () {
+                self.resizeDashboard();
+            }, 150);
+        });
     },
 
     savePositions: function (widgets) {
@@ -513,6 +606,13 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
                 }
 
                 widgetContainer.prepend(data);
+                const widgetIdentity = widgetContainer.find('[data-widget-id]').first();
+
+                if (widgetIdentity.length) {
+                    widgetContainer.attr('id', widgetIdentity.data('widget-linkid') + '-' + widgetIdentity.data('widget-id'));
+                    widgetContainer.data('url', widgetIdentity.attr('data-widget-url'));
+                }
+
                 vtUtils.applyFieldElementsView(widgetContainer);
 
                 let widgetChartContainer = widgetContainer.find(".widgetChartContainer");
@@ -537,6 +637,7 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
     },
 
     clearWidgetContent: function (widgetContainer) {
+        widgetContainer.trigger('Vtiger.Dashboard.BeforeRemove');
         widgetContainer.find('canvas').each(function () {
             if (typeof Chart !== 'undefined') {
                 const chart = Chart.getChart(this);
@@ -587,9 +688,10 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
                     function (err, response) {
                         if (err == null) {
 
-                            var nonReversableWidgets = ['MiniList', 'Notebook']
+                            var nonReversableWidgets = ['MiniList', 'Notebook', 'Report'];
 
                             parent.fadeOut('slow', function () {
+                                parent.trigger('Vtiger.Dashboard.BeforeRemove');
                                 Vtiger_DashBoard_Js.gridster.remove_widget(parent);
                                 parent.remove();
                             });
@@ -740,6 +842,7 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
                     app.helper.hideProgress();
                     if (err == null) {
                         jQuery('li[data-tabid="' + tabId + '"]').remove();
+                        jQuery('.tab-content #tab_' + tabId).find('.dashboardWidget').trigger('Vtiger.Dashboard.BeforeRemove');
                         jQuery('.tab-content #tab_' + tabId).remove();
 
                         if (jQuery('.dashboardTab.active').length <= 0) {
@@ -976,15 +1079,7 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
             if (typeof jQuery("#tab_" + tabid).find(".dashBoardTabContainer").val() !== 'undefined') {
                 // We should overwrite gridster with current tab which is clicked
 
-                var widgetMargin = 10;
-                var cols = thisInstance.getgridColumns();
-                $(".mainContainer").css('min-width', "500px");
-                var col_width = (cols === 1) ? (Math.floor(($(".mainContainer").width() - 41) / cols) - (2 * widgetMargin)) : (Math.floor(($(window).width() - 41) / cols) - (2 * widgetMargin));
-
-                Vtiger_DashBoard_Js.gridster = thisInstance.getContainer(tabid).gridster({
-                    // Need to set the base dimensions to eliminate widgets overlapping
-                    widget_base_dimensions: [col_width, 300]
-                }).data("gridster");
+                thisInstance.resizeDashboard();
 
                 return;
             }
@@ -1075,6 +1170,7 @@ Vtiger.Class("Vtiger_DashBoard_Js", {
 
     registerEvents: function () {
         var thisInstance = this;
+        this.registerWindowResize();
         this.registerLazyLoadWidgets();
         this.registerAddDashboardTab();
         this.registerDashBoardTabClick();

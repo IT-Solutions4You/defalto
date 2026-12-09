@@ -13,6 +13,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     protected bool $groupByClauseRequired = false;
     protected array $groupByColumns = [];
     protected array $structuredWhereConditions = [];
+    protected ?array $projectedColumns = null;
 
     public const NOT_EMPTY = 'ny';
     public const EMPTY = 'y';
@@ -67,6 +68,15 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         $this->limit = $value;
     }
 
+    public function registerField(string $name, WebserviceField $field): self
+    {
+        $this->moduleFields = $this->getModuleFields() ?? [];
+        $this->moduleFields[$name] = $field;
+        $this->reset();
+
+        return $this;
+    }
+
     public function getLimit(): int
     {
         return $this->limit;
@@ -94,6 +104,70 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         }
 
         return $records;
+    }
+
+    /**
+     * Return selected values keyed by record ID and query field name, without loading record models.
+     * Additional columns must belong to the base table or the entity table.
+     */
+    public function getProjectedRows(array $additionalColumns = []): array
+    {
+        $query = clone $this;
+        $query->reset();
+        $query->projectedColumns = [];
+        $moduleFields = $query->getModuleFields() ?? [];
+        $query->fields = array_intersect($query->fields, ['id', ...array_keys($moduleFields)]);
+        $aliases = [];
+
+        foreach ($query->fields as $field) {
+            $definition = $moduleFields[$field] ?? false;
+            $query->projectedColumns[$field] = $query->getSQLColumn($field, $definition);
+        }
+
+        foreach ($additionalColumns as $name => [$table, $column]) {
+            $query->projectedColumns[$name] = $query->getQualifiedColumn($table, $column);
+        }
+
+        foreach (array_keys($query->projectedColumns) as $name) {
+            $aliases['df_projection_' . count($aliases)] = $name;
+        }
+
+        $sql = $query->getQuery();
+
+        if ($query->getLimit() > 0) {
+            $sql .= sprintf(' LIMIT %d', $query->getLimit());
+        }
+
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery($sql, $query->getQueryParameters());
+        $rows = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $values = [];
+
+            foreach ($aliases as $alias => $name) {
+                $values[$name] = decode_html($row[$alias] ?? '');
+            }
+
+            $rows[(int)$values['id']] = $values;
+        }
+
+        return $rows;
+    }
+
+    public function getSelectClauseColumnSQL()
+    {
+        if (null === $this->projectedColumns) {
+            return parent::getSelectClauseColumnSQL();
+        }
+
+        $columns = [];
+
+        foreach ($this->projectedColumns as $column) {
+            $columns[] = $column . ' AS df_projection_' . count($columns);
+        }
+
+        return implode(', ', $columns);
     }
 
     public function addColumnCondition(
@@ -198,6 +272,23 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
             . generateQuestionMarks($values)
             . ')',
             $values
+        );
+    }
+
+    /**
+     * Keeps only rows whose reference column points to an existing, not deleted CRM record.
+     * Rows with an empty reference or a reference to a deleted record are left out.
+     *
+     * @param string $tableName  Table of the reference column; it must be part of the query.
+     * @param string $columnName Column holding the referenced crmid.
+     * @return self
+     */
+    public function addColumnReferencesActiveRecordCondition(string $tableName, string $columnName): self
+    {
+        return $this->addStructuredWhereCondition(
+            'EXISTS (SELECT 1 FROM vtiger_crmentity df_active_reference WHERE df_active_reference.crmid = '
+            . $this->getQualifiedColumn($tableName, $columnName)
+            . ' AND df_active_reference.deleted = 0)'
         );
     }
 
@@ -338,6 +429,151 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         $this->groupByClauseRequired = $value;
 
         return $this;
+    }
+
+    /**
+     * Adds a condition matching empty (NULL or empty string) or non-empty values of a module field.
+     *
+     * @param string $fieldName Module field name accessible to the query user.
+     * @param bool $empty True to match empty values, false to match non-empty values.
+     * @return self
+     */
+    public function addFieldEmptyCondition(string $fieldName, bool $empty): self
+    {
+        $field = $this->getModuleFields()[$fieldName] ?? null;
+
+        if (!$field) {
+            throw new InvalidArgumentException('Unknown module field.');
+        }
+
+        $this->addWhereField($fieldName);
+        $column = $this->getQualifiedColumn($field->getTableName(), $field->getColumnName());
+        $expression = $empty
+            ? '(' . $column . ' IS NULL OR ' . $column . " = '')"
+            : '(' . $column . ' IS NOT NULL AND ' . $column . " != '')";
+
+        return $this->addStructuredWhereCondition($expression);
+    }
+
+    /**
+     * Adds a parameterized "starts with" condition on a module field.
+     * Percent and underscore in the user value are treated as literal characters.
+     *
+     * @param string $fieldName Module field name accessible to the query user.
+     * @param string $value Prefix to match.
+     * @return self
+     */
+    public function addFieldStartsWithCondition(string $fieldName, string $value): self
+    {
+        $field = $this->getModuleFields()[$fieldName] ?? null;
+
+        if (!$field) {
+            throw new InvalidArgumentException('Unknown module field.');
+        }
+
+        $this->addWhereField($fieldName);
+
+        return $this->addStructuredWhereCondition(
+            $this->getQualifiedColumn($field->getTableName(), $field->getColumnName()) . " LIKE ? ESCAPE '='",
+            [str_replace(['=', '%', '_'], ['==', '=%', '=_'], $value) . '%']
+        );
+    }
+
+    /**
+     * Adds an IN / NOT IN condition on a module field and registers the field for the required joins.
+     *
+     * @param string $fieldName Module field name accessible to the query user.
+     * @param array $values Stored database values.
+     * @param bool $exclude True for NOT IN.
+     * @return self
+     */
+    public function addFieldValuesCondition(string $fieldName, array $values, bool $exclude = false): self
+    {
+        $field = $this->getModuleFields()[$fieldName] ?? null;
+
+        if (!$field) {
+            throw new InvalidArgumentException('Unknown module field.');
+        }
+
+        $this->addWhereField($fieldName);
+
+        return $this->addColumnValuesCondition($field->getTableName(), $field->getColumnName(), $values, $exclude);
+    }
+
+    /**
+     * Returns record counts and sums grouped by one field, respecting the access rules of the query user.
+     * Values are returned as stored in the database (sums as decimal strings, without currency conversion).
+     *
+     * @param string $groupByField Module field to group by, or an empty string for one total row.
+     * @param array<string> $sumFields Numeric module fields to sum.
+     * @return array<int, array{group_value: ?string, record_count: int, sums: array<string, string>}>
+     */
+    public function getAggregateRows(string $groupByField = '', array $sumFields = []): array
+    {
+        $query = clone $this;
+        $query->reset();
+        $moduleFields = $query->getModuleFields() ?? [];
+
+        foreach (array_filter([$groupByField, ...$sumFields]) as $fieldName) {
+            if (!isset($moduleFields[$fieldName])) {
+                throw new InvalidArgumentException('Unknown module field.');
+            }
+        }
+
+        $query->setFields(array_values(array_unique(array_filter(['id', $groupByField, ...$sumFields]))));
+        $query->setOrderByClauseRequired(false);
+        $query->projectedColumns = [];
+        $groupColumn = '';
+
+        if ('' !== $groupByField) {
+            $groupColumn = $query->getSQLColumn($groupByField, $moduleFields[$groupByField]);
+            $query->projectedColumns['group_value'] = $groupColumn;
+        }
+
+        $query->projectedColumns['record_count'] = 'COUNT(DISTINCT ' . $query->getBaseTableIndexColumn() . ')';
+
+        foreach ($sumFields as $sumField) {
+            $query->projectedColumns['sum_' . $sumField] = 'SUM(' . $query->getSQLColumn($sumField, $moduleFields[$sumField]) . ')';
+        }
+
+        $query->setGroupByClauseRequired('' !== $groupColumn);
+        $query->setGroupByColumns('' !== $groupColumn ? [$groupColumn] : []);
+        $aliases = [];
+
+        foreach (array_keys($query->projectedColumns) as $name) {
+            $aliases['df_projection_' . count($aliases)] = $name;
+        }
+
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery($query->getQuery(), $query->getQueryParameters());
+
+        if (false === $result) {
+            throw new Exception('Aggregate query failed.');
+        }
+
+        $rows = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $values = [];
+
+            foreach ($aliases as $alias => $name) {
+                $values[$name] = $row[$alias] ?? null;
+            }
+
+            $sums = [];
+
+            foreach ($sumFields as $sumField) {
+                $sums[$sumField] = (string)($values['sum_' . $sumField] ?? '0');
+            }
+
+            $rows[] = [
+                'group_value' => isset($values['group_value']) ? decode_html($values['group_value']) : null,
+                'record_count' => (int)$values['record_count'],
+                'sums' => $sums,
+            ];
+        }
+
+        return $rows;
     }
 
     public function getQuery(bool $sortClause = false): string

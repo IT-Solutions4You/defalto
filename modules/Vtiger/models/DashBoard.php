@@ -89,6 +89,12 @@ class Vtiger_DashBoard_Model extends Vtiger_Base_Model
         $sql .= ' UNION SELECT * FROM vtiger_links WHERE linklabel in (?,?)';
         $params[] = 'Mini List';
         $params[] = 'Notebook';
+
+        if ($moduleModel->get('name') === 'Home') {
+            $sql .= ' UNION SELECT * FROM vtiger_links WHERE linktype=? AND tabid=? AND linklabel=?';
+            $params = array_merge($params, ['DASHBOARDWIDGET', $moduleModel->getId(), 'Reporting']);
+        }
+
         $result = $db->pquery($sql, $params);
 
         $widgets = [];

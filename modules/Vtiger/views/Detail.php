@@ -21,6 +21,47 @@ class Vtiger_Detail_View extends Vtiger_Index_View
     protected $record = false;
     protected $isAjaxEnabled = null;
 
+    public function isSessionReadOnly(Vtiger_Request $request): bool
+    {
+        $mode = $request->getMode();
+
+        if (!in_array($mode, ['showDetailViewByMode', 'showModuleDetailView', 'showModuleSummaryView', 'showRecentActivities', 'showRecentComments', 'showChildComments', 'showRelatedRecords'], true)) {
+            return false;
+        }
+
+        if ($mode === 'showRecentComments' && $request->get('rollup-toggle')) {
+            return false;
+        }
+
+        // Inherited read modes remain safe only while their dispatch and implementation are unchanged.
+        $methods = ['process', $mode];
+
+        if ($mode === 'showDetailViewByMode') {
+            if ($request->get('requestMode') !== 'full') {
+                return false;
+            }
+
+            $methods[] = 'showModuleDetailView';
+        }
+
+        if ($mode === 'showRecentActivities') {
+            $methods[] = '_showRecentActivities';
+        }
+
+        if (in_array($mode, ['showDetailViewByMode', 'showModuleDetailView', 'showModuleSummaryView'], true)
+            && Core_Modifiers_Model::hasForClass(static::class, $request->getModule())) {
+            return false;
+        }
+
+        foreach ($methods as $method) {
+            if ((new ReflectionMethod($this, $method))->getDeclaringClass()->getName() !== self::class) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     function __construct()
     {
         parent::__construct();
@@ -192,7 +233,10 @@ class Vtiger_Detail_View extends Vtiger_Index_View
         $viewer->assign('ALL_USER_TAGS', $allUserTags);
 
         $relationId = $request->get('relationId');
-        $viewer->assign('SELECTED_TAB_LABEL', $request->get('tab_label', $currentUserModel->getDefaultTabLabel()));
+        $defaultRequestMode = $currentUserModel->get('default_record_view') === 'Summary' && $moduleModel->isSummaryViewSupported() ? 'summary' : 'full';
+        $requestMode = $request->get('requestMode', $defaultRequestMode);
+        $defaultTabLabel = vtranslate($requestMode === 'full' ? 'LBL_DETAILS' : 'LBL_SUMMARY', $moduleName);
+        $viewer->assign('SELECTED_TAB_LABEL', $request->get('tab_label', $defaultTabLabel));
         $viewer->assign('SELECTED_RELATION_ID', $relationId);
 
         //Vtiger7 - TO show custom view name in Module Header
@@ -405,7 +449,7 @@ class Vtiger_Detail_View extends Vtiger_Index_View
         ];
         $jsScriptInstances = $this->checkAndConvertJsScripts($jsFileNames);
 
-        return array_merge($jsScriptInstances, $this->getBlockUiTypeScripts($moduleName));
+        return array_merge($jsScriptInstances, $this->getModuleUiTypeScripts($moduleName));
     }
 
     public function getQuickPreviewHeaderScripts(Vtiger_Request $request)
@@ -416,10 +460,13 @@ class Vtiger_Detail_View extends Vtiger_Index_View
             "modules.$moduleName.resources.Detail",
             "modules.Vtiger.resources.RelatedList",
             "modules.$moduleName.resources.RelatedList",
-            'modules.Core.resources.QuickPreview',
         ];
 
-        return $this->checkAndConvertJsScripts($jsFileNames);
+        return array_merge(
+            $this->checkAndConvertJsScripts($jsFileNames),
+            $this->getModuleUiTypeScripts($moduleName),
+            $this->checkAndConvertJsScripts(['modules.Core.resources.QuickPreview'])
+        );
     }
 
     function showModuleSummaryView($request)
@@ -660,6 +707,10 @@ class Vtiger_Detail_View extends Vtiger_Index_View
         if ($targetControllerClass) {
             $targetController = new $targetControllerClass();
             if ($targetController->checkPermission($request)) {
+                if ($targetController instanceof Core_Controller_Action) {
+                    $targetController->releaseSessionEarly($request);
+                }
+
                 return $targetController->process($request);
             }
         }

@@ -15,6 +15,52 @@ class InventoryItem_Module_Model extends Vtiger_Module_Model
         return 'fa fa-cubes';
     }
 
+    public const SETTING_SIMPLIFIED_BLOCK = 'simplified_block';
+
+    /**
+     * Simplified product block: items are added and edited directly in the edit view of the document with only
+     * the item name, quantity, unit, price and total. The standard block edits items in the detail view.
+     *
+     * @return bool
+     */
+    public static function isSimplifiedBlock(): bool
+    {
+        return '1' === self::getSetting(self::SETTING_SIMPLIFIED_BLOCK);
+    }
+
+    /**
+     * @param string $name
+     * @param string $default
+     *
+     * @return string
+     */
+    public static function getSetting(string $name, string $default = ''): string
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT value FROM df_inventoryitem_settings WHERE name = ?', [$name]);
+
+        if ($db->num_rows($result)) {
+            return (string)$db->query_result($result, 0, 'value');
+        }
+
+        return $default;
+    }
+
+    /**
+     * @param string $name
+     * @param string $value
+     *
+     * @return void
+     */
+    public static function saveSetting(string $name, string $value): void
+    {
+        $db = PearDatabase::getInstance();
+        $db->pquery(
+            'INSERT INTO df_inventoryitem_settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)',
+            [$name, $value]
+        );
+    }
+
     /**
      * @param int $moduleId
      *
@@ -108,5 +154,41 @@ class InventoryItem_Module_Model extends Vtiger_Module_Model
         }
 
         return $parentIds;
+    }
+
+    /**
+     * Reads the parent document of each item together with its module; items whose parent is missing or deleted
+     * are left out. Used for bulk permission checks through the parent document.
+     *
+     * @param array $itemIds
+     *
+     * @return array item id => ['parentid' => int, 'module' => string]
+     */
+    public static function fetchActiveParents(array $itemIds): array
+    {
+        $itemIds = array_values(array_unique(array_filter(array_map('intval', $itemIds))));
+
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT df_inventoryitem.inventoryitemid, df_inventoryitem.parentid, parent_entity.setype
+                FROM df_inventoryitem
+                INNER JOIN vtiger_crmentity parent_entity ON parent_entity.crmid = df_inventoryitem.parentid AND parent_entity.deleted = 0
+                WHERE df_inventoryitem.inventoryitemid IN (' . generateQuestionMarks($itemIds) . ')',
+            $itemIds
+        );
+        $parents = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $parents[(int)$row['inventoryitemid']] = [
+                'parentid' => (int)$row['parentid'],
+                'module'   => (string)$row['setype'],
+            ];
+        }
+
+        return $parents;
     }
 }

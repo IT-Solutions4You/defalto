@@ -107,15 +107,37 @@ class Core_Utils_Helper
         return rtrim($root_directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
     }
 
+    /**
+     * Return the CRM base URL or append a CRM-relative path with one separator.
+     */
+    public static function getSiteUrl(string $path = ''): string
+    {
+        $siteUrl = rtrim((string)vglobal('site_URL'), '/');
+
+        if ($path === '') {
+            return $siteUrl;
+        }
+
+        return $siteUrl . '/' . ltrim($path, '/');
+    }
+
     public static function retrieveKCFinderConfig(): void
     {
         if (empty(vglobal('site_URL'))) {
             return;
         }
 
-        $_SESSION['KCFINDER']['uploadURL'] = rtrim((string)vglobal('site_URL'), '/') . '/test/upload';
+        $_SESSION['KCFINDER']['uploadURL'] = self::getSiteUrl('test/upload');
         $_SESSION['KCFINDER']['uploadDir'] = vglobal('root_directory') . 'test/upload';
         $_SESSION['KCFINDER']['deniedExts'] = implode(' ', (array)vglobal('upload_badext'));
+    }
+
+    /**
+     * Normalize encoded text before escaping it for HTML with the configured charset.
+     */
+    public static function getDecodedSafeHtml(mixed $value): string
+    {
+        return Vtiger_Util_Helper::toSafeHTML(decode_html($value));
     }
 
     public static function markdownToHtml($text): string

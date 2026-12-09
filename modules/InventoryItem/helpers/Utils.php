@@ -13,37 +13,78 @@ class InventoryItem_Utils_Helper
     private static array $inventoryModules = [];
 
     /**
-     * @param string $moduleName
+     * Registers a module whose records have inventory items and adds it to the reference modules of the item field
+     * parentid. Repeated calls change nothing.
+     *
+     * @param string $moduleName Module name, for example Quotes
      *
      * @return void
      */
     public static function registerInventoryModule(string $moduleName): void
     {
-        $db = PearDatabase::getInstance();
-
-        $upsertSql = 'INSERT IGNORE INTO df_inventoryitem_modules (tabid)
-                        SELECT tabid
-                        FROM vtiger_tab
-                        WHERE name = ?';
-
-        $db->pquery($upsertSql, [$moduleName]);
+        InventoryItem_InventoryModule_Model::getInstance()->insertModule($moduleName);
+        self::$inventoryModules = [];
+        self::addParentRelation($moduleName);
     }
 
     /**
-     * @param string $moduleName
+     * Deregisters an inventory module and removes it from the reference modules of the item field parentid.
+     *
+     * @param string $moduleName Module name, for example Quotes
      *
      * @return void
      */
     public static function deregisterInventoryModule(string $moduleName): void
     {
-        $db = PearDatabase::getInstance();
+        InventoryItem_InventoryModule_Model::getInstance()->deleteModule($moduleName);
+        self::$inventoryModules = [];
+        self::removeParentRelation($moduleName);
+    }
 
-        $deleteSql = 'DELETE FROM df_inventoryitem_modules
-                  WHERE tabid = (
-                      SELECT tabid FROM vtiger_tab WHERE name = ?
-                  )';
+    /**
+     * Adds the module to the reference modules of the item field parentid (vtiger_fieldmodulerel), so reports,
+     * filters and webservices can resolve the parent document. Repeated calls add nothing.
+     *
+     * @param string $moduleName Inventory module, for example SalesOrder
+     *
+     * @return void
+     */
+    public static function addParentRelation(string $moduleName): void
+    {
+        $parentField = self::getParentField();
 
-        $db->pquery($deleteSql, [$moduleName]);
+        if ($parentField && Vtiger_Module::getInstance($moduleName)) {
+            $parentField->setRelatedModules([$moduleName]);
+        }
+    }
+
+    /**
+     * Removes the module from the reference modules of the item field parentid.
+     *
+     * @param string $moduleName Inventory module, for example SalesOrder
+     *
+     * @return void
+     */
+    public static function removeParentRelation(string $moduleName): void
+    {
+        $parentField = self::getParentField();
+
+        if ($parentField) {
+            $parentField->unsetRelatedModules([$moduleName]);
+        }
+    }
+
+    /**
+     * Loads the vtlib field parentid of InventoryItem for maintaining its reference modules.
+     *
+     * @return Vtiger_Field|null the field, null before the module and its fields are installed
+     */
+    protected static function getParentField(): ?Vtiger_Field
+    {
+        $itemModule = Vtiger_Module::getInstance('InventoryItem');
+        $parentField = $itemModule ? Vtiger_Field::getInstance('parentid', $itemModule) : false;
+
+        return $parentField ?: null;
     }
 
     /**
@@ -75,12 +116,7 @@ class InventoryItem_Utils_Helper
             return self::$inventoryModules;
         }
 
-        $db = PearDatabase::getInstance();
-        $result = $db->pquery('SELECT * FROM vtiger_tab WHERE tabid IN (SELECT tabid FROM df_inventoryitem_modules)');
-
-        while ($row = $db->fetchByAssoc($result)) {
-            self::$inventoryModules[$row['tabid']] = $row['name'];
-        }
+        self::$inventoryModules = InventoryItem_InventoryModule_Model::getInstance()->fetchModules();
 
         return self::$inventoryModules;
     }
@@ -342,6 +378,29 @@ class InventoryItem_Utils_Helper
         }
 
         return ['price' => $price, 'priceBookId' => $setPriceBookId];
+    }
+
+    /**
+     * Purchase cost of the product or service converted to the currency of the document
+     *
+     * @param int $itemId
+     * @param int $currencyId
+     *
+     * @return float
+     * @throws Exception
+     */
+    public static function getItemPurchaseCost(int $itemId, int $currencyId): float
+    {
+        $recordModel = Vtiger_Record_Model::getInstanceById($itemId);
+        $purchaseCost = (float)$recordModel->get('purchase_cost');
+        $itemCurrencyId = method_exists($recordModel, 'fetchCurrencyId') ? (int)$recordModel->fetchCurrencyId() : $currencyId;
+
+        if ($itemCurrencyId && $currencyId && $itemCurrencyId !== $currencyId) {
+            $currenciesConversionTable = self::getCurrenciesConversionTable();
+            $purchaseCost = $purchaseCost / $currenciesConversionTable[$itemCurrencyId] * $currenciesConversionTable[$currencyId];
+        }
+
+        return round($purchaseCost, getCurrencyDecimalPlaces());
     }
 
     /**

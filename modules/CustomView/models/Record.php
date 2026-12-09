@@ -76,7 +76,9 @@ class CustomView_Record_Model extends Vtiger_Base_Model
             return $viewNameLabel;
         }
 
-        return $viewName;
+        $viewNameLabel = vtranslate($viewName, $moduleName);
+
+        return $viewNameLabel !== decode_html($viewName) ? $viewNameLabel : $viewName;
     }
 
     /**
@@ -624,6 +626,87 @@ class CustomView_Record_Model extends Vtiger_Base_Model
 
         // To Delete the mini list widget associated with the filter
         $db->pquery('DELETE FROM vtiger_module_dashboard_widgets WHERE filterid = ?', [$cvId]);
+    }
+
+    /**
+     * Resolve saved columns against the permitted editor structure, preserving selection order.
+     */
+    public function getSelectedFieldModels(array $recordStructure): array
+    {
+        $fieldsByIdentity = [];
+
+        foreach ($recordStructure as $blockFields) {
+            foreach ($blockFields as $field) {
+                $columnName = $field->getCustomViewColumnName();
+                $fieldsByIdentity[$this->getColumnIdentity($columnName)] = $field;
+            }
+        }
+
+        $selectedFields = [];
+
+        foreach ($this->getSelectedFields() as $columnName) {
+            $field = $fieldsByIdentity[$this->getColumnIdentity($columnName)] ?? null;
+
+            if ($field) {
+                $selectedFields[$field->getCustomViewColumnName()] = $field;
+            }
+        }
+
+        return $selectedFields;
+    }
+
+    public function getEditorColumnData(array $recordStructure, string $sourceModule, bool $isNew): array
+    {
+        $selectedColumns = array_keys($this->getSelectedFieldModels($recordStructure));
+        $mandatoryColumns = [];
+        $groups = [];
+
+        foreach ($recordStructure as $blockLabel => $blockFields) {
+            $groups[$blockLabel] = [];
+
+            foreach ($blockFields as $fieldName => $field) {
+                if ($field->getDisplayType() == '6') {
+                    continue;
+                }
+
+                $columnName = decode_html($field->getCustomViewColumnName());
+                $isMandatory = $field->isMandatory();
+
+                if ($isMandatory) {
+                    $mandatoryColumns[] = $columnName;
+                }
+
+                $isSelected = in_array($columnName, $selectedColumns);
+
+                if (!$isSelected && $this->isDefaultEditorColumn($field, $fieldName, $sourceModule, $isNew)) {
+                    $isSelected = true;
+                    $selectedColumns[] = $columnName;
+                }
+
+                $groups[$blockLabel][] = [
+                    'name' => $fieldName,
+                    'value' => $columnName,
+                    'label' => $field->get('label'),
+                    'mandatory' => $isMandatory,
+                    'selected' => $isSelected,
+                ];
+            }
+        }
+
+        return ['groups' => $groups, 'selected' => $selectedColumns, 'mandatory' => $mandatoryColumns];
+    }
+
+    private function isDefaultEditorColumn($field, string $fieldName, string $sourceModule, bool $isNew): bool
+    {
+        return $isNew && ($field->isSummaryField() || $field->isHeaderField())
+            && $field->getModule()->getName() == $sourceModule
+            && !preg_match('/\([A-Za-z_0-9]* \; \([A-Za-z_0-9]*\) [A-Za-z_0-9]*\)/', $fieldName);
+    }
+
+    private function getColumnIdentity(string $columnName): string
+    {
+        // Labels and data types can change; the table, column and full relation path identify the field.
+        return implode(':', array_slice(explode(':', decode_html($columnName)), 0, 3));
     }
 
     /**

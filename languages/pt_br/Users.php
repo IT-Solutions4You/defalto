@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Alterar proprietário do CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'Transferir a propriedade do CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Novo proprietário do CRM',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Não há outro administrador ativo disponível. Adicione ou ative outro administrador para transferir a propriedade do CRM.',
     'LBL_ADD_RECORD'             => 'Adicionar Usuário',
 
     //MyPreference Blocks
@@ -198,7 +202,6 @@ $languageStrings = [
     'LBL_CHANGE_ACCESS_KEY'               => 'Mudar Chave de Acesso',
     'LBL_ACCESS_KEY_UPDATED_SUCCESSFULLY' => 'Chave de Acesso atualizada com sucesso',
     'LBL_FAILED_TO_UPDATE_ACCESS_KEY'     => 'Falha ao atualizar a Chave de Acesso',
-    'LBL_TRANSFER_OWNERSHIP'              => 'Transferir Proprietário',
     'LBL_LOGIN_AS'                        => 'Acessar como ',
     'LBL_USER_DELETED_SUCCESSFULLY'       => 'Usuário apagado com sucesso',
     'LBL_ACTIVE_USERS'                    => 'Usuários Ativos',
@@ -244,10 +247,6 @@ $languageStrings = [
     'ListView'                            => 'Lista Visualização',
     'MyCalendar'                          => 'Minha Agenda',
     'SharedCalendar'                      => 'Agenda Compartilhada',
-
-    'LBL_CHANGE_OWNER'                       => 'Mudar Proprietário',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Transferir Propriedade',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Transferir Propriedade para Usuário',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'Proprietário do CRM alterado com sucesso',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Falha ao mudar o proprietário do CRM',
     'Account Owner'                          => 'Proprietário Conta',

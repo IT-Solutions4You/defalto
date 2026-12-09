@@ -13,3 +13,7 @@
 
 - `ModComments_Record_Model::getPublicCommentContentsByRecord()` owns the strict `is_private = 0` boundary for consumers that publish comment text outside the CRM, including ticket-to-FAQ conversion.
 - Public comment content is returned in ascending comment ID order; callers must not recreate this query or weaken the privacy condition.
+
+## CRM URL boundaries
+
+- FilePreview gets its normalized SITE_URL from Core_Utils_Helper::getSiteUrl() without a path because FilePreview.tpl supplies the separator before DOWNLOAD_URL. Preserve comment access and attachment storage resolution.

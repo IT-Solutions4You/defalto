@@ -403,72 +403,65 @@ class Settings_Picklist_Module_Model extends Vtiger_Module_Model
         return $moduleModel;
     }
 
-    public function handleLabels($moduleName, $newValues, $oldValues, $mode)
+    public function handleLabels($pickListFieldName, $newValues, $oldValues, $mode)
     {
+        if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $pickListFieldName)) {
+            throw new Exception('Invalid picklist field name.');
+        }
+
         if (!is_array($newValues)) {
             $newValues = [$newValues];
         }
+
         if (!is_array($oldValues)) {
             $oldValues = [$oldValues];
         }
 
+        $newValues = array_map('decode_html', $newValues);
+        $oldValues = array_map('decode_html', $oldValues);
+
+        if ($mode === 'add') {
+            $newValues = array_map('trim', $newValues);
+        }
+
         $allLang = Vtiger_Language_Handler::getAllLanguages();
+
         foreach ($allLang as $langKey => $langName) {
-            $langDir = 'languages/' . $langKey . '/custom/';
-            if (!file_exists($langDir)) {
-                mkdir($langDir);
-                mkdir($langDir . '/Settings');
-            }
-            $fileName = $langDir . $moduleName . '.php';
+            $langDir = 'languages/' . $langKey . '/custom/PickList/';
+            $fileName = $langDir . $pickListFieldName . '.php';
+            $languageStrings = [];
+            $jsLanguageStrings = [];
+
             if (file_exists($fileName)) {
                 require $fileName;
-            }
-            if (!isset($languageStrings)) {
-                $languageStrings = [];
-            }
-            //If mode is delete and $languageStrings is empty then no need of creating file.
-            if ($mode == 'delete' && empty($languageStrings)) {
+            } elseif ($mode === 'delete') {
                 continue;
             }
-            if (!empty($newValues)) {
-                foreach ($newValues as $newValue) {
-                    $newValue = decode_html($newValue);
-                    if (!isset($languageStrings[$newValue])) {
-                        $languageStrings[$newValue] = $newValue;
+
+            foreach ($newValues as $newValue) {
+                if (!isset($languageStrings[$newValue])) {
+                    $languageStrings[$newValue] = $newValue;
+                }
+            }
+
+            if (in_array($mode, ['rename', 'delete'], true)) {
+                foreach ($oldValues as $oldValue) {
+                    if (!in_array($oldValue, $newValues, true)) {
+                        unset($languageStrings[$oldValue]);
                     }
                 }
             }
 
-            if ($mode == 'rename' || $mode == 'delete' && !empty($oldValues)) {
-                foreach ($oldValues as $oldValue) {
-                    $oldValue = decode_html($oldValue);
-                    unset($languageStrings[$oldValue]);
-                }
+            if (!is_dir($langDir)) {
+                mkdir($langDir, 0755, true);
             }
 
-            //Write file
-            $fp = fopen($fileName, "w");
-            if ($languageStrings) {
-                fwrite($fp, "<?php\n\$languageStrings = array(\n");
-                foreach ($languageStrings as $key => $value) {
-                    $key = addslashes($key);
-                    $value = addslashes($value);
-                    fwrite($fp, "'$key'\t=>\t'$value',\n");
-                }
-                fwrite($fp, ");");
+            $content = "<?php\n\n\$languageStrings = " . var_export($languageStrings, true)
+                . ";\n\n\$jsLanguageStrings = " . var_export($jsLanguageStrings, true) . ";\n";
+
+            if (false === file_put_contents($fileName, $content, LOCK_EX)) {
+                throw new Exception('Unable to write picklist translations: ' . $fileName);
             }
-            if ($jsLanguageStrings) {
-                fwrite($fp, "\n\$jsLanguageStrings = array(\n");
-                foreach ($jsLanguageStrings as $key => $value) {
-                    $key = addslashes($key);
-                    $value = addslashes($value);
-                    fwrite($fp, "'$key'\t=>\t'$value',\n");
-                }
-                fwrite($fp, ");");
-            }
-            fclose($fp);
-            unset($languageStrings);
-            unset($jsLanguageStrings);
         }
     }
 

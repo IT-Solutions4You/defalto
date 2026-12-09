@@ -550,16 +550,6 @@ class ITS4YouEmails_MassSaveAjax_View extends Vtiger_Footer_View
                         }
                     }
 
-                    if (count((array)$mailAddressIds[$mailAddressId]['cc']) > 0) {
-                        $recordModelEmails->set('cc_email', implode(',', $recordModelEmails->getAddressesFromEmailIds($mailAddressIds[$mailAddressId]['cc'])));
-                        $recordModelEmails->set('cc_email_ids', implode(',', $mailAddressIds[$mailAddressId]['cc']));
-                    }
-
-                    if (count((array)$mailAddressIds[$mailAddressId]['bcc']) > 0) {
-                        $recordModelEmails->set('bcc_email', implode(',', $recordModelEmails->getAddressesFromEmailIds($mailAddressIds[$mailAddressId]['bcc'])));
-                        $recordModelEmails->set('bcc_email_ids', implode(',', $mailAddressIds[$mailAddressId]['bcc']));
-                    }
-
                     foreach ($mailAddress as $toEmailId => $toEmailAddress) {
                         $insertedEmails = [];
 
@@ -582,6 +572,7 @@ class ITS4YouEmails_MassSaveAjax_View extends Vtiger_Footer_View
 
                         $cloneRecordModelEmails->set('to_email', $toEmail);
                         $cloneRecordModelEmails->set('to_email_ids', $toEmailId);
+                        $cloneRecordModelEmails->setCopyRecipients($mailAddressIds[$mailAddressId] ?? []);
                         $cloneRecordModelEmails->clearRelatedToInfo();
                         $cloneRecordModelEmails->save();
                         $cloneRecordModelEmails->savePDF();
@@ -659,9 +650,7 @@ class ITS4YouEmails_MassSaveAjax_View extends Vtiger_Footer_View
             }
         }
 
-        global $upload_maxsize;
-
-        if ($totalFileSize > $upload_maxsize * 1048576) {
+        if ($totalFileSize > Vtiger_Util_Helper::getMaxUploadSizeInBytes()) {
             return false;
         }
 

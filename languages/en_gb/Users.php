@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Change CRM owner',
+    'LBL_TRANSFER_OWNERSHIP' => 'Transfer CRM ownership',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'New CRM owner',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'No other active administrator is available. Add or activate another administrator to transfer CRM ownership.',
     'LBL_ADD_RECORD'                      => 'Add User',
     'LBL_MY_PREFERENCES'                  => 'My Preferences',
     'LBL_MORE_INFORMATION'                => 'More Information',
@@ -186,7 +190,6 @@ $languageStrings = [
     'LBL_CHANGE_ACCESS_KEY'               => 'Change Access Key',
     'LBL_ACCESS_KEY_UPDATED_SUCCESSFULLY' => 'Access key updated successfully',
     'LBL_FAILED_TO_UPDATE_ACCESS_KEY'     => 'Failed to update access key',
-    'LBL_TRANSFER_OWNERSHIP'              => 'Transfer Owner',
     'LBL_LOGIN_AS'                        => 'Login as ',
     'LBL_USER_DELETED_SUCCESSFULLY'       => 'User deleted successfully',
 
@@ -220,10 +223,6 @@ $languageStrings = [
     'ListView'                            => 'List View',
     'MyCalendar'                          => 'My Calendar',
     'SharedCalendar'                      => 'Shared Calendar',
-
-    'LBL_CHANGE_OWNER'                       => 'Change Owner',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Transfer Ownership',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'Transfer Ownership to User',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Owner changed successfully',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Failed changing CRM owner',
     'Account Owner'                          => 'Account Owner',

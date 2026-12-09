@@ -808,7 +808,7 @@ class Vtiger_Functions
                     break;
                 case 'crmdetailviewurl'    :
                     if ($module !== 'Users') {
-                        $token_value = $site_URL . "/index.php?module=$module&view=Detail&record=$recordId";
+                        $token_value = Core_Utils_Helper::getSiteUrl("index.php?module=$module&view=Detail&record=$recordId");
                     } else {
                         $token_value = $token_data;
                     }

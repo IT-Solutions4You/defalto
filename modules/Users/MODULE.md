@@ -1,8 +1,28 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Users ownership
 
 - `Users` owns user records in `vtiger_users`; `Users_Install_Model` owns field and schema setup, and `Users::$moduleVersion` is the install/update version.
+- `Users_Record_Model::getActiveUserIds()` reads only IDs through the configured clone returned by `getUserTable()`, without hydrating user records. Its `status = Active` condition matches `getAll(true)`, including the existing deleted-row semantics. It is not an authorization API: consumers must separately intersect these IDs with their permitted user list; Core's assignee-group member selection does this on display and save.
+- The legacy `DefaultDataPopulator.php` holds system seed data owned by Install and is called only by `Install_InitSchema_Model::initialize()`. It is not part of user creation or updates; see `modules/Install/MODULE.md` for fresh-install tax defaults.
 - `Users_Privileges_Model::recalculateSharingRules()` rebuilds the privilege and sharing files of every active user. The global `RecalculateSharingRules()` in `include/utils/UserInfoUtil.php` is only a compatibility facade.
 - `Users_Privileges_Model::getPermission()` owns current-user module, action, record ownership and sharing evaluation; `isPermitted()` is its boolean form and the global `isPermitted()` is a compatibility facade. An action permission value of `0` must continue into the record-level ownership and sharing checks; only a missing action entry may take the module-level early-allow path.
+- `getDetailViewPermissions()` evaluates the same rules as individual DetailView checks. It loads explicit grants, action rules, and ownership for the supplied batch. Keep decisions scoped to the call and preserve custom related-sharing rules.
+
+## Calendar preference defaults
+
+- `Users_Record_Model::getDefaultValues()` supplies missing preferences in `Users::saveentity()`. The reminder interval defaults to `15 Minutes`, the first option installed by `Users_Install_Model`; the start hour remains `07:00`. Explicit non-empty preferences are preserved. Normal saves regenerate the user's privilege file; changing defaults does not repair existing stored values.
+
+## Login completion
+
+- `Users_Authentication_Model::completeLogin()` completes password login after all authentication factors succeed and records login history before selecting a destination. Session `return_params` takes precedence. The first login opens Tour only when `Core_Utils_Helper::isModuleActive('Tour')` permits it; otherwise `index.php` delegates landing-page selection to WebUI. Keep this activity check consistent with the welcome-guides link in Core's TopbarUser partial.
 
 ## Persistence encoding
 
@@ -18,8 +38,31 @@
 
 ## Validation
 
+- `layouts/d1/modules/Users/ModuleLinks.tpl` reuses the shared module links with the `Users` translation domain; the Settings shell otherwise supplies `Settings:Users`, which does not own Users labels. Keep link identifiers unchanged.
+- `Users_TransferOwnership_View` offers active administrators except the current CRM owner. `TransferOwnership.tpl` must show an explanatory, close-only state when that list is empty. This operation changes `vtiger_users.is_owner`, not ownership of CRM records; do not submit it during UI verification.
+
+- The Settings user list renders row actions through `layouts/d1/modules/Users/ListViewRecordActions.tpl`. Its `.editLink` must provide the edit URL, including `parentblock=LBL_USER_MANAGEMENT`, in both `data-url` (consumed by inherited `Vtiger_List_Js::registerEditLink()`) and `href` (native link navigation). The handler appends list return parameters; retain the active-user and module-editability conditions.
+- List row models hold translated display values in `get('status')` and database values in `getRaw('status')`, populated by `Vtiger_ListView_Model::getListViewEntries()`. Row action conditions must compare the raw status with `Active`; translated labels must never decide whether to offer edit/password actions or restoration.
+
 - Lint changed PHP. Manually check initial setup acceptance for the first administrator, preference-only setup acceptance for a new non-administrator, rejection of non-administrator currency changes and completed-setup replays, the encoding fallback, editable-field rejection for a non-admin, signature rendering, and workflow HTML preservation (final spacing in a delivered workflow email on a configured instance).
 
 # Record action permissions
 
 - `Users_Privileges_Model::getPermission()` asks `Core_RecordActionPermission_Model::isPermissionActionPermitted()` right after `Core_Readonly_Model::isPermitted()` and before the administrator shortcut, so a record rule narrows edit and delete permissions for every user, administrators included. See `modules/Core/MODULE.md` (Record action permissions).
+
+## Currency separators
+
+- `Users_Record_Model::getDefaultCurrencyValues()` owns decimal/grouping separators and symbol placement: `$user_config` overrides comma, ordinary space and `1.0$` fallbacks; `setDefaultValues()` overrides remain supported. Install field defaults, `Users_Field_Model::getDefaultFieldValue()` and missing-value save defaults share this resolver. The field override covers only these three fields so new-user forms also work with old field metadata; supplied or stored user values retain precedence through the existing edit/save flows. No administrator preference inheritance or data migration is involved.
+- Initial installation persists symbol placement in generated `$user_config` and uses it for the first administrator. Public Users source is distributed with the system; verify `modules/Users/Users.php` on the canonical public master branch when the extension catalog omits Users.
+
+- Users_Field_Model::isSpaceSeparatorValue() recognizes ordinary and non-breaking spaces plus single/double HTML-encoded &nbsp; only for currency decimal/grouping separators; empty values remain empty. Both display values and picklist labels use the Users translation domain without rewriting stored content.
+- Users_Picklist_Field_Js::getUi() retains the original picklist key for its server-translated label and emits one option per key. Whitespace option values use the existing &nbsp; submission representation. Verify selection, save and reopening for both separators.
+
+## CRM URL boundaries
+
+- Both legacy and handlers/ForgotPassword.php handlers use Core_Utils_Helper::getSiteUrl() for logos and form actions. Record images use the same helper for relative public endpoints. Keep reset token/expiry and one-time ShortURL behavior unchanged.
+
+## Calendar value translations
+
+- `calendar_type` and `calendar_status` labels are owned by `languages/<locale>/PickList/`, resolved with `Vtiger_Language_Handler::buildPicklistModule()` and the Appointments fallback. Keep raw stored values unchanged.
+- `Users_Field_Model::CALENDAR_PICKLIST_FIELDS` maps `defaultactivitytype` and `defaulteventstatus` to their Appointments fields. Options delegate to the Appointments field model; saved display values use the same picklist namespace, including custom overrides. Do not duplicate calendar value labels in Users translations.

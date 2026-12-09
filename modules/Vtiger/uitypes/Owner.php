@@ -18,6 +18,11 @@
 
 class Vtiger_Owner_UIType extends Vtiger_Base_UIType
 {
+    public function getScriptNames(): array
+    {
+        return ['modules.Core.resources.AssigneeGroup'];
+    }
+
     /**
      * Function to get the Template name for the current UI Type object
      * @return <String> - Template Name

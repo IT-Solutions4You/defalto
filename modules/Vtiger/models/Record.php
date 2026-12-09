@@ -410,6 +410,13 @@ class Vtiger_Record_Model extends Core_DatabaseData_Model
         $this->getModule()->saveRecord($this);
     }
 
+    /** Prepare shared request state after standard field hydration, without persistence. */
+    public function retrieveFromRequest($request): void
+    {
+        parent::retrieveFromRequest($request);
+        Core_Checklist_Model::getInstance()->setNewRecordDrafts($this, $request->get('checklist_drafts', []));
+    }
+
     /**
      * Function to delete the current Record Model
      */
@@ -585,7 +592,6 @@ class Vtiger_Record_Model extends Core_DatabaseData_Model
      */
     public function getImageDetails()
     {
-        global $site_URL;
         $db = PearDatabase::getInstance();
         $imageDetails = [];
         $recordId = $this->getId();
@@ -607,7 +613,7 @@ class Vtiger_Record_Model extends Core_DatabaseData_Model
             $imageOriginalName = urlencode($imageOriginalNameDecoded ?: '');
 
             if ($url) {
-                $url = $site_URL . $url;
+                $url = Core_Utils_Helper::getSiteUrl($url);
             }
 
             if (!empty($imageName)) {

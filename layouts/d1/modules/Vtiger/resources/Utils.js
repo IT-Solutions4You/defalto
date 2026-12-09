@@ -161,6 +161,24 @@ var vtUtils = {
             params.id = 's2id_' + selectElement.attr('id');
         }
 
+        const isPicklist = selectElement.is('[data-fieldtype="picklist"], [data-fieldtype="multipicklist"], .PicklistField, .MultiPicklistField')
+            || selectElement.find('option[data-picklist-color]').length > 0;
+
+        if (isPicklist) {
+            const templateResult = params.templateResult;
+            params = jQuery.extend({}, params, {
+                templateResult: function (result, container) {
+                    const color = result.element?.getAttribute('data-picklist-color');
+
+                    if (color && /^#[0-9a-f]{6}$/i.test(color)) {
+                        container.style.borderLeft = '3px solid ' + color;
+                    }
+
+                    return templateResult ? templateResult(result, container) : result.text;
+                }
+            });
+        }
+
         selectElement.select2(params).on('select2:opening', function (e) {
             if (selectElement.data('unselect')) {
                 e.preventDefault();
@@ -180,6 +198,11 @@ var vtUtils = {
 
             instance.dropdown.css('z-index', 1000002);
         });
+
+        if (isPicklist) {
+            const instance = selectElement.data('select2');
+            instance.$container.add(instance.dropdown.$dropdown).addClass('defalto-picklist');
+        }
 
         vtUtils.registerSelect2SelectedResults(selectElement);
 
@@ -686,19 +709,24 @@ var vtUtils = {
         });
     },
 
+    initFieldWidgets: function (container) {
+        this.eachFieldWidget(function (widget) {
+            widget.initEdit(container);
+        });
+    },
+
     /**
      * Function to change view of edited elements related to selected Plugin
      * @param {type} elementsContainer
      * @returns {undefined}
      */
     applyFieldElementsView: function (container) {
+        Vtiger_AssigneeSelect_Js.register(container);
         this.showSelect2ElementView(container.find('select.select2'));
         this.registerEventForDateFields(container.find('.dateField').not('.ignore-ui-registration'));
         this.registerEventForTimeFields(container.find('.timepicker-default'));
 
-        this.eachFieldWidget(function (widget) {
-            widget.initEdit(container);
-        });
+        this.initFieldWidgets(container);
     },
 
     showQtip: function (element, message, customParams) {
@@ -1009,7 +1037,45 @@ var vtUtils = {
         container.find('[data-color-id]').removeClass('bg-body-secondary');
         container.find('[data-color-id="' + color + '"]').addClass('bg-body-secondary');
     },
-    showLicenseError() {
-        app.helper.showErrorNotification({message: app.vtranslate('JS_MEMBERSHIP_LICENSE_REQUIRED')});
+    showAiAvailability(trigger) {
+        if (this.aiAvailabilityPending || document.getElementById('aiAvailabilityModal')?.classList.contains('show')) {
+            return;
+        }
+
+        this.aiAvailabilityPending = true;
+        app.request.post({data: {module: 'Core', view: 'AiAvailability'}}).then((error, html) => {
+            this.aiAvailabilityPending = false;
+            const response = typeof html === 'string' && new DOMParser().parseFromString(html, 'text/html');
+
+            if (error || !response?.body?.firstElementChild?.matches('.aiAvailabilityDialog')) {
+                app.helper.showErrorNotification({message: app.vtranslate('JS_ERROR')});
+                return;
+            }
+
+            const modal = app.helper.showModal(html, {modalName: 'aiAvailabilityModal'});
+            modal.attr('aria-labelledby', 'aiAvailabilityTitle');
+            modal.one('hidden.bs.modal', () => trigger.focus());
+            modal.off('click.aiAvailability').on('click.aiAvailability', '[data-ai-setup-action]', (event) => {
+                const button = event.currentTarget,
+                    action = button.dataset.aiSetupAction,
+                    ai = window.AI;
+
+                if (typeof ai?.[action] !== 'function') {
+                    app.helper.showErrorNotification({message: app.vtranslate('JS_ERROR')});
+                    return;
+                }
+
+                button.disabled = true;
+                modal.one('hidden.bs.modal', () => {
+                    if (action === 'showChat' && trigger.matches('.aiChatComment')) {
+                        const comment = trigger.closest('.addCommentBlock, .widget_contents')?.querySelector('.commentcontent');
+                        ai.showChat(null, button.dataset.commentPrompt + '\n' + (comment?.value || ''), 'comment');
+                    } else {
+                        ai[action]();
+                    }
+                });
+                modal.modal('hide');
+            });
+        });
     },
 }

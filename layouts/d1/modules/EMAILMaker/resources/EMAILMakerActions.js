@@ -55,6 +55,25 @@ jQuery.Class('EMAILMaker_Actions_Js', {
             });
         });
     },
+    registerRecipientPreselection: function (container) {
+        const self = this,
+            template = container.find('#use_common_email_template'),
+            preselection = template.data('template-recipients') || {},
+            apply = function () {
+            container.find('option[data-template-recipient]').remove();
+            const added = preselection[template.val()] || [];
+
+            jQuery.each(added, function (index, item) {
+                const field = container.find('#email' + item.type + 'Field');
+                field.append(jQuery('<option>').val(item.id).text(item.label).attr('data-template-recipient', '1').prop('selected', true));
+                self.showOtherEmailsSelect(container, 'bcc' === item.type ? 'b' : '');
+            });
+            container.find('#emailccField, #emailbccField').trigger('change');
+        };
+
+        template.off('change.templateRecipients').on('change.templateRecipients', apply);
+        apply();
+    },
     addEmailsToParams: function (params, form, type) {
         let fieldLists = [],
             listType = type ? 'field_lists_' + type : 'field_lists';
@@ -63,7 +82,7 @@ jQuery.Class('EMAILMaker_Actions_Js', {
             fieldLists.push(jQuery(ob).val());
         });
 
-        return params + '&' + listType + '=' + JSON.stringify(fieldLists);
+        return params + '&' + listType + '=' + encodeURIComponent(JSON.stringify(fieldLists));
     },
     setSelectedPDFTemplates: function (form) {
         let self = this,
@@ -319,6 +338,7 @@ jQuery.Class('EMAILMaker_Actions_Js', {
                                     self.registerPDFTemplateInput(modalContainer);
                                     self.registerPDFMakerEvents(modalContainer);
                                     self.registerPDFTemplatePreselection(modalContainer);
+                                    self.registerRecipientPreselection(modalContainer);
                                 }
                             });
                         }

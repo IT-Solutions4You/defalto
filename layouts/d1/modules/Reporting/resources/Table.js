@@ -21,12 +21,20 @@ Vtiger.Class('Reporting_Table_Js', {
         const eventNamespace = '.reportingTableGroups';
 
         container
-            .off('click' + eventNamespace, '.reportingGroupToggle')
-            .on('click' + eventNamespace, '.reportingGroupToggle', function (event) {
+            .off('click' + eventNamespace)
+            .on('click' + eventNamespace, '.reportingGroupToggle, .reportingGroupHeader', function (event) {
+                const target = $(event.target),
+                    control = target.closest('a, button, input, select, textarea'),
+                    toggle = $(this).is('.reportingGroupToggle') ? $(this) : $(this).find('.reportingGroupToggle').first();
+
+                if (!toggle.length || (control.length && !control.is('.reportingGroupToggle'))) {
+                    return;
+                }
+
                 event.preventDefault();
                 event.stopPropagation();
 
-                Reporting_Table_Js.getInstance().toggleGroup($(this));
+                Reporting_Table_Js.getInstance().toggleGroup(toggle);
             });
     },
     toggleGroup(toggle) {

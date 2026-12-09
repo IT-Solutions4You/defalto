@@ -43,6 +43,7 @@ class EMAILMaker_MassDelete_Action extends Vtiger_MassDelete_Action
                     }
                     $adb->pquery("UPDATE vtiger_emakertemplates SET deleted = ? WHERE templateid=?", ['1', $templateid]);
                     EMAILMaker_PDFTemplate_Model::deleteLinks([(int)$templateid]);
+                    Core_TemplateRecipient_Model::getInstance()->deleteByTemplate('EMAILMaker', [(int)$templateid]);
                 }
             }
         }

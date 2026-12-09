@@ -140,6 +140,7 @@ class VtigerLineItemOperation extends VtigerActorOperation
             throw new WebServiceException(WebServiceErrorCode::$MANDFIELDSMISSING, 'parent_id is required');
         }
 
+        $this->requireEditableParent($parentId);
         $parentRecord = Vtiger_Record_Model::getInstanceById($parentId, getSalesEntityType($parentId));
         $assignedUserId = InventoryItem_Webservice_Helpers::getCrmIdFromWsId($element['assigned_user_id'] ?? null);
 
@@ -183,6 +184,7 @@ class VtigerLineItemOperation extends VtigerActorOperation
 
         $itemModel = Vtiger_Record_Model::getInstanceById($itemId, 'InventoryItem');
         $parentId = (int)$itemModel->get('parentid');
+        $this->requireEditableParent($parentId);
         $parentRecord = Vtiger_Record_Model::getInstanceById($parentId, getSalesEntityType($parentId));
 
         $assignedUserId = InventoryItem_Webservice_Helpers::getCrmIdFromWsId($element['assigned_user_id'] ?? null);
@@ -209,10 +211,26 @@ class VtigerLineItemOperation extends VtigerActorOperation
         $itemId = InventoryItem_Webservice_Helpers::getCrmIdFromWsId($id);
         $itemModel = Vtiger_Record_Model::getInstanceById($itemId, 'InventoryItem');
         $parentId = (int)$itemModel->get('parentid');
+        $this->requireEditableParent($parentId);
         $itemModel->delete();
         InventoryItem_ParentEntity_Model::updateTotals($parentId);
 
         return ['id' => $id];
+    }
+
+    /**
+     * A line item write changes the parent document, so it requires EditView of the parent.
+     *
+     * @param int $parentId parent document crmid
+     *
+     * @return void
+     * @throws WebServiceException
+     */
+    protected function requireEditableParent(int $parentId): void
+    {
+        if (!InventoryItem_ParentEntity_Model::isParentEditable($parentId)) {
+            throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'Permission to edit the parent document is denied');
+        }
     }
 
     public function updateParent($createdElement, $parent)
@@ -375,6 +393,9 @@ class VtigerLineItemOperation extends VtigerActorOperation
             } catch (Exception $e) {
                 // ignore tax fallback failure
             }
+        } elseif (0.0 === $taxData['percentage'] && 0.0 !== $itemModel->retrieveTaxRel()['percentage']) {
+            // 0 % without a tax id removes a taxed line's tax; a 0 % tax already on the line is kept (round trip).
+            $itemModel->saveTaxId(0);
         }
 
         return [

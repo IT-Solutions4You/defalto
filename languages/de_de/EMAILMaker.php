@@ -558,6 +558,11 @@ $languageStrings = [
     'LBL_PDF_TEMPLATES' => 'PDF Maker-Vorlagen',
     'LBL_PDF_TEMPLATES_HINT' => 'Werden mit dieser E-Mail als PDF-Anhänge gesendet: Das Sendefenster wählt sie vor, der Benutzer kann sie entfernen oder weitere hinzufügen. Angeboten werden nur aktive Vorlagen desselben Moduls.',
     'LBL_SENDING_OPTIONS' => 'Versandoptionen',
+    'LBL_AUTOMATIC_RECIPIENTS' => 'Automatische Empfänger',
+    'LBL_RECIPIENT_OWNER' => 'Zuständiger Benutzer des Datensatzes',
+    'LBL_RECIPIENT_SENDER' => 'Absender',
+    'LBL_RECIPIENT_SOURCE' => 'Empfängerquelle',
+    'LBL_RECIPIENT_HINT' => 'Empfänger werden für jeden Datensatz einzeln ermittelt. Leere oder nicht verfügbare Adressen werden übersprungen. Kopien können vor dem Senden geändert werden.',
 ];
 $jsLanguageStrings = [
     'ARE_YOU_SURE' => 'Are you sure?',

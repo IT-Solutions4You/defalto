@@ -65,9 +65,15 @@
                 </div>
 				<div class="col-lg-8 fieldValue">
                     <div class="row align-items-center justify-content-between">
-                        {assign var=DISPLAY_VALUE value="{$FIELD_MODEL->getDisplayValue($FIELD_MODEL->get("fieldvalue"))}"}                  
+                        {assign var=VALUE_TEMPLATE value=$FIELD_MODEL->getUITypeModel()->getDetailViewTemplateName()}
+                        {if $fieldDataType eq 'checklist'}
+                            {assign var=VALUE_TEMPLATE value=$FIELD_MODEL->getUITypeModel()->getHeaderViewTemplateName()}
+                            {assign var=DISPLAY_VALUE value=$FIELD_MODEL->getUITypeModel()->getHeaderDisplayValue($FIELD_MODEL->get('fieldvalue'), $RECORD->getId(), $RECORD)}
+                        {else}
+                            {assign var=DISPLAY_VALUE value=$FIELD_MODEL->getDisplayValue($FIELD_MODEL->get('fieldvalue'))}
+                        {/if}
                         <div class="col fw-semibold value text-break-all" title="{strip_tags($DISPLAY_VALUE)}">
-                            {include file=$FIELD_MODEL->getUITypeModel()->getDetailViewTemplateName()|@vtemplate_path:$MODULE_NAME FIELD_MODEL=$FIELD_MODEL USER_MODEL=$USER_MODEL MODULE=$MODULE_NAME RECORD=$RECORD}
+                            {include file=$VALUE_TEMPLATE|@vtemplate_path:$MODULE_NAME FIELD_MODEL=$FIELD_MODEL USER_MODEL=$USER_MODEL MODULE=$MODULE_NAME RECORD=$RECORD}
                         </div>
                         {if $FIELD_MODEL->isEditable() && $IS_AJAX_ENABLED && $FIELD_MODEL->isAjaxEditable() && $FIELD_MODEL->get('uitype') neq 69}
                             <div class="edit col hide">

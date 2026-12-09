@@ -52,9 +52,12 @@ class InventoryItem_Webservice_Helpers
     }
 
     /**
-     * @param array $lineItem
-     * @param int|null $productId
-     * @return array
+     * Resolves the tax id and percentage of a webservice line item: the explicit tax_id first, then a tax of
+     * the product or an active tax matching the percentage. A line sent with 0 % and without a tax id gets no tax.
+     *
+     * @param array $lineItem Webservice line item
+     * @param int|null $productId Product or service of the line
+     * @return array ['taxId' => int, 'percentage' => float|null]
      * @throws Exception
      */
     public static function resolveTaxForLineItem(array $lineItem, ?int $productId): array
@@ -68,6 +71,14 @@ class InventoryItem_Webservice_Helpers
             if ($taxModel) {
                 $taxPercentage = $taxModel->getTax();
             }
+        }
+
+        // 0 % without a tax id means no tax; a zero-rate tax (exemption, reverse charge) is never guessed.
+        if (!$taxId && null !== $taxPercentage && 0.0 === (float)$taxPercentage) {
+            return [
+                'taxId' => 0,
+                'percentage' => 0.0,
+            ];
         }
 
         if (!$taxId && $productId) {

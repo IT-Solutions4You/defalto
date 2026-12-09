@@ -70,6 +70,7 @@ class Install_Utils_Model
         'Potentials',
         'Appointments',
         'ITS4YouEmails',
+        'Mention',
         'EMAILMaker',
         'PDFMaker',
         'Reporting',
@@ -287,9 +288,8 @@ class Install_Utils_Model
             'date_format'                 => '',
             'timezone'                    => 'Europe/Belgrade',
             'currency_name'               => 'Euro',
-            'currency_decimal_separator'  => '.',
-            'currency_grouping_separator' => ' ',
         ];
+        $parameters = array_merge($parameters, Users_Record_Model::getDefaultCurrencyValues());
 
         if (isset($dbconfig) && isset($vtconfig)) {
             if (isset($dbconfig['db_server']) && $dbconfig['db_server'] != '_DBC_SERVER_') {

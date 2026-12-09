@@ -68,6 +68,7 @@ class CustomView_EditAjax_View extends Vtiger_IndexAjax_View
         $advanceFilterOpsByFieldType = Vtiger_Field_Model::getAdvancedFilterOpsByFieldType();
         $currentUserModel = Users_Record_Model::getCurrentUserModel();
         $recordStructure = $recordStructureInstance->getStructure();
+        $editorColumns = $customViewModel->getEditorColumnData($recordStructure, $moduleName, empty($record));
         $sortRecordStructureInstance = Vtiger_RecordStructure_Model::getInstanceForModule($moduleModel, Vtiger_RecordStructure_Model::RECORD_STRUCTURE_MODE_DETAIL);
         $sortRecordStructure = $sortRecordStructureInstance->getStructure();
 
@@ -111,6 +112,7 @@ class CustomView_EditAjax_View extends Vtiger_IndexAjax_View
             ->assign('ADVANCED_FILTER_OPTIONS_BY_TYPE', $advanceFilterOpsByFieldType)
             ->assign('RECORD_STRUCTURE_MODEL', $recordStructureInstance)
             ->assign('RECORD_STRUCTURE', $recordStructure)
+            ->assign('EDITOR_COLUMNS', $editorColumns)
             ->assign('CUSTOMVIEW_MODEL', $customViewModel)
             ->assign('RECORD_ID', $record)
             ->assign('MODULE', $module)

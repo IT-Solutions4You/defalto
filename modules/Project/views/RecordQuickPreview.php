@@ -10,13 +10,20 @@
 
 class Project_RecordQuickPreview_View extends Vtiger_RecordQuickPreview_View
 {
-    public function process(Vtiger_Request $request)
+    public function getQuickPreviewHeaderScripts(Vtiger_Request $request): array
     {
-        $recordModel = Vtiger_Record_Model::getInstanceById($request->get('record'), $request->get('module'));
+        return array_merge(parent::getQuickPreviewHeaderScripts($request), $this->checkAndConvertJsScripts([
+            '~/vendor/fullcalendar/fullcalendar/lib/main.js',
+            'modules.Project.resources.Schedule',
+        ]));
+    }
 
-        $viewer = $this->getViewer($request);
-        $viewer->assign('SUMMARY_INFORMATION', $recordModel->getSummaryInfo());
-
-        parent::process($request);
+    public function getQuickPreviewHeaderCss(Vtiger_Request $request): array
+    {
+        return $this->checkAndConvertCssStyles([
+            '~/layouts/d1/modules/Project/resources/Summary.css',
+            '~/vendor/fullcalendar/fullcalendar/lib/main.css',
+            '~/layouts/d1/modules/Project/resources/Schedule.css',
+        ]);
     }
 }

@@ -3909,30 +3909,6 @@
 		</index>
 		<opt platform="mysql">Engine=InnoDB</opt>
 	</table>
-	<table name="vtiger_role2picklist">
-		<field name="roleid" type="C" size="255">
-			<key />
-		</field>
-		<field name="picklistvalueid" type="I" size="11">
-			<key />
-		</field>
-		<field name="picklistid" type="I" size="11">
-			<key />
-		</field>
-		<field name="sortid" type="I" size="11" />
-
-		<index name="role2picklist_roleid_picklistid_idx">
-			<col>roleid</col>
-			<col>picklistid</col>
-			<col>picklistvalueid</col>
-		</index>
-		<opt platform="mysql">Engine=InnoDB</opt>
-	</table>
-	<sql>
-		<query>ALTER TABLE vtiger_role2picklist ADD CONSTRAINT fk_1_vtiger_role2picklist FOREIGN KEY (roleid) REFERENCES vtiger_role (roleid) ON DELETE CASCADE</query>
-		<query>ALTER TABLE vtiger_role2picklist ADD CONSTRAINT fk_2_vtiger_role2picklist FOREIGN KEY (picklistid) REFERENCES vtiger_picklist (picklistid) ON DELETE CASCADE</query>
-	</sql>
-
 	<table name="vtiger_portal">
 		<field name="portalid" type="I" size="19">
 			<key />

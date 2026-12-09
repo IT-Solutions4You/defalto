@@ -17,6 +17,10 @@
  */
 
 $languageStrings = [
+    'LBL_CHANGE_OWNER' => 'Сменить владельца CRM',
+    'LBL_TRANSFER_OWNERSHIP' => 'Передать владение CRM',
+    'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Новый владелец CRM',
+    'LBL_NO_OTHER_ACTIVE_ADMIN' => 'Нет другого активного администратора. Добавьте или активируйте другого администратора для передачи владения CRM.',
     'LBL_ADD_RECORD'                      => 'Добавить пользователя',
     'LBL_MY_PREFERENCES'                  => 'Мои Настройки',
     'LBL_MORE_INFORMATION'                => 'Дополнительная Информации',
@@ -206,15 +210,11 @@ $languageStrings = [
     'LBL_DATE_FORMAT'                     => 'Формат даты',
     'LBL_CHOOSE_DATE_FORMAT'              => 'Выберите формат даты',
     'LBL_PHONE'                           => 'Телефон',
-    'Space'                               => 'Пространство',
+    'Space'                               => 'Пробел',
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Список',
     'MyCalendar'                          => 'Мой календарь',
     'SharedCalendar'                      => 'Общий календарь',
-
-    'LBL_CHANGE_OWNER'                       => 'Сменить владельца',
-    'LBL_TRANSFER_OWNERSHIP'                 => 'Передача права собственности',
-    'LBL_TRANSFER_OWNERSHIP_TO_USER'         => 'С передачей прав собственности на пользователя',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Владелец успешно изменен',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Не удалось меняется владелец CRM',
     'Account Owner'                          => 'Владелец счета',

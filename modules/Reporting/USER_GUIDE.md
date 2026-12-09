@@ -1,10 +1,53 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Defalto Reports – User Guide
+
+## Reports on Home
+
+Open **Home**, select a dashboard tab and choose **Add widget → Reporting**. Select a report you can view, optionally enter a widget name, and choose **Display Type: Chart or Table**, then click **Save**. Repeat **Add widget → Reporting** to add more reports to the same tab. Each widget keeps its own report, name, display choice, size and position.
+
+A widget set to Chart displays the report chart when data is available; otherwise it displays the table or grouped summary. Table mode always displays the table. The widget uses the report's saved filters and record limit, together with your current record and field permissions.
+
+Dashboard charts show the numeric Y-axis scale without an additional axis title. The legend identifies the displayed calculation.
+
+Charts fill the available width and height of their widget. Resizing the widget or browser window adjusts the chart automatically. Narrow windows temporarily stack or narrow widgets; widening the window restores the original arrangement unless you deliberately save a different layout.
+
+Use the settings icon to change the report, widget name or display type, the external-link icon to open the report, and Refresh to retrieve current results. Resize or move the widget like other dashboard widgets; its size and position are remembered. Refreshing or reopening the dashboard keeps the saved display choice. Removing one Reporting widget leaves the others in place.
+
+For wide tables, use the horizontal scrollbar at the bottom of the widget's visible content area. You can scroll to additional columns without first scrolling to the last report row.
+
+Click a group header row to collapse or expand its records. The arrow button also works with the keyboard. Other groups and widgets retain their own expanded state.
+
+Group names and their arrows stay on one line. Dashboard group names use the empty cells before the summary values, while totals remain aligned with their report columns.
+
+If the report is deleted, no longer shared with you, or its primary module becomes unavailable, an informational message replaces its contents. Choose another accessible report or remove the widget. Removing the widget does not delete the report.
 
 Reports let you display selected CRM data, narrow the results with filters, and prepare an overview for further work or export. Summary reports also organize records into groups and display the results in a chart.
 
 Report results always follow the permissions of the person viewing or exporting the report. Fields hidden by that person's profile are not offered or displayed, and records outside their sharing access are omitted. A shared report can therefore show different columns or rows to different users.
 
 This guide uses the English labels shown in the application.
+
+Distribution settings start with the sending schedule, followed by recipients, email content, then output formats and archiving. The subject and message use full-width rows, with the message directly below the subject.
+
+Distribution settings are stored as individual report fields. Administrators can add scheduled sending, frequency, weekday, month day, time, time zone, recipients, external addresses, external permission user, email subject and content, output formats, archiving, schedule owner and next run as list columns and use them in filters. Edit these settings in **Report distribution**; inline and mass editing are unavailable. Time zone and next run are still managed automatically.
+
+The previous separate schedule settings have been removed without migration. Set and save the distribution settings again for any report that should send automatically. Previously sent emails and delivery history remain available.
+
+External email addresses appear on a new row below internal recipients, with their permission user beside them on wider screens.
+
+Configured recipient addresses are used for each generated email and remain visible on its saved email record. Delivery history links to that record and shows whether sending succeeded or failed.
+
+Schedule settings remain visible whether scheduled sending is enabled or disabled. Weekly sending shows **Day of week**, monthly sending shows **Day of month**, and daily sending hides both day fields. **Time** remains available for every frequency. Switching frequency preserves previously entered day values.
+
+Large reports, including monthly invoice summaries, use the same permissions and totals in the preview, chart, and exports.
 
 ## 1. Choose a report type
 
@@ -42,6 +85,10 @@ For your first Summary report, follow this order: **Basic Settings → Details �
 Select a report currency to view monetary values in a common currency. To keep calculations separate by their original currencies, enable **Keep calculations in original currencies**.
 
 The currency selector appears only when the primary module or its related modules in the report contain currency fields. The option to keep original currencies appears only when currency fields are selected as columns. Enabling it disables the common currency selector. When comparing results, check whether the amounts use one currency or are shown separately by currency.
+
+Payment amounts and other amount fields with their own currency always display the original amount and its currency symbol, including related-record fields. **Keep calculations in original currencies** keeps their totals separate by currency. Otherwise, calculations use the selected report currency and the field's saved conversion rate.
+
+For comparisons across currencies, select the amount column marked **Default Currency**. It uses the stored amount in the CRM's main currency, regardless of the report currency or the original-currencies option. Use this column for filters, ascending or descending sorting, sums, averages, minimums, maximums and charts. Its availability follows the permissions of the original amount field. The original amount column's filters and sorting continue to compare the original numeric amounts.
 
 ## 4. Columns
 
@@ -204,8 +251,36 @@ The result is a table grouped by status and a chart showing the total amount for
 | **The chart has no data.** | Check grouping, the selected Y-axis calculation, and whether the filters return records. |
 | **Grouping and Charts tabs are missing.** | These tabs are available for Summary reports. |
 | **Save is disabled.** | Review the marked tabs and complete the missing settings. |
-| **Fewer records or columns appear than expected.** | Check the filters, primary module, field visibility, and record-sharing permissions for the current user. |
+| **Fewer records or columns appear than expected.** | Check the filters, primary module, field visibility, and record-sharing permissions for the current user. For Inventory Items reports, only items of documents you may view are shown, and items of deleted documents are left out. |
 | **Amounts differ from expectations.** | Check the currency, grouping by original currency, selected field, and filters. |
 | **A colleague cannot see the report.** | Check report sharing and their CRM permissions. |
 
 **Before sharing a report:** check its name, primary module, columns, filters, calculations, currency, and sharing recipients. For a Summary report, also check grouping and both chart axes.
+
+## Automatic report distribution
+
+An administrator opens a report for editing and selects the **Report distribution** tab. Select users, groups or roles as recipients, choose a table in the email and/or PDF and XLSX attachments, and use the report’s normal **Save** button. PDF includes the report chart. XLSX contains the report table; the email body contains a table without a chart.
+
+Distribution settings use the standard edit layout: labels sit beside their controls on wide screens, and each delivery option has its own checkbox field.
+
+Distribution settings are saved as part of the report's normal Save operation. Invalid recipients, schedules or email content prevent the report from being saved. Saving other report fields without distribution settings leaves the existing plan unchanged.
+
+Set **Subject** to customize the email subject (up to 255 characters); leave it empty to use the report name. **Email Content** is optional plain text, with line breaks preserved. It appears before the report table, or as the message accompanying attachments when the email table is disabled. Text and `$tokens$` are sent literally. The saved subject and message are used for scheduled distribution; changes apply to newly queued distributions.
+
+Each internal recipient gets a separately generated report with their own current module, field and record permissions. Share the report definition with recipients first. A recipient without access to the report or its primary module receives nothing; the history shows a skipped delivery. External addresses require an explicitly selected active user under **Permissions for external addresses**: those addresses receive the report generated with that user's access.
+
+Enable **Scheduled sending enabled**, choose Daily, Weekly or Monthly, enter the local time. Each save automatically stores the time zone from the profile of the user saving the plan. There is no separate time-zone field; existing plans retain their stored zone until they are saved again. Weekly plans use the selected weekday; monthly plans use the selected day or the last day of a shorter month. After saving, open the report detail and choose **More → Delivery history** to see the next run. Saving resets the next planned occurrence; missed schedules are caught up once when cron resumes. Actual delivery happens on the next Core cron run, normally within 15 minutes. A missing spring-forward time moves forward; the repeated autumn time is used only once per date.
+
+**Save attachments to Documents** archives the generated PDF/XLSX files, owned by the recipient or external execution user. Archived snapshots follow the CRM's Documents sharing rules; review those rules before archiving sensitive reports. Later changes to source records or permissions do not rewrite previously sent emails or saved snapshots.
+
+Report distribution is configured through the report schedule. There is no Reporting action in Settings → Workflows; previously saved Reporting workflow tasks no longer send reports.
+
+In the report detail, **More → Delivery history** opens a modal showing the next scheduled run and the last 100 request/recipient rows with time, source, status, result and a link to the saved email. Pending means waiting for the worker. Error means the email module reported a failure. Interrupted means processing stopped during preparation or sending: inspect the saved email before deciding whether to trigger another distribution. Sending is never automatically repeated after an uncertain SMTP result. Turning off a plan stops future scheduled requests, while requests already queued remain queued. Deactivating the administrator who saved the configuration cancels pending distributions.
+
+The next scheduled run appears as a summary field above a table styled like report results. Open the information icon beside the modal's close button for guidance on interrupted sending.
+
+The Source column distinguishes manually triggered sending from scheduled sending, using your CRM language.
+
+## Defalto AI Connector
+
+The Defalto AI Connector can find the reports you are allowed to view and show their results in the chat. It uses the report's own filters and your permissions, and returns at most 200 rows; open the report in the CRM for the complete result.

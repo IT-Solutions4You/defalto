@@ -9,4 +9,9 @@
 
 ## Validation
 
+- Fresh installations do not seed shipping taxes. The legacy `540_to_600RC.php` shipping-field cleanup must skip its DELETE when the shipping tax list is empty to avoid an invalid `IN ()` clause. Existing shipping tax lists retain the original cleanup behavior.
+- Fresh-install VAT is registered directly in `df_taxes`, leaving `vtiger_inventorytaxinfo` empty. The legacy `660_to_700.php` tax-label update must skip its CASE/IN query for an empty tax field list; upgrades with legacy taxes retain their original label update. The existing Core tax conversion has no legacy tax rows to copy on fresh installs.
+
+- `vtiger_shorturls` schema belongs exclusively to `Core_ShortURL_Model`, registered in `Core_CreateTables_Config`. Initial installation prepares it through `Install_Utils_Model::installTables()` before running legacy upgrades. Do not recreate or alter it in legacy or timestamped migrations.
+
 - Run `php -l modules/Migration/models/Module.php` after changing the migration model.

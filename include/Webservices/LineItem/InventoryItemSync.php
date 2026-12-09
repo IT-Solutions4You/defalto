@@ -169,6 +169,9 @@ class InventoryItem_Webservice_Sync
                 } catch (Exception $e) {
                     // ignore tax fallback failure
                 }
+            } elseif (0.0 === $taxData['percentage'] && 0.0 !== $itemModel->retrieveTaxRel()['percentage']) {
+                // 0 % without a tax id removes a taxed line's tax; a 0 % tax already on the line is kept (round trip).
+                $itemModel->saveTaxId(0);
             }
 
             $sequence++;

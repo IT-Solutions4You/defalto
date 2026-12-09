@@ -21,6 +21,26 @@
  */
 class Project_ListView_Model extends Vtiger_ListView_Model
 {
+    public function getViewId(object $pagingModel): int
+    {
+        if ($this->get('stable_schedule_paging')) {
+            return (int)$pagingModel->get('viewid');
+        }
+
+        return parent::getViewId($pagingModel);
+    }
+
+    public function retrieveOrderBy($viewId = 0)
+    {
+        parent::retrieveOrderBy($viewId);
+
+        if ($this->get('stable_schedule_paging')) {
+            $query = $this->getQueryGenerator();
+            // Equal creation times must not move projects between schedule pages on refresh.
+            $query->setOrderByColumns($query->getOrderByColumns() + ['vtiger_project.projectid' => 'DESC']);
+        }
+    }
+
     /**
      * Function to get the list of listview links
      *
@@ -30,24 +50,18 @@ class Project_ListView_Model extends Vtiger_ListView_Model
      */
     public function getListViewLinks($linkParams)
     {
-        $userPrivilegesModel = Users_Privileges_Model::getCurrentUserPrivilegesModel();
         $links = parent::getListViewLinks($linkParams);
-        $quickLinks = [];
 
-        $projectTaskInstance = Vtiger_Module_Model::getInstance('ProjectTask');
-        if ($userPrivilegesModel->hasModulePermission($projectTaskInstance->getId())) {
-            $quickLinks[] = [
-                'linktype'  => 'LISTVIEWQUICK',
-                'linklabel' => 'Tasks List',
-                'linkurl'   => $this->getModule()->getDefaultUrl(),
-                'linkicon'  => ''
-            ];
+        foreach ($links['LISTVIEWBASIC'] ?? [] as $link) {
+            $view = ['LBL_GANTT_VIEW' => 'Gantt', 'LBL_ORGANIZATION_SCHEDULE' => 'Schedule'][$link->getLabel()] ?? '';
+
+            if ($view) {
+                $link->set('linkurl', $this->getModule()->getViewSwitchUrl($view));
+            }
         }
 
-        foreach ($quickLinks as $quickLink) {
-            $links['LISTVIEWQUICK'][] = Vtiger_Link_Model::getInstanceFromValues($quickLink);
-        }
+        $quickLinks = Vtiger_Link_Model::getAllByType($this->getModule()->getId(), ['LISTVIEWQUICK'], $linkParams);
 
-        return $links;
+        return Vtiger_Link_Model::merge($links, $quickLinks);
     }
 }

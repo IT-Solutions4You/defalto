@@ -7,8 +7,6 @@
  * See LICENSE-AGPLv3.txt for more details.
  *}
 {strip}
-	{assign var=SELECTED_FIELDS value=$CUSTOMVIEW_MODEL->getSelectedFields()}
-	{assign var=MODULE_FIELDS value=$MODULE_MODEL->getFields()}
 	<div id="filterContainer" class="h-100">
 		<form id="CustomView" class="h-100">
 			<div class="modal-content border-0" >
@@ -57,37 +55,17 @@
 								{vtranslate('LBL_CHOOSE_COLUMNS',$MODULE)}
 							</label>
 							<div class="columnsSelectDiv clearfix">
-								{assign var=MANDATORY_FIELDS value=array()}
-								{assign var=NUMBER_OF_COLUMNS_SELECTED value=0}
                                 <select name="selectColumns" data-rule-required="true" data-msg-required="{vtranslate('LBL_PLEASE_SELECT_ATLEAST_ONE_OPTION',$SOURCE_MODULE)}" data-placeholder="{vtranslate('LBL_ADD_MORE_COLUMNS',$MODULE)}" multiple class="select2 columnsSelect col-lg-10" id="viewColumnsSelect" data-dropdown-css-class="select2-hide-selected">
-									{foreach key=BLOCK_LABEL item=BLOCK_FIELDS from=$RECORD_STRUCTURE}
-										<optgroup label='{vtranslate($BLOCK_LABEL, $SOURCE_MODULE)}'>
-											{foreach key=FIELD_NAME item=FIELD_MODEL from=$BLOCK_FIELDS}
-												{* To not show star field in filter select view*}
-												{assign var=CV_COLUMN_NAME value=decode_html($FIELD_MODEL->getCustomViewColumnName())}
-												{if $FIELD_MODEL->getDisplayType() == '6'}
-													{continue}
-												{/if}
-												{if $FIELD_MODEL->isMandatory()}
-													{assign var=MANDATORY_ID value=array_push($MANDATORY_FIELDS, $CV_COLUMN_NAME)}
-												{/if}
-												{assign var=FIELD_MODULE_NAME value=$FIELD_MODEL->getModule()->getName()}
-												<option value="{$CV_COLUMN_NAME}" data-field-name="{$FIELD_NAME}"
-													{if in_array(decode_html($CV_COLUMN_NAME), $SELECTED_FIELDS)}
-														selected="selected"
-													{elseif (!$RECORD_ID) && ($FIELD_MODEL->isSummaryField() || $FIELD_MODEL->isHeaderField()) && ($FIELD_MODULE_NAME eq $SOURCE_MODULE) && (!(preg_match("/\([A-Za-z_0-9]* \; \([A-Za-z_0-9]*\) [A-Za-z_0-9]*\)/", $FIELD_NAME)))}
-														selected="selected"
-														{assign var=NUMBER_OF_COLUMNS_SELECTED value=$NUMBER_OF_COLUMNS_SELECTED + 1}
-														{assign var=SELECTED_ID value=array_push($SELECTED_FIELDS, $CV_COLUMN_NAME)}
-													{/if}
-													>{Vtiger_Util_Helper::toSafeHTML(vtranslate($FIELD_MODEL->get('label'), $SOURCE_MODULE))} {if $FIELD_MODEL->isMandatory() eq true}*{/if}
-												</option>
-											{/foreach}
-										</optgroup>
-									{/foreach}
-								</select>
-								<input type="hidden" name="columnslist" value='{Vtiger_Functions::jsonEncode($SELECTED_FIELDS)}' />
-								<input id="mandatoryFieldsList" type="hidden" value='{Vtiger_Util_Helper::toSafeHTML(ZEND_JSON::encode($MANDATORY_FIELDS))}' />
+                                    {foreach key=BLOCK_LABEL item=COLUMNS from=$EDITOR_COLUMNS.groups}
+                                        <optgroup label="{vtranslate($BLOCK_LABEL, $SOURCE_MODULE)|escape:'html'}">
+                                            {foreach item=COLUMN from=$COLUMNS}
+                                                <option value="{$COLUMN.value|escape:'html'}" data-field-name="{$COLUMN.name|escape:'html'}"{if $COLUMN.selected} selected="selected"{/if}>{Vtiger_Util_Helper::toSafeHTML(vtranslate($COLUMN.label, $SOURCE_MODULE))}{if $COLUMN.mandatory} *{/if}</option>
+                                            {/foreach}
+                                        </optgroup>
+                                    {/foreach}
+                                </select>
+                                <input type="hidden" name="columnslist" value='{Vtiger_Functions::jsonEncode($EDITOR_COLUMNS.selected)}' />
+                                <input id="mandatoryFieldsList" type="hidden" value='{Vtiger_Util_Helper::toSafeHTML(ZEND_JSON::encode($EDITOR_COLUMNS.mandatory))}' />
 							</div>
 							<div class="col-lg-2 col-md-2 col-sm-2"></div>
 						</div>

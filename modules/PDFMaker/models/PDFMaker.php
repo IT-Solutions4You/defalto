@@ -207,7 +207,7 @@ class PDFMaker_PDFMaker_Model extends Vtiger_Module_Model
             $name = $this->generate_cool_uri($focus->column_fields[$fieldname]);
         } else {
             $templatesStr = implode('_', $templates);
-            $recordsStr = implode('_', $record);
+            $recordsStr = implode('_', (array)$record);
             $name = $templatesStr . $recordsStr . date('ymdHi');
         }
 

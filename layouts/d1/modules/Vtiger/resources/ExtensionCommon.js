@@ -125,81 +125,26 @@ Vtiger.Class("Vtiger_ExtensionCommon_Js", {}, {
     },
 
     pageJump: function (container) {
-        var element = container.find('#totalPageCount');
-        var totalPageNumber = element.text();
-        var pageCount;
-
-        if (totalPageNumber === "") {
-            var totalCountElem = container.find('#totalCount');
-            var totalRecordCount = totalCountElem.val();
-            if (totalRecordCount !== '') {
-                var recordPerPage = container.find('#pageLimit').val();
-                if (recordPerPage === '0') recordPerPage = 1;
-                pageCount = Math.ceil(totalRecordCount / recordPerPage);
-                if (pageCount === 0) {
-                    pageCount = 1;
-                }
-                element.text(pageCount);
-                return;
-            }
-        }
+        const requestTotals = typeof this.getPageCount === 'function' ? () => this.getPageCount() : null;
+        return Vtiger_Pagination_Js.retrieveTotals(container, requestTotals);
     },
 
-    pageJumpOnSubmit: function (container) {
-        var thisInstance = this;
-
-        var currentPageElement = container.find('#pageNumber');
-        var currentPageNumber = parseInt(currentPageElement.val());
-        var newPageNumber = parseInt(container.find('#pageToJump').val());
-        var totalPages = parseInt(container.find('#totalPageCount').text());
-
-        if (newPageNumber > totalPages) {
-            var message = app.vtranslate('JS_PAGE_NOT_EXIST');
-            app.helper.showErrorNotification({'message': message})
+    pageJumpOnSubmit: function (container, page = Vtiger_Pagination_Js.getPageJumpTarget(container)) {
+        if (page === null) {
             return;
         }
 
-        if (newPageNumber === currentPageNumber) {
-            var message = app.vtranslate('JS_YOU_ARE_IN_PAGE_NUMBER') + " " + newPageNumber;
-            app.helper.showAlertNotification({'message': message});
-            return;
-        }
-
-        var params = thisInstance.getListUrlParams();
-        params.page = newPageNumber;
-        thisInstance.loadListView(params, container);
+        const params = this.getListUrlParams();
+        params.page = page;
+        this.loadListView(params, container);
     },
 
     totalNumOfRecords: function (currentEle, container) {
-        var thisInstance = this;
-        var totalRecordsElement = container.find('#totalCount');
-        var totalNumberOfRecords = totalRecordsElement.val();
-        currentEle.addClass('hide');
-
-        if (totalNumberOfRecords === '') {
-            thisInstance.getPageCount().then(function (data) {
-                totalNumberOfRecords = data.numberOfRecords;
-                totalRecordsElement.val(totalNumberOfRecords);
-                container.find('ul#PageJumpDropDown #totalPageCount').text(data.page);
-                thisInstance.showPagingInfo(container);
-            });
-        } else {
-            thisInstance.showPagingInfo(container);
-        }
+        return this.pageJump(container);
     },
 
     showPagingInfo: function (container) {
-        var totalNumberOfRecords = container.find('#totalCount').val();
-        var pageNumberElement = container.find('.pageNumbersText');
-        var pageRange = pageNumberElement.text();
-        var newPagingInfo = pageRange.trim() + " " + app.vtranslate('of') + " " + totalNumberOfRecords + "  ";
-        var listViewEntriesCount = parseInt(jQuery('#noOfEntries').val());
-
-        if (listViewEntriesCount !== 0) {
-            container.find('.pageNumbersText').html(newPagingInfo);
-        } else {
-            container.find('.pageNumbersText').html("");
-        }
+        Vtiger_Pagination_Js.showTotalCount(container, container.find('#totalCount').val());
     },
 
     registerPaginationEvents: function (container) {
@@ -242,8 +187,8 @@ Vtiger.Class("Vtiger_ExtensionCommon_Js", {}, {
             thisInstance.totalNumOfRecords(currentEle, container);
         });
 
-        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle) {
-            thisInstance.pageJumpOnSubmit(container);
+        app.event.on(paginationObj.pageJumpSubmitButtonClickEvent, function (event, currentEle, page) {
+            thisInstance.pageJumpOnSubmit(container, page);
         });
     },
 

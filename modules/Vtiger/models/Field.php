@@ -1855,8 +1855,10 @@ class Vtiger_Field_Model extends Vtiger_Field
                             "SELECT $fieldName, color FROM $tableName WHERE $fieldName IN (" . generateQuestionMarks($picklistValues) . ")",
                             array_keys($picklistValues)
                         );
-                        while ($row = $db->fetch_row($result)) {
-                            $picklistColors[$row[$fieldName]] = $row['color'];
+
+                        while ($row = $db->fetchByAssoc($result)) {
+                            $picklistValue = decode_html(decode_html($row[$fieldName]));
+                            $picklistColors[$picklistValue] = $row['color'];
                         }
                     }
                 }
@@ -1881,7 +1883,7 @@ class Vtiger_Field_Model extends Vtiger_Field
 
         if (in_array($fieldName, ['description', 'signature', 'accesskey', 'imagename']) ||
             in_array((int)$this->get('uitype'), [self::UITYPE_FULL_WIDTH_TEXT_AREA, self::UITYPE_IMAGE]) ||
-            in_array($this->getFieldDataType(), ['recurrence', 'reminder'])
+            in_array($this->getFieldDataType(), ['recurrence', 'reminder', 'checklist'])
         ) {
             return true;
         }

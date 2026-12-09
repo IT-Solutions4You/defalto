@@ -1,9 +1,26 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Ownership
 
 - ITS4YouEmails owns Emails records, composing, delivery, attachments and open/click tracking. EMAILMaker owns template rendering and MailManager owns IMAP mailboxes (see `modules/EMAILMaker/MODULE.md`); MailManager reply, reply all and forward are composed and sent here.
 - `ITS4YouEmails_Record_Model` prepares content and delivers; `ITS4YouEmails_Mailer_Model` extends PHPMailer. Schema/setup belongs to `ITS4YouEmails_Install_Model`; the root module class declares the install/update version.
 
+# List view
+
+- `ITS4YouEmails_List_View::preProcess()` registers the Emails webservice entity and delegates to `Vtiger_List_View`. The shared controller prepares filter state and paging data for the standard list template. The list filter expects an array even when no filters are applied; an absent value can stop JavaScript before it registers selection and pagination.
+- Check page navigation and the header checkbox followed by Select All with both an unfiltered and a filtered list.
+
 # Email composition and delivery
+
+- ComposeEmail decodes framework-encoded record names once before constructing ordinary recipient labels. Keep JSON encoding and Select2 text escaping intact; never decode whole composer HTML or repeatedly decode stored record content.
+- Attachment-size validation uses Vtiger_Util_Helper::getMaxUploadSizeInBytes(), including legacy configurations stored in bytes.
 
 - `retrieveContent()` resolves EMAILMaker recipient content (when EMAILMaker is active), then assigns the processed HTML body and a separate plain-text `AltBody` to the mailer.
 - Record action rules (`Core_RecordActionPermission_Model::ACTION_EMAIL_SEND`): `ComposeEmail::checkSendableRecords()` refuses composing when every source record is denied; `MassSaveAjax::getSendableRecords()` drops denied source records (ids that are not records, e.g. 0, stay) before the addresses are collected and throws the reason when none is left; when every source record is denied nothing is saved and the result shows the reason. With PDF templates `saveEmails()` asks `isPdfAttachmentPermitted()` for the related record of each email: a record whose PDF export is denied gets its email without `pdf_template_ids` (no PDF) and is listed in `PDF_SKIPPED_MESSAGE`; `retrievePDFTemplates()` offers no PDF when the export of every source record is denied (`RECORD_ACTION_PDF_SKIPPED_MESSAGE`). Skipped records (`$skippedRecords`) are shown in the compose form and the send result. Workflow emails do not pass through these views.
@@ -13,7 +30,7 @@
 - The non-membership branding link uses `Core_Redirect_Model::getRedirectUrl('Web', true)`. It must remain absolute because recipients open it outside the CRM, but the final Defalto destination stays owned by Core Redirect.
 - For records with source `WF`, `getProcessedBody()` calls `Core_SimpleHtmlDom_Helper::convertParagraphBreaks()` after variable/CSS conversion and before branding/tracking. It removes br runs adjacent to paragraphs (after signature insertion and recipient template expansion); newline conversion alone cannot. Other sources keep their spacing. Signature HTML and document wrappers stay intact, and signatures are not deduplicated.
 - `convertCssToInline()` and `InStyle::convert()` match `<style[^>]+>`, so bare `<style>...</style>` is not inlined while `<style type="text/css">...</style>` is. InStyle uses only the first matched style block and can apply fragment selectors globally; inspect actual output for margin/line-height rules and conflicting inline styles.
-- `getProcessedAltBody()` replaces only `<p>`, `<br>` and `<br />` with newlines before stripping tags, so its spacing differs from the HTML part. Diagnose the MIME part actually displayed.
+- `getProcessedAltBody()` preserves UTF-8 characters without ASCII transliteration; `ITS4YouEmails_Mailer_Model::CharSet` declares UTF-8 for MIME output. It replaces only `<p>`, `<br>` and `<br />` with newlines before stripping tags, so its spacing differs from the HTML part. Diagnose the MIME part actually displayed.
 - Validate automatic signature appending, composer insertion, both EMAILMaker passes, final HTML, plain alternative and CSS variants. Never send diagnostic mail without authorization; an isolated harness with fixture data and a stubbed database can exercise the transformations.
 
 # SMTP and send flags
@@ -39,3 +56,21 @@
 
 - `layouts/d1/modules/ITS4YouEmails/resources/MassEdit.js` owns the compose dialog's attachment UI; its record-document and CRM-document pickers are nested popups inside the compose modal.
 - Open them through `app.helper.showPopup()` so the shared modal helper places the popup and backdrop above the composer, and keep `modal-open` on `body` while the compose modal remains visible after a picker closes.
+
+# Template copy recipients
+
+- ComposeEmail resolves selected EMAILMaker recipient-rule tokens through EMAILMaker_TemplateRecipient_Model after collecting ordinary fields. Record_Model::isRecipientGroupingRequired() prevents merging source records when automatic copies are selected; ordinary grouping is preserved otherwise. Resolution is limited to allowed records and currently available templates.
+- The composer keeps ordinary editable recipient data for each source; MassEdit.js updates automatic sender entries when From changes, retaining tracking while a duplicate is suppressed and preserving shared fixed/manual addresses; explicit removal disables the sender rule. There is no rule reapplication in MassSaveAjax.
+- MassSaveAjax calls Record::setCopyRecipients() after assigning each outgoing To address. It sets both Cc/Bcc values and IDs on every message, including empty copies, and applies case-insensitive To > Cc > Bcc precedence. This prevents copies leaking into the next source record.
+- TEMPLATE_SENDER_RECIPIENTS tracks key, owns and present per source/type. Suppression by To/another copy retains the rule; only an owned entry is removed on From changes, and removal of a previously visible entry disables tracking. EMAILMaker recipient processing is optional when that module is inactive.
+- ITS4YouEmails_TemplateRecipient_Model::getComposerData() owns the adaptation from resolved EMAILMaker recipients to the composer arrays (emails, labels, info, names, senders). It returns one named result without mutating caller arrays. ComposeEmail assigns that result; EMAILMaker does not construct composer-specific address IDs or hidden-field structures.
+- Instantiate ITS4YouEmails_TemplateRecipient_Model through getInstance(): self. Each call returns a fresh model; resolver option caches remain local to that instance.
+
+# Webservice operations (AI Connector / MCP)
+
+- `ITS4YouEmails_Webservice_Model` owns the core operations `email_options`, `email_prepare` and `email_send` (`include/Webservices/Email.php`); the handlers resolve the record through `Core_Webservice_Helper::getRecordInfo()` (DetailView) and add `record`/`module` to the result.
+- Sending permission: ITS4YouEmails active, `isPermitted('ITS4YouEmails', 'CreateView')` and no `ACTION_EMAIL_SEND` deny rule for the record (the rule reason is returned as `ACCESS_DENIED`). `email_options.can_send` reports the same decision.
+- Recipients: viewable e-mail fields of the record and of referenced Contacts, Organizations, Leads and Vendors the user may view (viewable reference field, DetailView); records with `emailoptout` are skipped. Ids use the composer format `crmid|address|module`; typed addresses become `email|address|`.
+- EMAIL Maker: `checkPermissions('DETAIL')` and `getAvailableTemplatesArray($module, false, $recordId, false, true)`; only listed templates are accepted. `EMAILMaker_EMAILContent_Model` keeps static state, so each request renders a template once: `email_prepare` with the optional recipient, `email_send` with `getContent(false)` so recipient placeholders are filled per recipient by `retrieveContent()` while sending. Template documents the user may view are related to each e-mail.
+- `email_send` follows `MassSaveAjax::saveEmails()`: one clean ITS4YouEmails record per To recipient with the same sending id, sender = current user `email1` (also reply-to), `related_to` = source record, `setCopyRecipients()` for Cc, `email_template_*`/`pdf_template_*` (PDF ids `;`-separated, checked through `PDFMaker_Webservice_Model::getTemplates()`), `save()`, `savePDF()`, relations to the source record, the recipient and Cc records, then `ITS4YouEmails_Utils_Helper::sendEmails()`. `send()` stores failures in `email_flag`/`result` instead of throwing, so the result is read back per e-mail. The user language changed by PDF rendering is restored afterwards.
+- Known limits shared with the compose window: every To recipient gets its own e-mail carrying the full Cc list (Cc addresses receive one copy per To recipient); all e-mails and their PDFs are saved before `sendEmails()`, so an exception while rendering a later PDF leaves the earlier e-mails saved but unsent (`SAVED`). Only template attachments that are Documents are related; EMAIL Maker comment attachments are not attached.
