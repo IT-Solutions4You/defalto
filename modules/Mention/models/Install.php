@@ -10,6 +10,7 @@
 
 class Mention_Install_Model extends Core_Install_Model
 {
+    public array $requiredLibraries = ['jakiestfu/mention'];
     public bool $registerDefaultSummaryWidgets = false;
     public array $registerCustomLinks = [
         ['Mention', 'HEADERSCRIPT', 'Mention_Js', 'layouts/$LAYOUT$/modules/Mention/resources/Mention.js'],

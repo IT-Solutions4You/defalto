@@ -1,5 +1,7 @@
 # Mention
 
+Administrators can select Mention in Installer > Requirements to check that the mention editor library directory is present. A missing library is shown in red; this diagnostic check does not install packages.
+
 Mention lets you address colleagues and groups in record comments.
 
 Suggestions match the CRM theme, showing each person's avatar or a group icon, their display name and their mention name. Use the arrow keys and Enter, or click a suggestion, to select a recipient. Long names are shortened to keep the menu readable.

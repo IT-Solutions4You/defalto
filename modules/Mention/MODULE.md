@@ -29,6 +29,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## UI and validation
 
+- `Mention_Install_Model::$requiredLibraries` declares `jakiestfu/mention` for Installer's read-only module requirements. It checks directory presence only and does not install Composer dependencies.
 - Module UI assets live under `layouts/d1/modules/Mention/resources`. Composer installs the unmodified Mention.js and bundled Typeahead dependency to `vendor/jakiestfu/mention`, pinned to an immutable upstream revision through the root package repository and lockfile. Install Composer dependencies when deploying; extension-only file copies cannot supply these assets.
 - `Mention_Js` lazily retrieves suggestions once per page and loads the editor dependencies on demand. Email HTML is rendered by `Email.tpl`.
 - Suggestions use the current Bootstrap dropdown utilities and theme variables, with a scoped adapter for the legacy typeahead row-active state. Their `.mention-menu` styles live in the shared base skin `style.less` and committed `style.css`; do not dynamically load a module stylesheet. Upstream temporarily replaces the shared renderer during initialization; immediately restore it and set the safe Bootstrap renderer on the editor instance. Matching follows the mention at the caret. Lazy JavaScript dependencies inherit the header script's resource-version query.

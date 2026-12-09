@@ -1,5 +1,9 @@
 # Mention
 
+## 1.1 - 2026-12-09
+
+- Shows whether the mention editor library directory is installed in Installer module requirements.
+
 ## 1.0 - 2026-11-20
 
 - Mention suggestions use the main CRM stylesheet while retaining their theme colors, avatars and keyboard selection.
