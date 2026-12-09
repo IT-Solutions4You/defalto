@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Mention
 
 Administrators can select Mention in Installer > Requirements to check that the mention editor library directory is present. A missing library is shown in red; this diagnostic check does not install packages.
