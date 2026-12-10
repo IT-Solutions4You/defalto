@@ -222,6 +222,7 @@ $languageStrings = [
     'Left Panel Hide' => 'Linker Bereich ausblenden',
     'ListView' => 'Listenansicht',
     'MyCalendar' => 'Mein Kalender',
+    'TeamCalendar' => 'Teamkalender',
     'Number Of Currency Decimals' => 'Anzahl der Währungsdezimalstellen',
     'Office Phone' => 'Telefon Büro',
     'Other Event Duration' => 'Andere Veranstaltungsdauer (Min.)',

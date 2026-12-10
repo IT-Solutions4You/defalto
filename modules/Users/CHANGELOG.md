@@ -9,6 +9,11 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Users changelog
 
+## 1.13 - 2026-12-10
+
+- Saving calendar preferences now preserves an existing reminder interval even when it is no longer among the current choices.
+- Calendar preferences now offer Team Calendar, which opens the calendar with all available teams when there is no saved calendar selection.
+
 ## 1.12 - 2026-12-04
 
 - Active-user lookups used by group creation load faster while preserving available members and assignment permissions.

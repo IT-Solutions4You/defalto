@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'TeamCalendar' => 'Csapatnaptár',
     'LBL_CHANGE_OWNER' => 'CRM-tulajdonos módosítása',
     'LBL_TRANSFER_OWNERSHIP' => 'CRM-tulajdonjog átadása',
     'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Új CRM-tulajdonos',

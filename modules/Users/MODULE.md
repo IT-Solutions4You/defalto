@@ -18,6 +18,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Calendar preference defaults
 
+- `Users_Field_Model::getPicklistValues()` retains the nonempty stored `fieldvalue` for `reminder_interval` when absent from the current options. This is a per-record display option only: it never registers global picklist values or rewrites stored intervals. Empty/new values keep normal defaults; other picklists remain unchanged. Validate editing and saving an unrelated calendar preference with a legacy interval, ordinary intervals, empty values and other picklists.
+- `Users_Install_Model` includes `TeamCalendar` in `defaultcalendarview` for fresh installations. `Users_Field_Model::getPicklistValues()` also appends its translated option at runtime, preserving existing options and making it available without rewriting picklist or user data during upgrades. Appointments owns calendar routing and initial team selection; Users retains preference display, validation and persistence.
 - `Users_Record_Model::getDefaultValues()` supplies missing preferences in `Users::saveentity()`. The reminder interval defaults to `15 Minutes`, the first option installed by `Users_Install_Model`; the start hour remains `07:00`. Explicit non-empty preferences are preserved. Normal saves regenerate the user's privilege file; changing defaults does not repair existing stored values.
 
 ## Login completion

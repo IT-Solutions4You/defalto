@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'TeamCalendar' => 'Tiimikalenteri',
     'Space' => 'Välilyönti',
     'LBL_CHANGE_OWNER' => 'Vaihda CRM:n omistaja',
     'LBL_TRANSFER_OWNERSHIP' => 'Siirrä CRM:n omistajuus',

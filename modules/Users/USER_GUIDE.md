@@ -15,7 +15,11 @@ Administrators create and maintain CRM users in Settings, under Users: names, co
 
 ## Calendar preferences
 
+In **My Preferences → Calendar Settings**, set **Default Calendar View** to **Team Calendar** to open the calendar instead of the list. When there is no saved calendar selection, all teams available to you are shown together. A saved calendar selection takes priority when reopening the calendar. Users without available teams see My Calendar. This preference does not grant access to additional teams or records.
+
 New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
+
+If your saved reminder interval is no longer offered for new selections, it remains selected in your calendar settings. Saving another preference keeps that interval until you explicitly choose a different one.
 
 ## First login
 

@@ -1219,6 +1219,7 @@ class Users_Install_Model extends Core_Install_Model
                             [
                                 'ListView',
                                 'MyCalendar',
+                                'TeamCalendar',
                             ],
                     ],
                 'week_days' => [

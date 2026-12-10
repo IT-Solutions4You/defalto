@@ -17,6 +17,7 @@
  */
 
 $languageStrings = [
+    'TeamCalendar' => 'Kalendarz zespołu',
     'LBL_CHANGE_OWNER' => 'Zmień właściciela CRM',
     'LBL_TRANSFER_OWNERSHIP' => 'Przenieś własność CRM',
     'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Nowy właściciel CRM',
