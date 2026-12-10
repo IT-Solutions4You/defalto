@@ -10,6 +10,8 @@
 
 class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 {
+    protected static array $ownerAvatars = [];
+
     /**
      * @return array
      */
@@ -142,6 +144,43 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
     public static function getInstance()
     {
         return new self();
+    }
+
+    protected static function getNameInitial(mixed $value): string
+    {
+        return mb_substr(trim(decode_html((string)$value)), 0, 1);
+    }
+
+    public static function getOwnerAvatar(int $ownerId): array
+    {
+        if ($ownerId <= 0) {
+            return [];
+        }
+
+        if (isset(self::$ownerAvatars[$ownerId])) {
+            return self::$ownerAvatars[$ownerId];
+        }
+
+        $isUser = 'User' === Vtiger_Owner_UIType::getOwnerType($ownerId);
+        $image = '';
+        $label = '';
+
+        if ($isUser) {
+            $user = Users_Record_Model::getInstanceById($ownerId, 'Users');
+            $name = decode_html($user->getName());
+            $images = $user->getImageDetails();
+            $image = $images[0]['url'] ?? '';
+            $label = self::getNameInitial($user->get('first_name')) . self::getNameInitial($user->get('last_name'));
+        } else {
+            $name = decode_html((string)getOwnerName($ownerId));
+        }
+
+        return self::$ownerAvatars[$ownerId] = [
+            'name' => $name,
+            'image' => $image,
+            'label' => mb_strtoupper($label),
+            'icon' => $isUser ? 'fa fa-user' : 'fa fa-group',
+        ];
     }
 
     /**

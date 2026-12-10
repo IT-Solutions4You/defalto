@@ -113,6 +113,95 @@
     margin: 1px;
 }
 
+.fc .fc-event-owner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    border: 1px solid #d5d9de !important;
+    border-radius: 50%;
+    background: #fff;
+    color: #333;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    overflow: hidden;
+}
+
+.fc-event-owner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fc .fc-daygrid-event .fc-event-main-frame {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    width: 100%;
+}
+
+.fc-daygrid-event .fc-event-title-container,
+.fc-daygrid-event .fc-event-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fc-daygrid-event .fc-event-time {
+    flex-shrink: 0;
+}
+
+.fc-daygrid-dot-event .fc-daygrid-event-dot {
+    display: none;
+}
+
+.fc .fc-v-event .fc-event-main-frame {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 18px;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    column-gap: 3px;
+}
+
+.fc-v-event .fc-event-main-frame::before {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.fc .fc-v-event .fc-event-time {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fc .fc-v-event .fc-event-title-container {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fc-v-event .fc-event-owner {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.fc-list-event-title .fc-event-owner {
+    float: right;
+    margin-left: 6px;
+}
+
 .eventTypeRecord .fc-event-main-frame::before {
     display: inline;
     content: "\f133";

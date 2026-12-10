@@ -403,7 +403,49 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         this.registerEditEventModal();
         this.registerEditEventDelete();
     },
+    addEventOwnerAvatar: function (info) {
+        const owner = info.event.extendedProps.owner,
+            element = $(info.el);
+
+        if (!owner || !owner.name || element.find('.fc-event-owner').length) {
+            return;
+        }
+
+        let container = element.find('.fc-event-main-frame, .fc-list-event-title').first();
+
+        if (!container.length && element.hasClass('fc-daygrid-dot-event')) {
+            container = $('<div class="fc-event-main-frame"></div>');
+            container.append(element.children('.fc-event-time, .fc-event-title'));
+            element.append(container);
+        }
+
+        if (!container.length) {
+            return;
+        }
+
+        const avatar = $('<span class="fc-event-owner"></span>').attr('title', owner.name),
+            fallback = owner.label
+                ? $('<span></span>').text(owner.label)
+                : $('<i aria-hidden="true"></i>').addClass(owner.icon);
+
+        avatar.append(fallback);
+
+        if (owner.image) {
+            const image = $('<img alt="">').attr('src', owner.image);
+
+            image.on('error', function () {
+                image.remove();
+                fallback.show();
+            });
+            fallback.hide();
+            avatar.append(image);
+        }
+
+        container.append(avatar);
+    },
     registerEventDidMount: function (info) {
+        this.addEventOwnerAvatar(info);
+
         let self = this,
             element = $(info.el),
             publicId = info['event']['_def']['publicId'].split('x'),
@@ -976,6 +1018,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
                 moreLinkContent: function (args) {
                     return app.vtranslate('More');
                 },
+                displayEventEnd: true,
                 eventTimeFormat: {
                     hour: 'numeric',
                     minute: '2-digit',

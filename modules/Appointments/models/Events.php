@@ -611,6 +611,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
         $record = [
             'id'              => $this->get('id') . 'x' . $recordModel->getId(),
             'title'           => decode_html($recordModel->getName()),
+            'owner'           => Appointments_UsersGroups_Model::getOwnerAvatar((int)$recordModel->get('assigned_user_id')),
             'start'           => $startDate,
             'end'             => $startDate,
             'url'             => $recordModel->getDetailViewUrl(),
