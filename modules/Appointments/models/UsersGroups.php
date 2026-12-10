@@ -67,6 +67,8 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
         if (!empty($_SESSION['users_groups_selected'])) {
             $values = $_SESSION['users_groups_selected'];
+        } else {
+            $values = $this->getDefaultSelected();
         }
 
         if ($this->hasUnavailableSelectedTeam($values)) {
@@ -74,6 +76,23 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         }
 
         return $values;
+    }
+
+    public function getDefaultSelected(): array
+    {
+        $currentUser = Users_Record_Model::getCurrentUserModel();
+
+        if (Appointments_Module_Model::DEFAULT_VIEW_TEAM_CALENDAR !== $currentUser->get('defaultcalendarview')) {
+            return [];
+        }
+
+        $values = [];
+
+        foreach ($this->getTabs() as $tab) {
+            $values = array_merge($values, $tab['values']);
+        }
+
+        return array_values(array_unique($values));
     }
 
     protected function hasUnavailableSelectedTeam(array $values): bool

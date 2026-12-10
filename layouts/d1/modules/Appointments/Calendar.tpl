@@ -149,14 +149,21 @@
                             {/if}
                         </div>
                         {if !empty($USERS_GROUPS_TABS)}
-                            <div class="mb-2 select_groups_actions hide">
-                                <select class="form-select select_group">
-                                    {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
-                                        <option class="select_group" value="Groups::::{$USERS_GROUPS_TAB['name']}" data-name="Groups::::{$USERS_GROUPS_TAB['name']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])}'>
-                                            {$USERS_GROUPS_TAB['name']}
-                                        </option>
-                                    {/foreach}
-                                </select>
+                            <div class="mb-2 select_groups_actions container-fluid hide">
+                                <div class="row align-items-center py-2 rounded">
+                                    <div class="col-auto">
+                                        <input id="massSelectTeams" type="checkbox" class="form-check-input m-0 massSelectTeams">
+                                    </div>
+                                    <label class="col text-truncate fw-bold" for="massSelectTeams">{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</label>
+                                </div>
+                                {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
+                                    <label class="row align-items-center py-2 rounded">
+                                        <span class="col-auto">
+                                            <input type="checkbox" class="form-check-input m-0 selectTeam" value="Groups::::{$USERS_GROUPS_TAB['name']|escape}" data-values='{json_encode($USERS_GROUPS_TAB['values'])|escape}'>
+                                        </span>
+                                        <span class="col text-truncate">{$USERS_GROUPS_TAB['name']|escape}</span>
+                                    </label>
+                                {/foreach}
                             </div>
                         {/if}
                         <div class="mb-2 select_users_actions hide">

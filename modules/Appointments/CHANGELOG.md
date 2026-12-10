@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-10
 
+- The Team Calendar preference opens all available teams when no calendar selection is saved, while retaining saved selections and falling back to My Calendar when no teams are available.
+- The Teams tab lets you show several teams or all teams together, without repeating shared members. Clearing all teams empties the calendar until a team is selected again.
 - The calendar hides the Teams tab and team selector when no teams are available to the current user, preventing a previous shared selection from appearing as a team calendar.
 - Reopening the calendar with a previously selected team that is no longer available now shows My Calendar.
 - Appointments now include a Documents related list for uploading or selecting attachments, and a Documents widget between key fields and comments in Summary.

@@ -205,6 +205,10 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         return selectedText ? JSON.parse(selectedText) : [];
     },
     getUsersAndGroups: function () {
+        if (this.hasEmptyTeamSelection()) {
+            return [];
+        }
+
         let self = this,
             select = $('#field_users_groups'),
             value = select.val();
@@ -217,6 +221,12 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         }
 
         return value;
+    },
+    hasEmptyTeamSelection: function () {
+        const tabsContainer = $('#users_groups_tabs');
+
+        return tabsContainer.find('.select_groups.active').length > 0
+            && !tabsContainer.find('.selectTeam:checked').length;
     },
     getUsersSelected: function () {
         let selected = $('#users_groups_users_selected'),
@@ -790,24 +800,24 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             selectedGroup = self.getGroupSelected();
 
         if (selectedGroup && selectedGroup.length) {
-            let selectedUser = self.getUserSelected(),
-                selectedGroupLength = selectedGroup.length;
+            const selectedUser = self.getUserSelected(),
+                selectedGroupLength = selectedGroup.length,
+                firstValue = selectedGroup[0],
+                firstType = firstValue.split('::::')[0];
 
-            if (selectedGroupLength) {
-                let firstValue = selectedGroup[0],
-                    firstType = firstValue.split('::::')[0]
+            if ('Groups' === firstType) {
+                tabsContainer.find('.selectTeam').each(function () {
+                    $(this).prop('checked', -1 !== selectedGroup.indexOf($(this).val()));
+                });
+                self.updateMassSelectTeams();
 
-                if ('Groups' === firstType) {
-                    tabsContainer.find('select.select_group').val(firstValue);
+                self.setButtonActive(tabsContainer.find('.select_groups'));
+            } else if (1 < selectedGroupLength) {
+                self.setButtonActive(tabsContainer.find('.select_users'));
+            }
 
-                    self.setButtonActive(tabsContainer.find('.select_groups'));
-                } else if (1 < selectedGroupLength) {
-                    self.setButtonActive(tabsContainer.find('.select_users'));
-                }
-
-                if (!(1 === selectedGroupLength && selectedGroup[0] === selectedUser[0])) {
-                    self.setUsersGroups(selectedGroup);
-                }
+            if (!(1 === selectedGroupLength && selectedGroup[0] === selectedUser[0])) {
+                self.setUsersGroups(selectedGroup);
             }
         }
 
@@ -846,28 +856,48 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             self.setButtonActive($(this));
         });
 
-        tabsContainer.on('option.click', 'option.select_group', function () {
-            let element = $(this),
-                data = element.data();
-
-            if (data['values'] && data['values'].length) {
-                self.setUsersGroups(data['values']);
-            }
+        tabsContainer.on('change', '.selectTeam', function () {
+            self.updateMassSelectTeams();
+            self.setUsersGroups(self.getSelectedTeamsValues());
         });
 
-        tabsContainer.on('change', 'select.select_group', function () {
-            let selectValue = $(this).val();
-
-            tabsContainer.find('option.select_group[value="' + selectValue + '"]').trigger('option.click');
+        tabsContainer.on('change', '.massSelectTeams', function () {
+            tabsContainer.find('.selectTeam').prop('checked', $(this).is(':checked'));
+            self.updateMassSelectTeams();
+            self.setUsersGroups(self.getSelectedTeamsValues());
         });
 
         tabsContainer.on('click', '.select_groups', function () {
             self.setButtonActive($(this));
 
-            let selectValue = tabsContainer.find('select.select_group').val();
+            if (!tabsContainer.find('.selectTeam:checked').length) {
+                tabsContainer.find('.selectTeam').prop('checked', true);
+                self.updateMassSelectTeams();
+            }
 
-            tabsContainer.find('option.select_group[value="' + selectValue + '"]').trigger('option.click');
+            self.setUsersGroups(self.getSelectedTeamsValues());
         });
+    },
+    getSelectedTeamsValues: function () {
+        const values = [];
+
+        $('#users_groups_tabs .selectTeam:checked').each(function () {
+            $.each($(this).data('values') || [], function (index, value) {
+                if (-1 === values.indexOf(value)) {
+                    values.push(value);
+                }
+            });
+        });
+
+        return values;
+    },
+    updateMassSelectTeams: function () {
+        const teams = $('#users_groups_tabs .selectTeam'),
+            checkedCount = teams.filter(':checked').length;
+
+        $('#users_groups_tabs .massSelectTeams')
+            .prop('checked', teams.length > 0 && checkedCount === teams.length)
+            .prop('indeterminate', checkedCount > 0 && checkedCount < teams.length);
     },
     registerSelectUsersGroupsButton: function () {
         const self = this;
@@ -1108,7 +1138,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             app.helper.hideProgress();
 
             if (!error) {
-                self.setCalendarEvents(data.events);
+                self.setCalendarEvents(self.hasEmptyTeamSelection() ? [] : data.events);
                 self.setRowsHeight();
 
                 self.updateEventsVisibility();
@@ -1116,6 +1146,13 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         });
     },
     retrieveEventsRange: function () {
+        if (this.hasEmptyTeamSelection()) {
+            this.setCalendarEvents([]);
+            this.updateEventsVisibility();
+
+            return;
+        }
+
         const self = this,
             params = {
                 module: 'Appointments',
@@ -1298,7 +1335,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         field.html('');
 
         $.each(values, function (valueKey, valueData) {
-            field.append('<option selected="selected" value="' + valueData + '">' + valueData + '</option>');
+            field.append($('<option>').val(valueData).text(valueData).prop('selected', true));
         });
 
         field.trigger('change');

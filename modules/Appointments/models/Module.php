@@ -10,6 +10,8 @@
 
 class Appointments_Module_Model extends Vtiger_Module_Model
 {
+    public const DEFAULT_VIEW_TEAM_CALENDAR = 'TeamCalendar';
+
     public $todayRecordsListModel;
 
     public function getCalendarTypeValueIds(): array
@@ -36,13 +38,18 @@ class Appointments_Module_Model extends Vtiger_Module_Model
      */
     public function getDefaultUrl(): string
     {
-        $currentUser = Users_Record_Model::getCurrentUserModel();
-
-        if ($currentUser && 'MyCalendar' === $currentUser->get('defaultcalendarview')) {
+        if (self::isCalendarDefaultView()) {
             return 'index.php?module=Appointments&view=Calendar';
         }
 
         return parent::getDefaultUrl();
+    }
+
+    public static function isCalendarDefaultView(): bool
+    {
+        $currentUser = Users_Record_Model::getCurrentUserModel();
+
+        return $currentUser && in_array($currentUser->get('defaultcalendarview'), ['MyCalendar', self::DEFAULT_VIEW_TEAM_CALENDAR], true);
     }
 
     /**
@@ -87,9 +94,7 @@ class Appointments_Module_Model extends Vtiger_Module_Model
      */
     public function getListViewUrl(): string
     {
-        $currentUser = Users_Record_Model::getCurrentUserModel();
-
-        if ($currentUser && 'MyCalendar' === $currentUser->get('defaultcalendarview')) {
+        if (self::isCalendarDefaultView()) {
             return 'index.php?module=Appointments&view=Calendar';
         }
 
