@@ -51,6 +51,13 @@
                                 <div class="col">
                                     <div class="text-truncate">{$TYPE_VALUE}</div>
                                 </div>
+                                {if $CURRENT_USER->isAdminUser()}
+                                    <div class="col-auto p-0">
+                                        <button type="button" class="btn btn-sm text-inherit calendarTypeColorEdit" data-value="{Vtiger_Util_Helper::toSafeHTML($TYPE_KEY)}" data-value-id="{$TYPE_VALUE_IDS[$TYPE_KEY]}" data-field-id="{$TYPE_FIELD_ID}" title="{vtranslate('LBL_SELECT_COLOR', 'Settings:Picklist')}">
+                                            <i class="fa-solid fa-palette"></i>
+                                        </button>
+                                    </div>
+                                {/if}
                             </label>
                         {/foreach}
                     </div>

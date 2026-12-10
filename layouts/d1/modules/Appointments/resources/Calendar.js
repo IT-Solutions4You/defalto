@@ -461,6 +461,69 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         this.registerSelectedUserImages();
         this.registerCloseUsersGroupsButton();
         this.registerDeleteEvent();
+        this.registerCalendarTypeColorEdit();
+    },
+    registerCalendarTypeColorEdit: function () {
+        $('.calendarTypeContainer').on('click', '.calendarTypeColorEdit', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const button = $(this),
+                params = {
+                    module: 'Picklist',
+                    parent: 'Settings',
+                    source_module: 'Appointments',
+                    view: 'IndexAjax',
+                    mode: 'showEditView',
+                    pickListColorEdit: 1,
+                    pickListFieldId: button.attr('data-field-id'),
+                    fieldValue: button.attr('data-value'),
+                    fieldValueId: button.attr('data-value-id')
+                };
+
+            app.request.post({data: params}).then(function (error, data) {
+                if (error) {
+                    app.helper.showErrorNotification({message: error.message});
+
+                    return;
+                }
+
+                app.helper.showModal(data, {
+                    cb: function (modal) {
+                        const form = modal.find('#renameItemForm');
+
+                        form.vtValidate({
+                            submitHandler: function () {
+                                const saveButton = form.find('[type="submit"]'),
+                                    saveParams = {
+                                        module: 'Appointments',
+                                        action: 'SaveCalendarTypeColor',
+                                        valueId: params.fieldValueId,
+                                        color: form.find('[name="selectedColor"]').val()
+                                    };
+
+                                saveButton.prop('disabled', true);
+
+                                app.request.post({data: saveParams}).then(function (saveError) {
+                                    saveButton.prop('disabled', false);
+
+                                    if (!saveError) {
+                                        app.helper.hideModal();
+                                        app.helper.showSuccessNotification({message: app.vtranslate('JS_STATUS_UPDATE_SUCCESS_MSG')});
+                                        // Sidebar and event colors are rendered by the server.
+                                        window.location.reload();
+                                    } else {
+                                        app.helper.showErrorNotification({message: saveError.message});
+                                    }
+                                });
+
+                                return false;
+                            }
+                        });
+                    }
+                });
+            });
+        });
     },
     registerFieldsChange: function () {
         const self = this,

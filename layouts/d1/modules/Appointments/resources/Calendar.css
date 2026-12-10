@@ -10,6 +10,14 @@
     display: none !important;
 }
 
+.calendarTypeContainer .calendarTypeColorEdit {
+    visibility: hidden;
+}
+
+.calendarTypeContainer > label:hover .calendarTypeColorEdit {
+    visibility: visible;
+}
+
 .text-inherit {
     color: inherit !important;
 }

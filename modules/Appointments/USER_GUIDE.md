@@ -13,6 +13,8 @@ Administrators can select Appointments in Installer > Requirements to check that
 
 Appointments provides the CRM calendar and supports creating calendar records automatically from workflows.
 
+Administrators can change a category's color directly in the calendar sidebar. Hover over the category and click the palette icon to open the same color editor used in Settings > Picklist Editor. Select a color and save; the calendar reloads to show the new color for the category and its appointments. The category name and filter selection are not changed by opening the editor. Colors are shared with Picklist Editor and apply to all users. Other users cannot edit category colors.
+
 The Appointments record Summary displays the available standard widgets, such as key fields, related documents, comments, or related appointments according to the installed relations and the current user's permissions.
 
 When an appointment with invited users is saved, each invited user receives an email with the appointment attached as a calendar (.ics) file.

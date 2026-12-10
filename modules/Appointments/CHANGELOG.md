@@ -9,8 +9,9 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments changelog
 
-## 1.6 - 2026-12-09
+## 1.6 - 2026-12-10
 
+- Administrators can change calendar category colors directly from the calendar sidebar using the picklist color editor.
 - Shows whether the FullCalendar library directory is installed in Installer module requirements.
 
 ## 1.5 - 2026-12-02

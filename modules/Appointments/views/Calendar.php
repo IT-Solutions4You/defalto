@@ -31,6 +31,8 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $viewer->assign('CURRENT_USER', Users_Record_Model::getCurrentUserModel());
         $viewer->assign('FIELD_TYPE_VALUES', $typeField->getPicklistValues());
         $viewer->assign('TYPE_COLORS', $typeField->getPicklistColors());
+        $viewer->assign('TYPE_FIELD_ID', $typeField->getId());
+        $viewer->assign('TYPE_VALUE_IDS', $moduleModel->getCalendarTypeValueIds());
         $viewer->assign('EVENT_TYPES', Appointments_Events_Model::getEventTypes());
         $viewer->assign('HIDE_DAYS', $moduleModel->getHideDays());
         $viewer->assign('IS_EVENT_TYPES_VISIBLE', $moduleModel->isEventTypesVisible());

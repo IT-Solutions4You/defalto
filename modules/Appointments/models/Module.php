@@ -12,6 +12,25 @@ class Appointments_Module_Model extends Vtiger_Module_Model
 {
     public $todayRecordsListModel;
 
+    public function getCalendarTypeValueIds(): array
+    {
+        return array_flip(Vtiger_Util_Helper::getPickListValues('calendar_type'));
+    }
+
+    public function saveCalendarTypeColor(int $valueId, string $color): void
+    {
+        if (!preg_match('/\A#[0-9a-fA-F]{6}\z/', $color)) {
+            throw new Exception(vtranslate('INVALID PICKLIST'));
+        }
+
+        if (!in_array($valueId, $this->getCalendarTypeValueIds(), true)) {
+            throw new Exception(vtranslate('INVALID PICKLIST'));
+        }
+
+        $picklistModel = new Settings_Picklist_Module_Model();
+        $picklistModel->updatePicklistColor('calendar_type', $valueId, $color);
+    }
+
     /**
      * @return string
      */
