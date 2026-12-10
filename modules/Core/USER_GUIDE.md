@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # User references
 
+Workflows containing calendar or extension actions no longer prevent ownership transfers during group deletion or user management.
+
+Workflow assignments also follow replacement owners when the original owner's name contains an apostrophe or ampersand.
+
 After updating an affected installation, the Reports To field in user forms selects users again without a Campaigns selector or a form error. Existing manager assignments stay unchanged.
 
 # Record header progress

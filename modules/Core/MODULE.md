@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## Ownership transfer and workflow tasks
+
+- The shared `vtws_transferOwnershipForWorkflowTasks()` in `include/Webservices/Utils.php` serves group deletion and user ownership transfer and delegates to `Settings_Workflows_TaskRecord_Model::updateTaskOwners()`. The model owns task selection, deserialization and persistence; keep the helper free of database access and assignment rules.
+
 ## Module library requirements
 
 - `Core_Install_Model::$requiredLibraries` is a list of Composer package names required by a module (for example `['jakiestfu/mention']`). It is diagnostic metadata only: it never installs packages, writes data or changes the install lifecycle. Installer module requirements check the declared `vendor/<package-name>` directories; an empty list adds no library section.

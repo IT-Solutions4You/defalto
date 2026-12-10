@@ -192,6 +192,75 @@ class Settings_Workflows_TaskRecord_Model extends Settings_Vtiger_Record_Model
         return $data['id'] ? self::getInstance((int)$data['id'], $workflowModel) : false;
     }
 
+    public function updateTaskOwners($ownerModel, $newOwnerModel): void
+    {
+        $table = $this->getTaskTable();
+        $db = $table->getDB();
+        $newOwnerName = $newOwnerModel->get('user_name');
+
+        if (!$newOwnerName) {
+            $newOwnerName = $newOwnerModel->getName();
+        }
+
+        $newOwnerId = $newOwnerModel->getId();
+        $ownerName = $ownerModel->get('user_name');
+
+        if (!$ownerName) {
+            $ownerName = $ownerModel->getName();
+        }
+
+        $ownerId = $ownerModel->getId();
+        $decodedOwnerName = decode_html($ownerName);
+        $nameSearchValue = '%"fieldname":"assigned_user_id","value":"' . $ownerName . '"%';
+        $decodedNameSearchValue = '%"fieldname":"assigned_user_id","value":"' . $decodedOwnerName . '"%';
+        $idSearchValue = '%"fieldname":"assigned_user_id","value":"' . $ownerId . '"%';
+        $fieldSearchValue = '%s:16:"assigned_user_id"%';
+        // Shared CRUD does not support the OR/LIKE selection of serialized task payloads.
+        $result = $db->pquery(
+            'SELECT task,task_id,workflow_id FROM ' . $table->get('table') . ' WHERE task LIKE ? OR task LIKE ? OR task LIKE ? OR task LIKE ?',
+            [$nameSearchValue, $decodedNameSearchValue, $idSearchValue, $fieldSearchValue]
+        );
+        $taskManager = null;
+
+        while ($row = $db->fetchByAssoc($result, -1, false)) {
+            $taskManager ??= new VTTaskManager();
+            $task = $taskManager->unserializeTask($row['task']);
+
+            if (property_exists($task, 'field_value_mapping')) {
+                $fieldMapping = Zend_Json::decode($task->field_value_mapping);
+
+                if (!empty($fieldMapping)) {
+                    foreach ($fieldMapping as $key => $condition) {
+                        if ($condition['fieldname'] == 'assigned_user_id') {
+                            $value = $condition['value'];
+
+                            if (is_numeric($value) && $value == $ownerId) {
+                                $condition['value'] = $newOwnerId;
+                            } elseif ($value == $ownerName) {
+                                $condition['value'] = $newOwnerName;
+                            } elseif ($value == $decodedOwnerName) {
+                                $condition['value'] = decode_html($newOwnerName);
+                            }
+                        }
+
+                        $fieldMapping[$key] = $condition;
+                    }
+
+                    $task->field_value_mapping = Zend_Json::encode($fieldMapping);
+                    $table->updateData(['task' => serialize($task)], ['workflow_id' => $row['workflow_id'], 'task_id' => $row['task_id']]);
+                }
+            } elseif (property_exists($task, 'assigned_user_id')) {
+                $value = $task->assigned_user_id;
+
+                if ($value == $ownerId) {
+                    $task->assigned_user_id = $newOwnerId;
+                }
+
+                $table->updateData(['task' => serialize($task)], ['workflow_id' => $row['workflow_id'], 'task_id' => $row['task_id']]);
+            }
+        }
+    }
+
     public function getTaskTable(): Core_DatabaseData_Model
     {
         return (new Core_DatabaseData_Model())->getTable('com_vtiger_workflowtasks', 'task_id');

@@ -24,6 +24,8 @@ Comparisons that look at a change, such as "has changed" and "has been set or ch
 
 ## Actions
 
+When a group is deleted or a user's records are transferred, supported workflow owner assignments follow the selected replacement owner. Owner names containing apostrophes or ampersands are recognized whether saved as ordinary text or an older encoded value.
+
 Action names, comparison operators, deletion options, creator details and validation messages are shown in the selected application language. This includes the sharing actions and extension actions such as creating a calendar record, sending an EMAIL Maker message and making a record read-only.
 
 In **Update Fields**, **Create Entity** and **Create Calendar Record**, open a mapped value to combine text with one or more source-record variables. Inserted variables use the `$field$` format; existing `$field` values keep working. Use the pencil button when the field normally displays a select. To copy a value into a date, number, currency or similar field without conversion, use the Field Name value type instead of raw text. Condition values are literal comparisons and do not offer variables.

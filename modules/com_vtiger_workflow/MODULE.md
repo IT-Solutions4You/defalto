@@ -2,6 +2,8 @@
 
 ## Purpose and ownership
 
+- `VTTaskManager::unserializeTask()` resolves each stored task class through its registered type and class path. Ownership-transfer callers must use it instead of constructing a legacy `tasks/<class>.inc` path; module-owned calendar tasks live outside that directory.
+
 - `VTWorkflowManager.inc` owns workflow definitions and immediate execution through `Workflow::performTasks()`. Management UI, the condition and task editors, and the list live in `modules/Settings/Workflows`.
 - Definitions, tasks and pending work use `com_vtiger_workflows`, `com_vtiger_workflowtasks` and `com_vtiger_workflowtask_queue`. Initial event and cron registration lives in `Install_InitSchema_Model`.
 - `VTWorkflowManager::save()` delegates new definition inserts to `Settings_Workflows_Workflow_Model`, which assigns the server-owned `createdtime` (database time zone) and `creator` (current execution user, nullable). Updates never overwrite them. `Workflow::setup()` hydrates them when selected; template and export payloads do not carry the source creation identity into new definitions.
