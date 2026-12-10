@@ -11,6 +11,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-10
 
+- Appointments now include a Documents related list for uploading or selecting attachments, and a Documents widget between key fields and comments in Summary.
 - Calendar events show the owner's photo, initials or group icon with their name on hover in month, week, day and list views.
 - Week and day events show the activity icon, time range and owner on the first line, with the subject below. Month events stay on one line.
 - Administrators can change calendar category colors directly from the calendar sidebar using the picklist color editor.

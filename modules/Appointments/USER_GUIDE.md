@@ -21,6 +21,8 @@ Administrators can change a category's color directly in the calendar sidebar. H
 
 The Appointments record Summary displays the available standard widgets, such as key fields, related documents, comments, or related appointments according to the installed relations and the current user's permissions.
 
+Open an appointment's Documents related list and use **File Upload** to upload a new document or **Select Document** to link an existing document. Linked documents also appear in the Summary Documents widget between Key Fields and Comments, according to your permissions. Installing or updating Appointments enables this relation; repeated updates keep a single Documents related list and widget. Existing Emails and Comments remain available.
+
 When an appointment with invited users is saved, each invited user receives an email with the appointment attached as a calendar (.ics) file.
 
 Email reminders are sent according to the appointment time regardless of the server's configured time zone.

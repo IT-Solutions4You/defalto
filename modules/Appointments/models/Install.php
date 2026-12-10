@@ -12,6 +12,10 @@ class Appointments_Install_Model extends Core_Install_Model
 {
     public array $requiredLibraries = ['fullcalendar/fullcalendar'];
 
+    public array $registerRelatedLists = [
+        self::DOCUMENTS_RELATED_LIST,
+    ];
+
     /**
      * @var array
      * [name, handler, frequency, module, sequence, description]
@@ -130,6 +134,7 @@ class Appointments_Install_Model extends Core_Install_Model
         $this->updatePicklists();
         $this->updateHistory();
         $this->updateComments();
+        $this->updateRelatedList();
     }
 
     /**
@@ -141,6 +146,7 @@ class Appointments_Install_Model extends Core_Install_Model
         $this->updateWorkflows(false);
         $this->updateHistory(false);
         $this->updateComments(false);
+        $this->updateRelatedList(false);
     }
 
     /**
