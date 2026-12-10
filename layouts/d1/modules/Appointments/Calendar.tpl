@@ -139,22 +139,26 @@
                                 </div>
                                 <span>{vtranslate('LBL_SHARED_CALENDAR', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" class="select_groups btn-select btn btn-primary">
-                                <div>
-                                    <i class="fa-solid fa-people-group"></i>
-                                </div>
-                                <span>{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</span>
-                            </button>
+                            {if !empty($USERS_GROUPS_TABS)}
+                                <button type="button" class="select_groups btn-select btn btn-primary">
+                                    <div>
+                                        <i class="fa-solid fa-people-group"></i>
+                                    </div>
+                                    <span>{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</span>
+                                </button>
+                            {/if}
                         </div>
-                        <div class="mb-2 select_groups_actions hide">
-                            <select class="form-select select_group">
-                                {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
-                                    <option class="select_group" value="Groups::::{$USERS_GROUPS_TAB['name']}" data-name="Groups::::{$USERS_GROUPS_TAB['name']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])}'>
-                                        {$USERS_GROUPS_TAB['name']}
-                                    </option>
-                                {/foreach}
-                            </select>
-                        </div>
+                        {if !empty($USERS_GROUPS_TABS)}
+                            <div class="mb-2 select_groups_actions hide">
+                                <select class="form-select select_group">
+                                    {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
+                                        <option class="select_group" value="Groups::::{$USERS_GROUPS_TAB['name']}" data-name="Groups::::{$USERS_GROUPS_TAB['name']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])}'>
+                                            {$USERS_GROUPS_TAB['name']}
+                                        </option>
+                                    {/foreach}
+                                </select>
+                            </div>
+                        {/if}
                         <div class="mb-2 select_users_actions hide">
                             <div class="select_users_and_groups btn btn-outline-secondary w-100 d-flex justify-content-between">
                                 <span class="ms-2">{vtranslate('LBL_FILTER', $QUALIFIED_MODULE)}</span>

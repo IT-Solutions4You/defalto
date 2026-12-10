@@ -69,7 +69,28 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             $values = $_SESSION['users_groups_selected'];
         }
 
+        if ($this->hasUnavailableSelectedTeam($values)) {
+            return [];
+        }
+
         return $values;
+    }
+
+    protected function hasUnavailableSelectedTeam(array $values): bool
+    {
+        $selectedTeam = $values[0] ?? '';
+
+        if (!str_starts_with($selectedTeam, 'Groups::::')) {
+            return false;
+        }
+
+        foreach ($this->getTabs() as $tab) {
+            if ($selectedTeam === 'Groups::::' . $tab['name']) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

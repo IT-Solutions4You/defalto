@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-10
 
+- The calendar hides the Teams tab and team selector when no teams are available to the current user, preventing a previous shared selection from appearing as a team calendar.
+- Reopening the calendar with a previously selected team that is no longer available now shows My Calendar.
 - Appointments now include a Documents related list for uploading or selecting attachments, and a Documents widget between key fields and comments in Summary.
 - Calendar events show the owner's photo, initials or group icon with their name on hover in month, week, day and list views.
 - Week and day events show the activity icon, time range and owner on the first line, with the subject below. Month events stay on one line.

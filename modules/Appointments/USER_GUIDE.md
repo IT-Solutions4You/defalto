@@ -13,6 +13,10 @@ Administrators can select Appointments in Installer > Requirements to check that
 
 Appointments provides the CRM calendar and supports creating calendar records automatically from workflows.
 
+The calendar shows the Teams tab and team selector only when at least one team is available to you. Administrators can select accessible groups; other users can select only groups they belong to. When no teams are available, use My Calendar or Shared Calendar.
+
+If your previously selected team is no longer available, reopening the calendar shows My Calendar. Your saved calendar preferences are retained.
+
 Calendar events show their owner at the right edge in month, week, day and list views. Hover over the avatar to see the owner's name. Users with a profile photo show that photo; otherwise their first and last name initials are shown, with a user icon when initials are unavailable. Group owners show a group icon. Avatars use a neutral white background to keep category colors clear.
 
 Week and day views place the activity icon, start and end time and owner on the first line, with the subject below across the full width. Month events use a compact single line. Very short or narrow events may clip their contents; open the event to see its full details.
