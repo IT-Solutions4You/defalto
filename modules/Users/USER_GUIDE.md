@@ -15,6 +15,8 @@ Administrators create and maintain CRM users in Settings, under Users: names, co
 
 ## Calendar preferences
 
+Administrators can open **Settings → Users**, select another active user, and choose **More → Calendar Settings**. Both the detail and edit headings show that user's display name. The displayed preferences and default activity durations belong to the selected user, so saving does not replace them with the administrator's preferences. Regular users can access only their own calendar settings.
+
 In **My Preferences → Calendar Settings**, set **Default Calendar View** to **Team Calendar** to open the calendar instead of the list. When there is no saved calendar selection, all teams available to you are shown together. A saved calendar selection takes priority when reopening the calendar. Users without available teams see My Calendar. This preference does not grant access to additional teams or records.
 
 New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
@@ -26,6 +28,10 @@ If your saved reminder interval is no longer offered for new selections, it rema
 New users open the welcome guides on their first login when the Tour module is active. If an administrator disables Tour in Module Manager, users go directly to their configured landing page, or Home when that page is unavailable. A page requested before login still takes priority.
 
 ## Editing a user from the list
+
+The user list shows the same circular avatars as the user selectors in Projects: a profile photo when available, otherwise initials from the user's display name.
+
+Administrators can choose **View** or **Edit** under the **Calendar** heading in an active user's **⋮** row menu to view or edit that user's calendar preferences directly, including their own account. Menu actions have gray icons; profile actions appear under **User**, with a divider before **Calendar**. Calendar shortcuts are not shown for inactive users.
 
 In **Settings → Users**, open the **⋮** menu beside an active user and choose **Edit** to open that user's edit form when editing is permitted. The Edit link also supports opening the form in a new browser tab.
 

@@ -18,6 +18,76 @@
 
 class Users_ListView_Model extends Vtiger_ListView_Model
 {
+    public function getRecordActionLinks(Users_Record_Model $record, bool $isModuleEditable, bool $isModuleDeletable): array
+    {
+        $currentUser = Users_Record_Model::getCurrentUserModel();
+        $recordId = $record->getId();
+        $isActive = $record->getRaw('status') === 'Active';
+        $links = [];
+
+        if ($isActive) {
+            if (Users_Privileges_Model::isPermittedToChangeUsername($recordId)) {
+                $links[] = [
+                    'linklabel' => 'LBL_CHANGE_USERNAME',
+                    'linkicon' => 'fa fa-user',
+                    'linkurl' => Vtiger_Link_Model::URL_JAVASCRIPT . 'Settings_Users_List_Js.triggerChangeUsername(' . json_encode($record->getChangeUsernameUrl()) . ');',
+                ];
+            }
+
+            $links[] = [
+                'linklabel' => 'LBL_CHANGE_PASSWORD',
+                'linkicon' => 'fa fa-key',
+                'linkurl' => Vtiger_Link_Model::URL_JAVASCRIPT . 'Settings_Users_List_Js.triggerChangePassword(' . json_encode($record->getChangePwdUrl()) . ');',
+            ];
+
+            if ($isModuleEditable) {
+                $links[] = [
+                    'linklabel' => 'LBL_EDIT',
+                    'linkicon' => 'fa fa-pencil',
+                    'linkclass' => 'editLink',
+                    'linkurl' => $record->getEditViewUrl() . '&parentblock=LBL_USER_MANAGEMENT',
+                ];
+            }
+        }
+
+        if ($isModuleDeletable && $recordId !== $currentUser->getId()) {
+            if (!$isActive) {
+                $links[] = [
+                    'linklabel' => 'LBL_RESTORE_USER',
+                    'linkicon' => 'fa fa-undo',
+                    'linkurl' => Vtiger_Link_Model::URL_JAVASCRIPT . 'Settings_Users_List_Js.restoreUser(' . $recordId . ', event);',
+                ];
+            }
+
+            $links[] = [
+                'linklabel' => 'LBL_REMOVE_USER',
+                'linkicon' => 'fa fa-trash',
+                'linkurl' => Vtiger_Link_Model::URL_JAVASCRIPT . 'Settings_Users_List_Js.triggerDeleteUser(' . json_encode($record->getDeleteUrl()) . ($isActive ? '' : ', "true"') . ');',
+            ];
+        }
+
+        if ($links) {
+            array_unshift($links, ['linkurl' => Vtiger_Link_Model::URL_LABEL, 'linklabel' => 'LBL_USER']);
+        }
+
+        if ($currentUser->isAdminUser() && $isActive) {
+            $links[] = ['linkurl' => Vtiger_Link_Model::URL_DIVIDER];
+            $links[] = ['linkurl' => Vtiger_Link_Model::URL_LABEL, 'linklabel' => 'LBL_CALENDAR'];
+            $links[] = [
+                'linklabel' => 'LBL_VIEW',
+                'linkicon' => 'fa fa-calendar',
+                'linkurl' => $record->getCalendarSettingsDetailViewUrl(),
+            ];
+            $links[] = [
+                'linklabel' => 'LBL_EDIT',
+                'linkicon' => 'fa fa-pencil-square-o',
+                'linkurl' => $record->getCalendarSettingsEditViewUrl(),
+            ];
+        }
+
+        return array_map([Vtiger_Link_Model::class, 'getInstanceFromValues'], $links);
+    }
+
     /**
      * Function to get the list of listview links for the module
      *

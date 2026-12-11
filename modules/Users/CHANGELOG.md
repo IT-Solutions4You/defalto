@@ -9,8 +9,12 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Users changelog
 
-## 1.13 - 2026-12-10
+## 1.13 - 2026-12-11
 
+- The Users list now shows profile photos or initials in the same circular avatars as Project user selectors.
+- Administrators can open another active user's Calendar Settings from the user detail's More menu.
+- Administrators can open or edit calendar settings directly from an active user's row menu, including their own account, using View and Edit under the Calendar heading. Menu actions have gray icons, with separate User and Calendar headings.
+- Calendar settings display and edit the selected user's preferences and default activity durations, with the user's display name in both headings.
 - Saving calendar preferences now preserves an existing reminder interval even when it is no longer among the current choices.
 - Calendar preferences now offer Team Calendar, which opens the calendar with all available teams when there is no saved calendar selection.
 
