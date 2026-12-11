@@ -163,6 +163,7 @@ Apply this section when changing Installer/Install licensing or related system-u
 - Run only when explicitly invoked or a clean-code review/refactor is requested; never automatically after development or during other commands.
 - `clean code`: analysis only, findings and proposals; no edits, tests, deployment, staging, commits, or push.
 - `run clean code`: analyze and perform scoped behavior-preserving refactoring plus relevant validation. Reuse previous findings only if still valid. No functional/schema/data changes, commits, push, or deployment; deploy only when explicitly requested.
+- Review the license and copyright headers of every applicable file in scope. With `clean code`, report missing or incomplete headers. With `run clean code`, add or complete them wherever needed in scope, following the established header and comment syntax for that file type. Preserve existing authorship and third-party notices.
 - Use the named scope, otherwise current task changes and direct dependencies, preserving unrelated staged/dirty/new work. If no task scope exists, ask for a target rather than scanning the repository.
 - Read affected `MODULE.md`, trace owners/callers, and inspect parent contracts. Apply these review principles without manufacturing findings or imposing arbitrary function-length limits:
 
