@@ -15,11 +15,11 @@ Appointments provides the CRM calendar and supports creating calendar records au
 
 If Appointments is your default landing page, signing in opens the calendar when your Default Calendar View is My Calendar, Shared Calendar or Team Calendar. List opens the activity list. The default module menu link follows the same preference; explicitly opening the activity list remains available.
 
-The calendar shows the Teams tab and team selector only when at least one team is available to you. Administrators can select accessible groups; other users can select only groups they belong to. When no teams are available, use My Calendar or Shared Calendar.
+The calendar shows the Teams tab and team selector only when at least one team is available to you. Administrators and users with profile-wide View All or Edit All permission can select all accessible groups, including groups they do not belong to. Other users can select only groups they belong to. When no teams are available, use My Calendar or Shared Calendar.
 
 Open Teams to show all available teams initially. Use the individual team checkboxes to show one or several teams, or the Teams checkbox above the list to select or clear all teams. The calendar combines each selected team's appointments and its members' appointments without repeating shared members. The Teams checkbox is checked when every team is selected and shows a partial selection otherwise. Clearing all teams empties the calendar; clicking the Teams tab again with no selection selects all teams. Reopening the calendar restores the teams in the saved calendar selection.
 
-Choose **Shared Calendar** as **Default Calendar View** in your calendar preferences to open the Shared tab with users from your role and subordinate roles. Choose **Team Calendar** to open the Teams tab with the first available team. Saved calendar selections take priority during the session. If no teams are available, My Calendar is shown instead.
+Choose **Shared Calendar** as **Default Calendar View** in your calendar preferences to open the Shared tab with all accessible users if you are an administrator or have profile-wide View All or Edit All permission. Otherwise, Shared selects users from your role and subordinate roles. The Shared button uses the same selection, with accented names recognized correctly. Choose **Team Calendar** to open the Teams tab with the first available team. Saved calendar selections take priority during the session. If no teams are available, My Calendar is shown instead.
 
 If your previously selected team is no longer available, reopening the calendar shows My Calendar. Your saved calendar preferences are retained.
 

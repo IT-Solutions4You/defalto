@@ -245,7 +245,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             $groupUsers = $groups->getUsersList($groupId);
             $groupWithUsers = [];
 
-            if (empty($groupUsers[$userId]) && !$userRecord->isAdminUser()) {
+            if (empty($groupUsers[$userId]) && !$this->isAllCalendarsVisible()) {
                 continue;
             }
 
@@ -283,14 +283,31 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
     public function getUsersSelected()
     {
         $currentUser = Users_Record_Model::getCurrentUserModel();
-        $users = getRoleAndSubordinateUsers($currentUser->get('roleid'));
         $values = [];
 
-        foreach ($users as $userId => $userName) {
+        if ($this->isAllCalendarsVisible()) {
+            foreach ((array)$currentUser->getAccessibleUsers() as $userName) {
+                if (!empty($userName)) {
+                    $values[] = 'Users::::' . decode_html($userName);
+                }
+            }
+
+            return $values;
+        }
+
+        foreach (getRoleAndSubordinateUsers($currentUser->get('roleid')) as $userId => $userName) {
             $userRecord = Users_Record_Model::getInstanceById($userId, 'Users');
-            $values[] = 'Users::::' . $userRecord->getName();
+            $values[] = 'Users::::' . decode_html($userRecord->getName());
         }
 
         return $values;
+    }
+
+    /**
+     * Administrators and profiles with global view or edit permission can select all accessible calendars.
+     */
+    public function isAllCalendarsVisible(): bool
+    {
+        return (bool)Users_Privileges_Model::getCurrentUserPrivilegesModel()->hasGlobalReadPermission();
     }
 }
