@@ -27,6 +27,8 @@ Invoices are the billing records used to request payment for delivered products 
 
 The invoice summary shows the subtotal, discounts, taxes, grand total, received amount, and balance. Enter the payment in the **Received** field (in the form, in mass edit or inline in the detail view). The **Balance** is calculated automatically as Grand Total minus Received each time the invoice is saved and cannot be edited, so check it after every payment update.
 
+When a customer pays a sales order by card in the customer portal, the invoice of the order is created automatically with its items, organization, contact and addresses, dated today, with the source Customer Portal, and the card payment counts on it (also when the payment belongs to the sales order).
+
 ## Statuses
 
 - **AutoCreated** – the invoice was generated automatically by a recurring Sales Order. Its invoice date is the scheduled billing date and its due date is that date plus the Sales Order's payment duration.
@@ -34,6 +36,10 @@ The invoice summary shows the subtotal, discounts, taxes, grand total, received 
 - **Credit Invoice** – an invoice issued as a credit.
 - **Paid** – payment has been received.
 - **Cancel** – the invoice is no longer valid.
+
+## Invoice type
+
+- **Invoice Type** is set automatically and cannot be edited: **Invoice** for an ordinary invoice, **Tax Document** for a tax document issued for a received advance of a proforma invoice, and **Final Invoice** for the invoice that deducts paid proforma invoices.
 
 ## Read-only invoices
 
