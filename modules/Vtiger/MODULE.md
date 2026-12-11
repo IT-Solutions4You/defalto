@@ -9,6 +9,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- For an authenticated request with no module, WebUI resolves an active, non-Home landing module through its `getDefaultViewName()` contract. The base module default is List; Home/inactive/missing landing modules retain the Home DashBoard fallback, and anonymous requests retain Users Login. Explicit module/view requests bypass this landing resolution.
+
 - `Vtiger_Link_Model` declares `URL_DIVIDER` (`divider:`) and `URL_LABEL` (`label:`) as exact presentation markers, `URL_TEMPLATE` (`template:`) and `URL_JAVASCRIPT` (`javascript:`) as prefixes, and `URL_PAGE` (`index`) as the legacy CRM-page prefix. `linktype` identifies the link group independently. Use the constants in configurations and `isDivider()`, `isLabel()`, `isTemplate()` or `isPageLoadLink()` when rendering; page-prefix matching and template parsing retain their existing contracts. A template URL is `URL_TEMPLATE . 'File.tpl:Module'`; an omitted module defaults to Vtiger.
 
 - `Vtiger_Install_Model::installModule()` registers Checklist through the shared field-type and event-handler registries after schema creation and the fresh-install legacy field-type seed. `installTables()` must not seed `vtiger_ws_fieldtype` or register handlers. Repeated setup must retain one Checklist field type and the ordinary after-save handler.
