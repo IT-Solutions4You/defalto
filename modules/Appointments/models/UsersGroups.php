@@ -144,7 +144,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
                 'name' => $userName,
                 'icon' => 'fa fa-user',
                 'image' => $imageDetails[0]['url'],
-                'label' => mb_strtoupper(mb_substr($userName, 0, 2)),
+                'label' => self::getInitials($userName),
                 'background' => $userBackground,
                 'border' => $userBackground,
                 'color' => Settings_Picklist_Module_Model::getTextColor($userBackground),
@@ -164,8 +164,8 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             $images[$id][$groupId] = [
                 'id' => $id,
                 'name' => $groupName,
-                'icon' => 'fa fa-group',
-                'label' => mb_strtoupper(mb_substr($groupName, 0, 2)),
+                'icon' => 'fa-solid fa-people-group',
+                'label' => self::getInitials($groupName),
                 'background' => $groupBackground,
                 'border' => $groupBackground,
                 'color' => Settings_Picklist_Module_Model::getTextColor($groupBackground),
@@ -174,8 +174,8 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             $images[$id][$groupId] = [
                 'id' => $id,
                 'name' => vtranslate('Users by', 'Appointments') . ' ' . $groupName,
-                'icon' => 'fa fa-group',
-                'label' => mb_strtoupper(mb_substr($groupName, 0, 2)),
+                'icon' => 'fa-solid fa-people-group',
+                'label' => self::getInitials($groupName),
                 'background' => $groupBackground,
                 'border' => $groupBackground,
                 'color' => Settings_Picklist_Module_Model::getTextColor($groupBackground),
@@ -193,9 +193,12 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         return new self();
     }
 
-    protected static function getNameInitial(mixed $value): string
+    public static function getInitials(string $name): string
     {
-        return mb_substr(trim(decode_html((string)$value)), 0, 1);
+        $name = trim($name);
+        $words = preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY);
+
+        return mb_strtoupper(count($words) > 1 ? mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1) : mb_substr($name, 0, 2));
     }
 
     public static function getOwnerAvatar(int $ownerId): array
@@ -210,14 +213,12 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
         $isUser = 'User' === Vtiger_Owner_UIType::getOwnerType($ownerId);
         $image = '';
-        $label = '';
 
         if ($isUser) {
             $user = Users_Record_Model::getInstanceById($ownerId, 'Users');
             $name = decode_html($user->getName());
             $images = $user->getImageDetails();
             $image = $images[0]['url'] ?? '';
-            $label = self::getNameInitial($user->get('first_name')) . self::getNameInitial($user->get('last_name'));
         } else {
             $name = decode_html((string)getOwnerName($ownerId));
         }
@@ -225,8 +226,8 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         return self::$ownerAvatars[$ownerId] = [
             'name' => $name,
             'image' => $image,
-            'label' => mb_strtoupper($label),
-            'icon' => $isUser ? 'fa fa-user' : 'fa fa-group',
+            'label' => self::getInitials($name),
+            'icon' => $isUser ? 'fa fa-user' : 'fa-solid fa-people-group',
         ];
     }
 
@@ -286,9 +287,12 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         $values = [];
 
         if ($this->isAllCalendarsVisible()) {
-            foreach ((array)$currentUser->getAccessibleUsers() as $userName) {
-                if (!empty($userName)) {
-                    $values[] = 'Users::::' . decode_html($userName);
+            foreach (['Users' => $currentUser->getAccessibleUsers(), 'Groups' => $currentUser->getAccessibleGroups()] as $type => $names) {
+                $names = array_map('decode_html', array_filter((array)$names));
+                $this->sortNames($names);
+
+                foreach ($names as $name) {
+                    $values[] = $type . '::::' . $name;
                 }
             }
 
@@ -301,6 +305,17 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         }
 
         return $values;
+    }
+
+    protected function sortNames(array &$names): void
+    {
+        if (class_exists('Collator')) {
+            (new Collator((string)vglobal('default_language')))->sort($names);
+
+            return;
+        }
+
+        natcasesort($names);
     }
 
     /**

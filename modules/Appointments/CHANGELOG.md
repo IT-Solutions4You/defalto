@@ -11,7 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-11
 
-- Shared Calendar now selects all accessible users for administrators and profiles with View All or Edit All, and Teams includes accessible groups even without membership. Shared selections also recognize names containing encoded accents.
+- Shared Calendar now selects all accessible users and groups for administrators and profiles with View All or Edit All, with people first and each section sorted by name. Teams includes accessible groups even without membership. Shared selections also recognize names containing encoded accents.
+- Click a person or group in the calendar sidebar to hide or restore their events until page reload. Hidden owners are faded and crossed out; users without photos show initials and groups show a group icon.
 
 - Signing in with Appointments as the landing page or opening Calendar from the menu now follows My Calendar, Shared Calendar and Team Calendar preferences; List still opens the activity list.
 
@@ -26,7 +27,7 @@ See LICENSE-AGPLv3.txt for more details.
 - Invitation emails use the recipient's language and time zone and include calendar attachments and CRM response buttons. The assigned user is always confirmed as organizer; group invitations identify the creator as organizer.
 
 
-- Shared Calendar initially selects all accessible users with global view/edit permission, or users from your role and subordinate roles otherwise; Team Calendar selects the first available team. Saved calendar selections take priority, and users without teams fall back to My Calendar.
+- Shared Calendar initially selects all accessible users and groups with global view/edit permission, or users from your role and subordinate roles otherwise; Team Calendar selects the first available team. Saved calendar selections take priority, and users without teams fall back to My Calendar.
 - The Teams tab lets you show several teams or all teams together, without repeating shared members. Clearing all teams empties the calendar until a team is selected again.
 - The calendar hides the Teams tab and team selector when no teams are available to the current user, preventing a previous shared selection from appearing as a team calendar.
 - Reopening the calendar with a previously selected team that is no longer available now shows My Calendar.

@@ -168,7 +168,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
 
         return selectedText ? JSON.parse(selectedText) : [];
     },
-    getSelectedUserImages: function (element) {
+    getSelectedUserImages: function () {
         let self = this,
             selectedUsers = self.getUsersAndGroups(),
             images = JSON.parse($('#users_and_groups_images').val()),
@@ -916,10 +916,26 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             plusElement = $('.selected_user_and_groups_toggle'),
             hiddenElement = $('.selected_user_and_groups_hidden');
 
-        self.updateSelectedUserImages(selectElement);
+        self.hiddenOwners = [];
+        self.updateSelectedUserImages();
 
         selectElement.on('change', function () {
-            self.updateSelectedUserImages($(this));
+            self.updateSelectedUserImages();
+        });
+
+        $('#selected_user_and_groups_images').on('click', '.selected_image', function () {
+            const row = $(this),
+                ownerKey = row.data('ownerKey'),
+                index = self.hiddenOwners.indexOf(ownerKey);
+
+            if (-1 === index) {
+                self.hiddenOwners.push(ownerKey);
+            } else {
+                self.hiddenOwners.splice(index, 1);
+            }
+
+            row.toggleClass('selectedOwnerHidden', -1 === index);
+            self.updateEventsVisibility();
         });
 
         plusElement.on('click', function () {
@@ -1385,25 +1401,37 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         }
     },
     updateEvents: {},
+    hiddenOwners: [],
+    isEventOwnerHidden: function (event) {
+        const owner = event.extendedProps ? event.extendedProps.owner : null;
+
+        if (!owner || !owner.name || !this.hiddenOwners.length) {
+            return false;
+        }
+
+        const type = String(owner.icon).indexOf('fa-user') !== -1 ? 'Users' : 'Groups';
+
+        return this.hiddenOwners.indexOf(type + '::::' + owner.name) !== -1;
+    },
     updateEventsVisibility: function () {
         const self = this;
 
         $.each(self.getCalendarEvents(), function (index, event) {
             let eventId = self.getCalendarEventId(event);
 
-            if (-1 === self.displayEvents.indexOf(eventId)) {
+            if (-1 === self.displayEvents.indexOf(eventId) || self.isEventOwnerHidden(event)) {
                 event.setProp('display', 'none');
             } else {
                 event.setProp('display', 'block');
             }
         });
     },
-    updateSelectedUserImages: function (element) {
+    updateSelectedUserImages: function () {
         let self = this,
             visibleElement = $('.selected_user_and_groups_visible'),
             hiddenElement = $('.selected_user_and_groups_hidden'),
             imagesPlusElement = $('.selected_user_and_groups_toggle'),
-            selectUsers = self.getSelectedUserImages(element);
+            selectUsers = self.getSelectedUserImages();
 
         visibleElement.html('');
         hiddenElement.html('');
@@ -1412,6 +1440,11 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             index = 0;
 
         $.each(selectUsers, function (userName, imageInfo) {
+            const row = $('<div>').addClass('selected_image py-2 rounded row align-items-center')
+                    .data('ownerKey', imageInfo.id)
+                    .toggleClass('selectedOwnerHidden', self.hiddenOwners.indexOf(imageInfo.id) !== -1),
+                avatar = $('<div>').addClass('col-auto pe-0');
+
             if (index < 20) {
                 appendElement = visibleElement;
                 imagesPlusElement.addClass('hide');
@@ -1424,16 +1457,32 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             }
 
             if (imageInfo['image']) {
-                appendElement.append('<div class="selected_image selected_image_img py-2 rounded row text-truncate align-items-center"><div class="col-auto pe-0"><img class="selected_img" src="' + imageInfo['image'] + '" /></div><div class="col selected_name text-truncate">' + imageInfo['name'] + '</div></div>');
+                row.addClass('selected_image_img text-truncate');
+                avatar.append($('<img>').addClass('selected_img').attr('src', imageInfo.image).attr('alt', ''));
             } else {
-                appendElement.append('<div class="selected_image selected_image_text py-2 rounded row align-items-center"><div class="col-auto pe-0"><i class="selected_i rounded-circle bg-opacity-10 bg-primary text-center fa fa-user"></i></div><div class="col selected_name text-truncate">' + imageInfo['name'] + '</div></div>');
+                row.addClass('selected_image_text');
+                avatar.append(self.getSelectedAvatar(imageInfo));
             }
 
+            row.append(avatar, $('<div>').addClass('col selected_name text-truncate').text(imageInfo.name));
+            appendElement.append(row);
             index++;
         });
 
         let plusNumber = index - 5;
 
         imagesPlusElement.find('span').text('+' + plusNumber);
+    },
+    getSelectedAvatar: function (imageInfo) {
+        const isUser = !imageInfo.icon || imageInfo.icon.indexOf('fa-user') !== -1,
+            avatar = $('<i>').addClass('selected_i selected_avatar rounded-circle bg-opacity-10 bg-primary text-center');
+
+        if (isUser) {
+            avatar.addClass('fst-normal fw-semibold').text(imageInfo.label || '');
+        } else {
+            avatar.addClass(imageInfo.icon);
+        }
+
+        return avatar;
     },
 });

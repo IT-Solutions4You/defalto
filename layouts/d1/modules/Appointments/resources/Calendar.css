@@ -68,6 +68,19 @@
 }
 
 #selected_user_and_groups_images .selected_image {
+    cursor: pointer;
+}
+
+#selected_user_and_groups_images .selectedOwnerHidden {
+    opacity: .4;
+}
+
+#selected_user_and_groups_images .selectedOwnerHidden .selected_name {
+    text-decoration: line-through;
+}
+
+#selected_user_and_groups_images .selected_avatar.fst-normal {
+    font-size: .75rem;
 }
 
 #selected_user_and_groups_images .selected_remove {
