@@ -11,8 +11,15 @@
 class InventoryItem_ParentEntity_Model extends Vtiger_Base_Model
 {
     /**
+     * Field of the parent whose FieldEdit record action rule also locks the items: the items make up the total, so a
+     * locked total means locked items (for example a running card subscription of a sales order).
+     */
+    public const ITEMS_LOCK_FIELD = 'grand_total';
+
+    /**
      * Items are separate InventoryItem records, so their permissions do not include the state of the parent record
-     * (read-only flag, sharing rules, profile). Changing items equals editing the parent, therefore EditView of the parent is checked.
+     * (read-only flag, sharing rules, profile). Changing items equals editing the parent, therefore EditView of the
+     * parent is checked, and a FieldEdit rule on the total of the parent (ITEMS_LOCK_FIELD) locks them as well.
      *
      * @param int    $parentId
      * @param string $moduleName Module the request claims for the parent; empty value skips the comparison
@@ -27,7 +34,20 @@ class InventoryItem_ParentEntity_Model extends Vtiger_Base_Model
             return false;
         }
 
-        return Users_Privileges_Model::isPermitted($parentModuleName, 'EditView', $parentId);
+        return Users_Privileges_Model::isPermitted($parentModuleName, 'EditView', $parentId) && null === self::getItemsLockReason($parentId);
+    }
+
+    /**
+     * Returns why the items of a parent are locked by a FieldEdit record action rule on its total (ITEMS_LOCK_FIELD).
+     *
+     * @param int $parentId
+     *
+     * @return string|null translated reason, null when the items are not locked by a rule
+     * @throws Exception
+     */
+    public static function getItemsLockReason(int $parentId): ?string
+    {
+        return Core_RecordActionPermission_Model::getInstance()->getDenyReason($parentId, Core_RecordActionPermission_Model::ACTION_FIELD_EDIT, self::ITEMS_LOCK_FIELD);
     }
 
     /**
@@ -35,12 +55,14 @@ class InventoryItem_ParentEntity_Model extends Vtiger_Base_Model
      * @param string $moduleName
      *
      * @return void
-     * @throws Exception with the reason of the record action rule that denies editing the parent, if there is one
+     * @throws Exception with the reason of the record action rule that denies editing the parent or its items, if there
+     *                   is one
      */
     public static function requireEditableParent(int $parentId, string $moduleName = ''): void
     {
         if (!self::isParentEditable($parentId, $moduleName)) {
-            $denyReason = Core_RecordActionPermission_Model::getPermissionDenyReason((string)getSalesEntityType($parentId), 'EditView', $parentId);
+            $denyReason = Core_RecordActionPermission_Model::getPermissionDenyReason((string)getSalesEntityType($parentId), 'EditView', $parentId)
+                ?? self::getItemsLockReason($parentId);
 
             throw new Exception($denyReason ?? vtranslate('LBL_PERMISSION_DENIED'));
         }
