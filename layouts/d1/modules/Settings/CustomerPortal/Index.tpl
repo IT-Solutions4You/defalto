@@ -334,6 +334,17 @@
 								</div>
 							</div>
 							<div class="form-group row align-items-center">
+								<label for="paymentCardReceipt" class="col-lg-3 control-label fieldLabel pb-3">
+									<span>{vtranslate('LBL_PORTAL_CARD_RECEIPT', $QUALIFIED_MODULE)}</span>
+								</label>
+								<div class="col-lg-6 fieldValue pb-3">
+									<div class="form-check form-switch mb-0">
+										<input class="form-check-input js-payment-card-receipt" type="checkbox" role="switch" id="paymentCardReceipt"{if $PAYMENT_CARD.receipt} checked{/if}>
+									</div>
+									<div class="form-text">{vtranslate('LBL_PORTAL_CARD_RECEIPT_MESSAGE', $QUALIFIED_MODULE)}</div>
+								</div>
+							</div>
+							<div class="form-group row align-items-center">
 								<label for="paymentCardSubscription" class="col-lg-3 control-label fieldLabel pb-3">
 									<span>{vtranslate('LBL_PORTAL_CARD_SUBSCRIPTION', $QUALIFIED_MODULE)}</span>
 								</label>

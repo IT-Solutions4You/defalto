@@ -198,7 +198,7 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
     /**
      * Returns the settings of card payments; empty keys keep the stored ones.
      * @param {jQuery} form Settings form
-     * @returns {object} {enabled, secret_key, webhook_secret, notify, subscription}
+     * @returns {object} {enabled, secret_key, webhook_secret, notify, receipt, subscription}
      */
     getPaymentCardSettings: function (form) {
         const section = form.find('.js-payment-card');
@@ -208,6 +208,7 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
             secret_key: jQuery.trim(section.find('.js-payment-card-secret-key').val()),
             webhook_secret: jQuery.trim(section.find('.js-payment-card-webhook-secret').val()),
             notify: section.find('.js-payment-card-notify').is(':checked') ? 1 : 0,
+            receipt: section.find('.js-payment-card-receipt').is(':checked') ? 1 : 0,
             subscription: section.find('.js-payment-card-subscription').is(':checked') ? 1 : 0,
         };
     },
