@@ -1,0 +1,47 @@
+# Api changelog
+
+## 1.0 - 2026-12-01
+
+- Disputed card payments (chargebacks) are e-mailed to the owner of the invoice with the reason and the deadline for evidence; a lost dispute is recorded as an outgoing payment of the invoice.
+- When a customer cancels a card subscription in the Stripe customer portal, the reason and comment they give are stored on the order and the owner is notified right away.
+- After a card subscription has been cancelled, the customer can start a new subscription of the same order in the portal.
+- Customers can pay recurring sales orders by a card subscription: Stripe charges the order total in the frequency of the order and every payment creates an invoice with the received payment.
+- Customers see the state and the next payment of their subscription in the portal and change the card or cancel it in the Stripe customer portal; the owner of the order is notified about failed payments and cancellations.
+- Customers can pay sales orders by card in the portal; after the payment the CRM creates the invoice of the order automatically, and the order and its invoice both show the payment.
+- Refunds made in Stripe are recorded automatically as outgoing payments (refunds) of the invoice.
+- The owner of the invoice receives an e-mail about every card payment and refund; the notification can be turned off in Settings → Customer Portal → Payments.
+- Card payments with delayed payment methods that fail are shown to the customer as failed, and unfinished payment pages are cleaned up automatically.
+- Customers can see their incoming and outgoing payments in one read-only Payments list in the portal, including the payments of their invoices; amounts are shown in the currency of each payment and documents by their names.
+- Customers can pay unpaid invoices by card on the Stripe payment page from the portal; a confirmed payment is recorded automatically as a received payment of the invoice.
+- Customers can pay unpaid invoices from the portal by bank transfer: the portal shows the account, the amount due, the variable symbol, the due date and a QR code for banking apps (PAY by square, QR Platba or EPC QR by the billing country), and lists the received payments of the invoice.
+- CRM users can send a contact an invitation to the customer portal from the contact detail; the customer sets the password through a link valid for 7 days. Portal access of the contact is turned on automatically when it is off.
+- Invitation and password reset e-mails use editable templates in EMAIL Maker, are sent in the chosen language (the invitation window offers all CRM languages) and contain a greeting, the link written out, a signature and a plain text version.
+- The portal home page shows the shortcuts and the ticket, FAQ and document widgets set in Settings → Customer Portal.
+- New API for the customer portal: secure sign-in of portal contacts with expiring sessions and protection against password guessing.
+- Customers see only their own records and the fields enabled in Settings → Customer Portal; records of other customers are never returned.
+- Customers can list, view, create and edit records where the portal settings allow it, read and add comments, view their profile and change their password.
+- Portal calls run under a dedicated non-administrator CRM user, so the portal is also limited by its CRM profile.
+- Customers can attach files to their comments; the size, number and types of files follow the limits in Settings → Customer Portal.
+- The portal offers PDF download only for modules with a PDF Maker template marked for the customer portal.
+- Czech is recognised both by the standard code cs and by the Defalto code cz.
+- Error messages are shown in the customer's language, and form errors list all invalid fields at once.
+- The recent changes on the portal home page list only the customer's own records, not the shared FAQ, product and service catalog.
+- Settings → Customer Portal is shown again in the Settings menu (Configuration) while the API is enabled.
+- Customers can choose a related record, such as the product of a ticket, in forms of the portal; only records of portal modules they may see are offered.
+- Customers can see the change history of their records in the portal (when a record was created and which visible fields were changed, by whom and when) after it is turned on in Settings → Customer Portal.
+- Picklist values are sent with the colors set in the CRM, so the portal shows, for example, ticket statuses in their colors.
+- Customers can upload the file of a new document in the portal when the file field is editable in Settings → Customer Portal.
+- Quotes, orders and invoices in the portal show their items: product or service, quantity, unit price, discount, amount without VAT, VAT and total.
+- The portal home page shows open tickets, unpaid invoices, active projects and the most recently changed records.
+- Comments are shown oldest first with their attachments; the profile shows which contact details customers may change.
+- Customers can reset a forgotten password with a one-time link sent by e-mail.
+- Customers can download document files, comment attachments and PDFs of invoices and quotes, see related records of a record, change their contact details and see the payment state of their invoices.
+- Required choice lists of new records are preselected (for example the status of a new ticket), and texts with characters such as < and > are shown exactly as entered.
+- Password reset links are sent only to the e-mail address stored in the CRM, and the reply no longer reveals whether an account exists.
+- Limits against password guessing count each customer separately behind the portal server, and reset requests no longer block sign-in.
+- Forms offer only fields that can really be saved, and choice lists in the profile show their values.
+- Downloaded files that could run in a browser are always offered as plain downloads.
+- Names of referenced records that belong to other customers or to internal records are no longer shown in the portal.
+- Customers can download PDFs only when the module's PDF template is the one marked for the customer portal.
+- Invalid form values are reported at the field even when they are too long or of a wrong type, and recent changes on the portal home page show the date in the portal's time zone.
+- Password reset e-mails are sent with the sender of the outgoing mail server settings.
