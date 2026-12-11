@@ -145,11 +145,14 @@ Apply this section when changing Installer/Install licensing or related system-u
 
 ### `summary`
 
-- Print a concise customer-facing summary in the user's language, grouped by owning module with separate headings; shared Core/Vtiger has its own group.
+- Use plain-text Markdown formatting for headings, bullets, emphasis, and links. Do not output HTML tags or HTML entities; use literal characters and ordinary line breaks.
+- Print a concise customer-facing summary in the user's language, grouped by owning module with separate headings. Include a separate Core/Vtiger group only when shared changes provide an independent customer-visible benefit; otherwise describe the result once under the owning module without repeating its technical cause.
 - Under each module, group changes into added/repaired functionality and restricted/removed functionality. Include a subsection only when it contains actual changes; omit empty subsections and statements such as "No restrictions or removals" or "No added or repaired functionality". Omit modules with no completed changes. Use short bullets, one change each, no nested lists.
-- Start each change bullet with `**Place → Screen:**` using visible UI labels, then describe completed behavior and practical benefit/restriction. Put relevant roles/conditions after the location.
+- Start each change bullet with `**Place → Screen:**` using visible UI labels. Use one sentence per bullet: location, completed behavior, and practical benefit/restriction when it is not already obvious. State relevant roles and conditions precisely after the location, including any required setting.
+- Use a separate bullet only for an independent change. Different entry points, such as login and a menu link, may have separate bullets when each has changed behavior; do not repeat the same result under several modules.
+- List restrictions/removals only when users actually lose or have reduced functionality. Preserved behavior and unverified checks do not belong in that subsection.
 - Exclude manual scenarios (they belong in `testing`), implementation details, filenames, test output, hashes, and unnecessary introductions unless requested.
-- Append relevant completed commits as links only, one per line, using each verified full GitHub commit URL as both text and destination. No titles, separate hashes, bullets, numbering, or code blocks. Omit when no commits belong to the summarized work.
+- After all module groups, print `Review:` once on its own line, followed by relevant completed commits as links only, one per line, using each verified full GitHub commit URL as both text and destination. No commit titles, separate hashes, bullets, numbering, or code blocks. Omit both the `Review:` line and the links when no commits belong to the summarized work.
 
 ### `testing`
 
