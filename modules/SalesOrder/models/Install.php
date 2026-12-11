@@ -34,6 +34,7 @@ class SalesOrder_Install_Model extends Core_Install_Model
         $this->updateToStandardModule();
         $this->updateComments();
         $this->updateRelatedList();
+        $this->addModuleToCustomerPortal();
     }
 
     /**
@@ -610,6 +611,99 @@ class SalesOrder_Install_Model extends Core_Install_Model
                     'defaultvalue' => 'Invoice',
                 ],
             ],
+            // Card subscription of a recurring order paid from the customer portal (Api_CardSubscription_Model).
+            'LBL_CARD_SUBSCRIPTION' => [
+                'card_subscription' => [
+                    'name' => 'card_subscription',
+                    'uitype' => 56,
+                    'column' => 'card_subscription',
+                    'table' => 'vtiger_salesorder',
+                    'label' => 'Pay by Card Subscription',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'typeofdata' => 'C~O',
+                    'quickcreate' => 3,
+                    'displaytype' => 1,
+                    'masseditable' => 1,
+                    'summaryfield' => 0,
+                ],
+                'subscription_status' => [
+                    'name' => 'subscription_status',
+                    'uitype' => 16,
+                    'column' => 'subscription_status',
+                    'table' => 'vtiger_salesorder',
+                    'label' => 'Subscription Status',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'typeofdata' => 'V~O',
+                    'quickcreate' => 3,
+                    'displaytype' => 2,
+                    'masseditable' => 0,
+                    'summaryfield' => 0,
+                    'picklist_values' => [
+                        'Awaiting Payment',
+                        'Active',
+                        'Ending',
+                        'Past Due',
+                        'Canceled',
+                    ],
+                ],
+                'subscription_next_payment' => [
+                    'name' => 'subscription_next_payment',
+                    'uitype' => 5,
+                    'column' => 'subscription_next_payment',
+                    'table' => 'vtiger_salesorder',
+                    'label' => 'Next Subscription Payment',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'typeofdata' => 'D~O',
+                    'quickcreate' => 3,
+                    'displaytype' => 2,
+                    'masseditable' => 0,
+                    'summaryfield' => 0,
+                ],
+                // Why the customer cancelled the subscription in the Stripe customer portal, or why Stripe ended it.
+                'subscription_cancel_reason' => [
+                    'name' => 'subscription_cancel_reason',
+                    'uitype' => 16,
+                    'column' => 'subscription_cancel_reason',
+                    'table' => 'vtiger_salesorder',
+                    'label' => 'Cancellation Reason',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'typeofdata' => 'V~O',
+                    'quickcreate' => 3,
+                    'displaytype' => 2,
+                    'masseditable' => 0,
+                    'summaryfield' => 0,
+                    'picklist_values' => [
+                        'Too Expensive',
+                        'Missing Features',
+                        'Switched Service',
+                        'Unused',
+                        'Too Complex',
+                        'Low Quality',
+                        'Customer Service',
+                        'Other',
+                        'Payment Failed',
+                        'Payment Disputed',
+                    ],
+                ],
+                'subscription_cancel_comment' => [
+                    'name' => 'subscription_cancel_comment',
+                    'uitype' => 19,
+                    'column' => 'subscription_cancel_comment',
+                    'table' => 'vtiger_salesorder',
+                    'label' => 'Cancellation Comment',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'typeofdata' => 'V~O',
+                    'quickcreate' => 3,
+                    'displaytype' => 2,
+                    'masseditable' => 0,
+                    'summaryfield' => 0,
+                ],
+            ],
             'LBL_SYSTEM_INFORMATION' => [
                 'salesorder_no' => [
                     'name' => 'salesorder_no',
@@ -698,6 +792,11 @@ class SalesOrder_Install_Model extends Core_Install_Model
             ->renameColumn('accountid','account_id')
             ->renameColumn('last_recurring_date','next_recurring_date')
             ->createColumn('subject', 'varchar(100) DEFAULT NULL')
+            ->createColumn('card_subscription', 'tinyint(1) NOT NULL DEFAULT 0')
+            ->createColumn('subscription_status', 'varchar(50) DEFAULT NULL')
+            ->createColumn('subscription_next_payment', 'date DEFAULT NULL')
+            ->createColumn('subscription_cancel_reason', 'varchar(50) DEFAULT NULL')
+            ->createColumn('subscription_cancel_comment', 'text DEFAULT NULL')
             ->createColumn('potentialid', 'int(19) DEFAULT NULL')
             ->createColumn('salesorder_no', 'varchar(100) DEFAULT NULL')
             ->createColumn('quote_id', 'int(19) DEFAULT NULL')

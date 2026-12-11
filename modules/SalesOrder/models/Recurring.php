@@ -25,12 +25,17 @@ class SalesOrder_Recurring_Model
         $currentDate = date('Y-m-d');
         $currentDateStrTime = strtotime($currentDate);
 
+        // Orders paid by a card subscription (Pay by Card Subscription, or a subscription already started) are invoiced
+        // after each payment of the subscription (Api_CardSubscription_Model), never by this schedule, also before the
+        // customer starts the subscription.
         $sql = 'SELECT vtiger_salesorder.salesorderid, recurring_frequency, start_period, end_period, next_recurring_date,
 		 payment_duration, recurring_module FROM vtiger_salesorder
 		 INNER JOIN vtiger_crmentity ON vtiger_salesorder.salesorderid = vtiger_crmentity.crmid AND vtiger_crmentity.deleted = 0
 		 INNER JOIN vtiger_invoice_recurring_info ON vtiger_salesorder.salesorderid = vtiger_invoice_recurring_info.salesorderid
 		 WHERE
 		    sostatus != "Cancelled"
+		    AND IFNULL(vtiger_salesorder.subscription_status, "") = ""
+		    AND IFNULL(vtiger_salesorder.card_subscription, 0) = 0
 		    AND DATE_FORMAT(start_period, "%Y-%m-%d") <= ?
 		    AND (DATE_FORMAT(end_period, "%Y-%m-%d") >= ? OR end_period = "0000-00-00" OR end_period = "" OR end_period IS NULL)
 		    AND DATE_FORMAT(next_recurring_date, "%Y-%m-%d") <= ?

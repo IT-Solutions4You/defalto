@@ -52,6 +52,15 @@ class SalesOrder_DetailView_Model extends Vtiger_DetailView_Model
             ];
         }
 
+        if ($recordModel->isCardSubscriptionCancellable() && $currentUserModel->hasModuleActionPermission($recordModel->getModule()->getId(), 'EditView')) {
+            $links[] = [
+                'linktype' => 'DETAILVIEW',
+                'linklabel' => vtranslate('LBL_CANCEL_SUBSCRIPTION_AT_PERIOD_END', 'SalesOrder'),
+                'linkurl' => 'javascript:SalesOrder_Detail_Js.cancelSubscription("' . (int)$recordModel->getId() . '");',
+                'linkicon' => '',
+            ];
+        }
+
         return Vtiger_Link_Model::merge(parent::getDetailViewLinks($linkParams), Vtiger_Link_Model::checkAndConvertLinks($links));
     }
 }
