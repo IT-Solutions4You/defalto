@@ -64,3 +64,19 @@ Email reminders link directly to the appointment without an extra slash in the C
 ## Activity type and status labels
 
 Activity types and statuses use the same translated labels in the calendar, activity records and user calendar preferences. Slovak and Czech interfaces show **Telefonát** for calls. Changing the interface language changes the labels without changing saved activity types or statuses.
+
+## Invitations and attendance
+
+Choose a group in Assigned To to add that group to Invite Users and fill an empty Subject with its name. Replacing the assigned group replaces only the group automatically added during this edit; manually selected people remain. A new group-owned appointment created without invitees also invites its members automatically.
+
+The assigned individual user is always invited and marked as attending. That organizer receives a calendar attachment without response buttons. For a group-owned appointment, the invitation identifies the appointment creator as organizer and shows the group alongside their name.
+
+Invitees can choose Attending, Maybe or Not attending in the appointment detail or calendar preview. The list shows each response and totals, including people awaiting a response. These answers remain when the appointment is edited.
+
+Email invitations use each recipient's language and time zone. Click Yes, No or Maybe, then confirm on the page that opens. Opening a link alone does not save an answer. You can answer without signing in; keep your personal invitation link private. Removed invitees and deleted appointments no longer accept responses.
+
+Choose Propose another time in the CRM or email to enter up to 1000 characters. Your text appears as your own comment on the appointment, without an added prefix. Your attendance stays unchanged. The organizer reviews the proposal and changes the time manually.
+
+Saving a description change does not resend invitations. Changing the subject, start, end, all-day setting or location sends an updated invitation. Newly added people receive an invitation; removed people receive a cancellation. Old invitations are not resent merely because this feature has been installed. Recurring appointments send invitations for each occurrence.
+
+The calendar attachment lets recipients add the event to their calendar. Use the buttons in the email or CRM to record attendance in CRM; replies made in an external calendar are not imported.

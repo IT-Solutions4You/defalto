@@ -9,7 +9,18 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments changelog
 
-## 1.6 - 2026-12-10
+## 1.6 - 2026-12-11
+
+- Keep the default event details when the standard Invitation template contains only its placeholder, even when formatted as HTML.
+
+- Invitation emails and their confirmation page are easier to read on phones, with clearer event details and response buttons.
+
+- Invite an assigned group automatically, including from quick create, while retaining individually selected invitees.
+- Track each invitee's attendance in the appointment and calendar preview, and respond without signing in through an email confirmation page.
+- Send invitations only to new invitees, send updates for changes to subject, times, all-day setting or location, and send cancellations to removed invitees. Existing responses are retained.
+- Propose another time from the CRM or invitation email; the proposal appears as the invitee's own comment without changing attendance.
+- Invitation emails use the recipient's language and time zone and include calendar attachments and CRM response buttons. The assigned user is always confirmed as organizer; group invitations identify the creator as organizer.
+
 
 - The Team Calendar preference opens all available teams when no calendar selection is saved, while retaining saved selections and falling back to My Calendar when no teams are available.
 - The Teams tab lets you show several teams or all teams together, without repeating shared members. Clearing all teams empties the calendar until a team is selected again.

@@ -85,6 +85,9 @@
                     </div>
                 {/if}
             </div>
+            {if !empty($INVITATION_DATA)}
+                <div class="row py-2"><div class="col">{include file=vtemplate_path('InvitationStatus.tpl', 'Appointments')}</div></div>
+            {/if}
             {if !empty($HEADER_VALUES)}
                 <div class="popover-headers row border-top">
                     {foreach from=$HEADER_VALUES key=HEADER_LABEL item=HEADER_VALUE}

@@ -12,6 +12,14 @@ class Appointments_Record_Model extends Vtiger_Record_Model
 {
     public static array $isAllDay = [];
 
+    public function saveInviteUsersValue(array $selected): void
+    {
+        $value = implode(';', $selected);
+        $table = Core_DatabaseData_Model::getTableInstance('its4you_calendar', 'its4you_calendar_id');
+        $table->updateData(['invite_users' => $value], ['its4you_calendar_id' => $this->getId()]);
+        $this->set('invite_users', $value);
+    }
+
     /**
      * @return string
      */

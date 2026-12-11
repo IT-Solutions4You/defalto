@@ -20,7 +20,51 @@ Vtiger_Edit_Js('Appointments_Edit_Js', {}, {
         this.registerReminderField(container);
         this.registerRecurringField(container);
         this.registerMultiReference(container);
+        this.registerGroupInvitation(container);
         this.registerRecordPreSaveEvent(container);
+    },
+    registerGroupInvitation: function (container) {
+        const owner = container.find('[name="assigned_user_id"]'),
+            invitees = container.find('[name="invite_users[]"]');
+
+        invitees.off('change.appointmentInvitation').on('change.appointmentInvitation', function () {
+            const automaticGroup = invitees.data('automaticGroup'),
+                values = (invitees.val() || []).map(String);
+
+            if (automaticGroup && !values.includes(automaticGroup)) {
+                invitees.removeData('automaticGroup');
+            }
+        });
+        owner.off('change.appointmentInvitation').on('change.appointmentInvitation', function () {
+            const option = owner.find('option:selected'),
+                isGroup = option.parent().is('optgroup:last-child'),
+                ownerId = String(owner.val()),
+                previous = invitees.data('automaticGroup'),
+                selected = (invitees.val() || []).map(String),
+                values = selected.filter(function (id) { return id !== previous; }),
+                subject = container.find('[name="subject"]');
+
+            if (isGroup) {
+                if (!values.includes(ownerId)) {
+                    values.push(ownerId);
+                    invitees.data('automaticGroup', ownerId);
+                } else {
+                    invitees.removeData('automaticGroup');
+                }
+
+                if (!invitees.find('option').filter(function () { return this.value === ownerId; }).length) {
+                    invitees.append(new Option(option.text().trim(), ownerId));
+                }
+
+                if (!subject.val().trim()) {
+                    subject.val(option.text().trim());
+                }
+            } else {
+                invitees.removeData('automaticGroup');
+            }
+
+            invitees.val(values).trigger('change');
+        });
     },
     registerCalendarData: function () {
         const self = this,

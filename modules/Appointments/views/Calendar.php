@@ -111,6 +111,8 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $dateFields = $eventType->getFormattedDates();
         $popoverValues = $eventType->getPopoverValues();
         $qualifiedModule = $request->getModule(false);
+        $invitationData = 'Appointments' === $recordModel->getModuleName()
+            ? Appointments_InvitedUsers_Model::getInstance($recordId)->getInvitationData((int)Users_Record_Model::getCurrentUserModel()->getId()) : [];
 
         $viewer = $this->getViewer($request);
         $viewer->assign('HEADER_VALUES', $popoverValues);
@@ -121,6 +123,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $viewer->assign('QUALIFIED_MODULE', $qualifiedModule);
         $viewer->assign('EVENT_TYPE', $eventType);
         $viewer->assign('EVENT_TYPE_DETAIL_LINK', $eventType->getDetailLink());
+        $viewer->assign('INVITATION_DATA', $invitationData);
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'PopoverContainer', $request->getModule(), $viewer, $request);
 
@@ -183,6 +186,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
             '~/libraries/jquery/colorpicker/js/colorpicker.js',
             'modules.Vtiger.resources.Detail',
             "modules.$moduleName.resources.Calendar",
+            'modules.Appointments.resources.Invitation',
         ];
 
         return array_merge($headerScriptInstances, $this->checkAndConvertJsScripts($jsFileNames));

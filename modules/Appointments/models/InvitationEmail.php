@@ -10,6 +10,9 @@
 
 class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
 {
+    public const TYPE_CANCELLED = 'removed';
+    protected string $invitationType = 'new';
+    protected int $sequence = 0;
     /**
      * @var PearDatabase
      */
@@ -70,9 +73,8 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
     protected function getIcsContent(): string
     {
         $recordModel = $this->invitedUsers->getRecordModel();
-        $assignedUserId = (int)$recordModel->get('assigned_user_id');
-        $userLabel = str_replace(['"', "\r", "\n"], '', (string)Vtiger_Functions::getUserRecordLabel($assignedUserId));
-        $userEmail = $this->getUserEmail($assignedUserId);
+        $userLabel = str_replace(['"', "\r", "\n"], '', $this->getOrganizerName());
+        $userEmail = str_replace(["\r", "\n"], '', $this->getUserEmail($this->getOrganizerUserId()));
 
         if ($recordModel->isAllDayEvent()) {
             $start = 'DTSTART;VALUE=DATE:' . str_replace('-', '', $recordModel->getAllDayStorageDate($this->startDateField));
@@ -81,21 +83,25 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
                 ->format('Ymd');
             $end = 'DTEND;VALUE=DATE:' . $endDate;
         } else {
-            $start = 'DTSTART:' . date('Ymd\THis\Z', strtotime($recordModel->get($this->startDateField)));
-            $end = 'DTEND:' . date('Ymd\THis\Z', strtotime($recordModel->get($this->endDateField)));
+            $start = 'DTSTART:' . (new DateTimeImmutable($recordModel->get($this->startDateField), new DateTimeZone('UTC')))->format('Ymd\THis\Z');
+            $end = 'DTEND:' . (new DateTimeImmutable($recordModel->get($this->endDateField), new DateTimeZone('UTC')))->format('Ymd\THis\Z');
         }
 
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
+            'PRODID:-//Defalto//Appointments//EN',
+            'METHOD:' . $this->getIcsMethod(),
             'BEGIN:VEVENT',
+            'UID:appointment-' . (int)$recordModel->getId() . '@' . (parse_url(Core_Utils_Helper::getSiteUrl(), PHP_URL_HOST) ?: 'localhost'),
+            'SEQUENCE:' . $this->sequence,
             'ORGANIZER;CN="' . $userLabel . '":MAILTO:' . $userEmail,
             $start,
             $end,
-            'DTSTAMP:' . date('Ymd\THis\Z'),
+            'DTSTAMP:' . gmdate('Ymd\THis\Z'),
             'DESCRIPTION:' . $this->escapeIcsText((string)$recordModel->get('description')),
             'LOCATION:' . $this->escapeIcsText((string)$recordModel->get('location')),
-            'STATUS:CONFIRMED',
+            'STATUS:' . (self::TYPE_CANCELLED === $this->invitationType ? 'CANCELLED' : 'CONFIRMED'),
             'SUMMARY:' . $this->escapeIcsText(decode_html((string)$recordModel->getName())),
             'END:VEVENT',
             'END:VCALENDAR',
@@ -150,7 +156,98 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
      */
     protected function getBody(): string
     {
-        return $this->retrieveTemplateBody();
+        $userId = (int)$this->getUserFocus()->id;
+        $viewer = new Vtiger_Viewer();
+        $viewer->assign('EVENT_INFO', $this->getEventInfo());
+        $viewer->assign('TEMPLATE_BODY', $this->retrieveTemplateBody());
+        $viewer->assign('LABELS', $this->getLabels());
+        $viewer->assign('IS_CANCELLED', self::TYPE_CANCELLED === $this->invitationType);
+        $viewer->assign('IS_ORGANIZER', $this->invitedUsers->isOrganizer($userId));
+        $viewer->assign('RESPONSE_LINKS', self::TYPE_CANCELLED === $this->invitationType ? [] : $this->invitedUsers->getResponseLinks($userId));
+
+        return $viewer->view('InvitationEmail.tpl', 'Appointments', true);
+    }
+
+    protected function getIcsMethod(): string
+    {
+        return self::TYPE_CANCELLED === $this->invitationType ? 'CANCEL' : 'PUBLISH';
+    }
+
+    protected function translate(string $key, string $module = 'Appointments'): string
+    {
+        $language = (string)($this->getUserFocus()->column_fields['language'] ?: 'en_us');
+
+        return Vtiger_Language_Handler::getTranslatedString($key, $module, $language);
+    }
+
+    protected function getLabels(): array
+    {
+        return [
+            'question' => $this->translate('LBL_INVITATION_QUESTION'),
+            'Accepted' => $this->translate('LBL_YES', 'Core'),
+            'Declined' => $this->translate('LBL_NO', 'Core'),
+            'Tentative' => $this->translate('LBL_INVITATION_TENTATIVE'),
+            'Proposal' => $this->translate('LBL_INVITATION_PROPOSE'),
+            'organizer' => $this->translate('LBL_INVITATION_ORGANIZER'),
+            'isOrganizer' => $this->translate('LBL_INVITATION_YOU_ARE_ORGANIZER'),
+            'cancelled' => $this->translate('LBL_INVITATION_CANCELLED'),
+        ];
+    }
+
+    protected function getOrganizerUserId(): int
+    {
+        $record = $this->invitedUsers->getRecordModel();
+        $ownerId = (int)$record->get('assigned_user_id');
+
+        if ('Users' === vtws_getOwnerType($ownerId)) {
+            return $ownerId;
+        }
+
+        $creatorId = (int)$record->get('creator_user_id');
+
+        return $creatorId > 0 ? $creatorId : (int)Users_Record_Model::getCurrentUserModel()->getId();
+    }
+
+    protected function getOrganizerName(): string
+    {
+        return trim(decode_html((string)getUserFullName($this->getOrganizerUserId())));
+    }
+
+    protected function getOrganizerLabel(): string
+    {
+        $ownerId = (int)$this->invitedUsers->getRecordModel()->get('assigned_user_id');
+        $label = $this->getOrganizerName();
+
+        if ('Groups' === vtws_getOwnerType($ownerId)) {
+            $label .= ' [' . trim(decode_html((string)(getGroupName($ownerId)[0] ?? ''))) . ']';
+        }
+
+        return $label;
+    }
+
+    protected function getEventInfo(): array
+    {
+        $record = $this->invitedUsers->getRecordModel();
+        $user = $this->getUserFocus()->column_fields;
+        $format = (string)($user['date_format'] ?? '');
+        $format = str_replace(['yyyy', 'mm', 'dd'], ['Y', 'm', 'd'], $format ?: 'yyyy-mm-dd');
+        $dates = [];
+
+        foreach ([$this->startDateField, $this->endDateField] as $field) {
+            $date = new DateTimeImmutable((string)$record->get($field), new DateTimeZone('UTC'));
+
+            if ($record->isAllDayEvent()) {
+                $dates[] = $date->format($format);
+            } else {
+                $date = $date->setTimezone(new DateTimeZone((string)($user['time_zone'] ?: 'UTC')));
+                $dates[] = $date->format($format . ('12' === (string)$user['hour_format'] ? ' h:i A' : ' H:i'));
+            }
+        }
+
+        return ['subject' => decode_html((string)$record->getName()), 'dates' => implode(' – ', $dates),
+            'zone' => $record->isAllDayEvent() ? '' : (string)$user['time_zone'],
+            'location' => decode_html((string)$record->get('location')), 'organizer' => $this->getOrganizerLabel(),
+            'description' => strip_tags(decode_html((string)$record->get('description')))];
     }
 
     /**
@@ -175,13 +272,10 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
         $recordModel = $this->invitedUsers->getRecordModel();
         $moduleName = $recordModel->getModuleName();
 
-        if ('edit' === $recordModel->get('mode')) {
-            $subject = vtranslate('LBL_UPDATED_INVITATION', $moduleName) . ' : ';
-        } else {
-            $subject = vtranslate('LBL_INVITATION', $moduleName) . ' : ';
-        }
+        $keys = ['new' => 'LBL_INVITATION', 'updated' => 'LBL_UPDATED_INVITATION', 'removed' => 'LBL_INVITATION_CANCELLED'];
+        $subject = $this->translate($keys[$this->invitationType], $moduleName) . ' : ';
 
-        $subject .= $recordModel->getName();
+        $subject .= decode_html((string)$recordModel->getName());
 
         return $subject;
     }
@@ -219,17 +313,24 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
      */
     protected function retrieveTemplateBody(): string
     {
+        $this->set('template_id', null);
+        $this->set('template_language', null);
+
         if (!method_exists('EMAILMaker_EMAILContent_Model', 'getInstanceById')) {
             return '';
         }
 
         $recordModel = $this->invitedUsers->getRecordModel();
         $result = $this->adb->pquery(
-            'SELECT templateid AS template_id FROM vtiger_emakertemplates WHERE subject=? AND module=?',
-            ['Invitation', $recordModel->getModuleName()]
+            'SELECT templateid AS template_id, body FROM vtiger_emakertemplates WHERE subject=? AND module=? AND deleted=? ORDER BY templateid',
+            ['Invitation', $recordModel->getModuleName(), 0]
         );
 
         if (!$this->adb->num_rows($result)) {
+            return '';
+        }
+
+        if (!$this->isCustomTemplateBody((string)$this->adb->query_result($result, 0, 'body'))) {
             return '';
         }
 
@@ -251,6 +352,14 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
         $EMAILContentModel->getContent();
 
         return $EMAILContentModel->getBody();
+    }
+
+    protected function isCustomTemplateBody(string $body): bool
+    {
+        // The installer placeholder uses the built-in invitation layout.
+        $text = trim(html_entity_decode(strip_tags(decode_html($body)), ENT_QUOTES, 'UTF-8'));
+
+        return '' !== $text && 'Invitation' !== $text;
     }
 
     /**
@@ -277,47 +386,63 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
      */
     public function send()
     {
-        $invitedUserIds = $this->getInvitedUserIds();
+        $this->sendTo('new', array_fill_keys($this->getInvitedUserIds(), 0));
+    }
 
-        if (empty($invitedUserIds)) {
+    public function sendTo(string $type, array $sequences): void
+    {
+        if (empty($sequences)) {
             return;
         }
 
-        include_once 'libraries/ToAscii/ToAscii.php';
+        $this->invitationType = $type;
 
-        $attachment = $this->generateIcsAttachment();
+        foreach ($sequences as $invitedUserId => $sequence) {
+            $user = Users_Record_Model::getInstanceById($invitedUserId, 'Users');
 
-        if ('' === $attachment) {
-            return;
-        }
-
-        try {
-            foreach ($invitedUserIds as $invitedUserId) {
-                $this->retrieveUserFocus($invitedUserId);
-                $toAddress = $this->getUserEmail($invitedUserId);
-
-                /** @var ITS4YouEmails_Record_Model $emailRecord */
-                $moduleName = 'ITS4YouEmails';
-                $emailRecord = ITS4YouEmails_Record_Model::getCleanInstance($moduleName);
-                $emailRecord->set('subject', $this->getSubject());
-                $emailRecord->set('body', $this->getBody());
-                $emailRecord->set('email_flag', 'SAVED');
-                $emailRecord->set('related_to', $this->invitedUsers->getRecordModel()->getId());
-                $emailRecord->set('to_email', $toAddress);
-                $emailRecord->set('to_email_ids', $invitedUserId . '|' . $toAddress . '|Users');
-                $emailRecord->set('email_template_ids', $this->get('template_id'));
-                $emailRecord->set('email_template_language', $this->get('template_language'));
-                $emailRecord->save();
-
-                /** @var ITS4YouEmails_Record_Model $emailRecord */
-                $emailRecord = ITS4YouEmails_Record_Model::getInstanceById($emailRecord->getId(), $moduleName);
-                $emailRecord->getMailer()->AddAttachment($attachment, $this->getIcsAttachmentName(), 'base64', 'text/calendar');
-                $emailRecord->send();
+            if ('Active' !== $user->get('status') || (int)$user->get('deleted')) {
+                continue;
             }
-        } finally {
-            if (is_file($attachment)) {
-                unlink($attachment);
+
+            $this->retrieveUserFocus($invitedUserId);
+            $toAddress = $this->getUserEmail($invitedUserId);
+
+            if ('' === $toAddress) {
+                continue;
             }
+
+            $this->sequence = (int)$sequence;
+            $attachment = $this->generateIcsAttachment();
+
+            if ('' === $attachment) {
+                continue;
+            }
+
+            // Request shutdown also owns cleanup when mail delivery throws.
+            register_shutdown_function(static function () use ($attachment) {
+                if (is_file($attachment)) {
+                    unlink($attachment);
+                }
+            });
+
+            /** @var ITS4YouEmails_Record_Model $emailRecord */
+            $moduleName = 'ITS4YouEmails';
+            $emailRecord = ITS4YouEmails_Record_Model::getCleanInstance($moduleName);
+            $emailRecord->set('subject', $this->getSubject());
+            $emailRecord->set('body', $this->getBody());
+            $emailRecord->set('email_flag', 'SAVED');
+            $emailRecord->set('related_to', $this->invitedUsers->getRecordModel()->getId());
+            $emailRecord->set('to_email', $toAddress);
+            $emailRecord->set('to_email_ids', $invitedUserId . '|' . $toAddress . '|Users');
+            $emailRecord->set('email_template_ids', $this->get('template_id'));
+            $emailRecord->set('email_template_language', $this->get('template_language'));
+            $emailRecord->save();
+
+            /** @var ITS4YouEmails_Record_Model $emailRecord */
+            $emailRecord = ITS4YouEmails_Record_Model::getInstanceById($emailRecord->getId(), $moduleName);
+            $emailRecord->getMailer()->AddAttachment($attachment, $this->getIcsAttachmentName(), 'base64', 'text/calendar; method=' . $this->getIcsMethod());
+            $emailRecord->send();
+            unlink($attachment);
         }
     }
 
