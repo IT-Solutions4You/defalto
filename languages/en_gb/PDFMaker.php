@@ -649,6 +649,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'List price without tax',
     'LBL_VARIABLE_PRODUCTCODE' => 'Product / Service code',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Product / Service image',
+    'LBL_PORTAL_TEMPLATE' => 'Customer portal',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Customers can download the PDF from this template in the customer portal',
 ];
 
 $jsLanguageStrings = [

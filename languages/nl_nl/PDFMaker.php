@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Catalogusprijs exclusief belasting',
     'LBL_VARIABLE_PRODUCTCODE' => 'Product- / dienstcode',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Product- / dienstafbeelding',
+    'LBL_PORTAL_TEMPLATE' => 'Klantenportaal',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Klanten kunnen de pdf van deze sjabloon downloaden in het klantenportaal',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'De volgende velden zijn verplicht:',

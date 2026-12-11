@@ -652,6 +652,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Luettelohinta ilman arvonlisäveroa',
     'LBL_VARIABLE_PRODUCTCODE' => 'Tuote/palvelukoodi',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Tuote-/palvelukuva',
+    'LBL_PORTAL_TEMPLATE' => 'Asiakasportaali',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Asiakkaat voivat ladata tämän mallin PDF-tiedoston asiakasportaalissa',
 ];
 
 $jsLanguageStrings = [

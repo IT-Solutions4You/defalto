@@ -73,6 +73,7 @@ class PDFMaker_EditFree_View extends Vtiger_Index_View
         $disp_footer = $pdftemplateResult['disp_footer'];
         $viewer->assign('FILENAME', $pdftemplateResult['filename']);
         $viewer->assign('DESCRIPTION', $pdftemplateResult['description']);
+        $viewer->assign('IS_PORTAL', !empty($pdftemplateResult['is_portal']));
         $viewer->assign('EMODE', 'edit');
         $viewer->assign('TEMPLATEID', $templateid);
         $viewer->assign('MODULENAME', vtranslate($select_module, $select_module));

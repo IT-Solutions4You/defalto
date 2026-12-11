@@ -131,7 +131,8 @@ class PDFMaker_SavePDFTemplate_Action extends Core_Controller_Action
         $disp_header = base_convert($dh_first . $dh_other, 2, 10);
         $disp_footer = base_convert($df_first . $df_last . $df_other, 2, 10);
 
-        $sql4 = 'UPDATE vtiger_pdfmaker_settings SET margin_top = ?, margin_bottom = ?, margin_left = ?, margin_right = ?, format = ?, orientation = ?, decimals = ?, decimal_point = ?, thousands_separator = ?, header = ?, footer = ?, encoding = ?, disp_header = ?, disp_footer= ? WHERE templateid = ?';
+        $isPortal = $request->get('is_portal') ? 1 : 0;
+        $sql4 = 'UPDATE vtiger_pdfmaker_settings SET margin_top = ?, margin_bottom = ?, margin_left = ?, margin_right = ?, format = ?, orientation = ?, decimals = ?, decimal_point = ?, thousands_separator = ?, header = ?, footer = ?, encoding = ?, disp_header = ?, disp_footer= ?, is_portal = ? WHERE templateid = ?';
         $params4 = [
             $margin_top,
             $margin_bottom,
@@ -147,6 +148,7 @@ class PDFMaker_SavePDFTemplate_Action extends Core_Controller_Action
             $encoding,
             $disp_header,
             $disp_footer,
+            $isPortal,
             $templateid
         ];
         $adb->pquery($sql4, $params4);

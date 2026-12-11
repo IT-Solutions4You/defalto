@@ -429,6 +429,18 @@
                                             <input name="description" type="text" value="{$DESCRIPTION|php7_htmlentities}" class="col-sm-12 form-control" tabindex="2">
                                         </div>
                                     </div>
+                                    {* customer portal availability *}
+                                    <div class="form-group row py-2">
+                                        <label class="control-label fieldLabel col-sm-3" style="font-weight: normal" for="is_portal">
+                                            {vtranslate('LBL_PORTAL_TEMPLATE',$MODULE)}:
+                                        </label>
+                                        <div class="controls col-sm-9">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="is_portal" name="is_portal" value="1" {if $IS_PORTAL}checked{/if}/>
+                                                <label class="form-check-label text-secondary" for="is_portal">{vtranslate('LBL_PORTAL_TEMPLATE_INFO',$MODULE)}</label>
+                                            </div>
+                                        </div>
+                                    </div>
                                     {* pdf format settings *}
                                     <div class="form-group row py-2">
                                         <label class="control-label fieldLabel col-sm-3" style="font-weight: normal">

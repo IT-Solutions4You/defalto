@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Vergi hariç liste fiyatı',
     'LBL_VARIABLE_PRODUCTCODE' => 'Ürün / Hizmet kodu',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Ürün / Hizmet görseli',
+    'LBL_PORTAL_TEMPLATE' => 'Müşteri portalı',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Müşteriler bu şablondan oluşturulan PDF dosyasını müşteri portalında indirebilir',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Zorunlu alanlar eksik:',

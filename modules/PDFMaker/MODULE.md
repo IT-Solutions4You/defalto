@@ -41,6 +41,12 @@
 - `PDFMaker_checkGenerate_Model::generate()` throws the reason before the PDF is built, which covers the download (`CreatePDFFromTemplate`) and the preview (`IndexAjax::getPreviewContent`). `PDFMaker_CreatePDFFromTemplate_Action` (`mode=checkRecords`) lets `PDFMakerFreeActions.js` (`checkExportableRecords()`) show the reason before downloading or previewing. The detail button template `GetPDFButtons.tpl` (DETAILVIEWBASIC `template:` link) and `PDFMaker_GetPDFActions_View` render `Core/RecordActionDeniedButton.tpl` (disabled button with the reason) or `Core/RecordActionDenied.tpl` for a denied record. The record id of the button comes from `$RECORD` (a `Vtiger_Record_Model` in the detail view) before `$ID` (`GetPDFActions`) and `$RECORD_ID`, because the detail view assigns an empty `$RECORD_ID`.
 - PDFs attached to e-mails are filtered by ITS4YouEmails in the core (`removePdfDeniedRecords()`).
 
+# Customer portal templates
+
+- `vtiger_pdfmaker_settings.is_portal` marks templates customers may download in the customer portal. It is edited in the template editor (Settings tab, `SavePDFTemplate`) and read only through the static `PDFMaker_PDFMaker_Model::getPortalTemplateIds()`, which the Api module uses for `pdf` in `portal.modules.list`. Never offer a template without the flag to portal clients. `getPdfDocument()` returns the generated PDF of a record as a string without headers for the Api; callers check record access, the portal flag and `PDFMaker_Module_Model::getPdfExportDenyReason()` before calling it.
+- Customer portal: `getPortalTemplateIds()` lists templates marked `is_portal`; `isPortalTemplateGenerated()` tells whether the PDF of a module comes from the portal template. The free PDF Maker generates from the first template row of the module (`PDFMaker_PDFContent_Model::getTemplateData()`, deleted rows included), so the Api module offers a portal PDF only when the module has exactly one template row and it is a non-deleted portal template.
+
+
 ## CRM URL boundaries
 
 - EditFree logo URLs and checkGenerate::fixImg() relative image sources use Core_Utils_Helper::getSiteUrl(). Retain the existing absolute-source detection and renderer contract.

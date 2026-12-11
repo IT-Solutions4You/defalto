@@ -546,6 +546,77 @@ class PDFMaker_PDFMaker_Model extends Vtiger_Module_Model
         return $templatesInfo;
     }
 
+    /**
+     * Returns the ids of the templates of a module that customers may download in the customer portal
+     * (option "Customer portal" in the template settings), in the order of their ids. Static, so callers outside
+     * PDF Maker (the Api module) do not run the debugger initialization of the constructor.
+     *
+     * @param string $moduleName Module of the templates
+     * @return int[] Template ids
+     */
+    public static function getPortalTemplateIds(string $moduleName): array
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT vtiger_pdfmaker.templateid FROM vtiger_pdfmaker
+                INNER JOIN vtiger_pdfmaker_settings ON vtiger_pdfmaker_settings.templateid = vtiger_pdfmaker.templateid
+                WHERE vtiger_pdfmaker.module = ? AND vtiger_pdfmaker.deleted = 0 AND vtiger_pdfmaker_settings.is_portal = 1
+                ORDER BY vtiger_pdfmaker.templateid',
+            [$moduleName]
+        );
+        $templateIds = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $templateIds[] = (int)$row['templateid'];
+        }
+
+        return $templateIds;
+    }
+
+    /**
+     * Tells whether the PDF of a module for the customer portal is generated from a portal template. The free
+     * PDF Maker generates from the template row of the module (PDFMaker_PDFContent_Model::getTemplateData() takes
+     * the first row, deleted or not), so it is safe only when the module has exactly one template row and that
+     * template is marked "Customer portal" and not deleted. Static, so the Api module does not run the debugger
+     * initialization of the constructor.
+     *
+     * @param string $moduleName Module of the templates
+     * @return bool True when the generated template is the portal template
+     */
+    public static function isPortalTemplateGenerated(string $moduleName): bool
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT COUNT(*) AS templates,
+                    SUM(CASE WHEN vtiger_pdfmaker.deleted = 0 AND vtiger_pdfmaker_settings.is_portal = 1 THEN 1 ELSE 0 END) AS portal_templates
+                FROM vtiger_pdfmaker
+                LEFT JOIN vtiger_pdfmaker_settings ON vtiger_pdfmaker_settings.templateid = vtiger_pdfmaker.templateid
+                WHERE vtiger_pdfmaker.module = ?',
+            [$moduleName]
+        );
+        $row = $db->fetchByAssoc($result);
+
+        return (int)($row['templates'] ?? 0) === 1 && (int)($row['portal_templates'] ?? 0) === 1;
+    }
+
+    /**
+     * Generates the PDF of a record from the template of its module and returns it without sending anything,
+     * e.g. for the customer portal API. The caller checks record permissions, getPortalTemplateIds() and
+     * PDFMaker_Module_Model::getPdfExportDenyReason() first.
+     *
+     * @param int    $recordId   Record id
+     * @param string $moduleName Module of the record
+     * @param string $language   Language prefix of the document, e.g. sk_sk
+     * @return array ['name' => file name without extension, 'content' => PDF bytes]
+     */
+    public function getPdfDocument(int $recordId, string $moduleName, string $language): array
+    {
+        $mpdf = '';
+        $name = $this->GetPreparedMPDF($mpdf, $recordId, $moduleName, $language);
+
+        return ['name' => (string)$name, 'content' => (string)$mpdf->Output('', 'S')];
+    }
+
     public function getAvailableTemplate($module, $forListView = false, $recordId = false)
     {
         $templates = $this->getAvailableTemplates($module);

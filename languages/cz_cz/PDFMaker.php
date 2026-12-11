@@ -608,6 +608,8 @@ $languageStrings = [
     'LBL_PRODUCT_LIST_PRICE_WITHOUT_TAX' => 'Ceníková cena bez daně',
     'LBL_VARIABLE_PRODUCTCODE' => 'Kód produktu / služby',
     'LBL_VARIABLE_PRODUCTIMAGE' => 'Obrázek produktu / služby',
+    'LBL_PORTAL_TEMPLATE' => 'Zákaznický portál',
+    'LBL_PORTAL_TEMPLATE_INFO' => 'Zákazníci si v zákaznickém portálu mohou stáhnout PDF z této šablony',
 ];
 $jsLanguageStrings = [
     'LBL_MISSING_FIELDS' => 'Chybějící povinná pole:',
