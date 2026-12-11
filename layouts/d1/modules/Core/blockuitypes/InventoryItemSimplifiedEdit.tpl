@@ -108,6 +108,9 @@
                     <th class="fw-bold text-end" style="min-width: 110px;">{vtranslate('Quantity', 'InventoryItem')}</th>
                     <th class="fw-bold" style="min-width: 130px;">{vtranslate('Unit', 'InventoryItem')}</th>
                     <th class="fw-bold text-end" style="min-width: 130px;">{vtranslate('Price', 'InventoryItem')}</th>
+                    {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+                        <th class="fw-bold text-end" style="min-width: 110px;">{vtranslate('Discount', 'InventoryItem')}</th>
+                    {/if}
                     {if !empty($SIMPLIFIED_TAXES)}
                         <th class="fw-bold text-end" style="min-width: 150px;">{vtranslate('Tax', 'InventoryItem')}</th>
                     {/if}
@@ -140,6 +143,14 @@
                                 </button>
                             {/foreach}
                         </div>
+                        {* Saved document: the automatic discounts are recalculated for the selected account when it is saved; hidden in a locked status *}
+                        {if !empty($AUTO_DISCOUNTS_RECALCULABLE)}
+                            <button type="button" class="btn btn-outline-secondary mb-2 recalculateAutoDiscounts{if !empty($AUTO_DISCOUNTS_LOCKED)} d-none{/if}" title="{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS_DESCRIPTION', 'InventoryItem')}">
+                                <i class="fa fa-refresh me-2"></i>
+                                <span>{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS', 'InventoryItem')}</span>
+                            </button>
+                        {/if}
+                        {include file=vtemplate_path('partials/AutoDiscountsConfig.tpl', 'InventoryItem')}
                     </td>
                     {if empty($SIMPLIFIED_TAXES)}
                         <td colspan="{$SIMPLIFIED_COLUMNS - 2}" class="text-end fw-bold">{vtranslate('Total', 'InventoryItem')}</td>
@@ -183,11 +194,11 @@
         </div>
         {* Text row: only the text. Product or service row: the module is set when the row is added *}
         <template id="simplifiedTextRowTemplate">
-            {include file=vtemplate_path('partials/SimplifiedItemRow.tpl', 'InventoryItem') ROW_INDEX='__INDEX__' ROW=['id' => 0, 'item_text' => '', 'productid' => 0, 'module' => '', 'is_text' => true, 'quantity' => '', 'unit' => '', 'price' => '', 'tax' => '', 'taxid' => 0, 'total' => '']}
+            {include file=vtemplate_path('partials/SimplifiedItemRow.tpl', 'InventoryItem') ROW_INDEX='__INDEX__' ROW=['id' => 0, 'item_text' => '', 'productid' => 0, 'module' => '', 'is_text' => true, 'quantity' => '', 'unit' => '', 'price' => '', 'tax' => '', 'taxid' => 0, 'total' => '', 'discount_type' => '', 'discount' => 0, 'discount_amount' => 0, 'discount_input' => '', 'auto_discount' => '', 'auto_discount_label' => '']}
         </template>
         {foreach from=$ITEM_MODULES item=ITEM_MODULE_NAME}
             <template id="simplifiedItemRowTemplate{$ITEM_MODULE_NAME}">
-                {include file=vtemplate_path('partials/SimplifiedItemRow.tpl', 'InventoryItem') ROW_INDEX='__INDEX__' ROW=['id' => 0, 'item_text' => '', 'productid' => 0, 'module' => $ITEM_MODULE_NAME, 'is_text' => false, 'quantity' => '1', 'unit' => '', 'price' => '', 'tax' => '', 'taxid' => 0, 'total' => '0.00', 'description' => '', 'purchase_cost' => '', 'pricebookid' => 0]}
+                {include file=vtemplate_path('partials/SimplifiedItemRow.tpl', 'InventoryItem') ROW_INDEX='__INDEX__' ROW=['id' => 0, 'item_text' => '', 'productid' => 0, 'module' => $ITEM_MODULE_NAME, 'is_text' => false, 'quantity' => '1', 'unit' => '', 'price' => '', 'tax' => '', 'taxid' => 0, 'total' => '0.00', 'description' => '', 'purchase_cost' => '', 'pricebookid' => 0, 'discount_type' => '', 'discount' => 0, 'discount_amount' => 0, 'discount_input' => '', 'auto_discount' => '', 'auto_discount_label' => '']}
             </template>
         {/foreach}
         <input type="hidden" id="simplifiedItemsNextIndex" value="{count($SIMPLIFIED_ITEMS)}">

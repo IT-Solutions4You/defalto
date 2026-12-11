@@ -10,6 +10,8 @@
 /** @var InventoryItem_SimplifiedEdit_Js */
 Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
     container: null,
+    // Rows changed by the confirmed recalculation of the discounts, with their previous values
+    recalculatedRows: null,
 
     parseNumber: function (value) {
         const number = parseFloat(String(value).replace(',', '.').replace(/\s/g, ''));
@@ -50,12 +52,33 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         // The total of the row contains the tax, the same as the price total of the item in the standard block
         row.data('net', net).data('tax', tax);
         row.find('.simplifiedItemTotal').data('total', total).text(this.formatNumber(total));
+        this.updateDiscountState(row);
     },
 
     /**
-     * Discount of the item, set in the standard block. It is not editable here, but it is part of the price of the item.
+     * @param {jQuery} row
+     * @returns {?number} percentage written in the discount input, null when the input is empty or not shown
+     */
+    getDiscountInput: function (row) {
+        const input = row.find('.simplifiedItemDiscount');
+
+        if (!input.length || '' === String(input.val()).trim()) {
+            return null;
+        }
+
+        return Math.min(100, Math.max(0, this.parseNumber(input.val())));
+    },
+
+    /**
+     * Discount of the item: the percentage written in the discount input, otherwise the stored discount (any type, as set in the standard block)
      */
     getItemDiscount: function (row, quantity, subtotal) {
+        const inputDiscount = this.getDiscountInput(row);
+
+        if (null !== inputDiscount) {
+            return subtotal * inputDiscount / 100;
+        }
+
         const discount = this.parseNumber(row.attr('data-discount'));
 
         switch (row.attr('data-discount-type')) {
@@ -68,6 +91,228 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         }
 
         return 0;
+    },
+
+    /**
+     * Colour and tooltip of the discount: automatic (blue), manual (yellow), none (grey)
+     *
+     * @param {jQuery} row
+     */
+    updateDiscountState: function (row) {
+        const state = row.find('.simplifiedItemDiscountState');
+
+        if (!state.length) {
+            return;
+        }
+
+        const inputDiscount = this.getDiscountInput(row),
+            autoDiscount = row.attr('data-auto-discount'),
+            autoLabel = row.attr('data-auto-discount-label') || '',
+            hasAuto = undefined !== autoDiscount && '' !== autoDiscount,
+            discountType = null !== inputDiscount ? 'Percentage' : row.attr('data-discount-type'),
+            discount = null !== inputDiscount ? inputDiscount : this.parseNumber(row.attr('data-discount')),
+            amount = 'Direct' === discountType ? this.parseNumber(row.attr('data-discount-amount')) : discount;
+        let stateName = 'none',
+            title = app.vtranslate('JS_NO_DISCOUNT');
+
+        if (InventoryItem_Discounts_Js.isAutomatic(discountType, discount, autoDiscount)) {
+            stateName = 'auto';
+            title = app.vtranslate('JS_AUTO_DISCOUNT_AUTOMATIC', InventoryItem_Discounts_Js.formatPercent(autoDiscount));
+        } else if (discountType && amount > 0) {
+            stateName = 'manual';
+            title = hasAuto ? app.vtranslate('JS_AUTO_DISCOUNT_MANUAL', InventoryItem_Discounts_Js.formatPercent(autoDiscount)) : app.vtranslate('JS_DISCOUNT_MANUAL');
+        }
+
+        if ('auto' === stateName && autoLabel) {
+            title += ' · ' + autoLabel;
+        }
+
+        state.removeClass('bg-primary-subtle text-primary-emphasis bg-warning-subtle text-warning-emphasis bg-secondary-subtle text-secondary-emphasis')
+            .addClass({auto: 'bg-primary-subtle text-primary-emphasis', manual: 'bg-warning-subtle text-warning-emphasis', none: 'bg-secondary-subtle text-secondary-emphasis'}[stateName])
+            .attr('title', title);
+
+        // Read-only discount: the badge shows the value
+        if (state.hasClass('badge')) {
+            state.text(this.getDiscountText(discountType, discount, row));
+        }
+    },
+
+    /**
+     * @returns {string} discount as shown in the read-only badge
+     */
+    getDiscountText: function (discountType, discount, row) {
+        switch (discountType) {
+            case 'Percentage':
+                return InventoryItem_Discounts_Js.formatPercent(discount);
+            case 'Direct':
+                // The same as the detail view: the discount amount of the item
+                return this.formatNumber(this.parseNumber(row.attr('data-discount-amount')));
+            case 'Discount per Unit':
+                // The amount follows the quantity written in the row
+                return this.formatNumber(this.parseNumber(row.find('.simplifiedItemQuantity').val()) * discount);
+        }
+
+        return InventoryItem_Discounts_Js.formatPercent(0);
+    },
+
+    /**
+     * Discounts recalculated by the server for a new account (confirmed preview, saved with the document): the rows of the
+     * automatic items get the new automatic discount, the manual rows only the new automatic value of the hint. The previous
+     * values are kept for revertRecalculatedDiscounts().
+     *
+     * @param {Array} items updated items of RecalculateDiscounts (id, new_discount, label)
+     * @param {Array} [manualItems] manual items of RecalculateDiscounts whose automatic discount changes (id, auto_discount, label)
+     */
+    applyRecalculatedDiscounts: function (items, manualItems) {
+        const self = this;
+
+        this.recalculatedRows = [];
+
+        jQuery.each(items || [], function (index, item) {
+            const row = self.getSavedRow(item.id);
+
+            if (!row.length) {
+                return;
+            }
+
+            self.rememberRecalculatedRow(row, item.new_discount);
+            row.attr({'data-discount-type': 'Percentage', 'data-discount': item.new_discount, 'data-auto-discount': item.new_discount, 'data-auto-discount-label': item.label || ''});
+            row.find('.simplifiedItemDiscount').val(self.formatPercentInput(item.new_discount));
+            self.recalculateRow(row);
+        });
+
+        jQuery.each(manualItems || [], function (index, item) {
+            const row = self.getSavedRow(item.id);
+
+            if (!row.length) {
+                return;
+            }
+
+            self.rememberRecalculatedRow(row, null);
+            row.attr({'data-auto-discount': item.auto_discount, 'data-auto-discount-label': item.label || ''});
+            self.updateDiscountState(row);
+        });
+
+        this.recalculateTotal();
+    },
+
+    /**
+     * The recalculation is not confirmed for the account selected now: the rows changed by applyRecalculatedDiscounts() get
+     * their previous values back. A row whose discount the user changed afterwards keeps it, only its automatic value is restored.
+     */
+    revertRecalculatedDiscounts: function () {
+        const self = this;
+
+        jQuery.each(this.recalculatedRows || [], function (index, saved) {
+            const row = saved.row,
+                input = row.find('.simplifiedItemDiscount');
+
+            if (!jQuery.contains(document, row[0])) {
+                return;
+            }
+
+            row.attr({'data-auto-discount': saved.autoDiscount, 'data-auto-discount-label': saved.autoLabel});
+
+            if (saved.discountChanged && (!input.length || input.val() === saved.appliedInput)) {
+                row.attr({'data-discount-type': saved.discountType, 'data-discount': saved.discount});
+                input.val(saved.input);
+            }
+
+            self.recalculateRow(row);
+        });
+
+        this.recalculatedRows = [];
+        this.recalculateTotal();
+    },
+
+    /**
+     * @param {jQuery} row
+     * @param {?number} appliedDiscount new discount of the row; null when only its automatic value changes (manual row)
+     */
+    rememberRecalculatedRow: function (row, appliedDiscount) {
+        const input = row.find('.simplifiedItemDiscount'),
+            discountChanged = null !== appliedDiscount;
+
+        this.recalculatedRows.push({
+            row: row,
+            discountChanged: discountChanged,
+            discountType: row.attr('data-discount-type') || '',
+            discount: row.attr('data-discount') || '',
+            autoDiscount: row.attr('data-auto-discount') || '',
+            autoLabel: row.attr('data-auto-discount-label') || '',
+            input: input.length ? input.val() : '',
+            appliedInput: discountChanged ? this.formatPercentInput(appliedDiscount) : '',
+        });
+    },
+
+    /**
+     * @param {number|string} itemId
+     * @returns {jQuery} row of the saved item
+     */
+    getSavedRow: function (itemId) {
+        return this.container.find('.simplifiedItemRow').filter(function () {
+            return String(jQuery(this).find('input[name$="[id]"]').val()) === String(itemId);
+        }).first();
+    },
+
+    /**
+     * Another account is selected: the rows not saved yet, which have the automatic discount or no discount, get the automatic
+     * discount for the new account. A manual discount stays. The saved items are recalculated by RecalculateDiscounts.
+     */
+    reloadAutoDiscounts: function () {
+        const self = this;
+
+        this.getProductRows().each(function () {
+            const row = jQuery(this),
+                productId = row.find('.simplifiedItemProductId').val(),
+                inputDiscount = self.getDiscountInput(row),
+                discountType = null !== inputDiscount ? 'Percentage' : row.attr('data-discount-type'),
+                discount = null !== inputDiscount ? inputDiscount : self.parseNumber(row.attr('data-discount'));
+
+            if (parseInt(row.find('input[name$="[id]"]').val(), 10) > 0) {
+                return;
+            }
+
+            if (discount > 0 && !InventoryItem_Discounts_Js.isAutomatic(discountType, discount, row.attr('data-auto-discount'))) {
+                return;
+            }
+
+            const params = {
+                module: 'InventoryItem',
+                action: 'GetItemDetails',
+                record: productId,
+                currency_id: self.getFormValue('currency_id'),
+                sourceModule: app.getModuleName(),
+                pricebookid: self.getFormValue('pricebookid'),
+                account_id: self.getFormValue('account_id') || '',
+                source_record: self.getFormValue('record') || '',
+            };
+
+            app.request.post({data: params}).then(function (error, data) {
+                const details = !error && data && data[0] ? data[0][productId] : null;
+
+                if (!details) {
+                    return;
+                }
+
+                // No automatic discount for the new account: the discount of the previous one is removed
+                if (null === details.auto_discount || undefined === details.auto_discount || '' === details.auto_discount) {
+                    row.attr({'data-discount-type': '', 'data-discount': 0});
+                    row.find('.simplifiedItemDiscount').val('');
+                }
+
+                self.fillAutoDiscount(row, details);
+                self.recalculateRow(row);
+                self.recalculateTotal();
+            });
+        });
+    },
+
+    /**
+     * @returns {string} percentage for the discount input, at most 4 decimals and a decimal point
+     */
+    formatPercentInput: function (percent) {
+        return String(parseFloat((parseFloat(percent) || 0).toFixed(4)));
     },
 
     recalculateTotal: function () {
@@ -281,6 +526,8 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
             currency_id: self.getFormValue('currency_id'),
             sourceModule: app.getModuleName(),
             pricebookid: self.getFormValue('pricebookid'),
+            account_id: self.getFormValue('account_id') || '',
+            source_record: self.getFormValue('record') || '',
         };
 
         app.request.post({data: params}).then(function (error, data) {
@@ -313,9 +560,29 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
         this.selectUnit(row.find('.simplifiedItemUnit'), details.unit);
         this.fillTaxes(row, details.taxes);
+        this.fillAutoDiscount(row, details);
         row.find('.simplifiedItemText').removeClass('is-invalid');
         this.recalculateRow(row);
         this.recalculateTotal();
+    },
+
+    /**
+     * Automatic discount of the selected product or service for the account of the document: it is filled in (the user can change it)
+     *
+     * @param {jQuery} row
+     * @param {Object} details result of GetItemDetails
+     */
+    fillAutoDiscount: function (row, details) {
+        const hasAuto = undefined !== details.auto_discount && null !== details.auto_discount && '' !== details.auto_discount;
+
+        row.attr({'data-auto-discount': hasAuto ? details.auto_discount : '', 'data-auto-discount-label': details.auto_discount_label || ''});
+
+        if (!hasAuto) {
+            return;
+        }
+
+        row.attr({'data-discount-type': 'Percentage', 'data-discount': details.auto_discount});
+        row.find('.simplifiedItemDiscount').val(this.formatPercentInput(details.auto_discount));
     },
 
     /**
@@ -512,6 +779,8 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
                 currency_id: self.getFormValue('currency_id'),
                 sourceModule: app.getModuleName(),
                 pricebookid: self.getFormValue('pricebookid'),
+                account_id: self.getFormValue('account_id') || '',
+                source_record: self.getFormValue('record') || '',
             };
 
             app.request.post({data: params}).then(function (error, data) {
@@ -554,7 +823,7 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
             return;
         }
 
-        this.container.on('input', '.simplifiedItemQuantity, .simplifiedItemPrice', function () {
+        this.container.on('input', '.simplifiedItemQuantity, .simplifiedItemPrice, .simplifiedItemDiscount', function () {
             self.recalculateRow(jQuery(this).closest('.simplifiedItemRow'));
             self.recalculateTotal();
         });

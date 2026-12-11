@@ -81,6 +81,7 @@ class InventoryItem_GetItemDetails_Action extends Core_Controller_Action
         }
 
         $decimals = InventoryItem_Utils_Helper::fetchDecimals();
+        $discountAccountId = $this->getDiscountAccountId($request);
         $info = [];
 
         foreach ($idList as $id) {
@@ -103,11 +104,46 @@ class InventoryItem_GetItemDetails_Action extends Core_Controller_Action
                 'pricebookid'     => $setPriceBookId[$id],
             ];
 
+            if (null !== $discountAccountId) {
+                $resultData += InventoryItem_Discount_Model::getItemDetails((int)$id, $discountAccountId, (string)$request->get('sourceModule'));
+            }
+
             $info[] = [$id => $resultData];
         }
 
         $response = new Vtiger_Response();
         $response->setResult($info);
         $response->emit();
+    }
+
+    /**
+     * Account for the automatic discount: the posted `account_id` (edit view, also a document not saved yet), otherwise
+     * the account of the saved document `source_record`. Records the user cannot view are not used.
+     *
+     * @param Vtiger_Request $request
+     *
+     * @return int|null null when the request does not identify the document (no `sourceModule`, or neither `account_id`
+     *                  nor `source_record`), so the item data has no automatic discount keys
+     */
+    protected function getDiscountAccountId(Vtiger_Request $request): ?int
+    {
+        $parentModule = (string)$request->get('sourceModule');
+        $parentId = (int)$request->get('source_record');
+
+        if ('' === $parentModule || (!$parentId && !$request->has(InventoryItem_Discount_Model::PARENT_ACCOUNT_FIELD))) {
+            return null;
+        }
+
+        if ($parentId && (getSalesEntityType($parentId) !== $parentModule || !Users_Privileges_Model::isPermitted($parentModule, 'DetailView', $parentId))) {
+            $parentId = 0;
+        }
+
+        $accountId = InventoryItem_Discount_Model::getAccountIdForRequest($request, $parentId);
+
+        if ($accountId && !Users_Privileges_Model::isPermitted('Accounts', 'DetailView', $accountId)) {
+            return 0;
+        }
+
+        return $accountId;
     }
 }

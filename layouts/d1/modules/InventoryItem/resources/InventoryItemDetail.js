@@ -11,6 +11,8 @@
 Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
     lineItemDetectingClass: 'lineItemRow',
     numOfLineItems: 0,
+    accountChangeRegistered: false,
+    recalculateDiscountsRegistered: false,
 
     init: function () {
         this._super();
@@ -33,6 +35,58 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
         app.event.on(Vtiger_Detail_Js.relatedListLoad, function () {
             self.initializeVariables();
             self.registerItemsTableEvents();
+        });
+
+        this.registerAccountChangeEvent();
+        this.registerRecalculateDiscountsEvent();
+    },
+
+    /**
+     * Button Recalculate automatic discounts (standard and simplified items block): preview for the stored account,
+     * confirmation, the recalculation is saved at once and the items block is reloaded
+     */
+    registerRecalculateDiscountsEvent: function () {
+        const self = this;
+
+        // init() runs again after the items block is reloaded, the delegated event is registered once
+        if (this.recalculateDiscountsRegistered) {
+            return;
+        }
+
+        this.recalculateDiscountsRegistered = true;
+
+        jQuery(document).on('click', '.recalculateAutoDiscounts', function () {
+            if (typeof InventoryItem_Discounts_Js === 'undefined') {
+                return;
+            }
+
+            InventoryItem_Discounts_Js.recalculateDiscounts(app.getRecordId(), undefined, {manual: true}).then(function () {
+                self.reloadInventoryItemsBlock();
+            });
+        });
+    },
+
+    /**
+     * The account is changed by the inline edit: the automatic discounts of the items can be recalculated for the stored account
+     */
+    registerAccountChangeEvent: function () {
+        const self = this;
+
+        // init() runs again after the items block is reloaded, the event is registered once
+        if (this.accountChangeRegistered) {
+            return;
+        }
+
+        this.accountChangeRegistered = true;
+
+        app.event.on(Vtiger_Detail_Js.PostAjaxSaveEvent, function (e, fieldBasicData) {
+            if (!fieldBasicData || 'account_id' !== fieldBasicData.data('name') || typeof InventoryItem_Discounts_Js === 'undefined') {
+                return;
+            }
+
+            InventoryItem_Discounts_Js.recalculateAfterAccountChange(app.getRecordId()).then(function () {
+                self.reloadInventoryItemsBlock();
+            });
         });
     },
 
@@ -637,6 +691,8 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
                 if (recalculate) {
                     self.recalculateItem(container);
                 }
+
+                self.updateAutoDiscountBadge(container);
             });
         });
     },
@@ -780,6 +836,39 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
 
             self.recalculateItem(container);
         });
+
+        container.on('input', 'input.discount', function () {
+            self.updateAutoDiscountBadge(container);
+        });
+    },
+
+    /**
+     * Badge below the discount of the item popup: automatic while the discount is the automatic percentage of the item, manual otherwise.
+     *
+     * @param {jQuery} container
+     */
+    updateAutoDiscountBadge: function (container) {
+        const info = jQuery('.autoDiscountInfo', container),
+            badge = info.find('.autoDiscountBadge'),
+            autoDiscount = info.attr('data-auto-discount');
+
+        if (!info.length) {
+            return;
+        }
+
+        if (autoDiscount === undefined || autoDiscount === '') {
+            info.addClass('d-none');
+
+            return;
+        }
+
+        const isAutomatic = InventoryItem_Discounts_Js.isAutomatic(jQuery('.discount_type', container).val(), jQuery('.discount', container).val(), autoDiscount),
+            percent = InventoryItem_Discounts_Js.formatPercent(autoDiscount);
+
+        badge.toggleClass('bg-primary-subtle text-primary-emphasis', isAutomatic)
+            .toggleClass('bg-warning-subtle text-warning-emphasis', !isAutomatic)
+            .text(isAutomatic ? app.vtranslate('JS_AUTO_DISCOUNT_AUTOMATIC', percent) : app.vtranslate('JS_AUTO_DISCOUNT_MANUAL', percent));
+        info.removeClass('d-none');
     },
 
     reloadInventoryItemsBlock: function () {
@@ -882,6 +971,7 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
                     record: selectedItemData.id,
                     currency_id: self.getCurrencyId(),
                     sourceModule: app.getModuleName(),
+                    source_record: app.getRecordId(),
                     pricebookid: self.getParentRecordValue('pricebookid'),
                 };
                 app.request.post({data: params}).then(
@@ -1003,8 +1093,31 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
 
             taxElement.find('option:eq(1)').prop('selected', true);
             lineItemNameElement.val(recordData.name);
+            this.mapAutoDiscount(container, recordData);
             this.recalculateItem(container);
         }
+    },
+
+    /**
+     * The selected product or service gets its automatic discount (if the matrix of discounts gives one) as a percentage.
+     *
+     * @param {jQuery} container
+     * @param {Object} recordData item details of GetItemDetails
+     */
+    mapAutoDiscount: function (container, recordData) {
+        const autoDiscount = recordData.auto_discount,
+            hasAutoDiscount = autoDiscount !== null && autoDiscount !== undefined && autoDiscount !== '';
+
+        jQuery('.autoDiscountInfo', container).attr('data-auto-discount', hasAutoDiscount ? autoDiscount : '');
+        jQuery('.autoDiscountBadge', container).attr('title', recordData.auto_discount_label || '');
+
+        if (!hasAutoDiscount) {
+            return;
+        }
+
+        jQuery('.discount', container).val(autoDiscount);
+        // The change updates the select2, the symbol and the calculation of the item
+        jQuery('.discount_type', container).val('Percentage').trigger('change');
     },
 
     recalculateItem: function (container) {
@@ -1109,6 +1222,7 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
         price = (price + tax_amount).toFixed(decimalPlaces);
         jQuery('.price_total', container).val(price);
         jQuery('.display_price_total', container).html(app.convertCurrencyToUserFormat(price));
+        this.updateAutoDiscountBadge(container);
     },
 
     registerLineItemClear: function (container) {
@@ -1150,6 +1264,7 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
                 record: data._recordId,
                 currency_id: thisInstance.getCurrencyId(),
                 sourceModule: app.getModuleName(),
+                source_record: app.getRecordId(),
                 pricebookid: thisInstance.getParentRecordValue('pricebookid'),
             };
             app.request.post({data: params}).then(

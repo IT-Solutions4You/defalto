@@ -56,6 +56,7 @@ $languageStrings = [
     'Reseller' => 'Prodejce',
     'SINGLE_Accounts' => 'Organizace',
     'Type' => 'Typ',
+    'Discount group' => 'Slevová skupina',
     'VAT Nr' => 'DIČ',
     'VAT Number' => 'DIČ',
     'Website' => 'Web',

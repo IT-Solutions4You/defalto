@@ -248,6 +248,42 @@ class InventoryItem_Install_Model extends Core_Install_Model
                     'masseditable'  => 0,
                     'summaryfield'  => 0,
                 ],
+                // Automatic discount proposed by the discount matrix (InventoryItem_Discount_Model) and its source cell.
+                // Displaytype 3: saved with the item, never edited in the item editor and not offered as a column of the items block.
+                'auto_discount'                => [
+                    'name'          => 'auto_discount',
+                    'uitype'        => 7,
+                    'column'        => 'auto_discount',
+                    'table'         => 'df_inventoryitem',
+                    'generatedtype' => 1,
+                    'label'         => 'Automatic Discount',
+                    'readonly'      => 1,
+                    'presence'      => 0,
+                    'maximumlength' => 100,
+                    'typeofdata'    => 'N~O',
+                    'quickcreate'   => 1,
+                    'displaytype'   => 3,
+                    'masseditable'  => 0,
+                    'summaryfield'  => 0,
+                    'columntype'    => self::$COLUMN_DECIMAL,
+                ],
+                'auto_discount_source'         => [
+                    'name'          => 'auto_discount_source',
+                    'uitype'        => 1,
+                    'column'        => 'auto_discount_source',
+                    'table'         => 'df_inventoryitem',
+                    'generatedtype' => 1,
+                    'label'         => 'Automatic Discount Source',
+                    'readonly'      => 1,
+                    'presence'      => 0,
+                    'maximumlength' => 255,
+                    'typeofdata'    => 'V~O',
+                    'quickcreate'   => 1,
+                    'displaytype'   => 3,
+                    'masseditable'  => 0,
+                    'summaryfield'  => 0,
+                    'columntype'    => 'varchar(255) DEFAULT NULL',
+                ],
                 'overall_discount'             => [
                     'name'          => 'overall_discount',
                     'uitype'        => 7,
@@ -560,6 +596,8 @@ class InventoryItem_Install_Model extends Core_Install_Model
             ->createColumn('price', self::$COLUMN_DECIMAL)
             ->createColumn('subtotal', self::$COLUMN_DECIMAL)
             ->createColumn('discount', self::$COLUMN_DECIMAL)
+            ->createColumn('auto_discount', self::$COLUMN_DECIMAL)
+            ->createColumn('auto_discount_source', 'varchar(255) DEFAULT NULL')
             ->createColumn('discount_amount', self::$COLUMN_DECIMAL)
             ->createColumn('price_after_discount', self::$COLUMN_DECIMAL)
             ->createColumn('overall_discount', self::$COLUMN_DECIMAL)
@@ -606,7 +644,7 @@ class InventoryItem_Install_Model extends Core_Install_Model
 
         $this->getTable('df_inventoryitem_settings', null)
             ->createTable('name', 'varchar(100) NOT NULL')
-            ->createColumn('value', 'varchar(255) DEFAULT NULL')
+            ->createColumn('value', 'mediumtext DEFAULT NULL')
             ->createKey('PRIMARY KEY IF NOT EXISTS (`name`)');
 
         $this->getTable('df_inventoryitem_modules', null)

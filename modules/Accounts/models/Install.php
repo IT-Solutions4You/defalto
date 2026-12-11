@@ -401,6 +401,26 @@ class Accounts_Install_Model extends Core_Install_Model
                         'PriceBooks',
                     ],
                 ],
+                'discount_group' => [
+                    'uitype' => 15,
+                    'table' => 'vtiger_account',
+                    'generatedtype' => 1,
+                    'label' => 'Discount group',
+                    'readonly' => 1,
+                    'presence' => 2,
+                    'maximumlength' => 100,
+                    'typeofdata' => 'V~O',
+                    'quickcreate' => 1,
+                    'displaytype' => 1,
+                    'masseditable' => 1,
+                    'summaryfield' => 0,
+                    'columntype' => 'varchar(200) DEFAULT NULL',
+                    'picklist_values' => [
+                        'A',
+                        'B',
+                        'C',
+                    ],
+                ],
             ],
             'LBL_CUSTOM_INFORMATION' => [],
             'LBL_ADDRESS_INFORMATION' => [
@@ -617,6 +637,7 @@ class Accounts_Install_Model extends Core_Install_Model
             ->createColumn('accountname', 'varchar(100) NOT NULL')
             ->createColumn('account_id', 'int(19) DEFAULT 0')
             ->createColumn('accounttype', 'varchar(200) DEFAULT NULL')
+            ->createColumn('discount_group', 'varchar(200) DEFAULT NULL')
             ->createColumn('annual_revenue', self::$COLUMN_DECIMAL)
             ->createColumn('phone', 'varchar(30) DEFAULT NULL')
             ->createColumn('otherphone', 'varchar(30) DEFAULT NULL')
@@ -661,6 +682,7 @@ class Accounts_Install_Model extends Core_Install_Model
             ->createColumn('bill_street', 'varchar(250) DEFAULT NULL');
 
         $this->createPicklistTable('vtiger_accounttype', 'accounttypeid', 'accounttype');
+        $this->createPicklistTable('vtiger_discount_group', 'discount_groupid', 'discount_group');
     }
 
     /**

@@ -11,6 +11,11 @@
 class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
 {
     /**
+     * Fields of the automatic discount; request values are always ignored.
+     */
+    protected const AUTO_DISCOUNT_FIELDS = ['auto_discount', 'auto_discount_source'];
+
+    /**
      * @inheritDoc
      */
     public function checkPermission(Vtiger_Request $request): bool
@@ -62,11 +67,17 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
                 $itemModel->set('mode', 'edit');
             }
 
+            $storedProductId = (int)$itemModel->get('productid');
             $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
             $fieldModelList = $moduleModel->getFields();
             $protectedFields = $this->getProtectedDiscountFields((int)$request->get('source_record'));
 
             foreach ($fieldModelList as $fieldName => $fieldModel) {
+                if (in_array($fieldName, self::AUTO_DISCOUNT_FIELDS, true)) {
+                    // Set by the server only (setAutomaticDiscount())
+                    continue;
+                }
+
                 if (in_array($fieldName, $protectedFields, true) || ($protectedFields && !$fieldModel->isEditable() && !in_array($fieldName, ['price', 'purchase_cost'], true))) {
                     // Stored values stay as they are, they are only recalculated
                     continue;
@@ -87,6 +98,7 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
             $itemModel->set('parentid', $request->get('source_record'));
             $itemModel->set('sequence', $this->decideSequence((int)$request->get('sequence'), (int)$request->get('source_record')));
             $this->setReadOnlyPrices($itemModel, $request);
+            $automaticDiscount = $this->setAutomaticDiscount($itemModel, $request, $storedProductId);
 
             if ($protectedFields) {
                 $this->setProtectedDiscountDefaults($itemModel, $protectedFields, (int)$request->get('source_record'));
@@ -96,6 +108,10 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
 
             $itemModel->save();
             $itemModel->saveTaxId((int)$request->get('taxid'));
+
+            if ($automaticDiscount['decided']) {
+                InventoryItem_Discount_Model::saveAutoDiscount((int)$itemModel->getId(), $automaticDiscount['decision']);
+            }
 
             InventoryItem_ParentEntity_Model::updateTotals((int)$request->get('source_record'));
 
@@ -200,6 +216,45 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
         }
 
         $itemModel->getEntity()->isWorkFlowFieldUpdate = true;
+    }
+
+    /**
+     * Automatic discount of a new item or of an item whose product/service changed (otherwise nothing is changed):
+     * - a user who may edit the discount keeps the posted discount (prefilled from GetItemDetails),
+     * - for a user who may not edit it the decision sets the discount type and percentage before the save, so
+     *   recalculate() uses it, and the save is allowed to write it (isWorkFlowFieldUpdate),
+     * - the automatic fields always come from the decision (cleared when decide() returns null); the caller stores
+     *   them with InventoryItem_Discount_Model::saveAutoDiscount() after the save.
+     * The account is the posted `account_id` (edit view of the document), otherwise the account of the document.
+     *
+     * @param Vtiger_Record_Model $itemModel
+     * @param Vtiger_Request      $request
+     * @param int                 $storedProductId product of the item before the request, 0 for a new item
+     *
+     * @return array ['decided' => bool, 'decision' => array|null]
+     */
+    protected function setAutomaticDiscount(Vtiger_Record_Model $itemModel, Vtiger_Request $request, int $storedProductId): array
+    {
+        $productId = (int)$itemModel->get('productid');
+
+        if ($itemModel->getId() && $productId === $storedProductId) {
+            return ['decided' => false, 'decision' => null];
+        }
+
+        $parentId = (int)$request->get('source_record');
+        $decision = InventoryItem_Discount_Model::decide(
+            $productId,
+            InventoryItem_Discount_Model::getAccountIdForRequest($request, $parentId),
+            (string)getSalesEntityType($parentId)
+        );
+        $discountEditable = InventoryItem_ParentEntity_Model::isDiscountEditable();
+        InventoryItem_Discount_Model::applyDecision($itemModel, $decision, !$discountEditable);
+
+        if (!$discountEditable && null !== $decision) {
+            $itemModel->getEntity()->isWorkFlowFieldUpdate = true;
+        }
+
+        return ['decided' => true, 'decision' => $decision];
     }
 
     /**

@@ -151,7 +151,13 @@ class InventoryItem_Webservice_Sync
                 $itemModel->set('parentitemid', InventoryItem_Webservice_Helpers::getCrmIdFromWsId($lineItem['parentitemid']));
             }
 
+            // A new line without a discount gets the automatic discount
+            $automaticDiscount = $itemModel->getId() ? null : InventoryItem_Discount_Model::applyToItemWithoutDiscount($itemModel);
             $itemModel->save();
+
+            if (null !== $automaticDiscount) {
+                InventoryItem_Discount_Model::saveAutoDiscount((int)$itemModel->getId(), $automaticDiscount);
+            }
 
             if (!empty($taxData['taxId'])) {
                 $itemModel->saveTaxId((int)$taxData['taxId']);

@@ -31,6 +31,8 @@ class InventoryItem_DetailView_Modifier implements Core_Modifier_Interface
     public function modifyShowModuleDetailView(Vtiger_Viewer $viewer, Vtiger_Request $request)
     {
         $recordId = (int)$request->get('record');
+        // Button Recalculate automatic discounts: enabled module, filled matrix, editable items and no locked status
+        $viewer->assign('AUTO_DISCOUNTS_RECALCULABLE', InventoryItem_Discount_Model::isRecalculationAvailable($recordId));
 
         if (InventoryItem_Module_Model::isSimplifiedBlock()) {
             // Simplified block is read-only here, items are changed in the edit view
@@ -175,6 +177,19 @@ class InventoryItem_DetailView_Modifier implements Core_Modifier_Interface
     }
 
     /**
+     * The JS strings of the items block (automatic discounts) for the page of the document module
+     *
+     * @param Vtiger_Viewer  $viewer
+     * @param Vtiger_Request $request
+     *
+     * @return void
+     */
+    public function modifyPreProcess(Vtiger_Viewer $viewer, Vtiger_Request $request): void
+    {
+        InventoryItem_Module_Model::addJSLanguageStrings($viewer);
+    }
+
+    /**
      * Modifies an array of .js files that should be loaded so that the InventoryItem block could provide its functionality
      *
      * @param array          $jsFileNames
@@ -186,6 +201,7 @@ class InventoryItem_DetailView_Modifier implements Core_Modifier_Interface
     {
         $myJsFileNames = [
             'modules.Vtiger.resources.Detail',
+            'modules.InventoryItem.resources.Discounts',
             'modules.InventoryItem.resources.InventoryItemDetail',
             'modules.Vtiger.resources.Popup',
             'modules.InventoryItem.resources.ItemsPopup',

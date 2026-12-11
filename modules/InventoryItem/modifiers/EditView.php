@@ -17,6 +17,7 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
     {
         $isSimplified = InventoryItem_Module_Model::isSimplifiedBlock();
         $viewer->assign('SIMPLIFIED_BLOCK', $isSimplified);
+        $this->assignAutoDiscounts($viewer, $request);
 
         if (!$isSimplified) {
             return;
@@ -27,7 +28,11 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
 
         if (!$recordId) {
             // Items copied from another document become new rows of the new document
-            $rows = array_map(static fn(array $row) => array_merge($row, ['id' => 0]), $rows);
+            // An automatic discount is not posted, so the server decides it again for the account of the new document
+            $rows = array_map(
+                static fn(array $row) => array_merge($row, ['id' => 0], InventoryItem_Discount_Model::isAutomatic($row) ? ['discount_input' => ''] : []),
+                $rows
+            );
         }
 
         $viewer->assign('SIMPLIFIED_ITEMS', $rows);
@@ -37,6 +42,40 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
         InventoryItem_SimplifiedItems_Model::assignCommon($viewer);
         $viewer->assign('SIMPLIFIED_PRICEBOOKS', InventoryItem_Detail_Helper::fetchPriceBooksWithCurrency());
         $viewer->assign('SIMPLIFIED_DECIMALS', InventoryItem_Utils_Helper::fetchDecimals());
+    }
+
+    /**
+     * Automatic discounts of a saved document: the Recalculate button (simplified block) and the status field with its
+     * locked states, the edit view sends the selected status with the preview of the recalculation
+     *
+     * @param Vtiger_Viewer  $viewer
+     * @param Vtiger_Request $request
+     *
+     * @return void
+     * @throws Exception
+     */
+    protected function assignAutoDiscounts(Vtiger_Viewer $viewer, Vtiger_Request $request): void
+    {
+        $moduleName = $request->getModule();
+        $recordId = $request->get('isDuplicate') ? 0 : (int)$request->get('record');
+
+        $viewer->assign('AUTO_DISCOUNTS_RECALCULABLE', $recordId && InventoryItem_Discount_Model::isRecalculationPermitted($recordId));
+        $viewer->assign('AUTO_DISCOUNTS_LOCKED', $recordId && InventoryItem_Discount_Model::isParentLocked($recordId));
+        $viewer->assign('AUTO_DISCOUNTS_STATUS_FIELD', InventoryItem_Discount_Model::getStatusField($moduleName));
+        $viewer->assign('AUTO_DISCOUNTS_LOCKED_STATES_JSON', json_encode(array_values(InventoryItem_Discount_Model::getLockedStates()[$moduleName] ?? []), JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * The JS strings of the items block (automatic discounts) for the page of the document module
+     *
+     * @param Vtiger_Viewer  $viewer
+     * @param Vtiger_Request $request
+     *
+     * @return void
+     */
+    public function modifyPreProcess(Vtiger_Viewer $viewer, Vtiger_Request $request): void
+    {
+        InventoryItem_Module_Model::addJSLanguageStrings($viewer);
     }
 
     /**
@@ -50,6 +89,7 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
     public function modifyGetHeaderScripts(array &$jsFileNames, Vtiger_Request $request): void
     {
         $myJsFileNames = [
+            'modules.InventoryItem.resources.Discounts',
             'modules.InventoryItem.resources.InventoryItemEdit',
         ];
 

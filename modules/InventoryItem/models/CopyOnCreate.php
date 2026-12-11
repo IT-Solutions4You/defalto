@@ -12,6 +12,10 @@ class InventoryItem_CopyOnCreate_Model extends Vtiger_Base_Model
 {
     public static function run(CRMEntity $entity, int $forceConversionFrom = 0): void
     {
+        // Recalculation of the automatic discounts confirmed in the edit view after an account change. Before the rows of the
+        // simplified block are saved: a posted row with the new automatic percentage then equals the stored discount and stays automatic.
+        InventoryItem_Discount_Model::recalculateItemsOnSave($entity);
+
         // The simplified product block posts the items with the document, they are saved instead of copying them from another document
         if (InventoryItem_SimplifiedItems_Model::saveFromRequest($entity)) {
             return;

@@ -41,6 +41,7 @@ $languageStrings = [
     'Prospect'                   => 'Prospect',
     'Reseller'                   => 'Reseller',
     'Type'                       => 'Tip',
+    'Discount group'             => 'İndirim grubu',
     'LBL_START_DATE'             => 'Başlama Tarihi',
     'LBL_END_DATE'               => 'Bitiş Tarihi',
     'LBL_DUPLICATES_EXIST'       => 'Organization Name already exists',

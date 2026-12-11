@@ -24,5 +24,9 @@ class InventoryItem_Field_Model extends Vtiger_Field_Model
         'margin_amount',
     ];
     const excludedFields = ['assigned_user_id', 'description', 'item_text', 'parentid', 'parentitemid', 'sequence', 'discount_type', 'discount', 'overall_discount',];
-    const preventDisplay = ['description', 'discount', 'overall_discount',];
+    /**
+     * Fields that are never offered as a selectable column of the items block.
+     * auto_discount and auto_discount_source are technical fields of the automatic discount (displaytype 3, not editable).
+     */
+    const preventDisplay = ['description', 'discount', 'overall_discount', 'auto_discount', 'auto_discount_source',];
 }

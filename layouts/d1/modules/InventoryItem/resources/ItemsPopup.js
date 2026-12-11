@@ -101,7 +101,7 @@ Vtiger_Popup_Js("InventoryItem_Popup_Js", {}, {
 
         const thisInstance = this;
         const row  = jQuery(e.currentTarget);
-        const dataUrl = "index.php?module=InventoryItem&action=GetItemDetails&record=" + row.data('id') + "&currency_id=" + jQuery('#currency_id_original').val() + "&sourceModule=" + app.getModuleName() + "&pricebookid=" + jQuery('#pricebookid_original').val();
+        const dataUrl = "index.php?module=InventoryItem&action=GetItemDetails&record=" + row.data('id') + "&currency_id=" + jQuery('#currency_id_original').val() + "&sourceModule=" + app.getModuleName() + "&source_record=" + (app.getRecordId() || '') + "&pricebookid=" + jQuery('#pricebookid_original').val();
 
         app.request.post({"url": dataUrl}).then(
             function (err, data) {

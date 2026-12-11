@@ -43,6 +43,7 @@ $languageStrings = [
     'LBL_COPY_SHIPPING_ADDRESS' => 'Kopírovať dodaciu adresu',
     'LBL_COPY_BILLING_ADDRESS' => 'Kopírovať fakturačnú adresu',
     'Type' => 'Typ',
+    'Discount group' => 'Zľavová skupina',
     'Other Email' => 'Sekundárny email',
     'Other Phone' => 'Sekundárny telefón',
     'LBL_ADD_CONTACTS' => 'Pridať kontakt',

@@ -57,6 +57,14 @@ class Settings_InventoryItem_Index_View extends Settings_Vtiger_Index_View
             ];
         }
 
+        $discountModules = [];
+        $discountStatusValues = [];
+
+        foreach ($supportedModules as $inventoryModule) {
+            $discountModules[$inventoryModule] = vtranslate($inventoryModule, $inventoryModule);
+            $discountStatusValues[$inventoryModule] = InventoryItem_Discount_Model::getStatusValues($inventoryModule);
+        }
+
         $viewer = $this->getViewer($request);
         $viewer->assign('MODULE_NAME', $moduleName);
         $viewer->assign('QUALIFIED_NAME', $qualifiedName);
@@ -69,6 +77,11 @@ class Settings_InventoryItem_Index_View extends Settings_Vtiger_Index_View
         $viewer->assign('SIMPLIFIED_BLOCK', InventoryItem_Module_Model::isSimplifiedBlock());
         $viewer->assign('CONVERSIONS', $conversions);
         $viewer->assign('CONVERSION_COLUMNS', InventoryItem_Conversion_Model::SUPPORTED_COLUMNS);
+        $viewer->assign('DISCOUNT_MODULES', $discountModules);
+        $viewer->assign('DISCOUNT_ENABLED_MODULES', InventoryItem_Discount_Model::getEnabledModules());
+        $viewer->assign('DISCOUNT_STATUS_VALUES', $discountStatusValues);
+        $viewer->assign('DISCOUNT_LOCKED_STATES', InventoryItem_Discount_Model::getLockedStates());
+        Settings_InventoryItem_DiscountMatrix_View::assignDiscountMatrix($viewer, Settings_InventoryItem_DiscountMatrix_View::getSavedMatrix());
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

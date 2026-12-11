@@ -10,6 +10,17 @@
 
 $languageStrings = [
     'Discount' => 'Rabatt',
+    'Automatic Discount' => 'Automatischer Rabatt',
+    'Automatic Discount Source' => 'Quelle des automatischen Rabatts',
+    'LBL_AUTO_DISCOUNTS_PREVIEW' => 'Artikel mit automatischem Rabatt, die neu berechnet werden: %s. Artikel mit manuellem Rabatt, die unverändert bleiben: %s.',
+    'LBL_AUTO_DISCOUNTS_RECALCULATED' => 'Automatische Rabatte neu berechnet. Neu berechnete Artikel: %s, beibehaltene Artikel mit manuellem Rabatt: %s.',
+    'LBL_AUTO_DISCOUNTS_UP_TO_DATE' => 'Die automatischen Rabatte sind aktuell.',
+    'LBL_AUTO_DISCOUNTS_LOCKED' => 'Das Dokument hat einen gesperrten Status, seine automatischen Rabatte werden nicht neu berechnet.',
+    'LBL_RECALCULATE_AUTO_DISCOUNTS' => 'Automatische Rabatte neu berechnen',
+    'LBL_RECALCULATE_AUTO_DISCOUNTS_DESCRIPTION' => 'Artikel mit automatischem Rabatt erhalten den aktuellen Rabatt der Matrix. Manuelle Rabatte bleiben erhalten.',
+    'LBL_AUTO_DISCOUNT_AUTOMATIC' => 'Automatisch: %s',
+    'LBL_AUTO_DISCOUNT_MANUAL' => 'Manuell (automatisch wäre %s)',
+    'LBL_DISCOUNT_MANUAL' => 'Manueller Rabatt',
     'Discount Amount' => 'Rabattbetrag',
     'InventoryItem' => 'Bestandsartikel',
     'Item text' => 'Artikeltext',
@@ -59,4 +70,12 @@ $languageStrings = [
 ];
 $jsLanguageStrings = [
     'JS_PRODUCT_LINE_SAVE_ERROR' => 'Fehler beim Speichern der Produktzeile',
+    'JS_AUTO_DISCOUNT_AUTOMATIC' => 'Automatisch: %s',
+    'JS_AUTO_DISCOUNT_MANUAL' => 'Manuell (automatisch wäre %s)',
+    'JS_DISCOUNT_MANUAL' => 'Manueller Rabatt',
+    'JS_NO_DISCOUNT' => 'Kein Rabatt',
+    'JS_RECALCULATE_DISCOUNTS_TITLE' => 'Automatische Rabatte',
+    'JS_RECALCULATE_DISCOUNTS' => 'Rabatte neu berechnen',
+    'JS_KEEP_DISCOUNTS' => 'Rabatte beibehalten',
+    'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Zum Beispiel %s: %s → %s',
 ];

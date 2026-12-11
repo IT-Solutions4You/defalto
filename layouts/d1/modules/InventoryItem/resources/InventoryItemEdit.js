@@ -77,6 +77,9 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
 
     accountsReferenceField: false,
     contactsReferenceField: false,
+    simplifiedEdit: null,
+    // Number of the last account change, an older confirmation of the discounts is ignored
+    discountRequestId: 0,
 
     init: function () {
         this.initializeVariables();
@@ -91,7 +94,8 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
             return;
         }
 
-        new InventoryItem_SimplifiedEdit_Js().registerEvents();
+        this.simplifiedEdit = new InventoryItem_SimplifiedEdit_Js();
+        this.simplifiedEdit.registerEvents();
     },
 
     initializeVariables: function () {
@@ -184,9 +188,161 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
                     self.copyAddressDetails(data, container);
                 },
                 function (error, err) {
+                }).always(function () {
+                    // One question after the other: the discounts are asked about when the address one is closed
+                    self.recalculateDiscountsForAccount(data);
                 });
             self.copyMandatoryDetails(data, container);
         }
+    },
+
+    /**
+     * Another account is selected: the automatic discounts of the items depend on it
+     *
+     * @param {Object} data selected record (record, source_module)
+     */
+    recalculateDiscountsForAccount: function (data) {
+        const self = this,
+            recordId = this.getForm().find('[name="record"]').val(),
+            requestId = this.discountRequestId + 1;
+
+        if ('Accounts' !== data.source_module || typeof InventoryItem_Discounts_Js === 'undefined') {
+            return;
+        }
+
+        // Only the last selected account counts: the previous decision is withdrawn until the new one is confirmed
+        this.discountRequestId = requestId;
+        this.setRecalculateDiscounts(false);
+
+        if (this.simplifiedEdit) {
+            this.simplifiedEdit.revertRecalculatedDiscounts();
+            // Items not saved yet (simplified block) get the automatic discount of the new account
+            this.simplifiedEdit.reloadAutoDiscounts();
+        }
+
+        // Saved items of a saved document: after the confirmation the rows show the new discounts, they are saved with the document
+        InventoryItem_Discounts_Js.recalculateAfterAccountChange(recordId, data.record, {saveOnConfirm: false, status: this.getSelectedStatus()}).then(function (preview) {
+            if (requestId !== self.discountRequestId) {
+                return;
+            }
+
+            self.setRecalculateDiscounts(true);
+
+            if (self.simplifiedEdit) {
+                self.simplifiedEdit.applyRecalculatedDiscounts(preview.items, preview.manual_items);
+            }
+        });
+    },
+
+    /**
+     * Button Recalculate automatic discounts of a saved document: preview for the account and the status selected in the
+     * form, after the confirmation the rows show the new discounts and they are saved with the document
+     */
+    recalculateDiscountsManually: function () {
+        const self = this,
+            recordId = this.getForm().find('[name="record"]').val(),
+            requestId = this.discountRequestId + 1;
+
+        if (typeof InventoryItem_Discounts_Js === 'undefined') {
+            return;
+        }
+
+        this.discountRequestId = requestId;
+
+        InventoryItem_Discounts_Js.recalculateDiscounts(recordId, this.accountsReferenceField.val() || '', {saveOnConfirm: false, status: this.getSelectedStatus(), manual: true}).then(function (preview) {
+            if (requestId !== self.discountRequestId) {
+                return;
+            }
+
+            self.setRecalculateDiscounts(true);
+
+            if (self.simplifiedEdit) {
+                // The rows of an earlier confirmation get their values back first, the new preview is based on the saved items
+                self.simplifiedEdit.revertRecalculatedDiscounts();
+                self.simplifiedEdit.applyRecalculatedDiscounts(preview.items, preview.manual_items);
+            }
+        });
+    },
+
+    /**
+     * @returns {jQuery} hidden element with the status field of the document and its locked states (data attributes)
+     */
+    getAutoDiscountsConfig: function () {
+        return this.getForm().find('.autoDiscountsConfig').first();
+    },
+
+    /**
+     * @returns {jQuery} status field of the document in the form (empty when the module has none)
+     */
+    getStatusElement: function () {
+        const fieldName = this.getAutoDiscountsConfig().attr('data-status-field');
+
+        return fieldName ? this.getForm().find('[name="' + fieldName + '"]') : jQuery();
+    },
+
+    /**
+     * @returns {string|undefined} status selected in the form; undefined when the document has no status field
+     */
+    getSelectedStatus: function () {
+        const element = this.getStatusElement();
+
+        return element.length ? (element.val() || '') : undefined;
+    },
+
+    /**
+     * @returns {boolean} the status selected in the form is a locked state of the automatic discounts
+     */
+    isSelectedStatusLocked: function () {
+        const lockedStates = this.getAutoDiscountsConfig().data('lockedStates'),
+            status = this.getSelectedStatus();
+
+        return Array.isArray(lockedStates) && undefined !== status && -1 !== lockedStates.indexOf(status);
+    },
+
+    /**
+     * The button is shown for a saved document whose selected status is not locked; it is rendered only when the user
+     * may recalculate the discounts (enabled module, filled matrix, editable items)
+     */
+    registerRecalculateDiscountsButton: function () {
+        const self = this,
+            form = this.getForm(),
+            updateButton = function () {
+                form.find('.recalculateAutoDiscounts').toggleClass('d-none', self.isSelectedStatusLocked());
+            };
+
+        if (!form.find('.recalculateAutoDiscounts').length) {
+            return;
+        }
+
+        form.on('click', '.recalculateAutoDiscounts', function () {
+            self.recalculateDiscountsManually();
+        });
+
+        this.getStatusElement().on('change', updateButton);
+        updateButton();
+    },
+
+    /**
+     * Hidden input of the form: the automatic discounts are recalculated for the selected account when the document is saved
+     *
+     * @param {boolean} recalculate
+     */
+    setRecalculateDiscounts: function (recalculate) {
+        const form = this.getForm(),
+            name = 'recalculate_auto_discounts';
+        let input = form.find('input[name="' + name + '"]');
+
+        if (!recalculate) {
+            input.remove();
+
+            return;
+        }
+
+        if (!input.length) {
+            input = jQuery('<input type="hidden">').attr('name', name).appendTo(form);
+        }
+
+        input.val('1');
     },
 
     registerReferenceSelectionEvent: function (container) {
@@ -235,6 +391,7 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
 
     registerBasicEvents: function (container) {
         this.registerReferenceSelectionEvent(container);
+        this.registerRecalculateDiscountsButton();
     },
 
 });

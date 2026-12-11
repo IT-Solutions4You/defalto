@@ -23,7 +23,8 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
     /**
      * @param int $parentId
      *
-     * @return array rows to show in the form: id, item_text, description, productid, module, is_text, quantity, unit, price, tax, taxid, purchase_cost, pricebookid, total
+     * @return array rows to show in the form: id, item_text, description, productid, module, is_text, quantity, unit, price, tax, taxid, discount_type,
+     *               discount, discount_amount, discount_input, auto_discount, auto_discount_label, purchase_cost, pricebookid, total
      *               (numbers as strings with a decimal point, the total is with the tax). A text row has no product, quantity, price, tax or description.
      */
     public static function getRows(int $parentId): array
@@ -66,11 +67,15 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
                 'price' => $isText ? '' : number_format($price, $decimals['price'] ?? 2, '.', ''),
                 'tax' => $isText ? '' : number_format((float)$item['tax'], 2, '.', ''),
                 'taxid' => $isText ? 0 : (int)($item['tax_id'] ?? 0),
-                // Not shown in the block, but posted back with the row, so a row which is not changed keeps them
-                // The discount of the item (set in the standard block) is kept, the edit view only uses it for the total of the row
+                // The stored discount of the item: the edit view uses it for the total of the row while the discount input of the row is empty
                 'discount_type' => $isText ? '' : (string)$item['discount_type'],
                 'discount' => $isText ? 0 : (float)$item['discount'],
                 'discount_amount' => $isText ? 0 : (float)$item['discount_amount'],
+                // Value of the discount input of the row: the percentage; empty for another type of discount, which stays until the user writes a percentage
+                'discount_input' => !$isText && 'Percentage' === (string)$item['discount_type'] ? self::formatPercent((float)$item['discount']) : '',
+                // Automatic discount of the item ('' when there is none) and the cell of the matrix it comes from
+                'auto_discount' => $isText || null === $item['auto_discount'] || '' === $item['auto_discount'] ? '' : self::formatPercent((float)$item['auto_discount']),
+                'auto_discount_label' => $isText ? '' : InventoryItem_Discount_Model::getSourceLabel($item['auto_discount_source'] ?? null),
                 'purchase_cost' => $isText ? '' : number_format((float)$item['purchase_cost'], $decimals['price'] ?? 2, '.', ''),
                 'pricebookid' => $isText ? 0 : (int)($item['pricebookid'] ?? 0),
                 'total' => $isText ? '' : number_format($total, 2, '.', ''),
@@ -96,11 +101,67 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
             $row['price_display'] = $row['is_text'] ? '' : self::formatNumber($row['price'], (int)($decimals['price'] ?? 2));
             $row['tax_display'] = $row['is_text'] || (float)$row['tax'] <= 0 ? '' : self::formatNumber($row['tax'], 2) . '%';
             $row['total_display'] = $row['is_text'] ? '' : self::formatNumber($row['total'], null);
+            self::addDiscountDisplay($row);
         }
 
         unset($row);
 
         return $rows;
+    }
+
+    /**
+     * Discount of a row for the read-only views: discount_display, discount_state (auto, manual or none) and discount_title (tooltip).
+     *
+     * @param array $row row of getRows()
+     *
+     * @return void
+     */
+    protected static function addDiscountDisplay(array &$row): void
+    {
+        $row['discount_display'] = '';
+        $row['discount_state'] = 'none';
+        $row['discount_title'] = '';
+
+        if ($row['is_text']) {
+            return;
+        }
+
+        $isPercentage = 'Percentage' === $row['discount_type'];
+        $hasDiscount = $isPercentage ? (float)$row['discount'] > 0 : in_array($row['discount_type'], ['Direct', 'Discount per Unit'], true) && (float)$row['discount_amount'] > 0;
+        $row['discount_display'] = $isPercentage || !$hasDiscount ? self::formatPercentForUser($isPercentage ? (float)$row['discount'] : 0.0) . ' %' : self::formatNumber($row['discount_amount'], null);
+
+        if ('' !== $row['auto_discount'] && InventoryItem_Discount_Model::isAutomatic($row)) {
+            $row['discount_state'] = 'auto';
+            $row['discount_title'] = vtranslate('LBL_AUTO_DISCOUNT_AUTOMATIC', 'InventoryItem', self::formatPercentForUser((float)$row['auto_discount']) . ' %')
+                . ('' !== $row['auto_discount_label'] ? ' · ' . $row['auto_discount_label'] : '');
+        } elseif ($hasDiscount) {
+            $row['discount_state'] = 'manual';
+            $row['discount_title'] = '' !== $row['auto_discount']
+                ? vtranslate('LBL_AUTO_DISCOUNT_MANUAL', 'InventoryItem', self::formatPercentForUser((float)$row['auto_discount']) . ' %')
+                : vtranslate('LBL_DISCOUNT_MANUAL', 'InventoryItem');
+        }
+    }
+
+    /**
+     * @param float $value
+     *
+     * @return string percent with at most two decimals and a decimal point, without the zeros at the end
+     */
+    public static function formatPercent(float $value): string
+    {
+        return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
+    }
+
+    /**
+     * @param float $value
+     *
+     * @return string formatPercent() with the decimal separator of the user
+     */
+    public static function formatPercentForUser(float $value): string
+    {
+        $separator = (string)Users_Record_Model::getCurrentUserModel()->get('currency_decimal_separator');
+
+        return str_replace('.', '' === $separator ? '.' : decode_html($separator), self::formatPercent($value));
     }
 
     /**
@@ -262,8 +323,13 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         $viewer->assign('SIMPLIFIED_CURRENCY_SYMBOLS', self::getCurrencySymbols());
         // The symbol of the currency is before the amount or after it, as the user has set it
         $viewer->assign('SIMPLIFIED_SYMBOL_BEFORE', '$1.0' === (string)Users_Record_Model::getCurrentUserModel()->get('currency_symbol_placement'));
-        // Name, quantity, unit, price, [tax], total
-        $viewer->assign('SIMPLIFIED_COLUMNS', empty($taxes) ? 5 : 6);
+        $discountViewable = InventoryItem_ParentEntity_Model::isDiscountViewable();
+
+        $viewer->assign('SIMPLIFIED_DISCOUNT_VIEWABLE', $discountViewable);
+        // Without the permission to edit the discount, the row shows it read-only and does not post it
+        $viewer->assign('SIMPLIFIED_DISCOUNT_EDITABLE', $discountViewable && InventoryItem_ParentEntity_Model::isDiscountEditable());
+        // Name, quantity, unit, price, [discount], [tax], total
+        $viewer->assign('SIMPLIFIED_COLUMNS', 5 + (empty($taxes) ? 0 : 1) + ($discountViewable ? 1 : 0));
     }
 
     /**
@@ -388,6 +454,9 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         // The items take the overall discount of the document, the same as the items added in the standard block
         $overallDiscount = (float)($entity->column_fields['overall_discount'] ?? 0);
         $purchaseCostEditable = (bool)Vtiger_Module_Model::getInstance('InventoryItem')->getField('purchase_cost')?->isEditable();
+        $discountEditable = InventoryItem_ParentEntity_Model::isDiscountEditable();
+        // Account of the document as it is being saved (also a document being created)
+        $accountId = (int)($entity->column_fields[InventoryItem_Discount_Model::PARENT_ACCOUNT_FIELD] ?? 0);
 
         // The order of the rows is the position set by dragging them (the sort is stable, rows without a position keep the posted order)
         $rows = array_values($rows);
@@ -448,6 +517,7 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
                 }
             }
 
+            $automaticDiscount = self::setDiscount($itemModel, $row, $productId, $productChanged, $discountEditable, $accountId, (string)$entity->moduleName);
             $itemModel->set('parentid', $parentId);
             $itemModel->set('overall_discount', $overallDiscount);
             $itemModel->set('sequence', ++$sequence);
@@ -458,6 +528,10 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
 
             if (!$isText && !empty($taxes) && ($taxId || !(float)$itemModel->get('tax'))) {
                 $itemModel->saveTaxId($taxId);
+            }
+
+            if ($automaticDiscount['decided']) {
+                InventoryItem_Discount_Model::saveAutoDiscount((int)$itemModel->getId(), $automaticDiscount['decision']);
             }
 
             $keptIds[] = (int)$itemModel->getId();
@@ -499,6 +573,48 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         } elseif ($productChanged) {
             $itemModel->set('pricebookid', InventoryItem_Utils_Helper::decideItemPriceAndPriceBook($productId, $currencyId, $documentPriceBookId)['priceBookId']);
         }
+    }
+
+    /**
+     * Discount of a row. The posted `discount` is a percentage; it is used only when the user may edit the discount
+     * (otherwise it is ignored) and it changes the item only when it differs from the stored discount (then the type
+     * becomes Percentage), so a row that is not changed keeps a discount of another type.
+     * A new row or a row whose product/service changed gets the automatic discount fields from the resolver (cleared
+     * when it returns null); without a usable posted discount (older form, user who may not edit the discount) the
+     * decision also sets the discount. A row with the same product keeps its automatic fields.
+     *
+     * @param Vtiger_Record_Model $itemModel
+     * @param array               $row
+     * @param int                 $productId 0 for a text row
+     * @param bool                $productChanged
+     * @param bool                $discountEditable
+     * @param int                 $accountId
+     * @param string              $parentModule
+     *
+     * @return array ['decided' => bool, 'decision' => array|null]; when decided, the caller stores the automatic
+     *               fields with InventoryItem_Discount_Model::saveAutoDiscount() after the save
+     */
+    protected static function setDiscount(Vtiger_Record_Model $itemModel, array $row, int $productId, bool $productChanged, bool $discountEditable, int $accountId, string $parentModule): array
+    {
+        $postedDiscount = null;
+
+        if ($productId && $discountEditable && isset($row['discount']) && '' !== trim((string)$row['discount'])) {
+            $postedDiscount = min(100, max(0, self::parseNumber($row['discount'])));
+        }
+
+        if (null !== $postedDiscount && ($productChanged || abs($postedDiscount - (float)$itemModel->get('discount')) >= 0.00005)) {
+            $itemModel->set('discount_type', 'Percentage');
+            $itemModel->set('discount', $postedDiscount);
+        }
+
+        if (!$productChanged) {
+            return ['decided' => false, 'decision' => null];
+        }
+
+        $decision = InventoryItem_Discount_Model::decide($productId, $accountId, $parentModule);
+        InventoryItem_Discount_Model::applyDecision($itemModel, $decision, null === $postedDiscount);
+
+        return ['decided' => true, 'decision' => $decision];
     }
 
     /**

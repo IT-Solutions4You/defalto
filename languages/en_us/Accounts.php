@@ -37,6 +37,7 @@ $languageStrings = [
     'Phone' => 'Phone',
     'Email' => 'Primary Email',
     'Type' => 'Type',
+    'Discount group' => 'Discount group',
     'Analyst' => 'Analyst',
     'Competitor' => 'Competitor',
     'Customer' => 'Customer',

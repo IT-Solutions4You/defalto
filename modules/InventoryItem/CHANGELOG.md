@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.12 - 2026-12-09
+
+- Automatic item discounts: new items (and items whose product is changed) get a discount from a matrix of a product or service picklist (rows) and an organization picklist (columns), with default rows and columns. Administrators set the matrix, the fields and the documents that use it (Quotes, Sales Orders and Invoices by default) in Settings > Inventory Items > Discounts; a row can be excluded with Do not apply. Saving the settings does not change saved documents.
+- Organizations have a new Discount group field (A, B, C), used by default for the columns of the matrix. Items store the automatic discount and the matrix cell it comes from. Existing installations get the new fields on the next system update.
+- The item window shows whether the discount of a line is automatic or manual (with the automatic value); a user who may edit discounts keeps the discount they enter.
+- The simplified product block has a Discount column: a percentage per line, editable by users who may edit discounts, coloured by automatic or manual discount. A discount given as an amount on older items is kept until a percentage is entered.
+- When the organization of a document is changed in the edit view or in the detail view, the user is asked whether to recalculate the automatic discounts; manual discounts are kept and their hint shows the automatic value for the new organization. In the edit view the recalculation is saved together with the document (cancelling the edit changes nothing); in the detail view it is saved at once. Other edits of a document never change the discounts.
+- Lines created through the API or by import without a discount get the automatic discount; the automatic discount fields cannot be set through the API.
+- New button Recalculate automatic discounts under the items (detail view of both product blocks, and the edit view of a saved document with the simplified block): it shows how many lines would change, recalculates only the automatic discounts after a confirmation and says when the discounts are up to date. It is shown only when automatic discounts are on for the document, the matrix is not empty, the user may edit the items and the document is not locked.
+- Settings > Inventory Items > Discounts has Locked states per document: status values (none by default) in which the existing lines of a document are never recalculated (no button, no question after an organization change, a recalculation request is refused). New lines still get the automatic discount.
+- The recalculation question no longer says "for the new organization", because it is also used by the new button.
+
 ## 1.11 - 2026-11-26
 
 - Reports of Inventory Items can use the fields of the parent document (Quotes, Sales Orders, Invoices, Purchase Orders), for example to filter by order status or group by the salesperson of the order. Existing installations get the missing link on the next system update.
