@@ -56,7 +56,8 @@ class Api_PaymentSubscription_Model extends Core_DatabaseData_Model
     /**
      * Creates a pending subscription row for a new payment page.
      *
-     * @param array $data contact_id, salesorder_id, frequency, regular_amount, currency
+     * @param array $data contact_id, salesorder_id, frequency, regular_amount, currency, language (portal language for
+     *                    the e-mails after each payment)
      * @return array Row with id and reference
      */
     public function createSubscription(array $data): array

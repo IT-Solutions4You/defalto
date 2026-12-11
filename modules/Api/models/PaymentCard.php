@@ -166,7 +166,7 @@ class Api_PaymentCard_Model
         $amount = $this->getAmountToPay($document);
         $number = $this->getDocumentNumber($document);
         $title = vtranslate(self::MODULES[$moduleName]['title'], 'Api', $number);
-        $session = Api_PaymentSession_Model::getInstance()->createSession(self::GATEWAY, $contactId, $moduleName, (int)$document->getId(), $amount, $currency);
+        $session = Api_PaymentSession_Model::getInstance()->createSession(self::GATEWAY, $contactId, $moduleName, (int)$document->getId(), $amount, $currency, $language);
         $params = [
             'mode' => 'payment',
             'client_reference_id' => $session['reference'],
@@ -363,6 +363,7 @@ class Api_PaymentCard_Model
         $paymentId = $this->createPayment('IncomingPayment', $document, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', (float)$session['amount'], (string)$session['currency'], $transactionId, (int)$session['contact_id']);
         $sessions->savePaid((int)$session['id'], $paymentId, (int)$invoice->getId(), $transactionId);
         $this->sendNotification($invoice, 'PAYMENT', (float)$session['amount'], (string)$session['currency'], (int)$session['contact_id']);
+        $this->sendReceipt($invoice, (float)$session['amount'], (string)$session['currency'], (int)$session['contact_id'], (string)($session['language'] ?? ''));
 
         return Api_PaymentSession_Model::STATUS_PAID;
     }
@@ -662,6 +663,91 @@ class Api_PaymentCard_Model
         $body .= '<p><a href="' . htmlspecialchars($url, ENT_QUOTES) . '">' . htmlspecialchars($this->translateForOwner($document, 'Invoice' === $document->getModuleName() ? 'LBL_PORTAL_CARD_NOTIFY_LINK' : 'LBL_PORTAL_CARD_NOTIFY_ORDER_LINK'), ENT_QUOTES) . '</a></p>';
 
         Api_PortalMail_Helper::sendNotification($email, $subject, $body);
+    }
+
+    /**
+     * Sends the customer the confirmation of a card payment with the paid invoice as the PDF of its customer portal
+     * template, when Settings → Customer Portal allows it. Called once per payment, after the payment was recorded.
+     *
+     * @param Vtiger_Record_Model $invoice   Paid invoice
+     * @param float               $amount    Paid amount
+     * @param string              $currency  ISO 4217 code
+     * @param int                 $contactId Paying contact
+     * @param string              $language  Portal language saved when the payment started; the CRM default when empty
+     * @return void
+     */
+    public function sendReceipt(Vtiger_Record_Model $invoice, float $amount, string $currency, int $contactId, string $language): void
+    {
+        $email = $this->settings->getPaymentCardSettings()['receipt'] ? $this->getReceiptEmail($contactId) : '';
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        $language = '' !== $language ? $language : (string)vglobal('default_language');
+        $attachment = $this->hasInvoicePdf($invoice, $contactId)
+            ? (new PDFMaker_PDFMaker_Model())->getPdfDocument((int)$invoice->getId(), 'Invoice', $language)
+            : null;
+
+        if (null !== $attachment) {
+            $attachment['name'] .= '.pdf';
+        }
+
+        Api_PortalMail_Helper::sendPaymentReceipt($contactId, $email, $language, $this->getDocumentNumber($invoice), $this->formatPaidAmount($amount, $currency), $attachment);
+    }
+
+    /**
+     * Formats a paid amount for the customer with the minor units of its currency (49,00 EUR, 1 200 JPY) and the
+     * separators of the current (portal) user, without any conversion.
+     *
+     * @param float  $amount   Amount in the payment currency
+     * @param string $currency ISO 4217 code
+     * @return string Amount with the currency code
+     */
+    public function formatPaidAmount(float $amount, string $currency): string
+    {
+        $currency = strtoupper($currency);
+        $decimals = match (true) {
+            in_array($currency, Core_StripeClient_Helper::ZERO_DECIMAL_CURRENCIES, true) => 0,
+            in_array($currency, Core_StripeClient_Helper::THREE_DECIMAL_CURRENCIES, true) => 3,
+            default => 2,
+        };
+        $user = Users_Record_Model::getCurrentUserModel();
+        $decimalSeparator = decode_html((string)$user->get('currency_decimal_separator'));
+        $groupingSeparator = decode_html((string)$user->get('currency_grouping_separator'));
+
+        return number_format($amount, $decimals, '' !== $decimalSeparator ? $decimalSeparator : '.', $groupingSeparator) . ' ' . $currency;
+    }
+
+    /**
+     * Returns the address for the e-mails of a contact after a payment: the stored portal user name of an active
+     * portal login, otherwise the e-mail of the contact (a renewal can be paid after the portal access ended).
+     *
+     * @param int $contactId Contact
+     * @return string E-mail, empty when none
+     */
+    public function getReceiptEmail(int $contactId): string
+    {
+        $login = Contacts_PortalInfo_Model::getInstance()->retrieveActiveLogin($contactId);
+
+        if (null !== $login) {
+            return (string)$login['user_name'];
+        }
+
+        return isRecordExists($contactId) ? (string)Vtiger_Record_Model::getInstanceById($contactId, 'Contacts')->get('email') : '';
+    }
+
+    /**
+     * Tells whether the invoice can be attached as the PDF of its customer portal template, like the portal download.
+     *
+     * @param Vtiger_Record_Model $invoice   Invoice
+     * @param int                 $contactId Paying contact
+     * @return bool
+     */
+    public function hasInvoicePdf(Vtiger_Record_Model $invoice, int $contactId): bool
+    {
+        return Api_PortalPolicy_Model::getInstance($contactId)->isPdfModule('Invoice')
+            && null === Vtiger_Module_Model::getInstance('PDFMaker')->getPdfExportDenyReason((int)$invoice->getId());
     }
 
     /**

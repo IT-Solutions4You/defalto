@@ -242,6 +242,7 @@ class Api_CardSubscription_Model
             'frequency' => $frequency,
             'regular_amount' => $regularAmount,
             'currency' => $currency,
+            'language' => $language,
         ]);
         $returnUrl = $portalUrl . '/index.php?module=Core&view=PaymentResult&payment=' . $row['reference'];
         $lineItems = [[
@@ -703,6 +704,7 @@ class Api_CardSubscription_Model
         $paymentId = $card->createPayment('IncomingPayment', $invoice, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', $amount, $currency, $transactionId, (int)$row['contact_id']);
         $invoices->saveRecords($invoiceRowId, (int)$invoice->getId(), $paymentId);
         $card->sendNotification($invoice, 'PAYMENT', $amount, $currency, (int)$row['contact_id']);
+        $card->sendReceipt($invoice, $amount, $currency, (int)$row['contact_id'], (string)($row['language'] ?? ''));
 
         return true;
     }

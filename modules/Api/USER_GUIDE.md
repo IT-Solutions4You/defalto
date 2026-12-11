@@ -79,6 +79,8 @@ When you refund a card payment in the Stripe dashboard (fully or partially), the
 
 The owner of the invoice receives an e-mail about every card payment, refund and dispute; turn this off with **E-mail notifications** in Settings → Customer Portal → Payments.
 
+After every card payment, including each renewal of a card subscription, the customer receives an e-mail confirming the payment, with the paid invoice attached as a PDF of its customer portal template. The e-mail is in the language the customer used in the portal when starting the payment and goes to their portal login address. Edit its text in EMAIL Maker (template **Customer Portal Payment Receipt**) or turn it off with **Invoice to the customer** in Settings → Customer Portal → Payments. Without a customer portal PDF template for invoices the e-mail is sent without the attachment.
+
 Set it up in Settings → Customer Portal → Payment by card:
 
 1. In Stripe → Developers → API keys copy the **secret key**. Start with the test key (sk_test_…); in test mode Stripe accepts only test cards, for example 4242 4242 4242 4242 with any future date and any CVC, and no money moves.

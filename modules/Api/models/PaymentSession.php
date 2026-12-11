@@ -57,9 +57,10 @@ class Api_PaymentSession_Model extends Core_DatabaseData_Model
      * @param int    $recordId  Paid record
      * @param float  $amount    Amount
      * @param string $currency  ISO 4217 code
+     * @param string $language  Portal language of the contact, used for the e-mail after the payment
      * @return array Session row with id and reference
      */
-    public function createSession(string $gateway, int $contactId, string $module, int $recordId, float $amount, string $currency): array
+    public function createSession(string $gateway, int $contactId, string $module, int $recordId, float $amount, string $currency, string $language): array
     {
         $now = gmdate('Y-m-d H:i:s');
         $row = [
@@ -70,6 +71,7 @@ class Api_PaymentSession_Model extends Core_DatabaseData_Model
             'record_id' => $recordId,
             'amount' => $amount,
             'currency' => $currency,
+            'language' => $language,
             'status' => self::STATUS_OPEN,
             'created_at' => $now,
             'updated_at' => $now,

@@ -9,7 +9,8 @@
  */
 
 /**
- * Sends the e-mails of the customer portal with a link to set the password (invitation, password reset).
+ * Sends the e-mails of the customer portal: a link to set the password (invitation, password reset) and the
+ * confirmation of a card payment with the paid invoice.
  *
  * The content comes from the system template of EMAIL Maker with the same name (module Contacts), which customers can
  * edit; Api_Install_Model registers it with the built-in content. When EMAIL Maker is not active or the template was
@@ -24,6 +25,9 @@ class Api_PortalMail_Helper
     /** E-mail with the link to set a new password. */
     public const PASSWORD_RESET_TEMPLATE = 'Customer Portal Password Reset';
 
+    /** E-mail confirming a card payment, with the paid invoice attached. */
+    public const PAYMENT_RECEIPT_TEMPLATE = 'Customer Portal Payment Receipt';
+
     /** Built-in templates: name => [description, subject, file under modules/Api/resources/templates]. */
     public const TEMPLATES = [
         self::INVITATION_TEMPLATE => [
@@ -35,6 +39,11 @@ class Api_PortalMail_Helper
             'Customer portal: link to set a new password',
             '%API_LBL_RESET_EMAIL_SUBJECT%',
             'PortalPasswordReset.html',
+        ],
+        self::PAYMENT_RECEIPT_TEMPLATE => [
+            'Customer portal: confirmation of a card payment with the paid invoice',
+            '%API_LBL_RECEIPT_EMAIL_SUBJECT%',
+            'PortalPaymentReceipt.html',
         ],
     ];
 
@@ -75,10 +84,52 @@ class Api_PortalMail_Helper
      */
     public static function sendLinkEmail(string $templateName, int $contactId, string $email, string $language, string $link, string $validity): bool
     {
+        return self::sendTemplateEmail($templateName, $contactId, $email, $language, self::getVariables($contactId, $email, $link, $validity));
+    }
+
+    /**
+     * Sends the confirmation of a card payment to the customer, rendered in the given language.
+     *
+     * @param int        $contactId  Paying contact
+     * @param string     $email      Recipient
+     * @param string     $language   CRM language code such as sk_sk
+     * @param string     $number     Number of the paid invoice
+     * @param string     $amount     Formatted paid amount with the currency
+     * @param array|null $attachment PDF of the invoice ['name' => file name, 'content' => bytes], null without it
+     * @return bool True when the e-mail was handed over to the mail server
+     */
+    public static function sendPaymentReceipt(int $contactId, string $email, string $language, string $number, string $amount, ?array $attachment): bool
+    {
+        global $HELPDESK_SUPPORT_NAME;
+
+        $variables = [
+            'contact_name' => decode_html(trim((string)Vtiger_Functions::getCRMRecordLabel($contactId))),
+            'document_number' => $number,
+            'amount' => $amount,
+            'invoice_attached' => null === $attachment ? '' : (string)Api_Response_Model::getTranslation('LBL_RECEIPT_EMAIL_ATTACHED', $language),
+            'portal_url' => (string)vglobal('PORTAL_URL'),
+            'support_team' => (string)$HELPDESK_SUPPORT_NAME,
+        ];
+
+        return self::sendTemplateEmail(self::PAYMENT_RECEIPT_TEMPLATE, $contactId, $email, $language, $variables, null === $attachment ? [] : [$attachment]);
+    }
+
+    /**
+     * Sends a portal e-mail from its template, rendered in the given language.
+     *
+     * @param string $templateName Key of TEMPLATES
+     * @param int    $contactId    Contact of the e-mail
+     * @param string $email        Recipient
+     * @param string $language     CRM language code such as sk_sk
+     * @param array  $variables    Variable without dollars => plain text value
+     * @param array  $attachments  Files as ['name' => file name, 'content' => bytes]
+     * @return bool True when the e-mail was handed over to the mail server
+     */
+    protected static function sendTemplateEmail(string $templateName, int $contactId, string $email, string $language, array $variables, array $attachments = []): bool
+    {
         global $HELPDESK_SUPPORT_EMAIL_ID, $HELPDESK_SUPPORT_NAME;
 
         [$subject, $body] = self::getContent($templateName, $contactId, $language);
-        $variables = self::getVariables($contactId, $email, $link, $validity);
         $subject = html_entity_decode(strip_tags(self::replaceTokens($subject, $language, $variables, false)), ENT_QUOTES, 'UTF-8');
         $body = self::replaceTokens($body, $language, $variables, true);
 
@@ -101,6 +152,10 @@ class Api_PortalMail_Helper
         $mailer->Body = $body;
         // A plain text part next to the HTML one; mail filters rate HTML-only messages worse.
         $mailer->AltBody = self::convertToText($mailer, $body);
+
+        foreach ($attachments as $attachment) {
+            $mailer->addStringAttachment($attachment['content'], $attachment['name'], 'base64', 'application/pdf');
+        }
 
         if (!$mailer->send()) {
             Core_Logger_Helper::getLogger('api')->error('Portal e-mail "' . $templateName . '" not sent: ' . $mailer->ErrorInfo);

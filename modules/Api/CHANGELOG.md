@@ -2,6 +2,8 @@
 
 ## 1.0 - 2026-12-01
 
+- After every card payment, including subscription renewals, the customer receives an e-mail with the paid invoice as a PDF in their portal language; the text is an editable EMAIL Maker template and the e-mail can be turned off in Settings → Customer Portal → Payments.
+- Invoices and other documents downloaded from the portal show their items and VAT summary.
 - Disputed card payments (chargebacks) are e-mailed to the owner of the invoice with the reason and the deadline for evidence; a lost dispute is recorded as an outgoing payment of the invoice.
 - When a customer cancels a card subscription in the Stripe customer portal, the reason and comment they give are stored on the order and the owner is notified right away.
 - After a card subscription has been cancelled, the customer can start a new subscription of the same order in the portal.
