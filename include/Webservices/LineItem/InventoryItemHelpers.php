@@ -23,6 +23,43 @@ require_once 'modules/Core/models/Tax.php';
 class InventoryItem_Webservice_Helpers
 {
     /**
+     * Returns why the API may not change the items of a document locked by a record action rule
+     * (InventoryItem_ParentEntity_Model::getItemsLockReason(), for example a sales order with a running card
+     * subscription): an InventoryItem record of a locked document (its current and its new parent), or LineItems sent
+     * with the update of a locked document.
+     *
+     * @param string   $entityName Webservice entity of the element
+     * @param array    $element    Webservice element
+     * @param int|null $recordId   Record being changed or deleted, null for a new record
+     * @return string|null Translated reason, null when the change is permitted
+     * @throws Exception
+     */
+    public static function getItemsLockDenyReason(string $entityName, array $element, ?int $recordId): ?string
+    {
+        $parentIds = [];
+
+        if ('InventoryItem' === $entityName) {
+            if ($recordId) {
+                $parentIds[] = (int)Vtiger_Record_Model::getInstanceById($recordId, 'InventoryItem')->get('parentid');
+            }
+
+            $parentIds[] = (int)self::getCrmIdFromWsId($element['parentid'] ?? null);
+        } elseif ($recordId && !empty($element['LineItems'])) {
+            $parentIds[] = $recordId;
+        }
+
+        foreach (array_filter(array_unique($parentIds)) as $parentId) {
+            $reason = InventoryItem_ParentEntity_Model::getItemsLockReason($parentId);
+
+            if (null !== $reason) {
+                return $reason;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @param $value
      * @return int|null
      */

@@ -70,6 +70,15 @@ $languageStrings = [
     'Contacted - Successful' => 'Contacted - Successful',
     'Contacted - Unsuccessful' => 'Contacted - Unsuccessful',
     'Contacted - Never Contact Again' => 'Contacted - Never Contact Again',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'The portal e-mail %s is already used by the contact %s. Use another e-mail address or turn off portal access on one of the contacts.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Send portal invitation',
+    'LBL_PORTAL_INVITATION_SENT' => 'The invitation to the customer portal has been sent to %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'The customer portal API (module Api) is not active.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'The contact has no primary e-mail. Enter it before inviting the contact to the customer portal.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Portal access has been turned on and the invitation to the customer portal has been sent to %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'The contact receives an e-mail with a link to set the customer portal password. Portal access is turned on if it is off, and an earlier invitation or password link stops working.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Language of the e-mail',
+    'LBL_PORTAL_INVITATION_SEND' => 'Send invitation',
 ];
 $jsLanguageStrings = [
 ];

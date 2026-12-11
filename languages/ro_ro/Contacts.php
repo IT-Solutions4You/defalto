@@ -65,6 +65,15 @@ $languageStrings = [
     'Other Phone'     => 'Medie De Telefon',
     'Email'           => 'Adresa Principală De E-Mail',
     'Secondary Email' => 'Secundare De E-Mail',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'E-mailul de portal %s este deja folosit de contactul %s. Folosiți altă adresă de e-mail sau dezactivați accesul la portal pentru unul dintre contacte.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Trimite invitație în portal',
+    'LBL_PORTAL_INVITATION_SENT' => 'Invitația în portalul clienților a fost trimisă la %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'API-ul portalului clienților (modulul Api) nu este activ.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Contactul nu are e-mail principal. Introduceți-l înainte de a invita contactul în portalul clienților.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Accesul la portal a fost activat și invitația în portalul clienților a fost trimisă la %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Contactul primește un e-mail cu un link pentru setarea parolei portalului clienților. Accesul la portal se activează dacă este dezactivat, iar un link anterior de invitație sau de parolă nu mai funcționează.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Limba e-mailului',
+    'LBL_PORTAL_INVITATION_SEND' => 'Trimite invitația',
 ];
 $jsLanguageStrings = [
 ];

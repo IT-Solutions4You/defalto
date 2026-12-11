@@ -51,6 +51,14 @@ function vtws_delete($id, $user)
     if ($meta->hasDeleteAccess() !== true) {
         throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, "Permission to delete is denied");
     }
+
+    // Items of a document locked by a record action rule cannot be deleted through the API
+    require_once 'include/Webservices/LineItem/InventoryItemHelpers.php';
+    $denyReason = InventoryItem_Webservice_Helpers::getItemsLockDenyReason((string)$entityName, [], (int)$idComponents[1]);
+
+    if (null !== $denyReason) {
+        throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, $denyReason);
+    }
     $entity = $handler->delete($id);
     VTWS_PreserveGlobal::flush();
 

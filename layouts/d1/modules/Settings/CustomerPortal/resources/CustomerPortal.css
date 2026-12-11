@@ -1,0 +1,26 @@
+/**
+ * This file is part of Defalto – a CRM software developed by IT-Solutions4You s.r.o.
+ *
+ * (c) IT-Solutions4You s.r.o
+ *
+ * This file is licensed under the GNU AGPL v3 License.
+ * See LICENSE-AGPLv3.txt for more details.
+ */
+
+/* Settings → Customer Portal: the save bar stays visible at the bottom of every tab. */
+#customerPortalForm .portal-settings-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+}
+
+/* The tabs keep one line on wide screens and wrap on phones. */
+#customerPortalForm .js-portal-settings-tabs .nav-link {
+    white-space: nowrap;
+}
+
+/* The QR code rules by country scroll inside the tab instead of making the page very long. */
+#customerPortalForm .portal-settings-scroll {
+    max-height: 22rem;
+    overflow-y: auto;
+}

@@ -89,7 +89,8 @@ function vtws_revise($element, $user)
         }
     }
     // Fields locked and status values denied by record action rules cannot be changed through the API
-    $denyReason = Core_RecordActionPermission_Model::getInstance()->getWebserviceDenyReason((int)$idList[1], (string)$entityName, $element);
+    $denyReason = Core_RecordActionPermission_Model::getInstance()->getWebserviceDenyReason((int)$idList[1], (string)$entityName, $element)
+        ?? InventoryItem_Webservice_Helpers::getItemsLockDenyReason((string)$entityName, $element, (int)$idList[1]);
 
     if (null !== $denyReason) {
         throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, $denyReason);

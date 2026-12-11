@@ -65,6 +65,15 @@ $languageStrings = [
     'Other Phone'     => 'İkincil Telefon',
     'Email'           => 'Birincil E-Posta',
     'Secondary Email' => 'İkincil E-Posta',
+    'LBL_PORTAL_EMAIL_IN_USE' => '%s portal e-postası zaten %s kişisi tarafından kullanılıyor. Başka bir e-posta adresi kullanın veya kişilerden birinin portal erişimini kapatın.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Portal daveti gönder',
+    'LBL_PORTAL_INVITATION_SENT' => 'Müşteri portalı daveti %s adresine gönderildi.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'Müşteri portalı API’si (Api modülü) etkin değil.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Kişinin birincil e-posta adresi yok. Kişiyi müşteri portalına davet etmeden önce girin.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Portal erişimi açıldı ve müşteri portalı daveti %s adresine gönderildi.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Kişi, müşteri portalı parolasını belirlemek için bağlantı içeren bir e-posta alır. Portal erişimi kapalıysa açılır ve önceki davet veya parola bağlantısı artık çalışmaz.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'E-postanın dili',
+    'LBL_PORTAL_INVITATION_SEND' => 'Davet gönder',
 ];
 $jsLanguageStrings = [
 ];

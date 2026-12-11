@@ -7,11 +7,14 @@
  * See LICENSE-AGPLv3.txt for more details.
  *}
 {strip}
-    {if !empty($RECORD_DENIED_ACTIONS) or !empty($RECORD_ACTION_RULES)}
+    {if !empty($RECORD_DENIED_ACTIONS) or !empty($RECORD_ACTION_RULES) or !empty($RECORD_RESTRICTION_NOTICES)}
         <div class="recordActionPermissions alert alert-warning mt-3 mb-0">
             <div class="fw-bold mb-1">
                 <i class="fa-solid fa-lock me-2"></i>{vtranslate('LBL_RECORD_ACTION_RESTRICTIONS', 'Core')}
             </div>
+            {foreach from=$RECORD_RESTRICTION_NOTICES item=RESTRICTION_NOTICE}
+                <div class="mb-1">{$RESTRICTION_NOTICE|escape}</div>
+            {/foreach}
             {if !empty($RECORD_DENIED_ACTIONS)}
                 <div class="small fw-semibold">{vtranslate('LBL_RECORD_ACTION_RESTRICTED_FOR_YOU', 'Core')}</div>
                 <ul class="mb-0 ps-3">

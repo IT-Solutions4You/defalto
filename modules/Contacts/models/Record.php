@@ -19,6 +19,35 @@
 class Contacts_Record_Model extends Vtiger_Record_Model
 {
     /**
+     * Tells whether the contact has the Portal User option turned on.
+     *
+     * @return bool
+     */
+    public function isPortalEnabled(): bool
+    {
+        return in_array((string)$this->get('portal'), ['1', 'on'], true);
+    }
+
+    /**
+     * Turns on the Portal User option and saves the contact like an edit by the current user, so the portal sign-in,
+     * the check of a shared portal e-mail (Contacts_PortalLogin_Handler), workflows and the change history work
+     * exactly as after ticking the option in the form.
+     *
+     * @return void
+     * @throws Exception When the contact has no primary e-mail or another portal contact uses it
+     */
+    public function enablePortal(): void
+    {
+        if (trim((string)$this->get('email')) === '') {
+            throw new Exception(vtranslate('LBL_PORTAL_INVITATION_NO_EMAIL', 'Contacts'));
+        }
+
+        $this->set('portal', 1);
+        $this->set('mode', 'edit');
+        $this->save();
+    }
+
+    /**
      * Function to get List of Fields which are related from Contacts to Inventory Record
      * @return <array>
      */

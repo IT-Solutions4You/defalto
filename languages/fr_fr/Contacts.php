@@ -64,6 +64,15 @@ $languageStrings = [
     'Other Phone'     => 'Téléphone Secondaire',
     'Email'           => 'E-Mail Principale',
     'Secondary Email' => 'E-Mail Secondaire',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'L\'e-mail du portail %s est déjà utilisé par le contact %s. Utilisez une autre adresse e-mail ou désactivez l\'accès au portail pour l\'un des contacts.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Envoyer une invitation au portail',
+    'LBL_PORTAL_INVITATION_SENT' => 'L’invitation au portail client a été envoyée à %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'L’API du portail client (module Api) n’est pas active.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Le contact n\'a pas d\'e-mail principal. Saisissez-le avant d\'inviter le contact au portail client.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'L\'accès au portail a été activé et l\'invitation au portail client a été envoyée à %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Le contact reçoit un e-mail avec un lien pour définir le mot de passe du portail client. L\'accès au portail est activé s\'il est désactivé, et un lien d\'invitation ou de mot de passe antérieur cesse de fonctionner.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Langue de l\'e-mail',
+    'LBL_PORTAL_INVITATION_SEND' => 'Envoyer l\'invitation',
 ];
 $jsLanguageStrings = [
 ];

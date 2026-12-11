@@ -35,6 +35,7 @@ class Vtiger_Field_Model extends Vtiger_Field
     }
 
     const REFERENCE_TYPE = 'reference';
+    const MULTI_REFERENCE_TYPE = 'multireference';
     const OWNER_TYPE = 'owner';
     const OWNERGROUP_TYPE = 'group';
     const CURRENCY_LIST = 'currencyList';
@@ -93,6 +94,8 @@ class Vtiger_Field_Model extends Vtiger_Field
     const UITYPE_CKEDITOR = 31;
     const UITYPE_MAILMANAGER_REFERENCE = 32;
     const UITYPE_MULTI_SELECT = 33;
+    const UITYPE_MULTI_REFERENCE = 34; //several records of the modules set on the field, stored as 12;15
+    const UITYPE_AMOUNT_CURRENCY = 35; //amount with its own currency, stored in <column>, <column>_currency_id, <column>_conversion_rate and <column>_base
     const UITYPE_ACCOUNT_REFERENCE = 51;
     const UITYPE_USER_REFERENCE = 52;//e.g. assigned to
     const UITYPE_ASSIGNED_TO_PICKLIST = 53;
@@ -699,7 +702,7 @@ class Vtiger_Field_Model extends Vtiger_Field
      */
     public function isAjaxEditable()
     {
-        if ($this->isRecordActionLocked()) {
+        if ($this->isRecordActionLocked() || $this->isMultiReferenceField()) {
             return false;
         }
 
@@ -780,7 +783,7 @@ class Vtiger_Field_Model extends Vtiger_Field
         $fieldType = $fieldTypeOfData[0];
 
         //Special condition need for reference field as they should be treated as string field
-        if ($this->getFieldDataType() == 'reference') {
+        if ($this->isReferenceField() || $this->isMultiReferenceField()) {
             $fieldType = 'V';
         } else {
             $fieldType = ChangeTypeOfData_Filter($tableName, $columnName, $fieldType);
@@ -812,7 +815,7 @@ class Vtiger_Field_Model extends Vtiger_Field
 
         $fieldTypeOfData = explode('~', $typeOfData);
         $fieldType = $fieldTypeOfData[0];
-        if ($this->getFieldDataType() == 'reference') {
+        if ($this->isReferenceField() || $this->isMultiReferenceField()) {
             $fieldType = 'V';
         } else {
             $fieldType = ChangeTypeOfData_Filter($tableName, $columnName, $fieldType);
@@ -912,6 +915,10 @@ class Vtiger_Field_Model extends Vtiger_Field
             $this->fieldInfo['currency_symbol'] = $currentUser->get('currency_symbol');
             $this->fieldInfo['decimal_separator'] = $currentUser->get('currency_decimal_separator');
             $this->fieldInfo['group_separator'] = $currentUser->get('currency_grouping_separator');
+
+            if ($this->isAmountCurrencyField()) {
+                $this->fieldInfo['amount_currencies'] = $this->getAmountCurrencies();
+            }
         }
 
         if ($this->getFieldDataType() == 'owner') {
@@ -929,7 +936,7 @@ class Vtiger_Field_Model extends Vtiger_Field
             $this->fieldInfo['picklistvalues'] = $groupList;
         }
 
-        if ($this->getFieldDataType() == 'reference') {
+        if ($this->isReferenceField() || $this->isMultiReferenceField()) {
             $this->fieldInfo['referencemodules'] = $this->getReferenceList();
         }
 
@@ -1459,12 +1466,35 @@ class Vtiger_Field_Model extends Vtiger_Field
             case 'start_period'            :
                 $funcName = ['name' => 'lessThanDependentField', 'params' => ['end_period']];
                 break;
+            // the amount of a payment must be greater than zero; a refund is a payment of the other module
+            case Core_PaymentConfig_Helper::FIELD_AMOUNT:
+                if (in_array($this->getModule()->get('name'), Core_PaymentConfig_Helper::PAYMENT_MODULES, true)) {
+                    $funcName = ['name' => 'greater_than_zero'];
+                }
+                break;
         }
         if (isset($funcName) && $funcName) {
             array_push($validator, $funcName);
         }
 
         return $validator;
+    }
+
+    /**
+     * Returns the value the inline editor of the detail view starts with (data-value of .fieldBasicData): the stored
+     * value, for currency fields in the edit format of the form (the user's decimals, a dot, no grouping) instead of
+     * the database format such as 2000.00000000.
+     *
+     * @param mixed $value Stored value
+     * @return mixed
+     */
+    public function getInlineEditValue(mixed $value): mixed
+    {
+        if ('currency' === $this->getFieldDataType()) {
+            return $this->getEditViewDisplayValue($value);
+        }
+
+        return $value;
     }
 
     /**
@@ -1699,7 +1729,7 @@ class Vtiger_Field_Model extends Vtiger_Field
 
     public function isMassEditable()
     {
-        return $this->masseditable == 1;
+        return $this->masseditable == 1 && !$this->isMultiReferenceField();
     }
 
     /**
@@ -1713,6 +1743,59 @@ class Vtiger_Field_Model extends Vtiger_Field
     public function isReferenceField()
     {
         return ($this->getFieldDataType() == self::REFERENCE_TYPE) ? true : false;
+    }
+
+    /**
+     * Checks whether the field holds several records (uitype 34, values stored as 12;15).
+     *
+     * @return bool
+     * @throws Exception
+     */
+    public function isMultiReferenceField(): bool
+    {
+        return self::MULTI_REFERENCE_TYPE === $this->getFieldDataType();
+    }
+
+    /**
+     * Checks whether the field is an amount with its own currency (uitype 35). Its data type stays currency.
+     *
+     * @return bool
+     */
+    public function isAmountCurrencyField(): bool
+    {
+        return self::UITYPE_AMOUNT_CURRENCY === (int)$this->get('uitype');
+    }
+
+    /**
+     * Returns the currencies an amount with its own currency can use: the active ones, plus the stored currency
+     * of the record when it is no longer active, so a save never switches the currency silently. Symbols are
+     * returned decoded (the database keeps them as HTML entities, e.g. &euro;).
+     *
+     * @param int $storedCurrencyId Currency stored on the record, or 0
+     * @return array<int, array{id: int, symbol: string, code: string}>
+     */
+    public function getAmountCurrencies(int $storedCurrencyId = 0): array
+    {
+        $currencies = [];
+
+        foreach (getAllCurrencies() as $currency) {
+            $currencies[(int)$currency['curid']] = [
+                'id' => (int)$currency['curid'],
+                'symbol' => decode_html((string)$currency['currencysymbol']),
+                'code' => decode_html((string)$currency['currencycode']),
+            ];
+        }
+
+        if (0 < $storedCurrencyId && !isset($currencies[$storedCurrencyId])) {
+            $currencyInfo = Vtiger_Functions::getCurrencyInfo($storedCurrencyId) ?: [];
+            $currencies[$storedCurrencyId] = [
+                'id' => $storedCurrencyId,
+                'symbol' => decode_html((string)($currencyInfo['currency_symbol'] ?? '')),
+                'code' => decode_html((string)($currencyInfo['currency_code'] ?? '')),
+            ];
+        }
+
+        return array_values($currencies);
     }
 
     public function isOwnerField()

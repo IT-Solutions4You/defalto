@@ -65,6 +65,15 @@ $languageStrings = [
     'Email'            => 'Elsődleges E-Mail',
     'Secondary Email'  => 'Másodlagos E-Mail',
     'LBL_TRANSACTIONS' => 'Tranzakciók',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'A(z) %s portál e-mail-címet már használja a(z) %s kapcsolat. Adjon meg másik e-mail-címet, vagy kapcsolja ki a portálhozzáférést az egyik kapcsolatnál.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Portálmeghívó küldése',
+    'LBL_PORTAL_INVITATION_SENT' => 'Az ügyfélportál meghívója elküldve ide: %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'Az ügyfélportál API-ja (Api modul) nem aktív.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'A kapcsolattartónak nincs elsődleges e-mail-címe. Adja meg, mielőtt meghívja az ügyfélportálra.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'A portálhozzáférés bekapcsolva, és az ügyfélportál-meghívó elküldve ide: %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'A kapcsolattartó e-mailt kap egy hivatkozással az ügyfélportál jelszavának beállításához. A portálhozzáférés bekapcsol, ha ki van kapcsolva, és a korábbi meghívó- vagy jelszóhivatkozás érvénytelenné válik.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Az e-mail nyelve',
+    'LBL_PORTAL_INVITATION_SEND' => 'Meghívó küldése',
 ];
 $jsLanguageStrings = [
 ];

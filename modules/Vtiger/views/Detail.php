@@ -169,6 +169,7 @@ class Vtiger_Detail_View extends Vtiger_Index_View
         $viewer->assign('NAVIGATION', $navigationInfo);
         $viewer->assign('RECORD_DENIED_ACTIONS', $recordActionPermission->getDeniedActions($actionRecordId));
         $viewer->assign('RECORD_ACTION_RULES', $isAdminUser ? $recordActionPermission->getActiveRules($actionRecordId) : []);
+        $viewer->assign('RECORD_RESTRICTION_NOTICES', $recordActionPermission->getRestrictionNotices($actionRecordId));
 
         //Intially make the prev and next records as null
         $prevRecordId = null;

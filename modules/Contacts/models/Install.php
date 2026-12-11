@@ -10,6 +10,23 @@
 
 class Contacts_Install_Model extends Core_Install_Model
 {
+    /**
+     * [module, type, label, url, icon]: invitation of the contact to the customer portal (Contacts_PortalInvitation_Action).
+     */
+    public array $registerCustomLinks = [
+        [
+            'Contacts',
+            'DETAILVIEW',
+            'LBL_SEND_PORTAL_INVITATION',
+            'javascript:Contacts_Detail_Js.sendPortalInvitation("$RECORD$");',
+            '<i class="fa-solid fa-envelope-open-text"></i>',
+        ],
+    ];
+
+    /** Refuses a second contact with portal access and the same portal e-mail (Contacts_PortalLogin_Handler). */
+    public array $registerEventHandler = [
+        [['vtiger.entity.beforesave'], 'modules/Contacts/handlers/PortalLogin.php', 'Contacts_PortalLogin_Handler', '', ['Contacts']],
+    ];
     public array $registerRelatedLists = [
         ['Contacts', 'Potentials', 'Potentials', 'add', 'get_related_list', 'contact_id',],
         ['Contacts', 'HelpDesk', 'HelpDesk', 'add', 'get_dependents_list', 'contact_id',],
@@ -130,6 +147,8 @@ class Contacts_Install_Model extends Core_Install_Model
         $this->updateComments();
         $this->updateRelatedList();
         $this->updateWorkflowTasks();
+        $this->updateEventHandler();
+        $this->updateCustomLinks();
     }
 
     /**
@@ -137,6 +156,8 @@ class Contacts_Install_Model extends Core_Install_Model
      */
     public function deleteCustomLinks(): void
     {
+        $this->updateEventHandler(false);
+        $this->updateCustomLinks(false);
     }
 
     /**

@@ -354,9 +354,178 @@ Vtiger_Index_Js("Vtiger_Edit_Js", {
         this.registerReferenceCreate(form);
         this.referenceModulePopupRegisterEvent(form);
         this.registerPostReferenceEvent(this.getEditViewContainer());
+        this.registerMultiReferenceFields(form);
         this.registerCKEditor(form);
         vtUtils.registerNumberFormating(form);
     },
+    /**
+     * Registers the search, popup selection and value sync of multi reference fields (uitype 34).
+     * @param {jQuery} form
+     */
+    registerMultiReferenceFields: function (form) {
+        const self = this;
+
+        form.find('.js-multireference-field').each(function (index, element) {
+            const wrapper = jQuery(element),
+                sourceField = wrapper.find('input.sourceField'),
+                selectElement = wrapper.find('.js-multireference-select');
+
+            if (selectElement.data('select2')) {
+                return;
+            }
+
+            selectElement.select2(self.getMultiReferenceSelectConfig(form, wrapper, selectElement));
+            selectElement.on('change', function () {
+                self.updateMultiReferenceValue(sourceField, selectElement);
+            });
+            // The popup sends the chosen records only in this event ({id: {name}}); its multi selection event is empty
+            sourceField.on(Vtiger_Edit_Js.postReferenceSelectionEvent, function (event, result) {
+                self.addMultiReferenceOptions(selectElement, self.getMultiReferencePopupRecords(result.data));
+            });
+            // The module list is as wide as the selected module; its options get their own width to stay on one line
+            wrapper.find('select.referenceModulesList').on('select2:opening', function () {
+                const moduleSelect = jQuery(this).data('select2');
+
+                if (moduleSelect) {
+                    moduleSelect.options.set('dropdownAutoWidth', true);
+                }
+            });
+        });
+    },
+
+    /**
+     * Returns the select2 options of a multi reference field, searching in the module chosen next to the field.
+     * @param {jQuery} form
+     * @param {jQuery} wrapper
+     * @param {jQuery} selectElement
+     * @returns {Object}
+     */
+    getMultiReferenceSelectConfig: function (form, wrapper, selectElement) {
+        const self = this,
+            modal = selectElement.closest('.modal');
+
+        return {
+            multiple: true,
+            theme: 'bootstrap-5',
+            // The skin lets the field fill the space left by the module list (flex), a fixed 100% overflowed it
+            width: 'auto',
+            // In a modal (quick create) the results must be rendered inside it, as in vtUtils.showSelect2ElementView();
+            // appended to the body they were not shown in Firefox
+            dropdownParent: modal.length ? modal : jQuery(document.body),
+            minimumInputLength: 2,
+            maximumSelectionLength: parseInt(selectElement.data('maximumRecords')) || 0,
+            language: selectElement.data('maximumRecordsMessage') ? {
+                maximumSelected: function () {
+                    self.openMultiReferencePremiumModal(selectElement);
+
+                    return selectElement.data('maximumRecordsMessage');
+                }
+            } : undefined,
+            placeholder: selectElement.data('placeholder'),
+            ajax: {
+                delay: 250,
+                transport: function (params, success, failure) {
+                    const searchParams = self.getReferenceSearchParams(wrapper.find('input[name="popupReferenceModule"]'));
+
+                    searchParams.module = form.find('[name="module"]').val() || app.getModuleName();
+                    searchParams.action = 'MultireferenceSearch';
+                    searchParams.search_value = params.data.term;
+                    self.searchModuleNames(searchParams).then(success, failure);
+                },
+                processResults: function (data) {
+                    return {
+                        results: jQuery.map(data || [], function (item) {
+                            return {id: item.id, text: item.label, number: item.number};
+                        })
+                    };
+                }
+            },
+            templateResult: function (item) {
+                return item.number ? item.number + ' - ' + item.text : item.text;
+            }
+        };
+    },
+
+    /**
+     * Converts the popup selection ({id: {name}} or a single {id, name}) into a list of records.
+     * @param {Object} data
+     * @returns {Array} [{id, name}]
+     */
+    getMultiReferencePopupRecords: function (data) {
+        if (!data) {
+            return [];
+        }
+
+        if (typeof data.id !== 'undefined') {
+            return [{id: data.id, name: data.name || data.label}];
+        }
+
+        return jQuery.map(data, function (record, recordId) {
+            return {id: recordId, name: record.name};
+        });
+    },
+
+    /**
+     * Adds records chosen in the popup to a multi reference field.
+     * @param {jQuery} selectElement
+     * @param {Array} records [{id, name}]
+     */
+    addMultiReferenceOptions: function (selectElement, records) {
+        const maximumRecords = parseInt(selectElement.data('maximumRecords')) || 0;
+        let isLimitReached = false;
+
+        jQuery.each(records || [], function (index, record) {
+            if (selectElement.find('option[value="' + record.id + '"]').length) {
+                return;
+            }
+
+            if (maximumRecords && selectElement.find('option:selected').length >= maximumRecords) {
+                isLimitReached = true;
+
+                return;
+            }
+
+            selectElement.append(new Option(record.name, record.id, true, true));
+        });
+
+        selectElement.trigger('change');
+
+        if (isLimitReached && !this.openMultiReferencePremiumModal(selectElement) && selectElement.data('maximumRecordsMessage')) {
+            app.helper.showErrorNotification({message: selectElement.data('maximumRecordsMessage')});
+        }
+    },
+
+    /**
+     * Opens the buy window of the paid edition when a multi reference field reached its maximum and offers the paid
+     * edition (data-maximum-records-premium). Works only on pages that load the Installer script PremiumModal.js;
+     * the window opens once per page, later attempts show the message.
+     * @param {jQuery} selectElement
+     * @returns {boolean} true when the window was opened
+     */
+    openMultiReferencePremiumModal: function (selectElement) {
+        if (!selectElement.data('maximumRecordsPremium') || !window.DefaltoPremiumModal || selectElement.data('premiumModalShown')) {
+            return false;
+        }
+
+        selectElement.data('premiumModalShown', true);
+        window.DefaltoPremiumModal.open();
+
+        return true;
+    },
+
+    /**
+     * Writes the selected record ids into the hidden field value (12;15).
+     * @param {jQuery} sourceField
+     * @param {jQuery} selectElement
+     */
+    updateMultiReferenceValue: function (sourceField, selectElement) {
+        const recordIds = jQuery.grep(selectElement.val() || [], function (recordId) {
+            return jQuery.isNumeric(recordId);
+        });
+
+        sourceField.val(recordIds.join(';')).trigger('change');
+    },
+
     registerCKEditor: function (form) {
         let ckeditorInstance = new Vtiger_CkEditor_Js();
 

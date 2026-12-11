@@ -191,7 +191,165 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
         formData['recordsVisible'] = recordsVisible;
         formData['activeWidgets'] = JSON.stringify(activeWidgets);
         formData['recordPermissions'] = recordPermissionsInfo;
+        formData['paymentTransfer'] = JSON.stringify(this.getPaymentTransferSettings(form));
+        formData['paymentCard'] = JSON.stringify(this.getPaymentCardSettings(form));
         return formData;
+    },
+    /**
+     * Returns the settings of card payments; empty keys keep the stored ones.
+     * @param {jQuery} form Settings form
+     * @returns {object} {enabled, secret_key, webhook_secret, notify, subscription}
+     */
+    getPaymentCardSettings: function (form) {
+        const section = form.find('.js-payment-card');
+
+        return {
+            enabled: section.find('.js-payment-card-enabled').is(':checked') ? 1 : 0,
+            secret_key: jQuery.trim(section.find('.js-payment-card-secret-key').val()),
+            webhook_secret: jQuery.trim(section.find('.js-payment-card-webhook-secret').val()),
+            notify: section.find('.js-payment-card-notify').is(':checked') ? 1 : 0,
+            subscription: section.find('.js-payment-card-subscription').is(':checked') ? 1 : 0,
+        };
+    },
+    /**
+     * Returns the settings of payments by bank transfer from the Payment by transfer section.
+     * @param {jQuery} form Settings form
+     * @returns {object} {enabled, accounts, formats, countries, other}
+     */
+    getPaymentTransferSettings: function (form) {
+        const section = form.find('.js-payment-transfer'),
+            accounts = [],
+            countries = {};
+
+        section.find('.js-payment-accounts .js-payment-account').each(function () {
+            const row = jQuery(this);
+
+            accounts.push({
+                currency: row.find('.js-payment-account-currency').val(),
+                iban: row.find('.js-payment-account-iban').val(),
+                swift: row.find('.js-payment-account-swift').val(),
+                bank: row.find('.js-payment-account-bank').val(),
+            });
+        });
+
+        section.find('.js-payment-countries .js-payment-country').each(function () {
+            const row = jQuery(this);
+
+            countries[row.find('.js-payment-country-code').val()] = row.find('.js-payment-country-format').val();
+        });
+
+        return {
+            enabled: section.find('.js-payment-enabled').is(':checked') ? 1 : 0,
+            accounts: accounts,
+            formats: section.find('.js-payment-format:checked').map(function () {
+                return this.value;
+            }).get(),
+            countries: countries,
+            other: section.find('.js-payment-other').val(),
+        };
+    },
+    /** Browser storage key of the last opened settings tab. */
+    tabStorageKey: 'defalto.customerPortal.settingsTab',
+    /**
+     * Opens the tab of the address (#portalTabPayments) or the last opened tab, and remembers the opened tab.
+     */
+    registerSettingsTabs: function () {
+        const thisInstance = this,
+            tabs = jQuery('.js-portal-settings-tabs');
+        let target = window.location.hash;
+
+        if (!target || !tabs.find('[data-bs-target="' + target + '"]').length) {
+            try {
+                target = window.localStorage.getItem(thisInstance.tabStorageKey) || '';
+            } catch (error) {
+                target = '';
+            }
+        }
+
+        thisInstance.showSettingsTab(target);
+
+        tabs.on('shown.bs.tab', '[data-bs-toggle="tab"]', function () {
+            try {
+                window.localStorage.setItem(thisInstance.tabStorageKey, jQuery(this).data('bsTarget'));
+            } catch (error) {
+                // The tab is only remembered for convenience.
+            }
+        });
+    },
+    /**
+     * Shows a settings tab by its pane selector, for example #portalTabPayments.
+     * @param {string} target Pane selector
+     */
+    showSettingsTab: function (target) {
+        const button = target ? jQuery('.js-portal-settings-tabs [data-bs-target="' + target + '"]') : jQuery();
+
+        if (button.length) {
+            bootstrap.Tab.getOrCreateInstance(button[0]).show();
+        }
+    },
+    /**
+     * Shows the tab of the first field that failed validation, so the message is visible.
+     * @param {jQuery} form Settings form
+     */
+    showInvalidFieldTab: function (form) {
+        const errorList = form.data('validator') ? form.data('validator').errorList : [],
+            invalid = errorList.length ? jQuery(errorList[0].element) : form.find('.input-error, .error').first(),
+            pane = invalid.closest('.tab-pane');
+
+        if (pane.length) {
+            this.showSettingsTab('#' + pane.attr('id'));
+        }
+    },
+    /**
+     * Adds the selected module to the portal. The page is reloaded afterwards, because the new module needs its
+     * menu item, field selection and settings panels, which are rendered only by the server.
+     */
+    registerAddModuleEvent: function () {
+        jQuery('.js-portal-add-module-button').on('click', function () {
+            const moduleName = jQuery('.js-portal-add-module-name').val();
+
+            if (!moduleName) {
+                return;
+            }
+
+            app.helper.showProgress();
+            app.request.post({data: {module: app.getModuleName(), parent: app.getParentModuleName(), action: 'AddModule', module_name: moduleName}}).then(function (error, data) {
+                app.helper.hideProgress();
+
+                if (error) {
+                    app.helper.showErrorNotification({message: error.message});
+
+                    return;
+                }
+
+                app.helper.showSuccessNotification({message: app.vtranslate('JS_PORTAL_MODULE_ADDED')});
+                window.setTimeout(function () {
+                    window.location.reload();
+                }, 1000);
+            });
+        });
+    },
+    /**
+     * Adds and removes bank accounts and country rows of the Payment by transfer section.
+     * @param {jQuery} form Settings form
+     */
+    registerPaymentTransferEvents: function (form) {
+        const section = form.find('.js-payment-transfer');
+
+        section.on('click', '.js-payment-account-add', function () {
+            section.find('.js-payment-accounts').append(section.find('.js-payment-account-template').html());
+            form.trigger('change');
+        });
+
+        section.on('click', '.js-payment-country-add', function () {
+            section.find('.js-payment-countries').append(section.find('.js-payment-country-template').html());
+            form.trigger('change');
+        });
+
+        section.on('click', '.js-payment-row-remove', function () {
+            jQuery(this).closest('tr').remove();
+            form.trigger('change');
+        });
     },
     activateNavPills: function () {
         var thisInstance = this;
@@ -456,10 +614,11 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
                         }
                     },
                     function (error) {
-                        //TODO: Handle Error
+                        app.helper.showErrorNotification({message: error && error.message ? error.message : app.vtranslate('JS_ERROR')});
                     }
                 );
             } else {
+                thisInstance.showInvalidFieldTab(form);
                 jQuery('html, body').animate({
                     scrollTop: form.closest("#listViewContent").offset().top
                 }, 1000);
@@ -638,14 +797,57 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
         }
         jQuery("#addFieldButton_" + targetModule).attr("disabled", "disabled");
     },
+    /*
+     * Creates (or reuses) the technical portal user and selects it without reloading the page.
+     */
+    registerCreatePortalUserEvent: function () {
+        const userSelect = jQuery('#portalUser'),
+            warning = jQuery('.portalUserMissing');
+
+        userSelect.on('change', function () {
+            warning.toggleClass('hide', !!userSelect.val());
+        });
+
+        jQuery('#createPortalUser').on('click', function () {
+            app.helper.showProgress();
+            app.request.post({
+                data: {module: app.getModuleName(), parent: app.getParentModuleName(), action: 'CreatePortalUser'}
+            }).then(function (error, data) {
+                app.helper.hideProgress();
+
+                if (error || !data) {
+                    app.helper.showErrorNotification({message: error && error.message ? error.message : app.vtranslate('JS_PORTAL_USER_NOT_CREATED')});
+
+                    return;
+                }
+
+                if (!userSelect.find('option[value="' + data.id + '"]').length) {
+                    userSelect.append(jQuery('<option>').val(data.id).text(data.name));
+                }
+
+                userSelect.val(String(data.id)).trigger('change');
+                app.helper.showSuccessNotification({message: jQuery('label[for="portalUser"]').text().trim() + ': ' + jQuery('<span>').text(data.name).html()});
+            });
+        });
+    },
     registerEvents: function (e) {
         jQuery("[rel='tooltip']").tooltip({placement: 'right', 'container': 'body'});
+        this.registerCreatePortalUserEvent();
         var thisInstance = this;
         thisInstance.activateNavPills();
         thisInstance.registerSaveFunction();
         var form = thisInstance.getForm();
         thisInstance.registerFormChangeEvent(form);
+        thisInstance.registerPaymentTransferEvents(form);
+        thisInstance.registerAddModuleEvent();
+        thisInstance.registerSettingsTabs();
         form.vtValidate();
+
+        // Fields of inactive tabs are hidden; validate them too, otherwise a wrong value there is saved unnoticed.
+        if (form.data('validator')) {
+            form.data('validator').settings.ignore = ':hidden:not(.tab-pane :input)';
+        }
+
         //register all select2 Elements
         vtUtils.showSelect2ElementView(form.find('select.select2'));
         jQuery('#portalAnnouncement[name="announcement"]').bind('keyup', function () {

@@ -63,6 +63,15 @@ $languageStrings = [
     'Mrs.' => 'Pani',
     'Dr.' => 'Dr.',
     'Prof.' => 'Prof.',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'Portálový e-mail %s už používa kontakt %s. Použite inú e-mailovú adresu alebo jednému z kontaktov vypnite prístup do portálu.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Poslať pozvánku do portálu',
+    'LBL_PORTAL_INVITATION_SENT' => 'Pozvánka do zákazníckeho portálu bola odoslaná na %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'API zákazníckeho portálu (modul Api) nie je aktívne.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Kontakt nemá primárny e-mail. Pred pozvaním do zákazníckeho portálu ho vyplňte.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Prístup do portálu bol zapnutý a pozvánka do zákazníckeho portálu bola odoslaná na %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Kontakt dostane e-mail s odkazom na nastavenie hesla do zákazníckeho portálu. Ak je prístup do portálu vypnutý, zapne sa, a skorší odkaz z pozvánky alebo obnovy hesla prestane platiť.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Jazyk e-mailu',
+    'LBL_PORTAL_INVITATION_SEND' => 'Poslať pozvánku',
 ];
 $jsLanguageStrings = [
 ];

@@ -97,6 +97,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - `Vtiger_Link_Model::getTranslatedLabel()` translates a widget label in the module named by the link's `linkName` (links without a related-module or explicit widget-module owner use the source record module). `Vtiger_DetailView_Model::getWidgets()` derives that owner from `relatedModule` or the explicit `module` URL parameter. When the owner does not define the label it falls back to the source module, because custom widget labels are registered there. `SummaryViewWidget.tpl` uses the resolved label for both the heading and the add action.
 - A persisted summary-widget URL can set `summaryFirst=1`; `Vtiger_Link_Model::isSummaryFirst()` and `Vtiger_DetailView_Model::getWidgets()` then place it before the other widgets while retaining its stored sequence and therefore its configured column.
 - `SummaryViewWidgets.tpl` treats a missing or empty `DETAILVIEWWIDGET` link group as a valid empty layout. `getDetailViewLinks()` does not guarantee a key for link types without links, so guard the collection before iterating.
+- The widget Add action (`.createRecord` in `Vtiger_Detail_Js`) opens the quick create form with the displayed record in the `relatedField` URL parameter of the widget, or in `referenceFieldNames` of the module. It takes the record from `app.getRecordId()`, because the summary view has no `record` input in the `detailView` form.
 - A summary widget link URL with `headerActions=1` lets the widget's own module (`module` URL parameter) add actions to the widget header: `Vtiger_DetailView_Model::getWidgets()` sets `headerActionsModule` and `SummaryViewWidget.tpl` includes `SummaryWidgetHeaderActions.tpl` of that module (used by InventoryItem). Do not hard-code module-specific buttons in the shared header.
 
 - `SummaryViewWidget.tpl` omits the Details shortcut for `LBL_KEY_FIELDS`, including persisted widgets whose URLs still contain `showDetails=1`. Other widgets retain their configured Details shortcuts; full record details remain accessible through the record navigation tab.
@@ -207,6 +208,11 @@ This module holds shared base behavior inherited by other modules. It has no sta
 - `RecentActivities.tpl` uses the ModTracker-owned `Workflow.tpl` partial for workflow create/update entries; history persistence, workflow lookup and administrator-only links belong to ModTracker. For those entries the heading holds only the ModTracker workflow dropdown (the actor is inside it) and the timeline icon is `fa-cogs` instead of the actor icon or avatar; ordinary entries keep their actor and action text.
 - `VTEntityDelta::getDataDelta()` exposes the existing field comparison for ModTracker's independent audit snapshots; workflow condition deltas keep their own original save baseline.
 
+## Currency fields
+
+- `Vtiger_Currency_UIType::getEditViewDisplayValue()` formats a stored amount (uitypes 71 and 72) for the edit, quick create and inline edit inputs with `CurrencyField::convertToUserFormatForEdit()` and `$skipConversion`: rounded to the user's `no_of_currency_decimals`, dot as the decimal separator, no grouping. The inputs accept only that format (`replaceCommaWithDot`, `allowOnlyNumbers`), so do not use the display format with grouping there. Before this, the edit inputs showed the raw column value (4 or 8 decimals).
+- The currency symbol of a displayed currency field comes from `Vtiger_Record_Model::getFieldCurrencyId($fieldName)`, which returns the record currency (`getCurrencyId()`) by default. The detail view (`uitypes/StringDetailView.tpl`), list, popup, related list, recycle bin, Core widget list, dashboard mini list and `Vtiger_Currency_UIType::getRelatedBlockDisplayValue()` use it. A module whose field holds an amount in another currency (e.g. IncomingPayment `payamount_main` in the base currency) overrides it in its record model.
+
 ## Validation
 
 - PHP lint of touched files; the JavaScript syntax check and the ITS4You ScriptsValidator for touched resources.
@@ -219,6 +225,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 # Record action permissions
 
 - `Save`/`SaveAjax` (`saveRecord()`), `MassSave`, `MassDelete`, the list row actions, `Detail` and `Edit` (locked fields in `blocks/Fields.tpl`, denied picklist values in `uitypes/Picklist.tpl`, a denied form shown as `Core/RecordActionDeniedPage.tpl` in the layout, a refused full save shown again in the form) apply `Core_RecordActionPermission_Model` rules; see `modules/Core/MODULE.md` (Record action permissions) for the owner, the checks and the validation scenario.
+- Currency fields: `Vtiger_Currency_UIType` also serves uitype 35 (amount with its own currency, see `modules/Core/MODULE.md`); `Vtiger_Record_Model::getFieldCurrencyId()` returns the field's own currency for it.
 
 ## Form-scoped reference selection
 

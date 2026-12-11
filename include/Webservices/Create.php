@@ -94,6 +94,13 @@ function vtws_create($elementType, $element, $user)
                 }
             }
         }
+        // Items of a document locked by a record action rule cannot be added through the API
+        $denyReason = InventoryItem_Webservice_Helpers::getItemsLockDenyReason((string)$elementType, $element, null);
+
+        if (null !== $denyReason) {
+            throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, $denyReason);
+        }
+
         $entity = $handler->create($elementType, $element);
 
         if (!empty($element['LineItems']) && InventoryItem_Webservice_Sync::isInventoryModule($elementType)) {

@@ -65,6 +65,15 @@ $languageStrings = [
     'Mailing PO Box' => 'Doručovací P.O. BOX',
     'Portal User Name' => 'Uživatelské jméno portálu',
     'Portal Last Login' => 'Poslední přihlášení do portálu',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'Portálový e-mail %s už používá kontakt %s. Použijte jinou e-mailovou adresu nebo jednomu z kontaktů vypněte přístup do portálu.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Poslat pozvánku do portálu',
+    'LBL_PORTAL_INVITATION_SENT' => 'Pozvánka do zákaznického portálu byla odeslána na %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'API zákaznického portálu (modul Api) není aktivní.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Kontakt nemá primární e-mail. Před pozváním do zákaznického portálu ho vyplňte.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Přístup do portálu byl zapnut a pozvánka do zákaznického portálu byla odeslána na %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Kontakt dostane e-mail s odkazem na nastavení hesla do zákaznického portálu. Pokud je přístup do portálu vypnutý, zapne se, a dřívější odkaz z pozvánky nebo obnovy hesla přestane platit.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Jazyk e-mailu',
+    'LBL_PORTAL_INVITATION_SEND' => 'Odeslat pozvánku',
 ];
 $jsLanguageStrings = [
     'LBL_SYNC_BUTTON' => 'Synchronizovat teď',

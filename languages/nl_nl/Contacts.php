@@ -65,6 +65,15 @@ $languageStrings = [
     'Other Phone'     => 'Secundaire Telefoon',
     'Email'           => 'Primaire E-Mail',
     'Secondary Email' => 'Secundaire E-Mail',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'Het portaal-e-mailadres %s wordt al gebruikt door het contact %s. Gebruik een ander e-mailadres of schakel de portaaltoegang van een van de contacten uit.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Portaaluitnodiging verzenden',
+    'LBL_PORTAL_INVITATION_SENT' => 'De uitnodiging voor het klantenportaal is verzonden naar %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'De API van het klantenportaal (module Api) is niet actief.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Het contact heeft geen primair e-mailadres. Vul het in voordat u het contact uitnodigt voor het klantenportaal.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'De portaaltoegang is ingeschakeld en de uitnodiging voor het klantenportaal is verzonden naar %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Het contact ontvangt een e-mail met een link om het wachtwoord van het klantenportaal in te stellen. De portaaltoegang wordt ingeschakeld als deze uit staat, en een eerdere uitnodigings- of wachtwoordlink werkt niet meer.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Taal van de e-mail',
+    'LBL_PORTAL_INVITATION_SEND' => 'Uitnodiging verzenden',
 ];
 $jsLanguageStrings = [
 ];

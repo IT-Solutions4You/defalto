@@ -74,11 +74,20 @@ $languageStrings = [
     'LBL_TRANSACTIONS' => 'المعاملات',
 
     'Contact Id' => 'معرف الاتصال',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'البريد الإلكتروني للبوابة %s مستخدم بالفعل من قبل جهة الاتصال %s. استخدم عنوان بريد إلكتروني آخر أو أوقف الوصول إلى البوابة لإحدى جهات الاتصال.',
+    'LBL_SEND_PORTAL_INVITATION' => 'إرسال دعوة إلى البوابة',
+    'LBL_PORTAL_INVITATION_SENT' => 'تم إرسال الدعوة إلى بوابة العملاء إلى %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'واجهة برمجة بوابة العملاء (وحدة Api) غير مفعلة.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'لا يوجد بريد إلكتروني أساسي لجهة الاتصال. أدخله قبل دعوة جهة الاتصال إلى بوابة العملاء.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'تم تفعيل الوصول إلى البوابة وإرسال الدعوة إلى بوابة العملاء إلى %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'ستتلقى جهة الاتصال رسالة بريد إلكتروني تحتوي على رابط لتعيين كلمة مرور بوابة العملاء. يتم تفعيل الوصول إلى البوابة إذا كان معطلاً، ويتوقف أي رابط دعوة أو كلمة مرور سابق عن العمل.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'لغة البريد الإلكتروني',
+    'LBL_PORTAL_INVITATION_SEND' => 'إرسال الدعوة',
 ];
 
 $jsLanguageStrings = [
     'LBL_SYNC_BUTTON'     => 'تتم المزامنة الان ‫...‬',
     'LBL_SYNCRONIZING'    => 'مزامنة ‫...‬',
     'LBL_NOT_SYNCRONIZED' => 'لم تتم المزامنة بعد',
-    'LBL_FIELD_MAPPING'   => 'ربط الحقول'
+    'LBL_FIELD_MAPPING'   => 'ربط الحقول',
 ];

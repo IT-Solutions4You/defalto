@@ -19,6 +19,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     public const EMPTY = 'y';
 
     public int $limit = 0;
+    protected int $offset = 0;
 
     public function parseAdvFilterList($advFilterList, $glue = '')
     {
@@ -83,17 +84,38 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     }
 
     /**
+     * Sets the number of rows skipped before the limit, for paging; used only together with a limit.
+     *
+     * @param int $value Number of skipped rows, 0 or more
+     * @return void
+     */
+    public function setOffset(int $value): void
+    {
+        $this->offset = max(0, $value);
+    }
+
+    /**
+     * Returns the LIMIT clause of the limit and offset, or an empty string without a limit.
+     *
+     * @return string LIMIT clause
+     */
+    public function getLimitClause(): string
+    {
+        if ($this->getLimit() < 1) {
+            return '';
+        }
+
+        return $this->offset > 0 ? sprintf(' LIMIT %d, %d', $this->offset, $this->getLimit()) : sprintf(' LIMIT %d', $this->getLimit());
+    }
+
+    /**
      * @return array
      */
     public function getRecords(): array
     {
         $records = [];
         $adb = PearDatabase::getInstance();
-        $query = $this->getQuery();
-
-        if (0 < $this->getLimit()) {
-            $query .= sprintf(' LIMIT %d', $this->getLimit());
-        }
+        $query = $this->getQuery() . $this->getLimitClause();
 
         $result = $adb->pquery($query, $this->getQueryParameters());
         $index = $this->getBaseTableIndex();
@@ -104,6 +126,24 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         }
 
         return $records;
+    }
+
+    /**
+     * Counts the records matching the conditions, ignoring the limit, offset and order.
+     *
+     * @return int Number of records
+     */
+    public function countRecords(): int
+    {
+        $query = clone $this;
+        $query->reset();
+        $sql = 'SELECT COUNT(DISTINCT ' . $query->getBaseTableIndexColumn() . ') AS record_count'
+            . $query->getFromClause()
+            . $query->getWhereClause();
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery($sql, $query->getQueryParameters());
+
+        return (int)$db->query_result($result, 0, 'record_count');
     }
 
     /**
@@ -132,11 +172,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
             $aliases['df_projection_' . count($aliases)] = $name;
         }
 
-        $sql = $query->getQuery();
-
-        if ($query->getLimit() > 0) {
-            $sql .= sprintf(' LIMIT %d', $query->getLimit());
-        }
+        $sql = $query->getQuery() . $query->getLimitClause();
 
         $db = PearDatabase::getInstance();
         $result = $db->pquery($sql, $query->getQueryParameters());
@@ -158,7 +194,7 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     public function getSelectClauseColumnSQL()
     {
         if (null === $this->projectedColumns) {
-            return parent::getSelectClauseColumnSQL();
+            return parent::getSelectClauseColumnSQL() . $this->getAmountCurrencySelectColumns();
         }
 
         $columns = [];
@@ -168,6 +204,32 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         }
 
         return implode(', ', $columns);
+    }
+
+    /**
+     * Returns the currency columns of the selected amounts with their own currency (uitype 35), prefixed with
+     * a comma, so list rows know the currency of each amount (Vtiger_Record_Model::getAmountCurrencyId()).
+     *
+     * @return string
+     */
+    protected function getAmountCurrencySelectColumns(): string
+    {
+        $moduleFields = $this->getModuleFields() ?? [];
+        $columns = [];
+
+        foreach ($this->fields as $fieldName) {
+            $field = $moduleFields[$fieldName] ?? null;
+
+            // Fields of a referenced module ("a ; (Module) b") keep the record currency of their own row
+            if ($field && empty($field->parentReferenceField) && Core_AmountCurrency_Helper::isAmountCurrencyUIType($field->getUIType())) {
+                $columns[] = $this->getQualifiedColumn(
+                    $field->getTableName(),
+                    Core_AmountCurrency_Helper::getCurrencyName($field->getColumnName())
+                );
+            }
+        }
+
+        return $columns ? ', ' . implode(', ', $columns) : '';
     }
 
     public function addColumnCondition(
@@ -368,6 +430,245 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
     protected function isSqlIdentifier(string $value): bool
     {
         return $value !== '' && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $value) === 1;
+    }
+
+    /**
+     * Multi reference fields (uitype 34) store record ids (12;15), so their conditions compare the name and
+     * the record number of the referenced records. The parent query prefixes each returned fragment with the column.
+     *
+     * @inheritDoc
+     */
+    protected function getConditionValue($value, $operator, $field)
+    {
+        if (Core_AmountCurrency_Helper::isAmountCurrencyUIType($field->getUIType())) {
+            $fragments = $this->getAmountCurrencyConditionValues($value, strtolower((string)$operator), $field);
+
+            if (null !== $fragments) {
+                return $fragments;
+            }
+        }
+
+        if (Vtiger_Field_Model::MULTI_REFERENCE_TYPE !== $field->getFieldDataType()) {
+            return parent::getConditionValue($value, $operator, $field);
+        }
+
+        return $this->getMultiReferenceConditionValues($value, strtolower((string)$operator), $field);
+    }
+
+    /**
+     * Returns the condition fragments of an amount with its own currency (uitype 35), each following "table.column".
+     * Comparisons use the column with the amount in the base currency; the searched value is entered in the user's
+     * currency and converted to the base currency. "Equals" compares values rounded to the user's currency decimals,
+     * because amounts converted with stored rates rarely match exactly. Returns null for operators that keep the
+     * default handling (text operators such as contains).
+     *
+     * @param mixed           $value    Searched value, "from,to" for between
+     * @param string          $operator Filter operator
+     * @param WebserviceField $field    Amount field, a clone with parentReferenceField when it comes through a reference
+     * @return array|null
+     */
+    protected function getAmountCurrencyConditionValues(mixed $value, string $operator, WebserviceField $field): ?array
+    {
+        if (self::EMPTY === $operator) {
+            return ['IS NULL'];
+        }
+
+        if (self::NOT_EMPTY === $operator) {
+            return ['IS NOT NULL'];
+        }
+
+        // "Equals" or "not equals" an empty value mean "is empty" or "is not empty", as for other fields
+        if (in_array($operator, ['e', 'n'], true) && !is_array($value) && '' === trim((string)$value)) {
+            return ['e' === $operator ? 'IS NULL' : 'IS NOT NULL'];
+        }
+
+        $comparisons = ['e' => '=', 'n' => '<>', 'l' => '<', 'g' => '>', 'm' => '<=', 'h' => '>=', 'bw' => 'BETWEEN'];
+
+        if (!isset($comparisons[$operator])) {
+            return null;
+        }
+
+        $baseColumn = $this->getQualifiedColumn(
+            $this->getAmountCurrencyTableAlias($field),
+            Core_AmountCurrency_Helper::getBaseColumnName($field->getColumnName())
+        );
+        $values = is_array($value) ? array_values($value) : ('bw' === $operator ? explode(',', (string)$value) : [(string)$value]);
+        $numbers = array_map(
+            static fn($searchValue): string => sprintf('%.8F', (float)CurrencyField::convertToDBFormat(trim((string)$searchValue), null, false)),
+            $values
+        );
+
+        if ('bw' === $operator) {
+            return [sprintf('IS NOT NULL AND %s BETWEEN %s AND %s', $baseColumn, $numbers[0], $numbers[1] ?? $numbers[0])];
+        }
+
+        $fragments = [];
+
+        foreach ($numbers as $number) {
+            if (in_array($operator, ['e', 'n'], true)) {
+                $decimals = max(0, (int)($this->user->no_of_currency_decimals ?? 2));
+                $fragments[] = sprintf(
+                    '%s ROUND(%s, %d) %s ROUND(%s, %d)',
+                    'e' === $operator ? 'IS NOT NULL AND' : 'IS NULL OR',
+                    $baseColumn,
+                    $decimals,
+                    $comparisons[$operator],
+                    $number,
+                    $decimals
+                );
+            } else {
+                $fragments[] = sprintf('IS NOT NULL AND %s %s %s', $baseColumn, $comparisons[$operator], $number);
+            }
+        }
+
+        return $fragments;
+    }
+
+    /**
+     * Orders an amount with its own currency (uitype 35) by its amount in the base currency, so amounts in different
+     * currencies compare correctly; every other field keeps the default ordering column.
+     *
+     * @param string $fieldName Field name
+     * @return string
+     */
+    public function getOrderByColumn($fieldName)
+    {
+        $field = $this->getModuleFields()[$fieldName] ?? null;
+
+        if ($field && Core_AmountCurrency_Helper::isAmountCurrencyUIType($field->getUIType())) {
+            return $this->getQualifiedColumn(
+                $this->getAmountCurrencyTableAlias($field),
+                Core_AmountCurrency_Helper::getBaseColumnName($field->getColumnName())
+            );
+        }
+
+        return parent::getOrderByColumn($fieldName);
+    }
+
+    /**
+     * Returns the table alias of an amount field in the query: a field of a referenced module is joined under
+     * <table><reference field name>, as the parent query generator joins it.
+     *
+     * @param WebserviceField $field Amount field, a clone with parentReferenceField when it comes through a reference
+     * @return string
+     */
+    protected function getAmountCurrencyTableAlias(WebserviceField $field): string
+    {
+        $tableName = $field->getTableName();
+
+        if (!empty($field->parentReferenceField)) {
+            $tableName .= $field->parentReferenceField->getFieldName();
+        }
+
+        return $tableName;
+    }
+
+    /**
+     * Returns the condition fragments of a multi reference field, each one following "table.column".
+     *
+     * @param mixed           $value    Searched value, comma separated values or an array
+     * @param string          $operator Filter operator (e, n, c, k, s, ew, y, ny)
+     * @param WebserviceField $field    Multi reference field
+     * @return array
+     */
+    protected function getMultiReferenceConditionValues(mixed $value, string $operator, WebserviceField $field): array
+    {
+        $column = $this->getQualifiedColumn($field->getTableName(), $field->getColumnName());
+
+        if (self::EMPTY === $operator) {
+            return ["IS NULL OR $column = ''"];
+        }
+
+        if (self::NOT_EMPTY === $operator) {
+            return ["IS NOT NULL AND $column <> ''"];
+        }
+
+        $values = is_array($value) ? $value : explode(',', (string)$value);
+        $isNegated = in_array($operator, ['n', 'k'], true);
+        $fragments = [];
+
+        foreach ($values as $searchValue) {
+            $searchValue = trim(decode_html((string)$searchValue));
+            $condition = $this->getMultiReferenceExistsSql($column, $this->getMultiReferencePattern($searchValue, $operator), $field);
+            $fragments[] = $isNegated ? "IS NULL OR NOT $condition" : "IS NOT NULL AND $condition";
+        }
+
+        return $fragments;
+    }
+
+    /**
+     * Returns the LIKE pattern for a searched value and operator, with the LIKE wildcards of the value escaped.
+     *
+     * @param string $value    Searched value
+     * @param string $operator Filter operator
+     * @return string
+     */
+    protected function getMultiReferencePattern(string $value, string $operator): string
+    {
+        $value = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+
+        return match ($operator) {
+            'e', 'n' => $value,
+            's' => $value . '%',
+            'ew' => '%' . $value,
+            default => '%' . $value . '%',
+        };
+    }
+
+    /**
+     * Returns an EXISTS condition matching a referenced record of the column by its name or record number.
+     *
+     * @param string          $column  Qualified multi reference column
+     * @param string          $pattern LIKE pattern
+     * @param WebserviceField $field   Multi reference field
+     * @return string
+     */
+    protected function getMultiReferenceExistsSql(string $column, string $pattern, WebserviceField $field): string
+    {
+        $db = PearDatabase::getInstance();
+        $quotedPattern = $db->sql_escape_string($pattern);
+        $matches = ["multiref.label LIKE '$quotedPattern'"];
+
+        foreach ($this->getMultiReferenceNumberColumns($field) as [$tableName, $indexColumn, $numberColumn]) {
+            $matches[] = "multiref.crmid IN (SELECT $tableName.$indexColumn FROM $tableName WHERE $tableName.$numberColumn LIKE '$quotedPattern')";
+        }
+
+        return "EXISTS (SELECT 1 FROM vtiger_crmentity AS multiref WHERE multiref.deleted = 0"
+            . " AND FIND_IN_SET(multiref.crmid, REPLACE($column, ';', ','))"
+            . ' AND (' . implode(' OR ', $matches) . '))';
+    }
+
+    /**
+     * Returns the record number columns (uitype 4) of the modules a multi reference field points to.
+     *
+     * @param WebserviceField $field Multi reference field
+     * @return array [[table, index column, number column], ...]
+     */
+    protected function getMultiReferenceNumberColumns(WebserviceField $field): array
+    {
+        $numberColumns = [];
+
+        foreach ($field->getReferenceList(false) as $moduleName) {
+            $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
+            $entity = $moduleModel ? CRMEntity::getInstance($moduleName) : null;
+
+            if (!$entity) {
+                continue;
+            }
+
+            foreach ($moduleModel->getFields() as $fieldModel) {
+                $tableName = (string)$fieldModel->get('table');
+                $indexColumn = (string)($entity->tab_name_index[$tableName] ?? '');
+                $numberColumn = (string)$fieldModel->get('column');
+
+                if (Vtiger_Field_Model::UITYPE_RECORD_NO === (int)$fieldModel->get('uitype')
+                    && $this->isSqlIdentifier($tableName) && $this->isSqlIdentifier($indexColumn) && $this->isSqlIdentifier($numberColumn)) {
+                    $numberColumns[] = [$tableName, $indexColumn, $numberColumn];
+                }
+            }
+        }
+
+        return $numberColumns;
     }
     public function getBaseTableIndex()
     {

@@ -72,6 +72,15 @@ $languageStrings = [
 
     'User List'        => 'Lista Usuário',
     'LBL_TRANSACTIONS' => 'Transações',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'O e-mail do portal %s já é usado pelo contato %s. Use outro endereço de e-mail ou desative o acesso ao portal em um dos contatos.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Enviar convite para o portal',
+    'LBL_PORTAL_INVITATION_SENT' => 'O convite para o portal do cliente foi enviado para %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'A API do portal do cliente (módulo Api) não está ativa.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'O contato não tem e-mail principal. Informe-o antes de convidar o contato para o portal do cliente.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'O acesso ao portal foi ativado e o convite para o portal do cliente foi enviado para %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'O contato recebe um e-mail com um link para definir a senha do portal do cliente. O acesso ao portal é ativado se estiver desativado, e um link anterior de convite ou de senha deixa de funcionar.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Idioma do e-mail',
+    'LBL_PORTAL_INVITATION_SEND' => 'Enviar convite',
 ];
 
 $jsLanguageStrings = [

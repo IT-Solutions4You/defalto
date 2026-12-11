@@ -822,6 +822,34 @@ class Core_RecordActionPermission_Model extends Core_DatabaseData_Model
     }
 
     /**
+     * Returns the sentences with which sources that have their own panel explain their rules on a record in the detail
+     * banner instead of listing them: the module model of the source returns the sentence from
+     * getRestrictionNotice(int $recordId); sources without that method keep their own panel (e.g. Approvals).
+     *
+     * @param int $recordId
+     *
+     * @return string[] translated sentences, one per source
+     * @throws Exception
+     */
+    public function getRestrictionNotices(int $recordId): array
+    {
+        $notices = [];
+
+        foreach ($this->getRecordRules($recordId) as $rule) {
+            $source = (string)$rule['source'];
+
+            if (isset($notices[$source]) || $this->isRuleExpired($rule) || $this->isSourceInBanner($source)) {
+                continue;
+            }
+
+            $moduleModel = Vtiger_Module_Model::getInstance($source);
+            $notices[$source] = $moduleModel && method_exists($moduleModel, 'getRestrictionNotice') ? (string)$moduleModel->getRestrictionNotice($recordId) : '';
+        }
+
+        return array_values(array_filter($notices, static fn(string $notice): bool => '' !== $notice));
+    }
+
+    /**
      * Returns whether the detail banner lists the rules of a source. A module that explains its restrictions in its own
      * panel of the detail view (its module model returns true from hasOwnRestrictionPanel(), e.g. Approvals) is left out.
      *

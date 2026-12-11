@@ -75,4 +75,16 @@ $languageStrings = [
     'Email'           => 'Podstawowy Adres E-Mail',
     'Secondary Email' => 'Wtórne E-Mail',
     'Contact Id'      => 'Kontakt ID',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'E-mail portalu %s jest już używany przez kontakt %s. Użyj innego adresu e-mail lub wyłącz dostęp do portalu jednemu z kontaktów.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Wyślij zaproszenie do portalu',
+    'LBL_PORTAL_INVITATION_SENT' => 'Zaproszenie do portalu klienta zostało wysłane na %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'API portalu klienta (moduł Api) nie jest aktywne.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Kontakt nie ma podstawowego adresu e-mail. Wprowadź go przed zaproszeniem kontaktu do portalu klienta.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Dostęp do portalu został włączony, a zaproszenie do portalu klienta zostało wysłane na %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Kontakt otrzyma e-mail z linkiem do ustawienia hasła do portalu klienta. Dostęp do portalu zostanie włączony, jeśli jest wyłączony, a wcześniejszy link z zaproszenia lub resetu hasła przestanie działać.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'Język wiadomości',
+    'LBL_PORTAL_INVITATION_SEND' => 'Wyślij zaproszenie',
+];
+
+$jsLanguageStrings = [
 ];

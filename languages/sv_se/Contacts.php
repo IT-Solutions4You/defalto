@@ -72,11 +72,20 @@ $languageStrings = [
     'User List'        => 'Användarelista',
     'LBL_TRANSACTIONS' => 'Transaktioner',
     'Contact Id'       => 'Kontakt-Id',
+    'LBL_PORTAL_EMAIL_IN_USE' => 'Portalens e-postadress %s används redan av kontakten %s. Använd en annan e-postadress eller stäng av portalåtkomsten för en av kontakterna.',
+    'LBL_SEND_PORTAL_INVITATION' => 'Skicka portalinbjudan',
+    'LBL_PORTAL_INVITATION_SENT' => 'Inbjudan till kundportalen har skickats till %s.',
+    'LBL_PORTAL_INVITATION_NO_API' => 'Kundportalens API (modulen Api) är inte aktivt.',
+    'LBL_PORTAL_INVITATION_NO_EMAIL' => 'Kontakten har ingen primär e-postadress. Ange den innan du bjuder in kontakten till kundportalen.',
+    'LBL_PORTAL_INVITATION_ENABLED_SENT' => 'Portalåtkomsten har aktiverats och inbjudan till kundportalen har skickats till %s.',
+    'LBL_PORTAL_INVITATION_INFO' => 'Kontakten får ett e-postmeddelande med en länk för att ange lösenordet till kundportalen. Portalåtkomsten aktiveras om den är avstängd, och en tidigare inbjudnings- eller lösenordslänk slutar fungera.',
+    'LBL_PORTAL_INVITATION_LANGUAGE' => 'E-postmeddelandets språk',
+    'LBL_PORTAL_INVITATION_SEND' => 'Skicka inbjudan',
 ];
 
 $jsLanguageStrings = [
     'LBL_SYNC_BUTTON'     => 'Synkronisera nu',
     'LBL_SYNCRONIZING'    => 'Synkronisering....',
     'LBL_NOT_SYNCRONIZED' => 'Du har inte synkroniserat ännu',
-    'LBL_FIELD_MAPPING'   => 'Fältmapping'
+    'LBL_FIELD_MAPPING'   => 'Fältmapping',
 ];
