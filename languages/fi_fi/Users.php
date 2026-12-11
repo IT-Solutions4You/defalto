@@ -9,6 +9,9 @@
  */
 
 $languageStrings = [
+    'ListView' => 'Luettelo',
+    'MyCalendar' => 'Oma kalenteri',
+    'SharedCalendar' => 'Jaettu kalenteri',
     'TeamCalendar' => 'Tiimikalenteri',
     'Space' => 'Välilyönti',
     'LBL_CHANGE_OWNER' => 'Vaihda CRM:n omistaja',

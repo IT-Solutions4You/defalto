@@ -16,7 +16,7 @@ See LICENSE-AGPLv3.txt for more details.
 - Administrators can open or edit calendar settings directly from an active user's row menu, including their own account, using View and Edit under the Calendar heading. Menu actions have gray icons, with separate User and Calendar headings.
 - Calendar settings display and edit the selected user's preferences and default activity durations, with the user's display name in both headings.
 - Saving calendar preferences now preserves an existing reminder interval even when it is no longer among the current choices.
-- Calendar preferences now offer Team Calendar, which opens the calendar with all available teams when there is no saved calendar selection.
+- Calendar preferences offer List, My Calendar, Shared Calendar and Team Calendar, with translated labels. Installing or updating Users restores exactly these four choices without duplicates or changing saved preferences; custom choices are not supported.
 
 ## 1.12 - 2026-12-04
 

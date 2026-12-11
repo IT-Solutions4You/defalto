@@ -17,7 +17,9 @@ Administrators create and maintain CRM users in Settings, under Users: names, co
 
 Administrators can open **Settings → Users**, select another active user, and choose **More → Calendar Settings**. Both the detail and edit headings show that user's display name. The displayed preferences and default activity durations belong to the selected user, so saving does not replace them with the administrator's preferences. Regular users can access only their own calendar settings.
 
-In **My Preferences → Calendar Settings**, set **Default Calendar View** to **Team Calendar** to open the calendar instead of the list. When there is no saved calendar selection, all teams available to you are shown together. A saved calendar selection takes priority when reopening the calendar. Users without available teams see My Calendar. This preference does not grant access to additional teams or records.
+In **My Preferences → Calendar Settings**, choose **Default Calendar View**: **List** opens the activity list, **My Calendar** opens your calendar, **Shared Calendar** opens the Shared tab with users from your role and subordinate roles, and **Team Calendar** opens the Teams tab with the first available team. The preference applies to the Calendar menu and to signing in when Calendar is your landing page. A saved calendar selection takes priority when reopening the calendar during the session. Users without available teams see My Calendar. This preference does not grant access to additional teams or records.
+
+The Shared Calendar and Team Calendar choices become available on existing installations after the Users module is updated. Default Calendar View supports only the four standard choices; installing or updating Users restores this fixed list and removes any custom choices from the selection. Saved user preferences are not rewritten.
 
 New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
 

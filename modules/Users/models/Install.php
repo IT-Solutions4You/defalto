@@ -1208,6 +1208,7 @@ class Users_Install_Model extends Core_Install_Model
                         'column' => 'defaultcalendarview',
                         'table' => 'vtiger_users',
                         'label' => 'Default Calendar View',
+                        'picklist_overwrite' => true,
                         'readonly' => 1,
                         'presence' => 0,
                         'typeofdata' => 'V~O',
@@ -1219,6 +1220,7 @@ class Users_Install_Model extends Core_Install_Model
                             [
                                 'ListView',
                                 'MyCalendar',
+                                'SharedCalendar',
                                 'TeamCalendar',
                             ],
                     ],

@@ -162,11 +162,6 @@ class Users_Field_Model extends Vtiger_Field_Model
 
         $picklistValues = parent::getPicklistValues();
 
-        if ('defaultcalendarview' === $fieldName) {
-            // Existing installations can offer this preference before the next module update.
-            $picklistValues['TeamCalendar'] = vtranslate('TeamCalendar', 'Users');
-        }
-
         if (is_array($picklistValues)) {
             if ($this->hasUnavailableReminderInterval($picklistValues)) {
                 $currentValue = $this->get('fieldvalue');
