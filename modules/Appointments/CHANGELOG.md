@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-11
 
+- Signing in with Appointments as the landing page now opens the calendar when My Calendar or Team Calendar is preferred, instead of the activity list.
+
 - Keep the default event details when the standard Invitation template contains only its placeholder, even when formatted as HTML.
 
 - Invitation emails and their confirmation page are easier to read on phones, with clearer event details and response buttons.

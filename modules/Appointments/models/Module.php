@@ -45,6 +45,11 @@ class Appointments_Module_Model extends Vtiger_Module_Model
         return parent::getDefaultUrl();
     }
 
+    public function getDefaultViewName(): string
+    {
+        return self::isCalendarDefaultView() ? 'Calendar' : parent::getDefaultViewName();
+    }
+
     public static function isCalendarDefaultView(): bool
     {
         $currentUser = Users_Record_Model::getCurrentUserModel();
