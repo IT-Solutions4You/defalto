@@ -25,6 +25,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Core UI ownership
 
+- `DropdownLinks.tpl` renders a caller-authorized `LINKS` array of `Vtiger_Link_Model` instances inside an existing dropdown list. The model's `isDivider()` and `isLabel()` recognize the exact `URL_DIVIDER` and `URL_LABEL` markers; `isTemplate()` delegates to `getTemplate()` and includes a template supplying complete list items. `linktype` remains the link group, never its presentation. Ordinary links use their URL, icon and optional `linkclass`. Page links retain `href` and `data-url`; JavaScript links execute as click handlers so the native `event` remains available. The caller owns ordering, availability and endpoint permissions. See Vtiger's MODULE.md for the URL constant catalog.
 - Topbar.tpl accepts an optional controller-owned MODULE_BREADCRUMB_TEMPLATE, resolved through the ordinary module template lookup. It replaces only the final breadcrumb content; absent the variable, ordinary List custom views and other existing header branches remain unchanged. The supplying view owns its selection data, authorization and JavaScript. Project Gantt uses this for saved-list navigation without loading the full List controller.
 
 - CustomViewGroups.tpl renders nonempty Default, Mine and Shared groups in order for the standard List and Project Gantt breadcrumb menus. Each caller supplies accessible groups and its record item template. The standard List owns tag rendering and omits the Tags heading when there are no tags.
@@ -354,6 +355,7 @@ class Example_Filter_Model extends Core_Filter_Model
 - This is a shared field component, not a replacement for domain validation or assignee permissions. Each consuming module owns its filter semantics, persistence and save lifecycle. SalesFunnel in the extensions checkout is the interaction reference; this component has no dependency on that extension.
 
 - Vtiger_AssigneeSelect_Js.getInitials(label) owns the shared initials format for selector avatars and consuming modules: first/last word initials, or the first two letters of a single word.
+- `Vtiger_AssigneeSelect_Js.createAvatar(label, imageUrl)` renders the shared 24px photo/initials avatar without a selector instance. The existing instance method `getAvatar(option)` delegates to it, retaining the native-option contract used by selector options/summaries and Project Schedule. Users list avatars call the static renderer directly.
 
 - Link Settings labels are shared Core translations across all locales; Settings/LayoutEditor owns the six detail/list action groups, installation-default markers, read-only runtime definitions and administrative deletion flow.
 

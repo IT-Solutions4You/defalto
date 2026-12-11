@@ -13,6 +13,24 @@ Vtiger.Class('Vtiger_AssigneeSelect_Js', {
         return ((words[0]?.[0] || '?') + (words.length > 1 ? words[words.length - 1][0] : words[0]?.[1] || '')).toUpperCase();
     },
 
+    createAvatar(label, imageUrl) {
+        const avatar = document.createElement('span');
+        avatar.className = 'core-assignee-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden';
+        avatar.setAttribute('aria-hidden', 'true');
+
+        if (imageUrl) {
+            const image = document.createElement('img');
+            image.src = imageUrl;
+            image.alt = '';
+            image.width = image.height = 24;
+            avatar.appendChild(image);
+        } else {
+            avatar.textContent = Vtiger_AssigneeSelect_Js.getInitials(label);
+        }
+
+        return avatar;
+    },
+
     register(container) {
         jQuery(container).find('.core-assignee-select').addBack('.core-assignee-select').each(function () {
             if (!this.assigneeController) {
@@ -97,21 +115,7 @@ Vtiger.Class('Vtiger_AssigneeSelect_Js', {
     },
 
     getAvatar(option) {
-        const avatar = document.createElement('span');
-        avatar.className = 'core-assignee-avatar rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden';
-        avatar.setAttribute('aria-hidden', 'true');
-
-        if (option.dataset.image) {
-            const image = document.createElement('img');
-            image.src = option.dataset.image;
-            image.alt = '';
-            image.width = image.height = 24;
-            avatar.appendChild(image);
-        } else {
-            avatar.textContent = Vtiger_AssigneeSelect_Js.getInitials(option.text);
-        }
-
-        return avatar;
+        return Vtiger_AssigneeSelect_Js.createAvatar(option.text, option.dataset.image);
     },
 
     loadDraft() {

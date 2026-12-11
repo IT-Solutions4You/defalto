@@ -27,6 +27,13 @@ class Vtiger_Link_Model extends Vtiger_Link
     public const PRIMARY_STYLE_CLASS = 'btn-primary active';
     public const LINK_LISTVIEWBASIC = 'LISTVIEWBASIC';
     public const LINK_LISTVIEWSETTING = 'LISTVIEWSETTING';
+
+    // URL markers and prefixes; linktype identifies the link group separately.
+    public const URL_DIVIDER = 'divider:';
+    public const URL_LABEL = 'label:';
+    public const URL_TEMPLATE = 'template:';
+    public const URL_JAVASCRIPT = 'javascript:';
+    public const URL_PAGE = 'index';
     // Class variable to store the child links
     protected $childlinks = [];
     public $link_template;
@@ -194,7 +201,7 @@ class Vtiger_Link_Model extends Vtiger_Link
     public function isPageLoadLink()
     {
         $url = $this->get('linkurl');
-        if (strpos($url, 'index') === 0) {
+        if (strpos($url, self::URL_PAGE) === 0) {
             return true;
         }
 
@@ -462,9 +469,19 @@ class Vtiger_Link_Model extends Vtiger_Link
      * @return bool
      * @throws Exception
      */
+    public function isDivider(): bool
+    {
+        return $this->get('linkurl') === self::URL_DIVIDER;
+    }
+
+    public function isLabel(): bool
+    {
+        return $this->get('linkurl') === self::URL_LABEL;
+    }
+
     public function isTemplate(): bool
     {
-        return str_starts_with($this->get('linkurl'), 'template:');
+        return str_starts_with($this->get('linkurl'), self::URL_TEMPLATE);
     }
 
     /**
