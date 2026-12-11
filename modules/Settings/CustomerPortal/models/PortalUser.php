@@ -381,6 +381,17 @@ class Settings_CustomerPortal_PortalUser_Model
     }
 
     /**
+     * Tells whether the records of a portal module have inventory items.
+     *
+     * @param string $moduleName Portal module
+     * @return bool
+     */
+    protected static function hasInventoryItems(string $moduleName): bool
+    {
+        return vtlib_isModuleActive('InventoryItem') && InventoryItem_Utils_Helper::isInventoryModule($moduleName);
+    }
+
+    /**
      * Returns the module permissions of the portal profile from the current portal settings.
      *
      * @return array tab id => ['is_permitted', 'actions' => [action id => 1|0], 'fields' => [field id => state]]
@@ -399,6 +410,11 @@ class Settings_CustomerPortal_PortalUser_Model
             $viewModules[] = $moduleModel->getName();
             // A view module (Payments) reads the records of its source modules, read only.
             array_push($viewModules, ...(Settings_CustomerPortal_Module_Model::VIEW_MODULES[$moduleModel->getName()] ?? []));
+
+            // The items of a document (PDF rows and VAT summary) are records of InventoryItem, read only.
+            if (self::hasInventoryItems($moduleModel->getName())) {
+                $viewModules[] = 'InventoryItem';
+            }
 
             if ((int)$moduleModel->get('createrecord') === 1) {
                 $createModules[] = $moduleModel->getName();

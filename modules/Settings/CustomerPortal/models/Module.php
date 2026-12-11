@@ -442,8 +442,9 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
      *
      * @return array ['enabled' => bool, 'gateway' => 'stripe', 'secret_key_hint' => string, 'webhook_secret_hint' => string,
      *               'test_mode' => bool, 'notify' => bool (e-mail to the owner of the invoice about card payments and
-     *               refunds, on unless turned off), 'subscription' => bool (card subscriptions of recurring sales
-     *               orders)]
+     *               refunds, on unless turned off), 'receipt' => bool (e-mail with the paid invoice to the customer
+     *               after every card payment, on unless turned off), 'subscription' => bool (card subscriptions of
+     *               recurring sales orders)]
      */
     public function getPaymentCardSettings(): array
     {
@@ -457,6 +458,7 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
             'webhook_secret_hint' => Core_Secret_Helper::getHint(Core_Secret_Helper::decrypt((string)($settings['webhook_secret'] ?? '')), 6),
             'test_mode' => Core_StripeClient_Helper::isTestKey($secretKey),
             'notify' => !isset($settings['notify']) || !empty($settings['notify']),
+            'receipt' => !isset($settings['receipt']) || !empty($settings['receipt']),
             'subscription' => !empty($settings['subscription']),
         ];
     }
@@ -497,7 +499,7 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
      * Saves the settings of card payments. An empty key keeps the stored one; the keys are stored encrypted.
      *
      * @param array $settings ['enabled' => bool, 'secret_key' => string, 'webhook_secret' => string, 'notify' => bool,
-     *                        'subscription' => bool]
+     *                        'receipt' => bool, 'subscription' => bool]
      * @return void
      * @throws Exception LBL_PORTAL_CARD_INVALID_KEY or LBL_PORTAL_CARD_INVALID_WEBHOOK_SECRET for a wrong value,
      *                   LBL_PORTAL_CARD_KEY_REQUIRED when card payments are turned on without a key
@@ -522,6 +524,7 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
             'secret_key' => '' !== $secretKey ? Core_Secret_Helper::encrypt($secretKey) : (string)($stored['secret_key'] ?? ''),
             'webhook_secret' => '' !== $webhookSecret ? Core_Secret_Helper::encrypt($webhookSecret) : (string)($stored['webhook_secret'] ?? ''),
             'notify' => !array_key_exists('notify', $settings) || !empty($settings['notify']),
+            'receipt' => !array_key_exists('receipt', $settings) || !empty($settings['receipt']),
             'subscription' => !empty($settings['subscription']),
         ];
 
