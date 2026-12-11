@@ -45,6 +45,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $viewer->assign('USERS_GROUPS_USERS_SELECTED', $usersGroups->getUsersSelected());
         $viewer->assign('USERS_GROUPS_GROUP_SELECTED', $usersGroups->getGroupSelected());
         $viewer->assign('USERS_GROUPS_TABS', $usersGroups->getTabs());
+        $viewer->assign('IS_SHARED_DEFAULT_VIEW_SELECTED', $usersGroups->isSharedDefaultViewSelected());
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'Calendar', $request->getModule(), $viewer, $request);
 

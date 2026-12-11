@@ -10,7 +10,15 @@
 
 class Appointments_Module_Model extends Vtiger_Module_Model
 {
+    public const DEFAULT_VIEW_LIST = 'ListView';
+    public const DEFAULT_VIEW_MY_CALENDAR = 'MyCalendar';
+    public const DEFAULT_VIEW_SHARED_CALENDAR = 'SharedCalendar';
     public const DEFAULT_VIEW_TEAM_CALENDAR = 'TeamCalendar';
+    public const CALENDAR_DEFAULT_VIEWS = [
+        self::DEFAULT_VIEW_MY_CALENDAR,
+        self::DEFAULT_VIEW_SHARED_CALENDAR,
+        self::DEFAULT_VIEW_TEAM_CALENDAR,
+    ];
 
     public $todayRecordsListModel;
 
@@ -50,11 +58,16 @@ class Appointments_Module_Model extends Vtiger_Module_Model
         return self::isCalendarDefaultView() ? 'Calendar' : parent::getDefaultViewName();
     }
 
-    public static function isCalendarDefaultView(): bool
+    public static function getUserDefaultView(): string
     {
         $currentUser = Users_Record_Model::getCurrentUserModel();
 
-        return $currentUser && in_array($currentUser->get('defaultcalendarview'), ['MyCalendar', self::DEFAULT_VIEW_TEAM_CALENDAR], true);
+        return (string)($currentUser ? $currentUser->get('defaultcalendarview') : self::DEFAULT_VIEW_LIST);
+    }
+
+    public static function isCalendarDefaultView(): bool
+    {
+        return in_array(self::getUserDefaultView(), self::CALENDAR_DEFAULT_VIEWS, true);
     }
 
     /**

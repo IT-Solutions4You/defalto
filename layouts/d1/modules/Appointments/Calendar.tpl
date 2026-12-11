@@ -127,13 +127,13 @@
                     {/if}
                     <div id="users_groups_tabs" class="mt-3">
                         <div class="btn-group w-100 mb-2">
-                            <button type="button" class="select_user btn-select btn btn-primary active">
+                            <button type="button" class="select_user btn-select btn btn-primary{if !$IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
                                 <div>
                                     <i class="fa fa-user"></i>
                                 </div>
                                 <span>{vtranslate('LBL_CALENDAR_VIEW', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" class="select_users btn-select btn btn-primary">
+                            <button type="button" class="select_users btn-select btn btn-primary{if $IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
                                 <div>
                                     <i class="fa fa-users"></i>
                                 </div>

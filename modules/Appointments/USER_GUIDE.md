@@ -13,13 +13,13 @@ Administrators can select Appointments in Installer > Requirements to check that
 
 Appointments provides the CRM calendar and supports creating calendar records automatically from workflows.
 
-If Appointments is your default landing page, signing in opens the calendar when your Default Calendar View is My Calendar or Team Calendar. Other calendar preferences open the activity list. The default module menu link follows the same preference; explicitly opening the activity list remains available.
+If Appointments is your default landing page, signing in opens the calendar when your Default Calendar View is My Calendar, Shared Calendar or Team Calendar. List opens the activity list. The default module menu link follows the same preference; explicitly opening the activity list remains available.
 
 The calendar shows the Teams tab and team selector only when at least one team is available to you. Administrators can select accessible groups; other users can select only groups they belong to. When no teams are available, use My Calendar or Shared Calendar.
 
 Open Teams to show all available teams initially. Use the individual team checkboxes to show one or several teams, or the Teams checkbox above the list to select or clear all teams. The calendar combines each selected team's appointments and its members' appointments without repeating shared members. The Teams checkbox is checked when every team is selected and shows a partial selection otherwise. Clearing all teams empties the calendar; clicking the Teams tab again with no selection selects all teams. Reopening the calendar restores the teams in the saved calendar selection.
 
-Choose **Team Calendar** as **Default Calendar View** in your calendar preferences to open the calendar with all available teams when there is no saved selection. Saved calendar selections take priority. If no teams are available, My Calendar is shown instead.
+Choose **Shared Calendar** as **Default Calendar View** in your calendar preferences to open the Shared tab with users from your role and subordinate roles. Choose **Team Calendar** to open the Teams tab with the first available team. Saved calendar selections take priority during the session. If no teams are available, My Calendar is shown instead.
 
 If your previously selected team is no longer available, reopening the calendar shows My Calendar. Your saved calendar preferences are retained.
 

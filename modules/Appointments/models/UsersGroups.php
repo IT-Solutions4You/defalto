@@ -68,7 +68,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         if (!empty($_SESSION['users_groups_selected'])) {
             $values = $_SESSION['users_groups_selected'];
         } else {
-            $values = $this->getDefaultSelected();
+            $values = $this->getDefaultViewSelected();
         }
 
         if ($this->hasUnavailableSelectedTeam($values)) {
@@ -78,21 +78,28 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         return $values;
     }
 
-    public function getDefaultSelected(): array
+    public function getDefaultViewSelected(): array
     {
-        $currentUser = Users_Record_Model::getCurrentUserModel();
+        $defaultView = Appointments_Module_Model::getUserDefaultView();
 
-        if (Appointments_Module_Model::DEFAULT_VIEW_TEAM_CALENDAR !== $currentUser->get('defaultcalendarview')) {
-            return [];
+        if (Appointments_Module_Model::DEFAULT_VIEW_SHARED_CALENDAR === $defaultView) {
+            return $this->getUsersSelected();
         }
 
-        $values = [];
+        if (Appointments_Module_Model::DEFAULT_VIEW_TEAM_CALENDAR === $defaultView) {
+            $tabs = $this->getTabs();
+            $firstTab = reset($tabs);
 
-        foreach ($this->getTabs() as $tab) {
-            $values = array_merge($values, $tab['values']);
+            return $firstTab ? $firstTab['values'] : [];
         }
 
-        return array_values(array_unique($values));
+        return [];
+    }
+
+    public function isSharedDefaultViewSelected(): bool
+    {
+        return empty($_SESSION['users_groups_selected'])
+            && Appointments_Module_Model::DEFAULT_VIEW_SHARED_CALENDAR === Appointments_Module_Model::getUserDefaultView();
     }
 
     protected function hasUnavailableSelectedTeam(array $values): bool
