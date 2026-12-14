@@ -125,6 +125,27 @@ class ITS4YouEmails_Module_Model extends Vtiger_Module_Model
     }
 
     /**
+     * Tells whether an e-mail related to the record was sent successfully with a PDF Maker attachment (compose window,
+     * mass sending or a workflow e-mail task store the PDF templates in pdf_template_ids).
+     *
+     * @param int $recordId Related record, for example an invoice
+     * @return bool True when such an e-mail exists
+     */
+    public function hasSentPdfEmail(int $recordId): bool
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            "SELECT 1 FROM its4you_emails
+            INNER JOIN vtiger_crmentity ON vtiger_crmentity.crmid = its4you_emails.its4you_emails_id AND vtiger_crmentity.deleted = 0
+            WHERE its4you_emails.related_to = ? AND its4you_emails.email_flag = ? AND REPLACE(IFNULL(its4you_emails.pdf_template_ids, ''), ';', '') <> ''
+            LIMIT 1",
+            [$recordId, ITS4YouEmails_Record_Model::$FLAG_SENT]
+        );
+
+        return $db->num_rows($result) > 0;
+    }
+
+    /**
      * Retrieves list of entries from Contacts, Accounts and Leads with the option "Email opt out" checked
      *
      * @return array

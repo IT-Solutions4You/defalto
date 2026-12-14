@@ -7,6 +7,10 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## 1.9 - 2026-12-14
+
+- Sent e-mails with PDF attachments are recognized for their record, so customer portal payment confirmations do not attach an invoice the customer has already received by e-mail.
+
 ## 1.8 - 2026-12-08
 
 - Fixed accented recipient names in the compose window when selecting email templates.
