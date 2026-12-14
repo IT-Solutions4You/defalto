@@ -145,6 +145,66 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
                 'active' => 'String',
             ],
         ],
+        'template_variables' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_template_variables',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'maker' => 'String',
+                'module' => 'String',
+            ],
+        ],
+        'pdf_template_create' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_pdf_template_create',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'element' => 'Encoded',
+            ],
+        ],
+        'email_template_create' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_email_template_create',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'element' => 'Encoded',
+            ],
+        ],
+        'template_get' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_template_get',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'maker' => 'String',
+                'id' => 'String',
+            ],
+        ],
+        'template_update' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_template_update',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'maker' => 'String',
+                'id' => 'String',
+                'element' => 'Encoded',
+            ],
+        ],
+        'template_restore' => [
+            'include' => 'include/Webservices/Template.php',
+            'handler' => 'vtws_template_restore',
+            'type' => 'POST',
+            'prelogin' => 0,
+            'params' => [
+                'maker' => 'String',
+                'id' => 'String',
+                'backup_id' => 'String',
+            ],
+        ],
     ];
 
     /**
