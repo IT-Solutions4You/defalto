@@ -581,8 +581,19 @@ Vtiger.Class('Vtiger_Index_Js', {
                 if (this.numberOfInvalids() > 0) {
                     return false;
                 }
-                var formData = jQuery(form).serialize();
-                app.request.post({data: formData}).then(function (err, data) {
+                const attachmentInputs = Array.from(form.querySelectorAll('.js-attachment-upload input[type="file"]')),
+                    hasAttachments = attachmentInputs.some(input => !input.disabled && input.files.length > 0),
+                    formData = hasAttachments ? new FormData(form) : jQuery(form).serialize(),
+                    request = {data: formData};
+
+                if (hasAttachments) {
+                    // Omit empty file fields so Safari can submit the multipart request.
+                    attachmentInputs.filter(input => !input.files.length).forEach(input => formData.delete(input.name));
+                    request.processData = false;
+                    request.contentType = false;
+                }
+
+                app.request.post(request).then(function (err, data) {
                     app.helper.hideProgress();
                     if (err === null) {
                         jQuery('.vt-notification').remove();

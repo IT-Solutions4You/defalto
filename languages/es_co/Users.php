@@ -9,6 +9,10 @@
  */
 
 $languageStrings = [
+    'ListView' => 'Lista',
+    'MyCalendar' => 'Mi calendario',
+    'SharedCalendar' => 'Calendario compartido',
+    'TeamCalendar' => 'Calendario de equipo',
     'Space' => 'Espacio',
     'LBL_CHANGE_OWNER' => 'Cambiar propietario del CRM',
     'LBL_TRANSFER_OWNERSHIP' => 'Transferir la propiedad del CRM',

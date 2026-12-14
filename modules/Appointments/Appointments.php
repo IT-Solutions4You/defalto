@@ -134,7 +134,16 @@ class Appointments extends CRMEntity
     protected function insertIntoInvitedUsers()
     {
         $recordId = $this->id;
-        $invitedUsers = explode(';', $this->column_fields['invite_users']);
+        $invitedUsersModel = Appointments_InvitedUsers_Model::getInstance($recordId);
+        $invitedUsers = $invitedUsersModel->getSelectedInviteeIds($this->column_fields['invite_users']);
+        $ownerId = (int)$this->column_fields['assigned_user_id'];
+
+        if ($invitedUsersModel->isGroupInvitationDefault('edit' !== $this->mode, $invitedUsers, $ownerId)) {
+            $invitedUsers = [(string)$ownerId];
+            $invitedUsersModel->getRecordModel()->saveInviteUsersValue($invitedUsers);
+            $this->column_fields['invite_users'] = implode(';', $invitedUsers);
+        }
+
         $users = [];
 
         if (!empty($invitedUsers)) {
@@ -151,22 +160,19 @@ class Appointments extends CRMEntity
             }
         }
 
-        $invitedUsers = $users;
+        $organizerId = 'Users' === vtws_getOwnerType($ownerId) ? $ownerId : 0;
 
-        $invitedUsersModel = Appointments_InvitedUsers_Model::getInstance($recordId);
-        $invitedUsersModel->setUsers($invitedUsers);
-        $invitedUsersModel->deleteUsers();
+        if ($organizerId) {
+            $users[] = $organizerId;
+        }
+
+        $invitedUsers = array_values(array_unique(array_filter(array_map('intval', $users))));
+        $invitationChanges = $invitedUsersModel->saveInvitees($invitedUsers, $organizerId);
 
         $sharingUsers = Appointments_SharingUsers_Model::getInstance($recordId);
-        $sharingUsers->setUsers($invitedUsers);
-        $sharingUsers->deleteUsers();
-
-        if (!empty($invitedUsers)) {
-            $invitedUsersModel->saveUsers();
-            $invitedUsersModel->sendInvitation();
-
-            $sharingUsers->saveUsers();
-        }
+        $sharingUsers->saveInvitationShares(array_diff($invitedUsers, [$organizerId]), $invitationChanges);
+        $sharingUsers->updateShared();
+        $invitedUsersModel->sendInvitations($invitationChanges);
     }
 
     /**
@@ -282,6 +288,11 @@ class Appointments extends CRMEntity
         $this->retrieveAttendees();
 
         $this->insertIntoReminder();
+
+        if ('edit' !== $this->mode) {
+            Vtiger_Module_Model::getInstance('Appointments')->saveCreateAttachments((int)$this->id);
+        }
+
         $this->insertIntoInvitedUsers();
         $this->insertIntoRecurring();
 

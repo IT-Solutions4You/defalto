@@ -105,19 +105,9 @@
 										<span class="fieldValue">
 											<span class="value text-truncate">
 												<div class="row">
-													{assign var=IMAGE_DETAILS value=$LISTVIEW_ENTRY->getImageDetails()}
-													{foreach item=IMAGE_INFO from=$IMAGE_DETAILS}
-														{if !empty($IMAGE_INFO.url)}
-															<div class="col-auto">
-																<img class="rounded-circle" style="width: 2.2rem; height: 2.2rem;" src="{$IMAGE_INFO.url}">
-															</div>
-														{/if}
-													{/foreach}
-													{if $IMAGE_DETAILS[0]['id'] eq null}
-														<div class="col-auto">
-															<i class="fa fa-user userDefaultIcon"></i>
-														</div>
-													{/if}
+													<div class="col-auto d-flex align-items-center">
+														<span data-user-avatar-label="{$LISTVIEW_ENTRY->getDisplayName()|decode_html|escape}" data-user-avatar-image="{$LISTVIEW_ENTRY->getImageUrl()|escape}"></span>
+													</div>
 													<div class="col-lg">
 														<div class="usersinfo text-truncate" title="{$LISTVIEW_ENTRY->get('last_name')}">
 															<a href="{$LISTVIEW_ENTRY->getDetailViewUrl()}">{$LISTVIEW_ENTRY->get($LISTVIEW_HEADERNAME)} {$LISTVIEW_ENTRY->get('last_name')}</a>

@@ -10,6 +10,21 @@
 
 class Appointments_Detail_View extends Vtiger_Detail_View
 {
+    public function getHeaderScripts(Vtiger_Request $request): array
+    {
+        return array_merge(parent::getHeaderScripts($request), $this->checkAndConvertJsScripts(['modules.Appointments.resources.Invitation']));
+    }
+
+    public function getOverlayHeaderScripts(Vtiger_Request $request)
+    {
+        return array_merge(parent::getOverlayHeaderScripts($request), $this->checkAndConvertJsScripts(['modules.Appointments.resources.Invitation']));
+    }
+
+    public function getQuickPreviewHeaderScripts(Vtiger_Request $request)
+    {
+        return array_merge(parent::getQuickPreviewHeaderScripts($request), $this->checkAndConvertJsScripts(['modules.Appointments.resources.Invitation']));
+    }
+
     /**
      * @param Vtiger_Request $request
      *

@@ -28,14 +28,20 @@ class Settings_Groups_DeleteAjax_Action extends Settings_Vtiger_Basic_Action
         $moduleModel = Settings_Vtiger_Module_Model::getInstance($qualifiedModuleName);
         $recordModel = Settings_Groups_Record_Model::getInstance($recordId);
 
+        if (!$recordModel) {
+            throw new Exception(vtranslate('LBL_RECORD_NOT_FOUND', 'Vtiger'));
+        }
+
         $transferToOwner = Settings_Groups_Record_Model::getInstance($transferRecordId);
         if (!$transferToOwner) {
             $transferToOwner = Users_Record_Model::getInstanceById($transferRecordId, 'Users');
         }
 
-        if ($recordModel && $transferToOwner) {
-            $recordModel->delete($transferToOwner);
+        if (!$transferToOwner) {
+            throw new Exception(vtranslate('LBL_RECORD_NOT_FOUND', 'Vtiger'));
         }
+
+        $recordModel->delete($transferToOwner);
 
         $response = new Vtiger_Response();
         $result = ['success' => true];

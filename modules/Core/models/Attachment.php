@@ -54,7 +54,7 @@ class Core_Attachment_Model extends Core_DatabaseData_Model
         $this->setData(array_merge($data, $entityData, $attachmentData));
     }
 
-    public function retrieveDefault($fileName)
+    public function retrieveDefault($fileName, ?string $sourcePath = null)
     {
         $fileName = sanitizeUploadFileName($fileName, vglobal('upload_badext'));
         $id = $this->getDB()->getUniqueId('vtiger_crmentity');
@@ -64,7 +64,7 @@ class Core_Attachment_Model extends Core_DatabaseData_Model
         $this->setDescription($fileName);
         $this->setStoredName($fileName);
         $this->setPath(decideFilePath());
-        $this->setType(mime_content_type($fileName));
+        $this->setType($sourcePath === null ? mime_content_type($fileName) : vtlib_mime_content_type($sourcePath));
     }
 
     public function setType($value)
@@ -116,6 +116,21 @@ class Core_Attachment_Model extends Core_DatabaseData_Model
         if ($originalSize !== $copiedSize) {
             throw new Exception("Súbor bol poškodený pri kopírovaní. Veľkosť nesedí.");
         }
+    }
+
+    public function copyUploadedFile(array $file): bool
+    {
+        $this->retrieveDefault($file['name'], $file['tmp_name']);
+
+        if (str_starts_with((string)$this->get('type'), 'image/') && !validateImageFile($file)) {
+            return false;
+        }
+
+        $this->setStoredName(Vtiger_Util_Helper::getEncryptedFileName($this->getName()));
+        $this->copyFile($file['tmp_name']);
+        $this->validateSaveFile();
+
+        return true;
     }
 
     public function getSaveFile()

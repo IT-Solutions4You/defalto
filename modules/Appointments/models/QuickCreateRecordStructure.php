@@ -16,12 +16,16 @@ class Appointments_QuickCreateRecordStructure_Model extends Vtiger_QuickCreateRe
     public function getStructure(): array
     {
         $structure = parent::getStructure();
+        $recordModel = $this->getRecord();
+        $moduleModel = $this->getModule();
 
-        if (!$this->getRecord()->isAllDayEvent()) {
-            return $structure;
+        if (!$recordModel->getId() && $moduleModel->isCreateAttachmentsEnabled()) {
+            $structure[Appointments_Module_Model::ATTACHMENTS_FIELD] = $moduleModel->getAttachmentsField();
         }
 
-        $recordModel = $this->getRecord();
+        if (!$recordModel->isAllDayEvent()) {
+            return $structure;
+        }
 
         foreach ($structure as $fieldModel) {
             if ('datetime' === $fieldModel->getFieldDataType()) {

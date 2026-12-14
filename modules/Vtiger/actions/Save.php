@@ -215,7 +215,18 @@ class Vtiger_Save_Action extends Core_Controller_Action
             }
         }
 
+        $attachments = Core_RecordAttachments_Model::getNewRecordUploads($recordModel, $_FILES ?? []);
+
+        if ($attachments) {
+            // Detect an unavailable upload directory before creating the parent record.
+            Core_Storage_Model::getInstance()->initAttachmentFileDirectory();
+        }
+
         $recordModel->save();
+
+        if ($attachments) {
+            Core_RecordAttachments_Model::saveDocumentUploads((int)$recordModel->getId(), $attachments);
+        }
 
         if ($request->get('relationOperation') && $request->get('sourceModule')) {
             $parentModuleName = $request->get('sourceModule');

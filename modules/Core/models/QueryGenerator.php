@@ -302,6 +302,29 @@ class Core_QueryGenerator_Model extends EnhancedQueryGenerator
         );
     }
 
+    public function addOwnerIdsCondition(array $ownerIds): self
+    {
+        $ownerIds = array_map('intval', $ownerIds ?: [0]);
+
+        return $this->addStructuredWhereCondition(
+            $this->getOwnerColumn() . ' IN (' . generateQuestionMarks($ownerIds) . ')',
+            $ownerIds
+        );
+    }
+
+    public function getOwnerColumn(): string
+    {
+        $field = $this->getModuleFields()['assigned_user_id'] ?? null;
+
+        if (!$field) {
+            throw new InvalidArgumentException('Module has no owner field.');
+        }
+
+        $this->addWhereField('assigned_user_id');
+
+        return $this->getQualifiedColumn($field->getTableName(), $field->getColumnName());
+    }
+
     public function getQueryParameters(): array
     {
         $parameters = [];

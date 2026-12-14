@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Bijlagen',
+    'LBL_ATTACHMENTS_HINT' => 'Maximale grootte per bestand: %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Voer een groepsnaam van 1–100 tekens in zonder komma’s, dubbele aanhalingstekens of punthaken.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Selecteer minstens één groepslid.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Groep aangemaakt.',

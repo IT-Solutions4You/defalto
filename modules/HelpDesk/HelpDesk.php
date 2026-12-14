@@ -22,7 +22,7 @@
  */
 class HelpDesk extends CRMEntity
 {
-    public string $moduleVersion = '1.4';
+    public string $moduleVersion = '1.5';
     public string $moduleName = 'HelpDesk';
     public string $parentName = 'SUPPORT';
     public $table_name = 'vtiger_troubletickets';
@@ -172,7 +172,7 @@ class HelpDesk extends CRMEntity
         $file_saved = false;
 
         if (php7_count($_FILES)) {
-            foreach ($_FILES as $fileindex => $files) {
+            foreach (Core_RecordAttachments_Model::getLegacyUploads($_FILES) as $fileindex => $files) {
                 if ($files['name'] != '' && $files['size'] > 0) {
                     $files['original_name'] = vtlib_purify($_REQUEST[$fileindex . '_hidden']);
                     $file_saved = $this->uploadAndSaveFile($id, $module, $files);

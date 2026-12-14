@@ -1,6 +1,17 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Tickets
 
 Tickets help support teams record customer requests, track their status and priority, and keep the related communication together.
+
+Files selected under **Attachments** when creating a ticket are available in its **Documents** tab after saving.
 
 ## Converting a ticket to the knowledge base
 

@@ -145,11 +145,14 @@ Apply this section when changing Installer/Install licensing or related system-u
 
 ### `summary`
 
-- Print a concise customer-facing summary in the user's language, grouped by owning module with separate headings; shared Core/Vtiger has its own group.
+- Use plain-text Markdown formatting for headings, bullets, emphasis, and links. Do not output HTML tags or HTML entities; use literal characters and ordinary line breaks.
+- Print a concise customer-facing summary in the user's language, grouped by owning module with separate headings. Include a separate Core/Vtiger group only when shared changes provide an independent customer-visible benefit; otherwise describe the result once under the owning module without repeating its technical cause.
 - Under each module, group changes into added/repaired functionality and restricted/removed functionality. Include a subsection only when it contains actual changes; omit empty subsections and statements such as "No restrictions or removals" or "No added or repaired functionality". Omit modules with no completed changes. Use short bullets, one change each, no nested lists.
-- Start each change bullet with `**Place → Screen:**` using visible UI labels, then describe completed behavior and practical benefit/restriction. Put relevant roles/conditions after the location.
+- Start each change bullet with `**Place → Screen:**` using visible UI labels. Use one sentence per bullet: location, completed behavior, and practical benefit/restriction when it is not already obvious. State relevant roles and conditions precisely after the location, including any required setting.
+- Use a separate bullet only for an independent change. Different entry points, such as login and a menu link, may have separate bullets when each has changed behavior; do not repeat the same result under several modules.
+- List restrictions/removals only when users actually lose or have reduced functionality. Preserved behavior and unverified checks do not belong in that subsection.
 - Exclude manual scenarios (they belong in `testing`), implementation details, filenames, test output, hashes, and unnecessary introductions unless requested.
-- Append relevant completed commits as links only, one per line, using each verified full GitHub commit URL as both text and destination. No titles, separate hashes, bullets, numbering, or code blocks. Omit when no commits belong to the summarized work.
+- After all module groups, leave exactly one blank line before printing `Review:` once on its own line. Immediately below it, list relevant completed commits as links only, one per line, with no blank lines between the links. Use each verified full GitHub commit URL as both text and destination. No commit titles, separate hashes, bullets, numbering, or code blocks. Omit both the `Review:` line and the links when no commits belong to the summarized work.
 
 ### `testing`
 
@@ -163,6 +166,7 @@ Apply this section when changing Installer/Install licensing or related system-u
 - Run only when explicitly invoked or a clean-code review/refactor is requested; never automatically after development or during other commands.
 - `clean code`: analysis only, findings and proposals; no edits, tests, deployment, staging, commits, or push.
 - `run clean code`: analyze and perform scoped behavior-preserving refactoring plus relevant validation. Reuse previous findings only if still valid. No functional/schema/data changes, commits, push, or deployment; deploy only when explicitly requested.
+- Review the license and copyright headers of every applicable file in scope. With `clean code`, report missing or incomplete headers. With `run clean code`, add or complete them wherever needed in scope, following the established header and comment syntax for that file type. Preserve existing authorship and third-party notices.
 - Use the named scope, otherwise current task changes and direct dependencies, preserving unrelated staged/dirty/new work. If no task scope exists, ask for a target rather than scanning the repository.
 - Read affected `MODULE.md`, trace owners/callers, and inspect parent contracts. Apply these review principles without manufacturing findings or imposing arbitrary function-length limits:
 

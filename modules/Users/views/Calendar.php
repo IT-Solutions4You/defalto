@@ -205,7 +205,7 @@ class Users_Calendar_View extends Vtiger_Detail_View
         $recordId = $request->get('record');
         $currentUserModel = Users_Record_Model::getCurrentUserModel();
         $module = $request->getModule();
-        $detailViewModel = Vtiger_DetailView_Model::getInstance('Users', $currentUserModel->id);
+        $detailViewModel = Vtiger_DetailView_Model::getInstance('Users', $recordId ?: $currentUserModel->getId());
         $userRecordStructure = Vtiger_RecordStructure_Model::getInstanceFromRecordModel($detailViewModel->getRecord(), Vtiger_RecordStructure_Model::RECORD_STRUCTURE_MODE_EDIT);
         $recordStructure = $userRecordStructure->getStructure();
         $dayStartPicklistValues = Users_Record_Model::getDayStartsPicklistValues($recordStructure);

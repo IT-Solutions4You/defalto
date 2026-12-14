@@ -6,6 +6,7 @@
 - Definitions and tasks are persisted through the legacy workflow and task managers. Workflow management and execution are installed by `Install_InitSchema_Model`; there is no root installable module version.
 - `workflowname` is the workflow name and `summary` its description; the legacy record model `getName()` returns `summary`. A task's `summary` is its user-supplied title; its task type provides the action label.
 - `VTCalendarTask` is owned by Appointments. This module only supplies the shared task editor lifecycle and the language keys it uses.
+- `TaskRecord_Model::updateTaskOwners()` owns the workflow-task part of group/user ownership transfer. It uses the configured `getTaskTable()` accessor, parameterized OR/LIKE selection of serialized payloads, and one lazily created `VTTaskManager` to load registered task classes. Numeric IDs and exact legacy owner names retain precedence; a decoded-name fallback supports literal names when record models return HTML entities. Preserve unrelated mapping values, the mapping-versus-direct-property branch, and updates scoped by workflow/task ID. The legacy webservice helper only delegates to this model.
 
 ## Language contract
 

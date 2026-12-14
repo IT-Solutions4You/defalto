@@ -15,13 +15,25 @@ Administrators create and maintain CRM users in Settings, under Users: names, co
 
 ## Calendar preferences
 
+Administrators can open **Settings → Users**, select another active user, and choose **More → Calendar Settings**. Both the detail and edit headings show that user's display name. The displayed preferences and default activity durations belong to the selected user, so saving does not replace them with the administrator's preferences. Regular users can access only their own calendar settings.
+
+In **My Preferences → Calendar Settings**, choose **Default Calendar View**: **List** opens the activity list, **My Calendar** opens your calendar, **Shared Calendar** opens the Shared tab with users from your role and subordinate roles, and **Team Calendar** opens the Teams tab with the first available team. The preference applies to the Calendar menu and to signing in when Calendar is your landing page. A saved calendar selection takes priority when reopening the calendar during the session. Users without available teams see My Calendar. This preference does not grant access to additional teams or records.
+
+The Shared Calendar and Team Calendar choices become available on existing installations after the Users module is updated. Default Calendar View supports only the four standard choices; installing or updating Users restores this fixed list and removes any custom choices from the selection. Saved user preferences are not rewritten.
+
 New users default to a reminder interval of **15 Minutes** and a start hour of **07:00**. Choose another available reminder interval in the user's calendar preferences when needed. Existing saved preferences are retained.
+
+If your saved reminder interval is no longer offered for new selections, it remains selected in your calendar settings. Saving another preference keeps that interval until you explicitly choose a different one.
 
 ## First login
 
 New users open the welcome guides on their first login when the Tour module is active. If an administrator disables Tour in Module Manager, users go directly to their configured landing page, or Home when that page is unavailable. A page requested before login still takes priority.
 
 ## Editing a user from the list
+
+The user list shows the same circular avatars as the user selectors in Projects: a profile photo when available, otherwise initials from the user's display name.
+
+Administrators can choose **View** or **Edit** under the **Calendar** heading in an active user's **⋮** row menu to view or edit that user's calendar preferences directly, including their own account. Menu actions have gray icons; profile actions appear under **User**, with a divider before **Calendar**. Calendar shortcuts are not shown for inactive users.
 
 In **Settings → Users**, open the **⋮** menu beside an active user and choose **Edit** to open that user's edit form when editing is permitted. The Edit link also supports opening the form in a new browser tab.
 

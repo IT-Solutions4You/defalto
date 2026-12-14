@@ -178,6 +178,24 @@ class Documents_Record_Model extends Vtiger_Record_Model
         $adb->pquery('INSERT INTO vtiger_seattachmentsrel(crmid, attachmentsid) VALUES(?,?)', $params);
     }
 
+    public static function createFromAttachment(Core_Attachment_Model $attachment, string $title, int $size, int $folderId, int $ownerId): self
+    {
+        $document = Vtiger_Record_Model::getCleanInstance('Documents');
+        $document->set('notes_title', $title);
+        $document->set('filename', $attachment->getName());
+        $document->set('filetype', $attachment->get('type'));
+        $document->set('filesize', $size);
+        $document->set('filelocationtype', 'I');
+        $document->set('filestatus', 1);
+        $document->set('folderid', $folderId);
+        $document->set('assigned_user_id', $ownerId);
+        $document->set('mode', '');
+        $document->getEntity()->setPreparedAttachment($attachment);
+        $document->save();
+
+        return $document;
+    }
+
     /**
      * @param int $recordId
      * @param int $documentId

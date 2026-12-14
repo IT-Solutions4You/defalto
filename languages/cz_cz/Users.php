@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'TeamCalendar' => 'Týmový kalendář',
     'LBL_CHANGE_OWNER' => 'Změnit vlastníka CRM',
     'LBL_TRANSFER_OWNERSHIP' => 'Přenést vlastnictví CRM',
     'LBL_TRANSFER_OWNERSHIP_TO_USER' => 'Nový vlastník CRM',
