@@ -54,6 +54,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## Calendar value translations
 
+- The calendar sidebar and appointment form use `Vtiger_Field_Model::getEditablePicklistValues()` for selectable `calendar_type` values. This uses the current user's role, including for administrators. The sidebar sends only checked categories to the calendar event source.
+- `Appointments_Field_Model::isUnlistedPicklistOptionAllowed()` excludes stored categories outside the role's list from the edit form. Leaving the placeholder selected omits the field from the save request, preserving the stored category. Copies require an available category.
 - `calendar_type` and `calendar_status` labels are owned by `languages/<locale>/PickList/`, resolved with `Vtiger_Language_Handler::buildPicklistModule()` and the Appointments fallback. Keep raw stored values unchanged.
 - Keep `Email` and `Reminder` module labels for non-picklist uses, including reminder subjects; do not restore other calendar value labels in Appointments translations.
 

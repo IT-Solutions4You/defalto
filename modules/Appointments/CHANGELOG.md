@@ -11,6 +11,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-11
 
+- The calendar sidebar and appointment form offer only the categories available to your role. Editing an existing appointment preserves its current category until you choose another one.
 - Calendar filters show only the selected people or groups, even when their names are similar or identical. The sidebar can hide each owner's events separately.
 - The Users by Group filter includes people from nested groups, roles and subordinate roles. My Calendar shows appointments you own and those you are invited to.
 - After upgrading, old calendar selections saved by name fall back to your default view.

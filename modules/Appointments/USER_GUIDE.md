@@ -31,6 +31,8 @@ Calendar events show their owner at the right edge in month, week, day and list 
 
 Week and day views place the activity icon, start and end time and owner on the first line, with the subject below across the full width. Month events use a compact single line. Very short or narrow events may clip their contents; open the event to see its full details.
 
+The calendar sidebar and appointment form offer the categories available to your role, including when you are an administrator. The calendar shows appointments in the categories you select. Existing appointments in categories unavailable to your role are hidden from the calendar. When you edit an existing appointment with an unavailable category, leave **Type** at **Select an Option** to keep its saved category or choose an available category to replace it.
+
 Administrators can change a category's color directly in the calendar sidebar. Hover over the category and click the palette icon to open the same color editor used in Settings > Picklist Editor. Select a color and save; the calendar reloads to show the new color for the category and its appointments. The category name and filter selection are not changed by opening the editor. Colors are shared with Picklist Editor and apply to all users. Other users cannot edit category colors.
 
 The Appointments record Summary displays the available standard widgets, such as key fields, related documents, comments, or related appointments according to the installed relations and the current user's permissions.

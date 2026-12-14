@@ -29,7 +29,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
 
         $viewer = $this->getViewer($request);
         $viewer->assign('CURRENT_USER', Users_Record_Model::getCurrentUserModel());
-        $viewer->assign('FIELD_TYPE_VALUES', $typeField->getPicklistValues());
+        $viewer->assign('FIELD_TYPE_VALUES', $typeField->getEditablePicklistValues());
         $viewer->assign('TYPE_COLORS', $typeField->getPicklistColors());
         $viewer->assign('TYPE_FIELD_ID', $typeField->getId());
         $viewer->assign('TYPE_VALUE_IDS', $moduleModel->getCalendarTypeValueIds());
