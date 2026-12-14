@@ -713,6 +713,7 @@ class Api_PaymentCard_Model
     /**
      * Sends the customer the confirmation of a card payment with the paid invoice as the PDF of its customer portal
      * template, when Settings → Customer Portal allows it. Called once per payment, after the payment was recorded.
+     * An invoice already e-mailed from the CRM with a PDF is not attached again (isInvoicePdfSent()).
      *
      * @param Vtiger_Record_Model $invoice   Paid invoice
      * @param float               $amount    Paid amount
@@ -730,7 +731,7 @@ class Api_PaymentCard_Model
         }
 
         $language = '' !== $language ? $language : (string)vglobal('default_language');
-        $attachment = $this->hasInvoicePdf($invoice, $contactId)
+        $attachment = $this->hasInvoicePdf($invoice, $contactId) && !$this->isInvoicePdfSent($invoice)
             ? (new PDFMaker_PDFMaker_Model())->getPdfDocument((int)$invoice->getId(), 'Invoice', $language)
             : null;
 
@@ -780,6 +781,19 @@ class Api_PaymentCard_Model
         }
 
         return isRecordExists($contactId) ? (string)Vtiger_Record_Model::getInstanceById($contactId, 'Contacts')->get('email') : '';
+    }
+
+    /**
+     * Tells whether the invoice was already e-mailed from the CRM with a PDF attachment (an Emails record related to
+     * it, sent successfully with PDF Maker templates), so the payment confirmation does not attach it again.
+     *
+     * @param Vtiger_Record_Model $invoice Invoice
+     * @return bool True when the customer already received the invoice PDF by e-mail
+     */
+    public function isInvoicePdfSent(Vtiger_Record_Model $invoice): bool
+    {
+        return vtlib_isModuleActive('ITS4YouEmails')
+            && Vtiger_Module_Model::getInstance('ITS4YouEmails')->hasSentPdfEmail((int)$invoice->getId());
     }
 
     /**

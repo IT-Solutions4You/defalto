@@ -22,6 +22,7 @@ The scheduled task **ApiCleanup** (Settings → Scheduler) deletes expired sign-
 1. Open Settings → Configuration → Customer Portal (the menu item is shown while the Api module is enabled) and press **Create or update portal user**: the CRM creates the user `portal-api` with its own role and profile (permissions for the saved portal modules, no deleting) and selects it. You can also select your own normal (non-administrator) user under **Portal API user**. Until a valid user is selected, the API refuses portal calls. An administrator cannot be used.
 2. Save the visible modules first and create the portal user afterwards, so its profile allows them. After you enable more modules or allow creating or editing, press **Create or update portal user** again: the profile of `portal-api` is updated. Configure CRM record sharing so the account can access the required customer records; Settings → Customer Portal warns about portal modules whose records are private.
 3. In Settings → Customer Portal choose the visible modules, their fields, which fields customers may edit, and whether customers may create or edit records in each module.
+   For invoices, quotes and sales orders you can also choose under **Hide by status** the statuses whose records customers do not see, for example **AutoCreated** invoices of recurring orders until you send them.
 4. Enable portal access on the contacts who should sign in.
 
 ## How customers are protected
@@ -81,7 +82,7 @@ When you refund a card payment in the Stripe dashboard (fully or partially), the
 
 The owner of the invoice receives an e-mail about every card payment, refund and dispute; turn this off with **E-mail notifications** in Settings → Customer Portal → Payments.
 
-After every card payment, including each renewal of a card subscription, the customer receives an e-mail confirming the payment, with the paid invoice attached as a PDF of its customer portal template. The e-mail is in the language the customer used in the portal when starting the payment and goes to their portal login address. Edit its text in EMAIL Maker (template **Customer Portal Payment Receipt**) or turn it off with **Invoice to the customer** in Settings → Customer Portal → Payments. Without a customer portal PDF template for invoices the e-mail is sent without the attachment.
+After every card payment, including each renewal of a card subscription, the customer receives an e-mail confirming the payment, with the paid invoice attached as a PDF of its customer portal template. The e-mail is in the language the customer used in the portal when starting the payment and goes to their portal login address. Edit its text in EMAIL Maker (template **Customer Portal Payment Receipt**) or turn it off with **Invoice to the customer** in Settings → Customer Portal → Payments. Without a customer portal PDF template for invoices the e-mail is sent without the attachment. When you have already sent the invoice from the CRM by e-mail with a PDF (Send Email with PDF, mass e-mail or a workflow), the confirmation is sent without the attachment so the customer does not receive the invoice twice.
 
 Set it up in Settings → Customer Portal → Payments, section **Online payment**:
 

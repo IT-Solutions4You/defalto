@@ -2,6 +2,8 @@
 
 ## 1.0 - 2026-12-01
 
+- The payment confirmation does not attach the invoice again when it was already e-mailed to the customer from the CRM with a PDF.
+- Invoices, quotes and sales orders in the statuses chosen under Hide by status in Settings → Customer Portal are not shown in the portal, for example invoices created automatically by recurring orders.
 - Online payments can use any payment method turned on in Stripe (for example iDEAL, Bancontact, EPS, Przelewy24, BLIK or SEPA Direct Debit besides cards); the incoming payment records the method actually used and refunds keep it. The portal offers Pay online, and payment names and e-mails to the invoice owner say online payment.
 - After every card payment, including subscription renewals, the customer receives an e-mail with the paid invoice as a PDF in their portal language; the text is an editable EMAIL Maker template and the e-mail can be turned off in Settings → Customer Portal → Payments.
 - Invoices and other documents downloaded from the portal show their items and VAT summary.

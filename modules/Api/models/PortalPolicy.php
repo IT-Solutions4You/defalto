@@ -871,11 +871,39 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
                 $moduleName === 'Contacts' => [$this->contactId],
                 $moduleName === 'Accounts' => $this->getAccountId() > 0 ? [$this->getAccountId()] : [],
                 in_array($moduleName, self::PROJECT_CHILD_MODULES, true) => $this->getProjectChildIds($moduleName),
-                default => $this->getRelatedRecordIds($moduleName),
+                default => $this->removeHiddenStatusIds($moduleName, $this->getRelatedRecordIds($moduleName)),
             };
         }
 
         return $this->recordIdsCache[$moduleName];
+    }
+
+    /**
+     * Leaves out the records in the statuses hidden in the portal (Settings → Customer Portal, Hide by status), so
+     * lists, details, related records, counters and the payments of the documents follow the setting.
+     *
+     * @param string $moduleName Module name
+     * @param int[]  $recordIds  Record ids of the contact
+     * @return int[] Record ids without the hidden ones
+     */
+    protected function removeHiddenStatusIds(string $moduleName, array $recordIds): array
+    {
+        $settingsModel = Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal');
+        $hiddenStatuses = $settingsModel->getHiddenStatuses($moduleName);
+
+        if (!$hiddenStatuses || !$recordIds) {
+            return $recordIds;
+        }
+
+        // The status field (STATUS_FIELDS) is a column of the base table of its module, which every query contains;
+        // the setting applies also when the field is not visible to the portal user.
+        $fieldModel = $settingsModel->getStatusField($moduleName);
+        $queryGenerator = Core_QueryGenerator_Model::getInstance($moduleName);
+        $queryGenerator->addRecordIdsCondition($recordIds);
+        $queryGenerator->addColumnValuesCondition($fieldModel->get('table'), $fieldModel->get('column'), $hiddenStatuses);
+        $hiddenIds = array_map('intval', array_keys($queryGenerator->getProjectedRows()));
+
+        return array_values(array_diff($recordIds, $hiddenIds));
     }
 
     /**
