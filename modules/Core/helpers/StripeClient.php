@@ -183,6 +183,19 @@ class Core_StripeClient_Helper
     }
 
     /**
+     * Reads a payment (PaymentIntent).
+     *
+     * @param string $paymentIntentId PaymentIntent id (pi_...)
+     * @param array  $expand          Fields to expand, for example ['payment_method']
+     * @return array PaymentIntent object
+     * @throws Exception With the Stripe error message
+     */
+    public function retrievePaymentIntent(string $paymentIntentId, array $expand = []): array
+    {
+        return $this->request('GET', 'payment_intents/' . $this->getValidId($paymentIntentId, 'pi'), $expand ? ['expand' => $expand] : []);
+    }
+
+    /**
      * Reads a dispute (chargeback) of a payment.
      *
      * @param string $disputeId Dispute id (dp_... or du_...)
