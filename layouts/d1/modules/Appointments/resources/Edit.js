@@ -74,7 +74,7 @@ Vtiger_Edit_Js('Appointments_Edit_Js', {}, {
                 mode: 'Info',
             };
 
-        app.request.post({data: params}).then(function (error, data) {
+        this.calendarDataRequest = app.request.post({data: params}).done(function (error, data) {
             if (!error && data['info']) {
                 self.calendarConfig = data['info'];
             }
@@ -370,8 +370,32 @@ Vtiger_Edit_Js('Appointments_Edit_Js', {}, {
             } else {
                 startTimeParent.removeClass('hide');
                 endTimeParent.removeClass('hide');
+
+                self.resetTimesAfterAllDay(container, allDayElement, startTime);
             }
         })
+    },
+    resetTimesAfterAllDay: function (container, allDayElement, startTime) {
+        const dateTimeInputs = container.find('.dateTimeField input'),
+            previousValues = dateTimeInputs.serialize();
+
+        this.setMinutesToAdd(0);
+
+        this.calendarDataRequest.done(() => {
+            // A late response must preserve date or time edits already made in the form.
+            if (allDayElement.is(':checked') || previousValues !== dateTimeInputs.serialize()) {
+                return;
+            }
+
+            const startHour = moment.utc(this.calendarConfig['start_hour'] || '', 'HH:mm', true);
+
+            if (startHour.isValid()) {
+                startTime.val(startHour.format(vtUtils.getMomentTimeFormat()));
+            }
+
+            // Rebuild datetime_start so the timed appointment uses its default duration.
+            startTime.trigger('change');
+        });
     },
     getFormattedDate: function (value) {
         let momentFormat = vtUtils.getMomentCompatibleDateTimeFormat(),

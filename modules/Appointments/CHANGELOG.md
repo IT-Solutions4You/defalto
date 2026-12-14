@@ -11,6 +11,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-14
 
+- Turning off All Day starts the appointment at your configured Day Starts At time and applies your default duration for its type.
 - The calendar keeps your latest owner filter if you refresh while it is being saved and opens with the correct tab highlighted.
 - Reopening Shared shows newly available users and groups. Teams refreshes the members of selected teams, and falls back to all available teams if none of the saved teams are available.
 - Removing a person or group from the sidebar keeps the remaining owners as a custom filter when you reopen the calendar.

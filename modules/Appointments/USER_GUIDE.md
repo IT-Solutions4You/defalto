@@ -49,6 +49,8 @@ When creating an appointment in the full form or quick-create form, the suggeste
 
 All-day appointments remain on the selected calendar date for every user, regardless of the user's time zone. A one-day appointment is shown as one day in the calendar and keeps the same date when viewed or edited from another time zone.
 
+When you clear **All Day**, the appointment starts on the selected date at your **Day Starts At** time. The end uses your default call duration for a call or your default duration for other events. If you then move the start, the end moves by the same amount so the current duration is preserved.
+
 Calendar popovers and event refreshes show record information only when the current user can view that record. Administrators can delete default calendar event types. Removing a custom event type removes it from the current user's calendar without affecting other users who use the same type.
 
 Monthly repetitions stay in the selected calendar month. If the selected date does not exist in a shorter month, the appointment is placed on that month's last day. Rules such as the last Friday of the month also remain within that month in every time zone.
