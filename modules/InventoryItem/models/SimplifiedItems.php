@@ -334,6 +334,24 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
     }
 
     /**
+     * Runs a callback that saves a document again later in the request which posted the rows (for example a status
+     * change at the end of the request), so the posted rows are not saved a second time.
+     *
+     * @param callable $callback
+     *
+     * @return mixed the result of the callback
+     */
+    public static function runWithoutPostedRows(callable $callback): mixed
+    {
+        $saving = self::$saving;
+        self::$saving = true;
+        $result = $callback();
+        self::$saving = $saving;
+
+        return $result;
+    }
+
+    /**
      * Saves the rows posted by the edit form of the document. The permission to change the document is the one
      * that allowed saving the document itself.
      *

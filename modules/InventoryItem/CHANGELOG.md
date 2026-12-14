@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12 - 2026-12-14
+
+- Documents saved again at the end of the same request (for example a status change by the document approval) no longer save the rows of the simplified product block twice.
+
 ## 1.11 - 2026-11-26
 
 - Reports of Inventory Items can use the fields of the parent document (Quotes, Sales Orders, Invoices, Purchase Orders), for example to filter by order status or group by the salesperson of the order. Existing installations get the missing link on the next system update.
