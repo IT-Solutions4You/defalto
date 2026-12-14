@@ -89,6 +89,8 @@ class InventoryItem_Webservice_Sync
                 $itemModel = Vtiger_Record_Model::getCleanInstance('InventoryItem');
             }
 
+            // Values of an existing line before the request, for the volume recalculation of its automatic discount
+            $storedItem = $itemModel->getId() ? $itemModel->getData() : [];
             $sequenceValue = $lineItem['sequence_no'] ?? $lineItem['sequence'] ?? null;
 
             if ($sequenceValue === null || $sequenceValue === '') {
@@ -151,8 +153,10 @@ class InventoryItem_Webservice_Sync
                 $itemModel->set('parentitemid', InventoryItem_Webservice_Helpers::getCrmIdFromWsId($lineItem['parentitemid']));
             }
 
-            // A new line without a discount gets the automatic discount
-            $automaticDiscount = $itemModel->getId() ? null : InventoryItem_Discount_Model::applyToItemWithoutDiscount($itemModel);
+            // A new line without a discount gets the automatic discount; an existing line whose quantity changed is decided again
+            $automaticDiscount = $itemModel->getId()
+                ? InventoryItem_Discount_Model::applyQuantityChangeForParent($itemModel, $storedItem)
+                : InventoryItem_Discount_Model::applyToItemWithoutDiscount($itemModel);
             $itemModel->save();
 
             if (null !== $automaticDiscount) {

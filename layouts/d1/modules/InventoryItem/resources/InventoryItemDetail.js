@@ -779,6 +779,11 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
             let selectedOption = taxElement.find('option:selected');
             data.taxid = selectedOption.data('taxid');
 
+            // Edit view: the automatic discount is decided for the account and the date selected in the form
+            if (typeof InventoryItem_Discounts_Js !== 'undefined') {
+                data = jQuery.extend(InventoryItem_Discounts_Js.getDocumentParams(), data);
+            }
+
             if (data.lineItemType !== 'Text' && (isNaN(data.productid) || data.productid == 0 || data.productid == '')) {
                 alert(app.vtranslate('JS_SELECT_RECORD_FOR_INVENTORY_ITEM'));
                 jQuery('#item_text', container).focus();
@@ -838,6 +843,89 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
         });
 
         container.on('input', 'input.discount', function () {
+            self.updateAutoDiscountBadge(container);
+        });
+
+        container.on('input change', 'input.quantity', function () {
+            self.refreshAutoDiscountForQuantity(container);
+        });
+    },
+
+    /**
+     * The quantity of the popup changed: the automatic discount is asked again for the new quantity (volume discounts)
+     * once the user stops typing. Nothing when the popup was rendered without the refresh (module without automatic
+     * discounts, locked document, discount not viewable).
+     *
+     * @param {jQuery} container
+     */
+    refreshAutoDiscountForQuantity: function (container) {
+        const self = this,
+            info = jQuery('.autoDiscountInfo', container);
+
+        if ('1' !== String(info.attr('data-refresh')) || typeof InventoryItem_Discounts_Js === 'undefined') {
+            return;
+        }
+
+        InventoryItem_Discounts_Js.delayQuantityRefresh(container, function () {
+            self.loadAutoDiscountForQuantity(container);
+        });
+    },
+
+    /**
+     * GetItemDetails for the product and the quantity of the popup. An automatic item (and a new item without a discount)
+     * gets the new automatic discount; a manual item keeps its discount, only the badge shows the new automatic value.
+     * Nothing changes when there is no automatic discount for the quantity, the same as the save.
+     *
+     * @param {jQuery} container
+     */
+    loadAutoDiscountForQuantity: function (container) {
+        const self = this,
+            info = jQuery('.autoDiscountInfo', container),
+            productId = jQuery('input.productid', container).val(),
+            quantity = parseFloat(jQuery('input.quantity', container).val()),
+            requestId = (container.data('autoDiscountRequest') || 0) + 1;
+
+        if (!(parseInt(productId, 10) > 0) || !(quantity > 0)) {
+            return;
+        }
+
+        container.data('autoDiscountRequest', requestId);
+
+        const params = jQuery.extend({
+            module: 'InventoryItem',
+            action: 'GetItemDetails',
+            record: productId,
+            quantity: quantity,
+            currency_id: self.getCurrencyId(),
+            sourceModule: app.getModuleName(),
+            source_record: app.getRecordId(),
+            pricebookid: self.getParentRecordValue('pricebookid'),
+        }, InventoryItem_Discounts_Js.getDocumentParams());
+
+        app.request.post({data: params}).then(function (error, data) {
+            const details = !error && data && data[0] ? data[0][productId] : null;
+
+            // An older answer (the quantity changed again) or another product is ignored
+            if (!details || requestId !== container.data('autoDiscountRequest') || productId !== jQuery('input.productid', container).val()) {
+                return;
+            }
+
+            if (!InventoryItem_Discounts_Js.hasAutoDiscount(details.auto_discount)) {
+                return;
+            }
+
+            const discount = jQuery('.discount', container).val(),
+                isNewItem = !jQuery('input[name="record"]', container).val(),
+                isAutomatic = InventoryItem_Discounts_Js.isAutomatic(jQuery('.discount_type', container).val(), discount, info.attr('data-auto-discount'))
+                    || (isNewItem && !(parseFloat(discount) > 0));
+
+            if (isAutomatic) {
+                self.mapAutoDiscount(container, details);
+            } else {
+                info.attr('data-auto-discount', details.auto_discount);
+                jQuery('.autoDiscountBadge', container).attr('title', details.auto_discount_label || '');
+            }
+
             self.updateAutoDiscountBadge(container);
         });
     },
@@ -965,15 +1053,17 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
                     return false;
                 }
 
-                let params = {
+                let params = jQuery.extend({
                     module: 'InventoryItem',
                     action: 'GetItemDetails',
                     record: selectedItemData.id,
+                    // The automatic discount is decided for the quantity written in the popup (volume discounts)
+                    quantity: jQuery('input.quantity', container).val(),
                     currency_id: self.getCurrencyId(),
                     sourceModule: app.getModuleName(),
                     source_record: app.getRecordId(),
                     pricebookid: self.getParentRecordValue('pricebookid'),
-                };
+                }, typeof InventoryItem_Discounts_Js !== 'undefined' ? InventoryItem_Discounts_Js.getDocumentParams() : {});
                 app.request.post({data: params}).then(
                     function (error, data) {
                         if (error == null) {
@@ -1258,15 +1348,16 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
             container.find('input[name="item_text"]').val(data._recordLabel);
             container.find('input[name="productid"]').val(data._recordId);
 
-            let params = {
+            let params = jQuery.extend({
                 module: 'InventoryItem',
                 action: 'GetItemDetails',
                 record: data._recordId,
+                quantity: jQuery('input.quantity', container).val(),
                 currency_id: thisInstance.getCurrencyId(),
                 sourceModule: app.getModuleName(),
                 source_record: app.getRecordId(),
                 pricebookid: thisInstance.getParentRecordValue('pricebookid'),
-            };
+            }, typeof InventoryItem_Discounts_Js !== 'undefined' ? InventoryItem_Discounts_Js.getDocumentParams() : {});
             app.request.post({data: params}).then(
                 function (error, data) {
                     if (error == null) {

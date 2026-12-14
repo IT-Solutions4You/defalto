@@ -315,6 +315,8 @@ class VtigerLineItemOperation extends VtigerActorOperation
             $itemModel = Vtiger_Record_Model::getCleanInstance('InventoryItem');
         }
 
+        // Values of an existing line before the request, for the volume recalculation of its automatic discount
+        $storedItem = $itemModel->getId() ? $itemModel->getData() : [];
         $productId = InventoryItem_Webservice_Helpers::getCrmIdFromWsId($lineItem['productid'] ?? null);
         $itemText = InventoryItem_Webservice_Helpers::resolveItemText($lineItem, $productId);
 
@@ -377,8 +379,10 @@ class VtigerLineItemOperation extends VtigerActorOperation
             $itemModel->set('parentitemid', InventoryItem_Webservice_Helpers::getCrmIdFromWsId($lineItem['parentitemid']));
         }
 
-        // A new line without a discount gets the automatic discount
-        $automaticDiscount = $itemModel->getId() ? null : InventoryItem_Discount_Model::applyToItemWithoutDiscount($itemModel);
+        // A new line without a discount gets the automatic discount; an existing line whose quantity changed is decided again
+        $automaticDiscount = $itemModel->getId()
+            ? InventoryItem_Discount_Model::applyQuantityChangeForParent($itemModel, $storedItem)
+            : InventoryItem_Discount_Model::applyToItemWithoutDiscount($itemModel);
         $itemModel->save();
 
         if (null !== $automaticDiscount) {

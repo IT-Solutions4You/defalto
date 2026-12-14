@@ -102,8 +102,12 @@ Vtiger_Popup_Js("InventoryItem_Popup_Js", {}, {
         const thisInstance = this;
         const row  = jQuery(e.currentTarget);
         const dataUrl = "index.php?module=InventoryItem&action=GetItemDetails&record=" + row.data('id') + "&currency_id=" + jQuery('#currency_id_original').val() + "&sourceModule=" + app.getModuleName() + "&source_record=" + (app.getRecordId() || '') + "&pricebookid=" + jQuery('#pricebookid_original').val();
+        // The automatic discount is decided for the quantity of the item popup (volume discounts) and the account and date of the edit view
+        const params = jQuery.extend(app.convertUrlToDataParams(dataUrl), {
+            quantity: jQuery('#InventoryItemPopupForm').find('input.quantity').val() || '',
+        }, typeof InventoryItem_Discounts_Js !== 'undefined' ? InventoryItem_Discounts_Js.getDocumentParams() : {});
 
-        app.request.post({"url": dataUrl}).then(
+        app.request.post({data: params}).then(
             function (err, data) {
                 for (let id in data) {
                     if (typeof data[id] == "object") {

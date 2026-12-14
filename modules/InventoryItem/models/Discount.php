@@ -47,6 +47,35 @@ class InventoryItem_Discount_Model
     ];
 
     /**
+     * Prefixes of the source of a decision (`auto_discount_source`).
+     */
+    public const SOURCE_MATRIX = 'matrix:';
+    public const SOURCE_EXCEPTION = 'exception:';
+
+    /**
+     * Scopes ("for whom") and targets ("on what") of the exceptions, in their priority order: an exception for the account
+     * beats one for its group, which beats one for all customers; inside a scope an item beats a category, which beats all items.
+     */
+    public const EXCEPTION_SCOPES = ['account', 'group', 'all'];
+    public const EXCEPTION_TARGETS = ['item', 'category', 'all'];
+
+    /**
+     * States of an exception for the settings list (getExceptionState()).
+     */
+    public const EXCEPTION_STATES = ['active', 'scheduled', 'expired', 'inactive'];
+
+    /**
+     * Date field of a document module that is the date of the document; other modules use the creation date.
+     */
+    public const DATE_FIELDS = ['Invoice' => 'invoicedate'];
+
+    /**
+     * Request parameter with the date of the document being edited (Y-m-d or the user's date format); like a posted
+     * date field, it is used only for a module of DATE_FIELDS.
+     */
+    public const REQUEST_DOCUMENT_DATE = 'document_date';
+
+    /**
      * Picklist uitypes that may define rows/columns (single value only).
      */
     protected const PICKLIST_UITYPES = [15, 16];
@@ -58,9 +87,23 @@ class InventoryItem_Discount_Model
      */
     protected const DISCOUNT_TOLERANCE = 0.00005;
 
+    protected const QUANTITY_DECIMALS = 3;
+
+    /**
+     * Tolerance for comparing an item quantity with the minimum quantity of an exception.
+     */
+    protected const QUANTITY_TOLERANCE = 0.0000001;
+
+    protected const NOTE_LENGTH = 255;
+
     protected static ?array $enabledModules = null;
     protected static ?array $matrix = null;
     protected static ?array $lockedStates = null;
+
+    /**
+     * @var array|null id => exception (InventoryItem_DiscountException_Model typed row), loaded once per request
+     */
+    protected static ?array $exceptions = null;
 
     /**
      * @var array module => field name => ['table' => string, 'column' => string, 'index' => string] or null (not a usable field)
@@ -81,6 +124,32 @@ class InventoryItem_Discount_Model
      * @var array document id => true when its items were recalculated by the save of the edit view in this request
      */
     protected static array $recalculatedOnSave = [];
+
+    /**
+     * @var bool automatic discounts are switched off for the rest of the request (import keeps the items as imported)
+     */
+    protected static bool $suspended = false;
+
+    /**
+     * Switches automatic discounts off (or on again) for the current request. Import_Data_Action uses it so that imported
+     * items keep their discounts exactly as in the file: no automatic discount for new lines, no volume recalculation.
+     *
+     * @param bool $suspended
+     *
+     * @return void
+     */
+    public static function setSuspended(bool $suspended): void
+    {
+        self::$suspended = $suspended;
+    }
+
+    /**
+     * @return bool
+     */
+    public static function isSuspended(): bool
+    {
+        return self::$suspended;
+    }
 
     /**
      * @param string $parentModule
@@ -402,64 +471,957 @@ class InventoryItem_Discount_Model
     }
 
     /**
-     * Proposes the automatic discount of an item. Lookup: row × column → row × default → default × column →
-     * default × default; when none of these cells exists the discount is 0 (source = the row and column of the item).
+     * Proposes the automatic discount of an item (PT0040 phase 2 spec "Resolution"):
+     * 1. null when the parent module is not enabled or the product is not a Products/Services record;
+     * 2. the exceptions that apply (active, valid on $date, $quantity >= min_quantity, matching the account and the item)
+     *    in the priority levels account × item, account × category, account × all, group × item, group × category,
+     *    group × all, all × item, all × category, all × all: the first non-empty level wins, inside it the highest
+     *    discount (on a tie the older exception); an exception wins over the matrix even when it is lower;
+     * 3. otherwise the matrix: row × column → row × default → default × column → default × default; when none of these
+     *    cells exists the discount is 0 (source = the row and column of the item);
+     * 4. otherwise null.
+     * A skipped matrix row (skip_rows) blocks the matrix and exceptions on all items; exceptions on its category or on the
+     * item still apply. Without an account (0 or not an Accounts record) only exceptions for all customers can apply.
      *
      * @param int    $productId    product or service of the item
      * @param int    $accountId    account of the parent document
      * @param string $parentModule module of the parent document
-     * @param float  $quantity     unused in phase 1
-     * @param string $date         unused in phase 1
+     * @param float  $quantity     quantity of the item (minimum quantity of the exceptions)
+     * @param string $date         date of the document, Y-m-d (getDocumentDate()); '' = today
      *
-     * @return array|null ['discount' => float, 'source' => 'matrix:<section>|<row>|<column>', 'label' => '<row> × <column>'];
-     *                    null when the module is not enabled, the matrix is empty, the product is not an active
-     *                    product/service, the account is not an active account, the section has no field or the row is skipped
+     * @return array|null ['discount' => float, 'source' => 'matrix:<section>|<row>|<column>' or 'exception:<id>',
+     *                    'label' => '<row> × <column>' or getExceptionLabel(), 'max' => float|null (limit: the max of the
+     *                    matrix cell; for an exception the higher of the cell max and the exception discount, null when
+     *                    the matrix gives no max)]; null when nothing applies
      */
     public static function decide(int $productId, int $accountId, string $parentModule, float $quantity = 1.0, string $date = ''): ?array
     {
-        if (!self::isEnabledForModule($parentModule) || self::isMatrixEmpty() || $productId <= 0 || $accountId <= 0) {
+        if (self::$suspended || !self::isEnabledForModule($parentModule) || $productId <= 0) {
             return null;
         }
 
         $section = self::getRecordModule($productId);
-        $fieldKey = self::getSectionFieldKeys()[$section] ?? '';
 
-        if ('' === $fieldKey || 'Accounts' !== self::getRecordModule($accountId)) {
+        if (!isset(self::getSectionFieldKeys()[$section])) {
             return null;
         }
 
+        if ($accountId > 0 && 'Accounts' !== self::getRecordModule($accountId)) {
+            $accountId = 0;
+        }
+
+        $rowKey = self::getMatrixRowKey($productId, $section);
+        $matrixDecision = self::getMatrixDecision($section, $rowKey, $accountId);
+        $exception = self::getBestException($productId, $section, max(0, $accountId), $quantity, self::getNormalizedDate($date) ?: self::getToday(), self::isMatrixRowSkipped($section, $rowKey));
+
+        if (null === $exception) {
+            return $matrixDecision;
+        }
+
+        $matrixMax = $matrixDecision['max'] ?? null;
+
+        return [
+            'discount' => $exception['discount'],
+            'source'   => self::SOURCE_EXCEPTION . $exception['id'],
+            'label'    => self::getExceptionLabel($exception),
+            'max'      => null === $matrixMax ? null : max($matrixMax, $exception['discount']),
+        ];
+    }
+
+    /**
+     * @param int    $productId
+     * @param string $section Products or Services
+     *
+     * @return string matrix row of the product: its field value when it has a row or a skip entry, otherwise DEFAULT_KEY;
+     *                '' when the section has no field
+     */
+    protected static function getMatrixRowKey(int $productId, string $section): string
+    {
         $matrix = self::getMatrix();
+        $fieldName = $matrix[self::getSectionFieldKeys()[$section]];
 
-        if ('' === $matrix[$fieldKey]) {
+        if ('' === $fieldName) {
+            return '';
+        }
+
+        $rowValue = self::getRecordFieldValue($productId, $section, $fieldName);
+        $isRow = isset($matrix['cells'][$section][$rowValue]) || in_array($rowValue, $matrix['skip_rows'][$section], true);
+
+        return self::isMatrixKey($rowValue) && $isRow ? $rowValue : self::DEFAULT_KEY;
+    }
+
+    /**
+     * @param string $section
+     * @param string $rowKey getMatrixRowKey()
+     *
+     * @return bool the row is excluded from the automatic discounts (Do not apply)
+     */
+    protected static function isMatrixRowSkipped(string $section, string $rowKey): bool
+    {
+        return '' !== $rowKey && in_array($rowKey, self::getMatrix()['skip_rows'][$section], true);
+    }
+
+    /**
+     * Decision of the matrix (phase 1 rules).
+     *
+     * @param string $section
+     * @param string $rowKey    getMatrixRowKey()
+     * @param int    $accountId a valid account or 0
+     *
+     * @return array|null ['discount', 'source', 'label', 'max']; null when the matrix is empty, the section has no field,
+     *                    there is no account or the row is skipped
+     */
+    protected static function getMatrixDecision(string $section, string $rowKey, int $accountId): ?array
+    {
+        if ('' === $rowKey || $accountId <= 0 || self::isMatrixEmpty() || self::isMatrixRowSkipped($section, $rowKey)) {
             return null;
         }
 
-        $rows = $matrix['cells'][$section];
-        $rowValue = self::getRecordFieldValue($productId, $section, $matrix[$fieldKey]);
-        $rowKey = self::isMatrixKey($rowValue) && (isset($rows[$rowValue]) || in_array($rowValue, $matrix['skip_rows'][$section], true)) ? $rowValue : self::DEFAULT_KEY;
-
-        if (in_array($rowKey, $matrix['skip_rows'][$section], true)) {
-            return null;
-        }
-
-        $columnValue = '' === $matrix['account_field'] ? '' : self::getRecordFieldValue($accountId, 'Accounts', $matrix['account_field']);
+        $columnValue = self::getAccountGroup($accountId);
         $columnKey = self::isMatrixKey($columnValue) ? $columnValue : self::DEFAULT_KEY;
-        $candidates = [[$rowKey, $columnKey], [$rowKey, self::DEFAULT_KEY], [self::DEFAULT_KEY, $columnKey], [self::DEFAULT_KEY, self::DEFAULT_KEY]];
+        $cell = self::getMatrixCell($section, $rowKey, $columnKey);
         $discount = 0.0;
+        $max = null;
 
-        foreach ($candidates as [$candidateRow, $candidateColumn]) {
-            if (isset($rows[$candidateRow][$candidateColumn])) {
-                [$rowKey, $columnKey] = [$candidateRow, $candidateColumn];
-                $discount = (float)$rows[$candidateRow][$candidateColumn]['auto'];
-                break;
-            }
+        if (null !== $cell) {
+            [$rowKey, $columnKey] = [$cell['row'], $cell['column']];
+            $discount = (float)$cell['auto'];
+            $max = $cell['max'];
         }
 
         return [
             'discount' => $discount,
-            'source'   => sprintf('matrix:%s|%s|%s', $section, $rowKey, $columnKey),
+            'source'   => sprintf('%s%s|%s|%s', self::SOURCE_MATRIX, $section, $rowKey, $columnKey),
             'label'    => self::getKeyLabel($rowKey, $section) . ' × ' . self::getKeyLabel($columnKey, 'Accounts'),
+            'max'      => null === $max ? null : (float)$max,
         ];
+    }
+
+    /**
+     * Cell of the matrix for a row and a column in the lookup order of the decision: row × column, row × default,
+     * default × column, default × default.
+     *
+     * @param string $section   Products or Services
+     * @param string $rowKey    row key (a field value or DEFAULT_KEY)
+     * @param string $columnKey column key (a field value or DEFAULT_KEY)
+     *
+     * @return array|null ['row' => found row key, 'column' => found column key, 'auto' => float, 'max' => float|null];
+     *                    null when no cell matches
+     */
+    protected static function getMatrixCell(string $section, string $rowKey, string $columnKey): ?array
+    {
+        $rows = self::getMatrix()['cells'][$section];
+        $candidates = [[$rowKey, $columnKey], [$rowKey, self::DEFAULT_KEY], [self::DEFAULT_KEY, $columnKey], [self::DEFAULT_KEY, self::DEFAULT_KEY]];
+
+        foreach ($candidates as [$candidateRow, $candidateColumn]) {
+            if (isset($rows[$candidateRow][$candidateColumn])) {
+                $cell = $rows[$candidateRow][$candidateColumn];
+
+                return [
+                    'row'    => $candidateRow,
+                    'column' => $candidateColumn,
+                    'auto'   => (float)$cell['auto'],
+                    'max'    => isset($cell['max']) ? (float)$cell['max'] : null,
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param int $accountId
+     *
+     * @return string value of the matrix account field (the discount group) of the account; '' without an account or field
+     */
+    protected static function getAccountGroup(int $accountId): string
+    {
+        $fieldName = self::getMatrix()['account_field'];
+
+        if ($accountId <= 0 || '' === $fieldName || 'Accounts' !== self::getRecordModule($accountId)) {
+            return '';
+        }
+
+        return self::getRecordFieldValue($accountId, 'Accounts', $fieldName);
+    }
+
+    /**
+     * @param int    $productId
+     * @param string $section    Products or Services
+     * @param int    $accountId  a valid account or 0
+     * @param float  $quantity
+     * @param string $date       Y-m-d
+     * @param bool   $rowSkipped the matrix row of the item is skipped: exceptions on all items do not apply
+     *
+     * @return array|null the winning exception (see decide())
+     */
+    protected static function getBestException(int $productId, string $section, int $accountId, float $quantity, string $date, bool $rowSkipped): ?array
+    {
+        $fieldName = self::getMatrix()[self::getSectionFieldKeys()[$section]];
+        $category = '' === $fieldName ? '' : self::getRecordFieldValue($productId, $section, $fieldName);
+        $group = self::getAccountGroup($accountId);
+        $best = null;
+        $bestLevel = PHP_INT_MAX;
+
+        foreach (self::getExceptions(['active' => true, 'date' => $date]) as $exception) {
+            $scopeRank = self::getExceptionScopeRank($exception, $accountId, $group);
+            $targetRank = self::getExceptionTargetRank($exception, $productId, $section, $category, $rowSkipped);
+
+            if (null === $scopeRank || null === $targetRank || !self::isExceptionQuantityMet($exception, $quantity)) {
+                continue;
+            }
+
+            $level = $scopeRank * count(self::EXCEPTION_TARGETS) + $targetRank;
+
+            if ($level < $bestLevel || ($level === $bestLevel && $exception['discount'] > $best['discount'])) {
+                $best = $exception;
+                $bestLevel = $level;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * @param array  $exception
+     * @param int    $accountId a valid account or 0
+     * @param string $group     getAccountGroup() of the account
+     *
+     * @return int|null index of the scope in EXCEPTION_SCOPES when the exception is for the account; null otherwise
+     */
+    protected static function getExceptionScopeRank(array $exception, int $accountId, string $group): ?int
+    {
+        $matches = match ($exception['scope']) {
+            'account' => $accountId > 0 && (int)$exception['scope_value'] === $accountId,
+            'group' => '' !== $group && $exception['scope_value'] === $group,
+            'all' => true,
+            default => false,
+        };
+
+        return $matches ? (int)array_search($exception['scope'], self::EXCEPTION_SCOPES, true) : null;
+    }
+
+    /**
+     * @param array  $exception
+     * @param int    $productId
+     * @param string $section    Products or Services
+     * @param string $category   value of the matrix row field of the item ('' without a field)
+     * @param bool   $rowSkipped
+     *
+     * @return int|null index of the target in EXCEPTION_TARGETS when the exception is for the item; null otherwise
+     */
+    protected static function getExceptionTargetRank(array $exception, int $productId, string $section, string $category, bool $rowSkipped): ?int
+    {
+        $matches = match ($exception['target']) {
+            'item' => $exception['target_module'] === $section && (int)$exception['target_value'] === $productId,
+            'category' => $exception['target_module'] === $section && '' !== $category && $exception['target_value'] === $category,
+            'all' => !$rowSkipped,
+            default => false,
+        };
+
+        return $matches ? (int)array_search($exception['target'], self::EXCEPTION_TARGETS, true) : null;
+    }
+
+    /**
+     * @param array $exception
+     * @param float $quantity
+     *
+     * @return bool the exception has no minimum quantity (null or 0) or the quantity reaches it
+     */
+    protected static function isExceptionQuantityMet(array $exception, float $quantity): bool
+    {
+        $minQuantity = $exception['min_quantity'];
+
+        return null === $minQuantity || $minQuantity <= 0 || $quantity + self::QUANTITY_TOLERANCE >= $minQuantity;
+    }
+
+    /**
+     * @param array  $exception
+     * @param string $date Y-m-d
+     *
+     * @return bool the date is within the validity of the exception (inclusive, open ends allowed)
+     */
+    protected static function isExceptionValidOn(array $exception, string $date): bool
+    {
+        return (null === $exception['valid_from'] || $exception['valid_from'] <= $date)
+            && (null === $exception['valid_to'] || $date <= $exception['valid_to']);
+    }
+
+    /**
+     * @param array $exception
+     * @param int   $accountId a valid account or 0
+     * @param string $group    getAccountGroup() of the account
+     *
+     * @return bool the exception is for the account: for this account, for its group or for all customers
+     */
+    protected static function isExceptionForAccount(array $exception, int $accountId, string $group): bool
+    {
+        return null !== self::getExceptionScopeRank($exception, $accountId, $group);
+    }
+
+    /**
+     * Exceptions of the automatic discounts (InventoryItem_DiscountException_Model rows), loaded once per request.
+     *
+     * @param array $filter optional: `active` (bool), `account_id` (int: exceptions for the account, its group and all
+     *                      customers; only those for all customers when it is not an account), `date` (Y-m-d: valid on that date)
+     *
+     * @return array list of exceptions ordered by id: id (int), scope, scope_value, target, target_module, target_value,
+     *               note (strings), discount (float), valid_from, valid_to (Y-m-d|null), min_quantity (float|null),
+     *               active (bool), created_by (int|null), created_time, modified_time (Y-m-d H:i:s|null)
+     */
+    public static function getExceptions(array $filter = []): array
+    {
+        self::$exceptions ??= InventoryItem_DiscountException_Model::getInstance()->fetchExceptions();
+        $exceptions = self::$exceptions;
+
+        if (array_key_exists('active', $filter)) {
+            $active = (bool)$filter['active'];
+            $exceptions = array_filter($exceptions, static fn(array $exception) => $exception['active'] === $active);
+        }
+
+        if (array_key_exists('account_id', $filter)) {
+            $accountId = (int)$filter['account_id'];
+            $accountId = $accountId > 0 && 'Accounts' === self::getRecordModule($accountId) ? $accountId : 0;
+            $group = self::getAccountGroup($accountId);
+            $exceptions = array_filter($exceptions, static fn(array $exception) => self::isExceptionForAccount($exception, $accountId, $group));
+        }
+
+        if (!empty($filter['date'])) {
+            $date = self::getNormalizedDate($filter['date']);
+            $exceptions = array_filter($exceptions, static fn(array $exception) => self::isExceptionValidOn($exception, $date));
+        }
+
+        return array_values($exceptions);
+    }
+
+    /**
+     * @param int $id
+     *
+     * @return array|null the exception (see getExceptions()); null when it does not exist
+     */
+    public static function getException(int $id): ?array
+    {
+        self::$exceptions ??= InventoryItem_DiscountException_Model::getInstance()->fetchExceptions();
+
+        return self::$exceptions[$id] ?? null;
+    }
+
+    /**
+     * Validates and saves an exception: inserts it without `id`, otherwise updates the stored one (values missing in
+     * $data keep their stored values). Validation (getNormalizedException()) throws Exception with a translated message.
+     *
+     * @param array $data scope, scope_value, target, target_module, target_value, discount, valid_from, valid_to,
+     *                    min_quantity, note, active, optional id
+     *
+     * @return int id of the exception
+     * @throws Exception on invalid data or an unknown id
+     */
+    public static function saveException(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $model = InventoryItem_DiscountException_Model::getInstance();
+        $now = date('Y-m-d H:i:s');
+
+        if ($id) {
+            $values = self::getNormalizedException($data + self::requireException($id));
+            $values['modified_time'] = $now;
+            $model->updateException($id, $values);
+        } else {
+            $values = self::getNormalizedException($data);
+            $values['created_by'] = (int)Users_Record_Model::getCurrentUserModel()->getId() ?: null;
+            $values['created_time'] = $now;
+            $values['modified_time'] = $now;
+            $id = $model->insertException($values);
+        }
+
+        self::$exceptions = null;
+
+        return $id;
+    }
+
+    /**
+     * @param int $id
+     *
+     * @return void
+     * @throws Exception
+     */
+    public static function deleteException(int $id): void
+    {
+        InventoryItem_DiscountException_Model::getInstance()->deleteException($id);
+        self::$exceptions = null;
+    }
+
+    /**
+     * @param int  $id
+     * @param bool $active
+     *
+     * @return void
+     * @throws Exception when the exception does not exist
+     */
+    public static function setExceptionActive(int $id, bool $active): void
+    {
+        self::requireException($id);
+        InventoryItem_DiscountException_Model::getInstance()->updateException($id, ['active' => (int)$active, 'modified_time' => date('Y-m-d H:i:s')]);
+        self::$exceptions = null;
+    }
+
+    /**
+     * @param array  $exception
+     * @param string $date Y-m-d; '' = today (time zone of the current user)
+     *
+     * @return string one of EXCEPTION_STATES: `inactive` (switched off), `expired` (valid_to before the date),
+     *                `scheduled` (valid_from after the date) or `active`
+     */
+    public static function getExceptionState(array $exception, string $date = ''): string
+    {
+        $date = '' === $date ? self::getToday() : $date;
+
+        return match (true) {
+            !$exception['active'] => 'inactive',
+            null !== $exception['valid_to'] && $exception['valid_to'] < $date => 'expired',
+            null !== $exception['valid_from'] && $date < $exception['valid_from'] => 'scheduled',
+            default => 'active',
+        };
+    }
+
+    /**
+     * @param int $id
+     *
+     * @return array
+     * @throws Exception when the exception does not exist
+     */
+    protected static function requireException(int $id): array
+    {
+        $exception = self::getException($id);
+
+        if (null === $exception) {
+            throw new Exception(vtranslate('LBL_DISCOUNT_EXCEPTION_NOT_FOUND', 'InventoryItem'));
+        }
+
+        return $exception;
+    }
+
+    /**
+     * @param array $data see saveException()
+     *
+     * @return array column => database value of df_inventoryitem_discount_exceptions (without id and the audit columns)
+     * @throws Exception with a translated message on invalid data
+     */
+    protected static function getNormalizedException(array $data): array
+    {
+        $scope = self::getTrimmedString($data['scope'] ?? '');
+        $target = self::getTrimmedString($data['target'] ?? '');
+
+        if (!in_array($scope, self::EXCEPTION_SCOPES, true)) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_SCOPE');
+        }
+
+        if (!in_array($target, self::EXCEPTION_TARGETS, true)) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_TARGET');
+        }
+
+        $targetModule = 'all' === $target ? '' : self::getTrimmedString($data['target_module'] ?? '');
+
+        if ('all' !== $target && !isset(self::getSectionFieldKeys()[$targetModule])) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_MODULE');
+        }
+
+        $discount = self::getParsedNumber($data['discount'] ?? null, 'LBL_DISCOUNT_EXCEPTION_INVALID_DISCOUNT');
+        $discount = null === $discount ? null : round($discount, self::PERCENT_DECIMALS);
+
+        if (null === $discount || $discount < 0 || $discount > 100) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_DISCOUNT');
+        }
+
+        $validFrom = self::getExceptionDate($data['valid_from'] ?? null);
+        $validTo = self::getExceptionDate($data['valid_to'] ?? null);
+
+        if (null !== $validFrom && null !== $validTo && $validFrom > $validTo) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_PERIOD');
+        }
+
+        $minQuantity = self::getParsedNumber($data['min_quantity'] ?? null, 'LBL_DISCOUNT_EXCEPTION_INVALID_QUANTITY');
+
+        if (null !== $minQuantity && $minQuantity < 0) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_QUANTITY');
+        }
+
+        $active = $data['active'] ?? true;
+
+        return [
+            'scope'         => $scope,
+            'scope_value'   => self::getExceptionScopeValue($scope, $data['scope_value'] ?? ''),
+            'target'        => $target,
+            'target_module' => $targetModule,
+            'target_value'  => self::getExceptionTargetValue($target, $targetModule, $data['target_value'] ?? ''),
+            'discount'      => $discount,
+            'valid_from'    => $validFrom,
+            'valid_to'      => $validTo,
+            'min_quantity'  => null === $minQuantity ? null : round($minQuantity, self::QUANTITY_DECIMALS),
+            'note'          => mb_substr(self::getTrimmedString($data['note'] ?? ''), 0, self::NOTE_LENGTH),
+            'active'        => is_string($active) ? (int)in_array(strtolower(trim($active)), ['1', 'on', 'true', 'yes'], true) : (int)(bool)$active,
+        ];
+    }
+
+    /**
+     * @param string $scope
+     * @param mixed  $value
+     *
+     * @return string '' for all customers, the group value, or the account id
+     * @throws Exception
+     */
+    protected static function getExceptionScopeValue(string $scope, mixed $value): string
+    {
+        $value = self::getTrimmedString($value);
+
+        if ('group' === $scope && '' === $value) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_GROUP_REQUIRED');
+        }
+
+        if ('account' === $scope && (!ctype_digit($value) || 'Accounts' !== self::getRecordModule((int)$value))) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_ACCOUNT_REQUIRED');
+        }
+
+        return match ($scope) {
+            'all' => '',
+            'account' => (string)(int)$value,
+            default => $value,
+        };
+    }
+
+    /**
+     * @param string $target
+     * @param string $targetModule Products or Services ('' for all items)
+     * @param mixed  $value
+     *
+     * @return string '' for all items, the category value, or the product/service id
+     * @throws Exception
+     */
+    protected static function getExceptionTargetValue(string $target, string $targetModule, mixed $value): string
+    {
+        $value = self::getTrimmedString($value);
+
+        if ('category' === $target && '' === $value) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_CATEGORY_REQUIRED');
+        }
+
+        if ('item' === $target && (!ctype_digit($value) || !self::isActiveItem((int)$value, $targetModule))) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_ITEM_REQUIRED');
+        }
+
+        return match ($target) {
+            'all' => '',
+            'item' => (string)(int)$value,
+            default => $value,
+        };
+    }
+
+    /**
+     * @param int    $recordId
+     * @param string $module Products or Services
+     *
+     * @return bool an existing record of the module that is active (`discontinued` = 1, labelled Product/Service Active)
+     */
+    protected static function isActiveItem(int $recordId, string $module): bool
+    {
+        return $recordId > 0 && self::getRecordModule($recordId) === $module && '1' === self::fetchRecordFieldValue($recordId, $module, 'discontinued');
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return string|null Y-m-d; null when empty
+     * @throws Exception on an invalid date
+     */
+    protected static function getExceptionDate(mixed $value): ?string
+    {
+        if (null === $value || '' === self::getTrimmedString($value)) {
+            return null;
+        }
+
+        $date = self::getNormalizedDate($value);
+
+        if ('' === $date) {
+            self::throwExceptionError('LBL_DISCOUNT_EXCEPTION_INVALID_DATE');
+        }
+
+        return $date;
+    }
+
+    /**
+     * @param mixed  $value      number or numeric string, decimal comma accepted
+     * @param string $errorLabel label of the error for a value that is not a number
+     *
+     * @return float|null null when empty
+     * @throws Exception
+     */
+    protected static function getParsedNumber(mixed $value, string $errorLabel): ?float
+    {
+        if (null === $value || (is_string($value) && '' === trim($value))) {
+            return null;
+        }
+
+        if (is_string($value)) {
+            $value = str_replace(',', '.', trim($value));
+        }
+
+        if (is_bool($value) || !is_numeric($value)) {
+            self::throwExceptionError($errorLabel);
+        }
+
+        return (float)$value;
+    }
+
+    /**
+     * @param mixed $value
+     *
+     * @return string decoded and trimmed scalar value; '' otherwise
+     */
+    protected static function getTrimmedString(mixed $value): string
+    {
+        return is_scalar($value) ? trim(decode_html((string)$value)) : '';
+    }
+
+    /**
+     * @param string $label InventoryItem label
+     *
+     * @return never
+     * @throws Exception
+     */
+    protected static function throwExceptionError(string $label): never
+    {
+        throw new Exception(vtranslate($label, 'InventoryItem'));
+    }
+
+    /**
+     * Short text of an exception: "<for whom> × <on what>", with the note in brackets when it has one,
+     * e.g. "B × Hardware (Christmas promotion)".
+     *
+     * @param array $exception
+     *
+     * @return string
+     */
+    public static function getExceptionLabel(array $exception): string
+    {
+        $label = self::getExceptionScopeLabel($exception) . ' × ' . self::getExceptionTargetLabel($exception);
+
+        return '' === $exception['note'] ? $label : $label . ' (' . $exception['note'] . ')';
+    }
+
+    /**
+     * @param array $exception
+     *
+     * @return string all customers, the translated group value or the name of the account
+     */
+    public static function getExceptionScopeLabel(array $exception): string
+    {
+        return match ($exception['scope']) {
+            'group' => vtranslate($exception['scope_value'], 'Accounts'),
+            'account' => self::getRecordLabel((int)$exception['scope_value'], 'Accounts'),
+            default => vtranslate('LBL_DISCOUNT_SCOPE_ALL', 'InventoryItem'),
+        };
+    }
+
+    /**
+     * @param array $exception
+     *
+     * @return string all items, the translated category value or the name of the product/service
+     */
+    public static function getExceptionTargetLabel(array $exception): string
+    {
+        return match ($exception['target']) {
+            'category' => vtranslate($exception['target_value'], $exception['target_module']),
+            'item' => self::getRecordLabel((int)$exception['target_value'], $exception['target_module']),
+            default => vtranslate('LBL_DISCOUNT_TARGET_ALL', 'InventoryItem'),
+        };
+    }
+
+    /**
+     * @param array $exception
+     *
+     * @return string label of the kind of the exception: account exception, group exception or promotion (all customers)
+     */
+    public static function getExceptionSourceLabel(array $exception): string
+    {
+        return vtranslate(match ($exception['scope']) {
+            'account' => 'LBL_DISCOUNT_SOURCE_ACCOUNT_EXCEPTION',
+            'group' => 'LBL_DISCOUNT_SOURCE_GROUP_EXCEPTION',
+            default => 'LBL_DISCOUNT_SOURCE_PROMOTION',
+        }, 'InventoryItem');
+    }
+
+    /**
+     * @param int    $recordId
+     * @param string $module
+     *
+     * @return string name of the record; '#<id>' when it has none (deleted record)
+     */
+    protected static function getRecordLabel(int $recordId, string $module): string
+    {
+        $name = $recordId > 0 ? decode_html((string)(getEntityName($module, [$recordId])[$recordId] ?? '')) : '';
+
+        return '' === trim($name) ? '#' . $recordId : $name;
+    }
+
+    /**
+     * Discounts of an account for the Accounts widget: its discount group, for each matrix row the cell decide() would use
+     * for the account (getMatrixCell(): row × column, row × default, default × column, default × default) when its
+     * automatic discount is non-zero (the default row included, skipped rows left out, both sections) and the active
+     * exceptions valid for the account on the date.
+     *
+     * @param int    $accountId
+     * @param string $date Y-m-d; '' = today
+     *
+     * @return array ['group' => translated group value ('' without one), 'rows' => list of ['target_label', 'discount'
+     *               (float), 'source_label', 'min_quantity' (float|null), 'valid_to' (Y-m-d|null), 'valid_from', 'source'
+     *               ('matrix:…' or 'exception:<id>'), 'scope' ('matrix', 'account', 'group' or 'all'), 'note']]; the
+     *               exceptions first in their priority order (higher discount first inside a level), then the matrix
+     */
+    public static function getAccountOverview(int $accountId, string $date = ''): array
+    {
+        $accountId = $accountId > 0 && 'Accounts' === self::getRecordModule($accountId) ? $accountId : 0;
+        $group = self::getAccountGroup($accountId);
+        $exceptions = self::getExceptions(['active' => true, 'account_id' => $accountId, 'date' => self::getNormalizedDate($date) ?: self::getToday()]);
+        $rank = static fn(array $exception) => [
+            array_search($exception['scope'], self::EXCEPTION_SCOPES, true),
+            array_search($exception['target'], self::EXCEPTION_TARGETS, true),
+            -$exception['discount'],
+            $exception['id'],
+        ];
+        usort($exceptions, static fn(array $a, array $b) => $rank($a) <=> $rank($b));
+        $rows = [];
+
+        foreach ($exceptions as $exception) {
+            $rows[] = [
+                'target_label' => self::getExceptionTargetLabel($exception),
+                'discount'     => $exception['discount'],
+                'source_label' => self::getExceptionSourceLabel($exception),
+                'min_quantity' => $exception['min_quantity'],
+                'valid_to'     => $exception['valid_to'],
+                'valid_from'   => $exception['valid_from'],
+                'source'       => self::SOURCE_EXCEPTION . $exception['id'],
+                'scope'        => $exception['scope'],
+                'note'         => $exception['note'],
+            ];
+        }
+
+        return [
+            'group' => '' === $group ? '' : vtranslate($group, 'Accounts'),
+            'rows'  => array_merge($rows, self::getAccountMatrixRows($accountId, $group)),
+        ];
+    }
+
+    /**
+     * @param int    $accountId a valid account or 0
+     * @param string $group     getAccountGroup() of the account
+     *
+     * @return array rows of getAccountOverview() for the matrix
+     */
+    protected static function getAccountMatrixRows(int $accountId, string $group): array
+    {
+        $rows = [];
+
+        if ($accountId <= 0 || self::isMatrixEmpty()) {
+            return $rows;
+        }
+
+        $matrix = self::getMatrix();
+        $columnKey = self::isMatrixKey($group) ? $group : self::DEFAULT_KEY;
+
+        foreach (self::getSectionFieldKeys() as $section => $fieldKey) {
+            if ('' === $matrix[$fieldKey]) {
+                continue;
+            }
+
+            foreach (array_keys($matrix['cells'][$section]) as $rowKey) {
+                $rowKey = (string)$rowKey;
+
+                if (in_array($rowKey, $matrix['skip_rows'][$section], true)) {
+                    continue;
+                }
+
+                $cell = self::getMatrixCell($section, $rowKey, $columnKey);
+
+                if (null === $cell || $cell['auto'] < self::DISCOUNT_TOLERANCE) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'target_label' => self::DEFAULT_KEY === $rowKey ? vtranslate('LBL_DISCOUNT_TARGET_OTHER_' . strtoupper($section), 'InventoryItem') : vtranslate($rowKey, $section),
+                    'discount'     => $cell['auto'],
+                    'source_label' => vtranslate('LBL_DISCOUNT_SOURCE_MATRIX', 'InventoryItem'),
+                    'min_quantity' => null,
+                    'valid_to'     => null,
+                    'valid_from'   => null,
+                    'source'       => sprintf('%s%s|%s|%s', self::SOURCE_MATRIX, $section, $cell['row'], $cell['column']),
+                    'scope'        => 'matrix',
+                    'note'         => '',
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return string translated label of the matrix account field (the discount group field); '' when the matrix has none
+     */
+    public static function getAccountFieldLabel(): string
+    {
+        $fieldName = self::getMatrix()['account_field'];
+        $fieldModel = '' === $fieldName ? false : Vtiger_Field_Model::getInstance($fieldName, Vtiger_Module_Model::getInstance('Accounts'));
+
+        return $fieldModel ? vtranslate($fieldModel->get('label'), 'Accounts') : '';
+    }
+
+    /**
+     * @return bool automatic discounts are switched on for a document module and the matrix or an active exception is
+     *              configured (the Accounts widget is shown)
+     */
+    public static function hasAccountOverview(): bool
+    {
+        return !empty(self::getEnabledModules()) && (!self::isMatrixEmpty() || !empty(self::getExceptions(['active' => true])));
+    }
+
+    /**
+     * Link handler of the Accounts summary widget (InventoryItem_Install_Model::$registerSummaryWidgets).
+     *
+     * @param Vtiger_LinkData $linkData
+     *
+     * @return bool
+     */
+    public static function isAccountWidgetPermitted(Vtiger_LinkData $linkData): bool
+    {
+        return self::hasAccountOverview();
+    }
+
+    /**
+     * @return bool the current user may manage the discount exceptions (Settings > Inventory Items is admin only)
+     */
+    public static function isExceptionManagementPermitted(): bool
+    {
+        return Users_Record_Model::getCurrentUserModel()->isAdminUser();
+    }
+
+    /**
+     * Date of a document for the validity of the exceptions (never "today" for a saved document):
+     * - a posted date of the edit form wins: the date field of the module (DATE_FIELDS, Invoice `invoicedate`) or
+     *   REQUEST_DOCUMENT_DATE, both only for a module with a date field (Y-m-d or the user's date format);
+     * - a saved document: the stored date field (Invoice), otherwise the creation date in the user's time zone;
+     * - a new document: today in the user's time zone.
+     * The module of a new document comes from the request (`sourceModule`, `source_module` or `module`).
+     *
+     * @param int                 $parentId 0 for a document being created
+     * @param Vtiger_Request|null $request
+     *
+     * @return string Y-m-d
+     */
+    public static function getDocumentDate(int $parentId, ?Vtiger_Request $request = null): string
+    {
+        $module = $parentId > 0 ? self::getRecordModule($parentId) : '';
+
+        if ('' === $module && null !== $request) {
+            $module = (string)($request->get('sourceModule') ?: $request->get('source_module') ?: $request->get('module'));
+        }
+
+        $dateField = self::getDocumentDateField($module);
+
+        if (null !== $request && '' !== $dateField) {
+            foreach ([$dateField, self::REQUEST_DOCUMENT_DATE] as $name) {
+                $postedDate = $request->has($name) ? self::getNormalizedDate($request->get($name)) : '';
+
+                if ('' !== $postedDate) {
+                    return $postedDate;
+                }
+            }
+        }
+
+        if ($parentId > 0 && '' !== self::getRecordModule($parentId)) {
+            $storedDate = '' === $dateField ? '' : self::getNormalizedDate(self::fetchRecordFieldValue($parentId, $module, $dateField));
+
+            if ('' !== $storedDate) {
+                return $storedDate;
+            }
+
+            $createdTime = self::fetchCreatedTime($parentId);
+
+            if ('' !== $createdTime) {
+                return self::getUserDate($createdTime);
+            }
+        }
+
+        return self::getToday();
+    }
+
+    /**
+     * @param string $module document module
+     *
+     * @return string its date field (DATE_FIELDS) when it is an active field; '' otherwise
+     */
+    public static function getDocumentDateField(string $module): string
+    {
+        $fieldName = self::DATE_FIELDS[$module] ?? '';
+
+        return '' !== $fieldName && null !== self::getFieldStorage($module, $fieldName) ? $fieldName : '';
+    }
+
+    /**
+     * @param int $recordId
+     *
+     * @return string createdtime of the record (database time zone); '' when it does not exist
+     */
+    protected static function fetchCreatedTime(int $recordId): string
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT createdtime FROM vtiger_crmentity WHERE crmid = ? AND deleted = 0', [$recordId]);
+
+        return $db->num_rows($result) ? (string)$db->query_result($result, 0, 'createdtime') : '';
+    }
+
+    /**
+     * @param mixed $value date (Y-m-d, optionally with a time, or the user's date format)
+     *
+     * @return string Y-m-d; '' when empty or not a valid date
+     */
+    protected static function getNormalizedDate(mixed $value): string
+    {
+        $value = self::getTrimmedString($value);
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}(\s|$)/', $value)) {
+            $date = substr($value, 0, 10);
+        } elseif (preg_match('/^\d{1,2}[.\/-]\d{1,2}[.\/-]\d{4}$/', $value)) {
+            $date = (string)DateTimeField::convertToDBFormat($value);
+        } else {
+            return '';
+        }
+
+        $parts = array_map('intval', explode('-', $date));
+
+        return 3 === count($parts) && checkdate($parts[1], $parts[2], $parts[0]) ? sprintf('%04d-%02d-%02d', $parts[0], $parts[1], $parts[2]) : '';
+    }
+
+    /**
+     * @param string $dateTime date and time in the database time zone
+     *
+     * @return string Y-m-d of the date and time in the time zone of the current user (database time zone without a user)
+     */
+    protected static function getUserDate(string $dateTime): string
+    {
+        global $current_user;
+
+        if (empty($current_user)) {
+            return substr($dateTime, 0, 10);
+        }
+
+        return DateTimeField::convertToUserTimeZone($dateTime)->format('Y-m-d');
+    }
+
+    /**
+     * @return string today, Y-m-d, in the time zone of the current user
+     */
+    protected static function getToday(): string
+    {
+        return self::getUserDate(date('Y-m-d H:i:s'));
     }
 
     /**
@@ -552,12 +1514,14 @@ class InventoryItem_Discount_Model
      * @param int    $productId
      * @param int    $accountId
      * @param string $parentModule
+     * @param float  $quantity     quantity of the item
+     * @param string $date         date of the document (getDocumentDate()); '' = today
      *
      * @return array ['auto_discount' => float|null, 'auto_discount_source' => string|null, 'auto_discount_label' => string|null]; null values when decide() returns null
      */
-    public static function getItemDetails(int $productId, int $accountId, string $parentModule): array
+    public static function getItemDetails(int $productId, int $accountId, string $parentModule, float $quantity = 1.0, string $date = ''): array
     {
-        $decision = self::decide($productId, $accountId, $parentModule);
+        $decision = self::decide($productId, $accountId, $parentModule, $quantity, $date);
 
         return [
             'auto_discount'        => null === $decision ? null : (float)$decision['discount'],
@@ -569,7 +1533,7 @@ class InventoryItem_Discount_Model
     /**
      * Automatic discount of a new item created outside the item editors (webservice create, import, webservice line
      * items) that comes without a discount: when neither `discount` nor `discount_amount` has a value, the decision for
-     * the product, the parent module and the parent's account sets the discount and the automatic fields
+     * the product, its quantity (1 when empty), the parent module, the parent's account and the date of the parent sets the discount and the automatic fields
      * (applyDecision() with overwrite). The item editors and conversions decide themselves and do not call this.
      * The caller must only pass a new item and should store the returned decision with saveAutoDiscount() after the
      * save, because the save may skip the automatic fields (field permissions).
@@ -597,13 +1561,123 @@ class InventoryItem_Discount_Model
             return null;
         }
 
-        $decision = self::decide((int)$get('productid'), self::getAccountIdForParent($parentId), $parentModule);
+        $quantity = $get('quantity');
+        $quantity = null === $quantity || '' === trim((string)$quantity) ? 1.0 : (float)$quantity;
+        $decision = self::decide((int)$get('productid'), self::getAccountIdForParent($parentId), $parentModule, $quantity, self::getDocumentDate($parentId));
 
         if (null !== $decision) {
             self::applyDecision($item, $decision, true);
         }
 
         return $decision;
+    }
+
+    /**
+     * @param array $storedItem stored values of the item (`productid`, `quantity`)
+     * @param int   $productId  product of the item being saved
+     * @param float $quantity   quantity of the item being saved
+     *
+     * @return bool an existing product item keeps its product and its quantity changes
+     */
+    public static function isQuantityChanged(array $storedItem, int $productId, float $quantity): bool
+    {
+        return $productId > 0
+            && $productId === (int)($storedItem['productid'] ?? 0)
+            && abs($quantity - (float)($storedItem['quantity'] ?? 0)) >= self::QUANTITY_TOLERANCE;
+    }
+
+    /**
+     * Volume recalculation of an existing item whose quantity changes (the product stays the same): the decision for the
+     * new quantity and the document date. The caller checks the locked state of the document and stores the returned
+     * decision with saveAutoDiscount() after the save.
+     * - An automatic item (isAutomatic() of the stored values) gets the new discount (Percentage) and automatic fields,
+     *   unless the request set another discount: a discount type or value in $item that differs from the stored discount
+     *   and from the new decision (the user or the API changed it together with the quantity; an explicit discount wins).
+     *   Such an item and a manual item keep their discount and get only the automatic fields (the hint).
+     * - Nothing is changed when the quantity or the product is not changed or decide() returns null.
+     * The field permissions do not matter: the caller passes a discount the user may not edit as the stored value, so the
+     * automatic value is applied.
+     *
+     * @param array|ArrayAccess|Vtiger_Base_Model $item         values of the item being saved (new quantity, posted discount)
+     * @param array                               $storedItem   stored values of the item before the request
+     * @param int                                 $accountId
+     * @param string                              $parentModule
+     * @param string                              $date         date of the document, Y-m-d
+     *
+     * @return array|null the applied decision; null when nothing was changed
+     */
+    public static function applyQuantityChange(array|ArrayAccess|Vtiger_Base_Model &$item, array $storedItem, int $accountId, string $parentModule, string $date): ?array
+    {
+        $get = static fn(string $name) => self::getItemValue($item, $storedItem, $name);
+        $productId = (int)$get('productid');
+        $quantity = (float)$get('quantity');
+
+        if (!self::isQuantityChanged($storedItem, $productId, $quantity)) {
+            return null;
+        }
+
+        $decision = self::decide($productId, $accountId, $parentModule, $quantity, $date);
+
+        if (null === $decision) {
+            return null;
+        }
+
+        $overwriteDiscount = self::isAutomatic($storedItem) && self::isDiscountFollowingDecision($get('discount_type'), $get('discount'), (float)$storedItem['discount'], $decision);
+        self::applyDecision($item, $decision, $overwriteDiscount);
+
+        return $decision;
+    }
+
+    /**
+     * @param array|ArrayAccess|Vtiger_Base_Model $item       values of the item being saved (a webservice element may carry only the changed fields)
+     * @param array                               $storedItem stored values of the item
+     * @param string                              $name
+     *
+     * @return mixed the value of the item being saved; the stored value when the item does not set it (null)
+     */
+    protected static function getItemValue(array|ArrayAccess|Vtiger_Base_Model $item, array $storedItem, string $name): mixed
+    {
+        $value = $item instanceof Vtiger_Base_Model ? $item->get($name) : ($item[$name] ?? null);
+
+        return $value ?? ($storedItem[$name] ?? null);
+    }
+
+    /**
+     * @param mixed $discountType discount type of the item being saved
+     * @param mixed $discount     discount of the item being saved
+     * @param float $storedDiscount
+     * @param array $decision     result of decide()
+     *
+     * @return bool the item being saved keeps a Percentage discount equal to the stored one or to the decision
+     */
+    protected static function isDiscountFollowingDecision(mixed $discountType, mixed $discount, float $storedDiscount, array $decision): bool
+    {
+        $discount = (float)$discount;
+
+        return 'Percentage' === (string)$discountType
+            && (abs($discount - $storedDiscount) < self::DISCOUNT_TOLERANCE || abs($discount - (float)$decision['discount']) < self::DISCOUNT_TOLERANCE);
+    }
+
+    /**
+     * Volume recalculation (applyQuantityChange()) of an item saved outside the item editors (webservice update, line
+     * items): the parent module, the account and the date come from the saved document `parentid` of the item; nothing
+     * is done when the document is locked (isParentLocked()).
+     *
+     * @param array|ArrayAccess|Vtiger_Base_Model $item       values of the item being saved, with `parentid` and `productid` as crm ids
+     * @param array                               $storedItem stored values of the item before the request
+     *
+     * @return array|null the applied decision; null when nothing was changed
+     */
+    public static function applyQuantityChangeForParent(array|ArrayAccess|Vtiger_Base_Model &$item, array $storedItem): ?array
+    {
+        $parentId = (int)self::getItemValue($item, $storedItem, 'parentid');
+        $parentModule = $parentId > 0 ? self::getRecordModule($parentId) : '';
+
+        if ('' === $parentModule || self::isParentLocked($parentId)) {
+            return null;
+        }
+
+        return self::applyQuantityChange($item, $storedItem, self::getAccountIdForParent($parentId), $parentModule, self::getDocumentDate($parentId));
     }
 
     /**
@@ -617,26 +1691,28 @@ class InventoryItem_Discount_Model
      *
      * @param int  $parentId
      * @param int  $accountId account to decide with (the posted one of the edit view or the stored one of the document)
-     * @param bool $save      false = dry run (preview), nothing is written
+     * @param bool   $save      false = dry run (preview), nothing is written
+     * @param string $date      date of the document to decide with (Y-m-d); '' = the stored date (getDocumentDate())
      *
      * @return array ['updated' => int, 'unchanged' => int, 'skipped_manual' => int, 'skipped_not_applicable' => int,
      *               'items' => list of ['id', 'name', 'old_discount', 'new_discount', 'source', 'label'] of the updated items,
      *               'manual_items' => list of ['id', 'auto_discount', 'source', 'label'] of the manual items whose automatic discount changes]
      * @throws Exception
      */
-    public static function recalculateItems(int $parentId, int $accountId, bool $save): array
+    public static function recalculateItems(int $parentId, int $accountId, bool $save, string $date = ''): array
     {
         $result = ['updated' => 0, 'unchanged' => 0, 'skipped_manual' => 0, 'skipped_not_applicable' => 0, 'items' => [], 'manual_items' => []];
         $parentModule = self::getRecordModule($parentId);
+        $date = self::getNormalizedDate($date) ?: self::getDocumentDate($parentId);
 
         foreach (InventoryItem_Module_Model::fetchItemsForId($parentId) as $item) {
             if (!self::isAutomatic($item)) {
                 $result['skipped_manual']++;
-                self::recalculateManualItem($item, $accountId, $parentModule, $save, $result);
+                self::recalculateManualItem($item, $accountId, $parentModule, $date, $save, $result);
                 continue;
             }
 
-            $decision = self::decide((int)$item['productid'], $accountId, $parentModule);
+            $decision = self::decide((int)$item['productid'], $accountId, $parentModule, (float)$item['quantity'], $date);
 
             if (null === $decision) {
                 $result['skipped_not_applicable']++;
@@ -689,15 +1765,16 @@ class InventoryItem_Discount_Model
      * @param array  $item         row of InventoryItem_Module_Model::fetchItemsForId()
      * @param int    $accountId
      * @param string $parentModule
+     * @param string $date         date of the document, Y-m-d
      * @param bool   $save         false = dry run, only the result is extended
      * @param array  $result       result of recalculateItems(), gets the item in `manual_items`
      *
      * @return void
      */
-    protected static function recalculateManualItem(array $item, int $accountId, string $parentModule, bool $save, array &$result): void
+    protected static function recalculateManualItem(array $item, int $accountId, string $parentModule, string $date, bool $save, array &$result): void
     {
         $productId = (int)$item['productid'];
-        $decision = $productId > 0 ? self::decide($productId, $accountId, $parentModule) : null;
+        $decision = $productId > 0 ? self::decide($productId, $accountId, $parentModule, (float)$item['quantity'], $date) : null;
 
         if (null === $decision || !self::isAutoDiscountChanged($item, $decision)) {
             return;
@@ -780,7 +1857,7 @@ class InventoryItem_Discount_Model
      *
      * @return bool the status being saved (column_fields) is a locked state of the module
      */
-    protected static function isEntityLocked(CRMEntity $entity): bool
+    public static function isEntityLocked(CRMEntity $entity): bool
     {
         $module = (string)$entity->moduleName;
         $fieldName = self::getStatusField($module);
@@ -806,19 +1883,32 @@ class InventoryItem_Discount_Model
     }
 
     /**
-     * @param string|null $source stored auto_discount_source: 'matrix:<section>|<row>|<column>'
+     * @param string|null $source stored auto_discount_source: 'matrix:<section>|<row>|<column>' or 'exception:<id>'
      *
-     * @return string '<row> × <column>' like the label of decide(); '' for an empty or unknown source
+     * @return string the label of decide(): '<row> × <column>' or getExceptionLabel(); for a deleted exception
+     *                "Exception #<id>"; '' for an empty or unknown source
      */
     public static function getSourceLabel(?string $source): string
     {
         $source = decode_html((string)$source);
 
-        if (!str_starts_with($source, 'matrix:')) {
+        if (str_starts_with($source, self::SOURCE_EXCEPTION)) {
+            $id = substr($source, strlen(self::SOURCE_EXCEPTION));
+
+            if (!ctype_digit($id)) {
+                return '';
+            }
+
+            $exception = self::getException((int)$id);
+
+            return null === $exception ? sprintf('%s #%d', vtranslate('LBL_DISCOUNT_SOURCE_EXCEPTION', 'InventoryItem'), $id) : self::getExceptionLabel($exception);
+        }
+
+        if (!str_starts_with($source, self::SOURCE_MATRIX)) {
             return '';
         }
 
-        $parts = explode('|', substr($source, strlen('matrix:')), 3);
+        $parts = explode('|', substr($source, strlen(self::SOURCE_MATRIX)), 3);
 
         if (3 !== count($parts)) {
             return '';
@@ -1108,24 +2198,36 @@ class InventoryItem_Discount_Model
     {
         $cacheKey = $recordId . ':' . $fieldName;
 
-        if (isset(self::$fieldValues[$cacheKey])) {
-            return self::$fieldValues[$cacheKey];
+        if (!isset(self::$fieldValues[$cacheKey])) {
+            self::$fieldValues[$cacheKey] = self::fetchRecordFieldValue($recordId, $module, $fieldName);
         }
 
+        return self::$fieldValues[$cacheKey];
+    }
+
+    /**
+     * Uncached getRecordFieldValue(), for values that may change during the request (date of a document, active item).
+     *
+     * @param int    $recordId
+     * @param string $module
+     * @param string $fieldName
+     *
+     * @return string decoded value of the field; '' when the field does not exist
+     */
+    protected static function fetchRecordFieldValue(int $recordId, string $module, string $fieldName): string
+    {
         $field = self::getFieldStorage($module, $fieldName);
-        $value = '';
 
-        if (null !== $field) {
-            $db = PearDatabase::getInstance();
-            $result = $db->pquery(
-                sprintf('SELECT `%s` AS value FROM `%s` WHERE `%s` = ?', $field['column'], $field['table'], $field['index']),
-                [$recordId]
-            );
-            $value = $db->num_rows($result) ? trim(decode_html((string)$db->query_result($result, 0, 'value'))) : '';
+        if (null === $field) {
+            return '';
         }
 
-        self::$fieldValues[$cacheKey] = $value;
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            sprintf('SELECT `%s` AS value FROM `%s` WHERE `%s` = ?', $field['column'], $field['table'], $field['index']),
+            [$recordId]
+        );
 
-        return $value;
+        return $db->num_rows($result) ? trim(decode_html((string)$db->query_result($result, 0, 'value'))) : '';
     }
 }

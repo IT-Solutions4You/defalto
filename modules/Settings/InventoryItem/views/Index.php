@@ -82,6 +82,10 @@ class Settings_InventoryItem_Index_View extends Settings_Vtiger_Index_View
         $viewer->assign('DISCOUNT_STATUS_VALUES', $discountStatusValues);
         $viewer->assign('DISCOUNT_LOCKED_STATES', InventoryItem_Discount_Model::getLockedStates());
         Settings_InventoryItem_DiscountMatrix_View::assignDiscountMatrix($viewer, Settings_InventoryItem_DiscountMatrix_View::getSavedMatrix());
+        Settings_InventoryItem_DiscountExceptions_View::assignDiscountExceptions($viewer, (string)$request->get('exception_filter'));
+        // exception_scope=account&exception_account=<id> (the Accounts widget): the tab opens the add modal for the account
+        $viewer->assign('DISCOUNT_EXCEPTION_PREFILL_SCOPE', 'account' === $request->get('exception_scope') ? 'account' : '');
+        $viewer->assign('DISCOUNT_EXCEPTION_PREFILL_ACCOUNT', 'account' === $request->get('exception_scope') ? (string)(int)$request->get('exception_account') : '');
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

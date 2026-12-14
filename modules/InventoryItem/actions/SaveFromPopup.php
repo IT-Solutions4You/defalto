@@ -67,7 +67,8 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
                 $itemModel->set('mode', 'edit');
             }
 
-            $storedProductId = (int)$itemModel->get('productid');
+            // Values of the item before the request (empty for a new item), for the automatic discount
+            $storedItem = $itemModel->getId() ? $itemModel->getData() : [];
             $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
             $fieldModelList = $moduleModel->getFields();
             $protectedFields = $this->getProtectedDiscountFields((int)$request->get('source_record'));
@@ -98,7 +99,7 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
             $itemModel->set('parentid', $request->get('source_record'));
             $itemModel->set('sequence', $this->decideSequence((int)$request->get('sequence'), (int)$request->get('source_record')));
             $this->setReadOnlyPrices($itemModel, $request);
-            $automaticDiscount = $this->setAutomaticDiscount($itemModel, $request, $storedProductId);
+            $automaticDiscount = $this->setAutomaticDiscount($itemModel, $request, $storedItem);
 
             if ($protectedFields) {
                 $this->setProtectedDiscountDefaults($itemModel, $protectedFields, (int)$request->get('source_record'));
@@ -225,27 +226,35 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
      *   recalculate() uses it, and the save is allowed to write it (isWorkFlowFieldUpdate),
      * - the automatic fields always come from the decision (cleared when decide() returns null); the caller stores
      *   them with InventoryItem_Discount_Model::saveAutoDiscount() after the save.
-     * The account is the posted `account_id` (edit view of the document), otherwise the account of the document.
+     * An existing item with the same product is decided again only when its quantity changes and the document is not locked
+     * (volume discounts, InventoryItem_Discount_Model::applyQuantityChange()): an automatic item follows the decision unless the
+     * user changed the discount too, a manual item gets only the automatic fields.
+     * The account is the posted `account_id` (edit view of the document), otherwise the account of the document; the
+     * decision uses the quantity of the item and the date of the document (getDocumentDate()).
      *
      * @param Vtiger_Record_Model $itemModel
      * @param Vtiger_Request      $request
-     * @param int                 $storedProductId product of the item before the request, 0 for a new item
+     * @param array               $storedItem values of the item before the request, empty for a new item
      *
      * @return array ['decided' => bool, 'decision' => array|null]
      */
-    protected function setAutomaticDiscount(Vtiger_Record_Model $itemModel, Vtiger_Request $request, int $storedProductId): array
+    protected function setAutomaticDiscount(Vtiger_Record_Model $itemModel, Vtiger_Request $request, array $storedItem): array
     {
         $productId = (int)$itemModel->get('productid');
+        $parentId = (int)$request->get('source_record');
+        $accountId = InventoryItem_Discount_Model::getAccountIdForRequest($request, $parentId);
+        $parentModule = (string)getSalesEntityType($parentId);
 
-        if ($itemModel->getId() && $productId === $storedProductId) {
-            return ['decided' => false, 'decision' => null];
+        if ($itemModel->getId() && $productId === (int)($storedItem['productid'] ?? 0)) {
+            return $this->setQuantityDiscount($itemModel, $request, $storedItem, $accountId, $parentModule);
         }
 
-        $parentId = (int)$request->get('source_record');
         $decision = InventoryItem_Discount_Model::decide(
             $productId,
-            InventoryItem_Discount_Model::getAccountIdForRequest($request, $parentId),
-            (string)getSalesEntityType($parentId)
+            $accountId,
+            $parentModule,
+            (float)$itemModel->get('quantity'),
+            InventoryItem_Discount_Model::getDocumentDate($parentId, $request)
         );
         $discountEditable = InventoryItem_ParentEntity_Model::isDiscountEditable();
         InventoryItem_Discount_Model::applyDecision($itemModel, $decision, !$discountEditable);
@@ -255,6 +264,37 @@ class InventoryItem_SaveFromPopup_Action extends Vtiger_SaveAjax_Action
         }
 
         return ['decided' => true, 'decision' => $decision];
+    }
+
+    /**
+     * Volume recalculation of an existing item whose quantity changed; nothing on a locked document (the stored status
+     * decides, like every save of items).
+     *
+     * @param Vtiger_Record_Model $itemModel
+     * @param Vtiger_Request      $request
+     * @param array               $storedItem values of the item before the request
+     * @param int                 $accountId
+     * @param string              $parentModule
+     *
+     * @return array ['decided' => bool, 'decision' => array|null]
+     */
+    protected function setQuantityDiscount(Vtiger_Record_Model $itemModel, Vtiger_Request $request, array $storedItem, int $accountId, string $parentModule): array
+    {
+        $parentId = (int)$request->get('source_record');
+
+        if (!InventoryItem_Discount_Model::isQuantityChanged($storedItem, (int)$itemModel->get('productid'), (float)$itemModel->get('quantity'))
+            || InventoryItem_Discount_Model::isParentLocked($parentId)) {
+            return ['decided' => false, 'decision' => null];
+        }
+
+        $decision = InventoryItem_Discount_Model::applyQuantityChange($itemModel, $storedItem, $accountId, $parentModule, InventoryItem_Discount_Model::getDocumentDate($parentId, $request));
+
+        if (null !== $decision) {
+            // The discount follows the decision also for a profile that cannot edit the discount fields
+            $itemModel->getEntity()->isWorkFlowFieldUpdate = true;
+        }
+
+        return ['decided' => null !== $decision, 'decision' => $decision];
     }
 
     /**

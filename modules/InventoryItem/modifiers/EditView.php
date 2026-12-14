@@ -62,6 +62,8 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
         $viewer->assign('AUTO_DISCOUNTS_RECALCULABLE', $recordId && InventoryItem_Discount_Model::isRecalculationPermitted($recordId));
         $viewer->assign('AUTO_DISCOUNTS_LOCKED', $recordId && InventoryItem_Discount_Model::isParentLocked($recordId));
         $viewer->assign('AUTO_DISCOUNTS_STATUS_FIELD', InventoryItem_Discount_Model::getStatusField($moduleName));
+        $viewer->assign('AUTO_DISCOUNTS_DATE_FIELD', InventoryItem_Discount_Model::getDocumentDateField($moduleName));
+        $viewer->assign('AUTO_DISCOUNTS_ENABLED', InventoryItem_Discount_Model::isEnabledForModule($moduleName));
         $viewer->assign('AUTO_DISCOUNTS_LOCKED_STATES_JSON', json_encode(array_values(InventoryItem_Discount_Model::getLockedStates()[$moduleName] ?? []), JSON_UNESCAPED_UNICODE));
     }
 

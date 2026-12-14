@@ -32,6 +32,68 @@ Vtiger.Class('InventoryItem_Discounts_Js', {
     },
 
     /**
+     * @param {*} autoDiscount automatic discount of GetItemDetails or of a data attribute
+     * @returns {boolean} the value is an automatic discount (not null, undefined or empty)
+     */
+    hasAutoDiscount: function (autoDiscount) {
+        return autoDiscount !== undefined && autoDiscount !== null && autoDiscount !== '';
+    },
+
+    /**
+     * Values of the document selected in the edit view (form #EditView) for GetItemDetails and the save of an item: the
+     * account and the date of the document (Invoice invoicedate, see AutoDiscountsConfig.tpl). Nothing in the detail view,
+     * the server uses the stored values of the document there.
+     *
+     * @returns {Object} {account_id, document_date} as far as the form has them
+     */
+    getDocumentParams: function () {
+        const form = jQuery('#EditView'),
+            params = {};
+
+        if (!form.length) {
+            return params;
+        }
+
+        const account = form.find('[name="account_id"]'),
+            dateField = form.find('.autoDiscountsConfig').first().attr('data-date-field'),
+            date = dateField ? form.find('[name="' + dateField + '"]') : jQuery();
+
+        if (account.length) {
+            params.account_id = account.val() || '';
+        }
+
+        if (date.length) {
+            params.document_date = date.val() || '';
+        }
+
+        return params;
+    },
+
+    /**
+     * @param {jQuery} form edit view of the document
+     * @returns {boolean} the status selected in the form is a locked state of the automatic discounts (AutoDiscountsConfig.tpl)
+     */
+    isFormStatusLocked: function (form) {
+        const config = form.find('.autoDiscountsConfig').first(),
+            lockedStates = config.data('lockedStates'),
+            fieldName = config.attr('data-status-field'),
+            status = fieldName ? form.find('[name="' + fieldName + '"]') : jQuery();
+
+        return Array.isArray(lockedStates) && status.length > 0 && -1 !== lockedStates.indexOf(status.val() || '');
+    },
+
+    /**
+     * Runs the callback once the user stops changing the quantity (volume discounts ask the server again)
+     *
+     * @param {jQuery} element element that keeps the timer (row or popup)
+     * @param {Function} callback
+     */
+    delayQuantityRefresh: function (element, callback) {
+        clearTimeout(element.data('autoDiscountTimer'));
+        element.data('autoDiscountTimer', setTimeout(callback, 400));
+    },
+
+    /**
      * @param {string|number} percent number with a decimal point
      * @returns {string} percent with at most two decimals and the decimal separator of the user, e.g. "12,5 %"
      */

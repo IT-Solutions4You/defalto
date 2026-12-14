@@ -81,7 +81,7 @@ class InventoryItem_RecalculateDiscounts_Action extends Core_Controller_Action
         }
 
         $locked = $preview && InventoryItem_Discount_Model::isParentLockedForRequest($request, $parentId);
-        $result = InventoryItem_Discount_Model::recalculateItems($parentId, $accountId, !$preview);
+        $result = InventoryItem_Discount_Model::recalculateItems($parentId, $accountId, !$preview, InventoryItem_Discount_Model::getDocumentDate($parentId, $request));
         $result['mode'] = $preview ? self::MODE_PREVIEW : 'save';
         $result['locked'] = $locked;
 

@@ -11,6 +11,9 @@
 {if isset($smarty.request.mode) && ($smarty.request.mode eq 'decimals' || $smarty.request.mode eq 'conversions' || $smarty.request.mode eq 'block' || $smarty.request.mode eq 'discounts')}
     {assign var=ACTIVE_TAB value=$smarty.request.mode}
 {/if}
+{if isset($smarty.request.tab) && $smarty.request.tab eq 'discounts'}
+    {assign var=ACTIVE_TAB value='discounts'}
+{/if}
 <div class="listViewPageDiv detailViewContainer px-4 pb-4" id="listViewContent">
     <div class="bg-body rounded" id="InventoryItemsContainer">
         <div class="p-3 border-bottom">
@@ -296,6 +299,21 @@
                             </div>
                         </div>
                     </form>
+                    <div class="container-fluid border-top pt-3 px-3 pb-3 discountExceptions" data-prefill-scope="{Vtiger_Util_Helper::toSafeHTML($DISCOUNT_EXCEPTION_PREFILL_SCOPE)}" data-prefill-account="{Vtiger_Util_Helper::toSafeHTML($DISCOUNT_EXCEPTION_PREFILL_ACCOUNT)}">
+                        <div class="d-flex flex-wrap align-items-center gap-2 pb-2">
+                            <h5 class="m-0 me-auto">{vtranslate('LBL_DISCOUNT_EXCEPTIONS', $QUALIFIED_MODULE)}</h5>
+                            <label class="form-label m-0 text-secondary" for="discountExceptionFilter">{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER', $QUALIFIED_MODULE)}</label>
+                            <select class="form-select form-select-sm w-auto discountExceptionFilter" id="discountExceptionFilter">
+                                <option value="active" {if $DISCOUNT_EXCEPTION_FILTER eq 'active'}selected{/if}>{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER_ACTIVE', $QUALIFIED_MODULE)}</option>
+                                <option value="all" {if $DISCOUNT_EXCEPTION_FILTER eq 'all'}selected{/if}>{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER_ALL', $QUALIFIED_MODULE)}</option>
+                            </select>
+                            <button type="button" class="btn btn-outline-secondary btn-sm addDiscountException"><i class="fa fa-plus"></i> {vtranslate('LBL_DISCOUNT_EXCEPTION_ADD', $QUALIFIED_MODULE)}</button>
+                        </div>
+                        <div class="discountExceptionsContainer">
+                            {include file="DiscountExceptions.tpl"|vtemplate_path:$QUALIFIED_MODULE}
+                        </div>
+                        <div class="form-text">{vtranslate('LBL_DISCOUNT_EXCEPTIONS_HELP', $QUALIFIED_MODULE)}</div>
+                    </div>
                 </div>
             </div>
         </div>

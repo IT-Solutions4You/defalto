@@ -457,6 +457,10 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
         $discountEditable = InventoryItem_ParentEntity_Model::isDiscountEditable();
         // Account of the document as it is being saved (also a document being created)
         $accountId = (int)($entity->column_fields[InventoryItem_Discount_Model::PARENT_ACCOUNT_FIELD] ?? 0);
+        // Date of the saved document, for the validity of the discount exceptions
+        $documentDate = InventoryItem_Discount_Model::getDocumentDate($parentId);
+        // A locked status being saved keeps the discounts of the existing rows (no volume recalculation)
+        $locked = InventoryItem_Discount_Model::isEntityLocked($entity);
 
         // The order of the rows is the position set by dragging them (the sort is stable, rows without a position keep the posted order)
         $rows = array_values($rows);
@@ -487,7 +491,9 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
             $productId = self::getValidProductId($row['productid'] ?? 0);
             $isText = !$productId;
             $taxId = 0;
-            $storedProductId = $itemId ? (int)$itemModel->get('productid') : 0;
+            // Values of the item before the request (empty for a new row), for the volume recalculation of the discount
+            $storedItem = $itemId ? $itemModel->getData() : [];
+            $storedProductId = (int)($storedItem['productid'] ?? 0);
             $productChanged = $productId !== $storedProductId;
 
             $itemModel->set('item_text', $itemText);
@@ -517,7 +523,13 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
                 }
             }
 
-            $automaticDiscount = self::setDiscount($itemModel, $row, $productId, $productChanged, $discountEditable, $accountId, (string)$entity->moduleName);
+            $automaticDiscount = self::setDiscount($itemModel, $row, $productId, $productChanged, $discountEditable, $accountId, (string)$entity->moduleName, $documentDate);
+
+            if (!$automaticDiscount['decided'] && !$locked && $storedItem) {
+                $decision = InventoryItem_Discount_Model::applyQuantityChange($itemModel, $storedItem, $accountId, (string)$entity->moduleName, $documentDate);
+                $automaticDiscount = ['decided' => null !== $decision, 'decision' => $decision];
+            }
+
             $itemModel->set('parentid', $parentId);
             $itemModel->set('overall_discount', $overallDiscount);
             $itemModel->set('sequence', ++$sequence);
@@ -581,7 +593,8 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
      * becomes Percentage), so a row that is not changed keeps a discount of another type.
      * A new row or a row whose product/service changed gets the automatic discount fields from the resolver (cleared
      * when it returns null); without a usable posted discount (older form, user who may not edit the discount) the
-     * decision also sets the discount. A row with the same product keeps its automatic fields.
+     * decision also sets the discount. A row with the same product keeps its automatic fields here; saveRows() then decides
+     * again when its quantity changed (InventoryItem_Discount_Model::applyQuantityChange(), not on a locked document).
      *
      * @param Vtiger_Record_Model $itemModel
      * @param array               $row
@@ -590,11 +603,12 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
      * @param bool                $discountEditable
      * @param int                 $accountId
      * @param string              $parentModule
+     * @param string              $date      date of the document, Y-m-d
      *
      * @return array ['decided' => bool, 'decision' => array|null]; when decided, the caller stores the automatic
      *               fields with InventoryItem_Discount_Model::saveAutoDiscount() after the save
      */
-    protected static function setDiscount(Vtiger_Record_Model $itemModel, array $row, int $productId, bool $productChanged, bool $discountEditable, int $accountId, string $parentModule): array
+    protected static function setDiscount(Vtiger_Record_Model $itemModel, array $row, int $productId, bool $productChanged, bool $discountEditable, int $accountId, string $parentModule, string $date): array
     {
         $postedDiscount = null;
 
@@ -611,7 +625,7 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
             return ['decided' => false, 'decision' => null];
         }
 
-        $decision = InventoryItem_Discount_Model::decide($productId, $accountId, $parentModule);
+        $decision = InventoryItem_Discount_Model::decide($productId, $accountId, $parentModule, (float)$itemModel->get('quantity'), $date);
         InventoryItem_Discount_Model::applyDecision($itemModel, $decision, null === $postedDiscount);
 
         return ['decided' => true, 'decision' => $decision];

@@ -90,6 +90,31 @@ Then fill in the **Discount group** of your organizations (in the organization r
 
 Saving the settings does not change saved documents; the new values are used for lines added later and when the discounts are recalculated.
 
+### Exceptions, promotions and volume discounts (administrators)
+
+Below the matrix, in **Exceptions and promotions**, you can give a discount that differs from the matrix. Click **Add exception** and choose:
+
+- **For whom:** one **Account** (type its name or click the search icon), a **Customer group** (the values of the organization field used for the matrix columns, for example A, B, C) or **All customers**.
+- **On what:** one **Product or service** (choose Products or Services, then the item; only active items can be chosen), a **Category** of products or services (the values of the field used for the matrix rows) or **All items**.
+- **Discount** in %, and optionally **Valid from** / **Valid until**, a **Min. quantity**, a **Note** and **Active**.
+
+Examples:
+
+- **Special price for one customer:** Account = the customer, On what = the product, Discount = 15 %, no dates (permanent).
+- **Promotion:** For whom = All customers, On what = a category, Discount = 10 %, valid from 1 December to 31 December. Before the start it is shown as **Scheduled**, after the end as **Expired**.
+- **Volume discount:** On what = the product, Discount = 8 %, Min. quantity = 100. Lines with fewer than 100 pieces keep the matrix discount. For several steps add several exceptions (for example 50 pieces 5 %, 100 pieces 8 %); the line gets the highest step it reaches. Volume discounts follow the quantity: when the quantity of a line with an automatic discount is changed (in the item window, in the simplified block or through the API), the discount is decided again for the new quantity (also downwards). A manual discount is kept; only its hint shows the automatic value for the new quantity. Lines of a document in a locked state are not changed.
+
+Which discount a line gets:
+
+- An exception always replaces the matrix discount, even when it is lower.
+- Only exceptions that are active, valid on the date of the document (the invoice date of an invoice, the creation date of other documents) and whose minimum quantity the line reaches are considered.
+- The most specific exception wins: an exception for the account beats one for its group, which beats one for all customers. For the same customers, an exception for the item beats one for its category, which beats one for all items.
+- When several exceptions are equally specific, the higher discount wins.
+
+The list shows the active exceptions; choose **All** in **Show** to see also the expired and deactivated ones. Use the buttons of a row to edit an exception, to deactivate it (it stays in the list and can be activated again) or to delete it. Existing documents are not changed; use **Recalculate automatic discounts** on a document to apply a new exception to its lines.
+
+The summary of an organization has a **Discounts** widget: the discount group of the organization and the discounts it gets today, with what they apply to, the percentage and the source (discount matrix, account exception, group exception, promotion with its end date, volume discount from a quantity). It is shown only when automatic discounts are set up. Administrators can click **+ Exception** in the widget to add an exception for that organization.
+
 ### Working with automatic discounts
 
 - When you add a product or service, or change the product of a line, the line gets the automatic discount for the organization of the document. If you may edit discounts, you can still change it; your value is kept.
@@ -97,4 +122,4 @@ Saving the settings does not change saved documents; the new values are used for
 - In the simplified product block, the **Discount** column shows the percentage of each line, in the same colours. You can type a percentage if you may edit discounts; otherwise it is shown read-only. Users who may not see discounts do not get the column.
 - When you change the organization of a document (in the edit view or directly in the detail view), the CRM asks whether to recalculate the discounts, with an example of the change. **Recalculate discounts** updates only the lines with an automatic discount; manual discounts are kept, and their hint shows the automatic value for the new organization (if that value is the same as the manual discount, the line becomes automatic). In the edit view the lines show the new discounts at once, but they are saved only when you save the document; if you cancel the edit, nothing changes. In the detail view the recalculation is saved immediately. **Keep discounts** leaves all lines as they are. Editing a document without changing its organization (for example its date or status) never changes the discounts. When no line would change, nothing is asked.
 - To recalculate the discounts without changing the organization (for example after the matrix or the discount group of the organization was changed), click **Recalculate automatic discounts** under the items. In the detail view the CRM shows how many lines would change and saves the recalculation after you confirm it; when nothing would change, it says the discounts are up to date. In the edit view of a saved document (simplified product block) the button uses the organization and status selected in the form, updates the lines after you confirm and saves them together with the document. Only lines with an automatic discount change. The button is shown only when automatic discounts are on for the document, the matrix is filled in, you may edit the items and the document is not in a locked state; it is not offered for a new or duplicated document.
-- Lines created through the API or an import without a discount also get the automatic discount. When a document is created from another document with the standard product block, the lines are copied with their discounts. With the simplified product block, copied lines with an automatic discount get the automatic discount for the organization of the new document, manual discounts are kept.
+- Lines created through the API without a discount also get the automatic discount. An import keeps the lines exactly as they are in the file: no automatic discount and no recalculation. When a document is created from another document with the standard product block, the lines are copied with their discounts. With the simplified product block, copied lines with an automatic discount get the automatic discount for the organization of the new document, manual discounts are kept.

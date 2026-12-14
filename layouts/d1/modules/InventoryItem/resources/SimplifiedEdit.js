@@ -281,11 +281,13 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
                 module: 'InventoryItem',
                 action: 'GetItemDetails',
                 record: productId,
+                quantity: row.find('.simplifiedItemQuantity').val(),
                 currency_id: self.getFormValue('currency_id'),
                 sourceModule: app.getModuleName(),
                 pricebookid: self.getFormValue('pricebookid'),
                 account_id: self.getFormValue('account_id') || '',
                 source_record: self.getFormValue('record') || '',
+                document_date: self.getDocumentDate(),
             };
 
             app.request.post({data: params}).then(function (error, data) {
@@ -446,6 +448,92 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         vtUtils.showSelect2ElementView(row.find('select.select2'), {width: '100%'});
     },
 
+    /**
+     * @returns {string} date of the document selected in the form (Invoice invoicedate) for the validity of the discount exceptions
+     */
+    getDocumentDate: function () {
+        return InventoryItem_Discounts_Js.getDocumentParams().document_date || '';
+    },
+
+    /**
+     * The quantity of a product or service row changed: its automatic discount is asked again for the new quantity (volume
+     * discounts) once the user stops typing. Not in a module without automatic discounts or while a locked status is selected
+     * (the save keeps the discounts then).
+     *
+     * @param {jQuery} row
+     */
+    refreshAutoDiscountForQuantity: function (row) {
+        const self = this,
+            form = jQuery('#EditView');
+
+        if (!row.attr('data-module') || '1' !== String(form.find('.autoDiscountsConfig').first().attr('data-enabled'))) {
+            return;
+        }
+
+        InventoryItem_Discounts_Js.delayQuantityRefresh(row, function () {
+            if (!InventoryItem_Discounts_Js.isFormStatusLocked(form)) {
+                self.loadAutoDiscountForQuantity(row);
+            }
+        });
+    },
+
+    /**
+     * GetItemDetails for the product and the quantity of the row: a row with the automatic discount (and a new row without
+     * a discount) gets the new automatic discount; a manual row keeps its discount, only the hint shows the new automatic
+     * value. Nothing changes when there is no automatic discount for the quantity, the same as the save.
+     *
+     * @param {jQuery} row
+     */
+    loadAutoDiscountForQuantity: function (row) {
+        const self = this,
+            productId = row.find('.simplifiedItemProductId').val(),
+            quantity = this.parseNumber(row.find('.simplifiedItemQuantity').val()),
+            requestId = (row.data('autoDiscountRequest') || 0) + 1;
+
+        if (!(parseInt(productId, 10) > 0) || !(quantity > 0)) {
+            return;
+        }
+
+        row.data('autoDiscountRequest', requestId);
+
+        const params = {
+            module: 'InventoryItem',
+            action: 'GetItemDetails',
+            record: productId,
+            quantity: quantity,
+            currency_id: self.getFormValue('currency_id'),
+            sourceModule: app.getModuleName(),
+            pricebookid: self.getFormValue('pricebookid'),
+            account_id: self.getFormValue('account_id') || '',
+            source_record: self.getFormValue('record') || '',
+            document_date: self.getDocumentDate(),
+        };
+
+        app.request.post({data: params}).then(function (error, data) {
+            const details = !error && data && data[0] ? data[0][productId] : null;
+
+            // An older answer (the quantity changed again) or another product is ignored
+            if (!details || requestId !== row.data('autoDiscountRequest') || productId !== row.find('.simplifiedItemProductId').val()
+                || !InventoryItem_Discounts_Js.hasAutoDiscount(details.auto_discount)) {
+                return;
+            }
+
+            const inputDiscount = self.getDiscountInput(row),
+                discountType = null !== inputDiscount ? 'Percentage' : row.attr('data-discount-type'),
+                discount = null !== inputDiscount ? inputDiscount : self.parseNumber(row.attr('data-discount')),
+                isNewRow = !(parseInt(row.find('input[name$="[id]"]').val(), 10) > 0);
+
+            if (InventoryItem_Discounts_Js.isAutomatic(discountType, discount, row.attr('data-auto-discount')) || (isNewRow && !(discount > 0))) {
+                self.fillAutoDiscount(row, details);
+            } else {
+                row.attr({'data-auto-discount': details.auto_discount, 'data-auto-discount-label': details.auto_discount_label || ''});
+            }
+
+            self.recalculateRow(row);
+            self.recalculateTotal();
+        });
+    },
+
     getFormValue: function (name) {
         const element = jQuery('#EditView').find('[name="' + name + '"]');
 
@@ -523,11 +611,14 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
             module: 'InventoryItem',
             action: 'GetItemDetails',
             record: item.id,
+            // The automatic discount is decided for the quantity of the row (volume discounts)
+            quantity: row.find('.simplifiedItemQuantity').val(),
             currency_id: self.getFormValue('currency_id'),
             sourceModule: app.getModuleName(),
             pricebookid: self.getFormValue('pricebookid'),
             account_id: self.getFormValue('account_id') || '',
             source_record: self.getFormValue('record') || '',
+            document_date: self.getDocumentDate(),
         };
 
         app.request.post({data: params}).then(function (error, data) {
@@ -826,6 +917,10 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         this.container.on('input', '.simplifiedItemQuantity, .simplifiedItemPrice, .simplifiedItemDiscount', function () {
             self.recalculateRow(jQuery(this).closest('.simplifiedItemRow'));
             self.recalculateTotal();
+        });
+
+        this.container.on('input', '.simplifiedItemQuantity', function () {
+            self.refreshAutoDiscountForQuantity(jQuery(this).closest('.simplifiedItemRow'));
         });
 
         // The adjustment is a number, so it is aligned to the right like the other amounts
