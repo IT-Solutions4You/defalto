@@ -223,6 +223,11 @@ class EMAILMaker_EMAILContent_Model extends EMAILMaker_EMAILContentUtils_Model
             case 'crmdetailviewurl':
                 return $recordModel ? $siteUrl . $recordModel->getDetailViewUrl() : '';
             case 'portaldetailviewurl':
+                // The Defalto customer portal (Api module) opens records by view=Detail, the legacy vtiger portal by action=index.
+                if ($recordId && vtlib_isModuleActive('Api')) {
+                    return $portalUrl . 'index.php?module=' . rawurlencode($moduleName) . '&view=Detail&record=' . (int)$recordId;
+                }
+
                 $recordIdNames = [
                     'HelpDesk' => 'ticketid',
                     'Faq'      => 'faqid',

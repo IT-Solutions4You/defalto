@@ -88,3 +88,5 @@
 
 - `EMAILContent::replaceFieldsToContent()` passes the exact primary, related or recipient record to `getFieldDisplayValue()`. Uitype 35 uses `Core_AmountCurrency_Model` before generic numeric formatting: retain EMAILMaker decimal settings, add the symbol from `<field>_currency_id`, and never apply the inventory or user currency rate.
 - The rendering pass obtains both field values and their source record from one `Vtiger_RecordStructure_Model`; do not reload that record separately for currency metadata. The structure's empty-record path still renders blank field values.
+
+- The general variable `portaldetailviewurl` (`EMAILMaker_EMAILContent_Model::getGeneralFieldsValue()`) returns the Defalto customer portal detail address `$PORTAL_URL/index.php?module=<Module>&view=Detail&record=<id>` while the Api module is active, otherwise the legacy vtiger portal address. The portal remembers the record when the customer has to sign in first and opens it afterwards.
