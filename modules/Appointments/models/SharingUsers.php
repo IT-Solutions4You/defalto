@@ -20,17 +20,6 @@ class Appointments_SharingUsers_Model extends Vtiger_Base_Model
     public string $table = 'its4you_sharing_users';
 
     /**
-     * @return void
-     */
-    public function deleteUsers()
-    {
-        $query = sprintf('DELETE FROM %s WHERE crmid=?', $this->table);
-        $this->adb->pquery($query, [
-            $this->get('record_id'),
-        ]);
-    }
-
-    /**
      * @param int $recordId
      *
      * @return self
@@ -44,49 +33,57 @@ class Appointments_SharingUsers_Model extends Vtiger_Base_Model
         return $instance;
     }
 
-    /**
-     * @return array
-     */
-    public function getUsers(): array
+    public function saveInvitationShares(array $invitees, array $invitationChanges): void
     {
-        return (array)$this->get('users');
-    }
+        $invitationType = Core_SharingRecord_Model::INVITATION_READ;
+        $query = sprintf('SELECT userid, type FROM %s WHERE crmid = ? AND type IN (1, ?)', $this->table);
+        $result = $this->adb->pquery($query, [$this->get('record_id'), $invitationType]);
+        $usersByType = [1 => [], $invitationType => []];
 
-    /**
-     * @return void
-     */
-    public function saveUser()
-    {
-        $params = [
-            'crmid'  => $this->get('record_id'),
-            'userid' => $this->get('user_id'),
-            'type'   => !$this->isEmpty('type') ? $this->get('type') : 1,
-        ];
-        $query = sprintf('INSERT INTO %s (%s) VALUES (%s)', $this->table, implode(',', array_keys($params)), generateQuestionMarks($params));
+        while ($row = $this->adb->fetchByAssoc($result)) {
+            $usersByType[$row['type']][] = (int)$row['userid'];
+        }
 
-        $this->adb->pquery($query, $params);
-    }
+        $invitationUsers = $usersByType[$invitationType];
+        $this->deleteShares(array_diff($invitationUsers, $invitees), $invitationType);
 
-    /**
-     * @return void
-     */
-    public function saveUsers()
-    {
-        $userIds = $this->getUsers();
+        // Legacy invitation grants used the same read type as manual sharing.
+        $legacyRemoved = array_diff(array_keys($invitationChanges['removed']), $invitationUsers);
+        $this->deleteShares($legacyRemoved, 1);
+        $legacyInvitees = array_diff($usersByType[1], array_keys($invitationChanges['new']));
+        $query = sprintf('INSERT INTO %s (crmid, userid, type) VALUES (?, ?, ?)', $this->table);
 
-        foreach ($userIds as $userId) {
-            $this->set('user_id', $userId);
-            $this->saveUser();
+        foreach (array_diff($invitees, $invitationUsers, $legacyInvitees) as $userId) {
+            $this->adb->pquery($query, [$this->get('record_id'), $userId, $invitationType]);
         }
     }
 
-    /**
-     * @param array $value
-     *
-     * @return void
-     */
-    public function setUsers(array $value)
+    protected function deleteShares(array $userIds, int $type): void
     {
-        $this->set('users', $value);
+        if ($userIds) {
+            $query = sprintf('DELETE FROM %s WHERE crmid = ? AND type = ? AND userid IN (%s)', $this->table, generateQuestionMarks($userIds));
+            $this->adb->pquery($query, [$this->get('record_id'), $type, ...array_values($userIds)]);
+        }
+    }
+
+    public function updateShared(): void
+    {
+        $conditions = [];
+
+        foreach ([
+            $this->table,
+            'its4you_sharing_groups',
+            'its4you_sharing_roles',
+            'its4you_sharing_rolessubroles',
+            'its4you_sharing_multicompany',
+        ] as $table) {
+            if (Vtiger_Utils::CheckTable($table)) {
+                $conditions[] = sprintf('EXISTS (SELECT 1 FROM %s WHERE crmid = vtiger_crmentity.crmid)', $table);
+            }
+        }
+
+        // Private lists honor record shares only when the entity is marked as shared.
+        $isShared = $conditions ? '(' . implode(' OR ', $conditions) . ')' : '0';
+        $this->adb->pquery('UPDATE vtiger_crmentity SET isshared = ' . $isShared . ' WHERE crmid = ?', [$this->get('record_id')]);
     }
 }

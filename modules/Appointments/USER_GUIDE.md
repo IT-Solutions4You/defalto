@@ -81,6 +81,10 @@ Choose a group in Assigned To to add that group to Invite Users and fill an empt
 
 The assigned individual user is always invited and marked as attending. That organizer receives a calendar attachment without response buttons. For a group-owned appointment, the invitation identifies the appointment creator as organizer and shows the group alongside their name.
 
+With private sharing, invitees can view a saved appointment in My Calendar and in the appointment list. It also appears in Shared Calendar when its owner is included in the filter. An invitation grants read access. Saving an older appointment refreshes its invitation sharing.
+
+Use the Sharing tab to give someone access independently of an invitation. Saving the appointment keeps those grants. If you remove a person who has both kinds of access, the separate Sharing grant keeps their access. For older appointments where a removed invitee also had a legacy read grant, check the Sharing tab and add the grant again if they still need access.
+
 Invitees can choose Attending, Maybe or Not attending in the appointment detail or calendar preview. The list shows each response and totals, including people awaiting a response. These answers remain when the appointment is edited.
 
 Email invitations use each recipient's language and time zone. Click Yes, No or Maybe, then confirm on the page that opens. Opening a link alone does not save an answer. You can answer without signing in; keep your personal invitation link private. Removed invitees and deleted appointments no longer accept responses.

@@ -170,13 +170,8 @@ class Appointments extends CRMEntity
         $invitationChanges = $invitedUsersModel->saveInvitees($invitedUsers, $organizerId);
 
         $sharingUsers = Appointments_SharingUsers_Model::getInstance($recordId);
-        $sharingUsers->setUsers($invitedUsers);
-        $sharingUsers->deleteUsers();
-
-        if (!empty($invitedUsers)) {
-            $sharingUsers->saveUsers();
-        }
-
+        $sharingUsers->saveInvitationShares(array_diff($invitedUsers, [$organizerId]), $invitationChanges);
+        $sharingUsers->updateShared();
         $invitedUsersModel->sendInvitations($invitationChanges);
     }
 
