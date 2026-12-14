@@ -91,6 +91,8 @@ class Install_Utils_Model
         'SalesOrder',
         'Invoice',
         'InventoryItem',
+        // Approvals must be after the inventory modules, InventoryItem and ITS4YouEmails it hooks into
+        'Approvals',
         'DragAndDrop',
         'TwoFactorAuthentication',
     ];
