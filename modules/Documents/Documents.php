@@ -19,7 +19,9 @@
 // Note is used to store customer information.
 class Documents extends CRMEntity
 {
-    public string $moduleVersion = '1.7';
+    protected ?Core_Attachment_Model $preparedAttachment = null;
+
+    public string $moduleVersion = '1.8';
     public string $moduleName = 'Documents';
     public string $parentName = 'HOME';
     public $table_name = "vtiger_notes";
@@ -86,7 +88,13 @@ class Documents extends CRMEntity
         }
         $filetype_fieldname = $this->getFileTypeFieldName();
         $filename_fieldname = $this->getFile_FieldName();
-        if ($this->column_fields[$filetype_fieldname] == 'I') {
+        if ($this->preparedAttachment) {
+            $filename = $this->preparedAttachment->getName();
+            $filetype = $this->preparedAttachment->get('type');
+            $filesize = $this->column_fields['filesize'];
+            $filelocationtype = 'I';
+            $filedownloadcount = 0;
+        } elseif ($this->column_fields[$filetype_fieldname] == 'I') {
             if ($_FILES[$filename_fieldname]['name'] != '') {
                 $errCode = $_FILES[$filename_fieldname]['error'];
                 if ($errCode == 0) {
@@ -138,7 +146,11 @@ class Documents extends CRMEntity
         $query = "UPDATE vtiger_notes SET filename = ? ,filesize = ?, filetype = ? , filelocationtype = ? , filedownloadcount = ? WHERE notesid = ?";
         $re = $adb->pquery($query, [decode_html($filename), $filesize, $filetype, $filelocationtype, $filedownloadcount, $this->id]);
         //Inserting into attachments table
-        if ($filelocationtype == 'I') {
+        if ($this->preparedAttachment) {
+            $this->preparedAttachment->save();
+            (new Documents_Record_Model())->saveAttachmentsRelation((int)$this->id, (int)$this->preparedAttachment->getId());
+            $this->preparedAttachment = null;
+        } elseif ($filelocationtype == 'I') {
             $this->insertIntoAttachment($this->id, 'Documents');
         } else {
             $query = "delete from vtiger_seattachmentsrel where crmid = ?";
@@ -150,6 +162,11 @@ class Documents extends CRMEntity
         $this->column_fields['filesize'] = $filesize;
         $this->column_fields['filetype'] = $filetype;
         $this->column_fields['filedownloadcount'] = $filedownloadcount;
+    }
+
+    public function setPreparedAttachment(Core_Attachment_Model $attachment): void
+    {
+        $this->preparedAttachment = $attachment;
     }
 
     /**
