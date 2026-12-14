@@ -214,6 +214,7 @@ $languageStrings = [
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Lista Viste',
     'MyCalendar'                          => 'Il mio calendario',
+    'TeamCalendar' => 'Calendario del team',
     'SharedCalendar'                      => 'Calendario condiviso',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'Proprietario CRM cambiato con successo',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Impossibile cambiare proprietario CRM',

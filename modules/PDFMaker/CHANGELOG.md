@@ -1,3 +1,7 @@
+## 0.9 - 2026-12-14
+
+- The Defalto AI Connector can list the variables of a module and read, change and restore the bundled PDF templates (description, body, header, footer, page format, orientation and margins). Every change is checked for unsafe HTML and unknown variables and is backed up first, so a previous version can be restored.
+
 ## 0.8 - 2026-12-02
 
 - Fixed PDF generation for records without a number, which failed while building the file name.

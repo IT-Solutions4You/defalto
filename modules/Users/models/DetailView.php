@@ -57,6 +57,12 @@ class Users_DetailView_Model extends Vtiger_DetailView_Model
                     'linkurl'   => 'javascript:Users_Detail_Js.triggerDeleteUser("' . $recordModel->getDeleteUrl() . '")',
                     'linkicon'  => '',
                 ];
+                $links[] = [
+                    'linktype'  => 'DETAILVIEW',
+                    'linklabel' => 'LBL_CALENDAR_SETTINGS',
+                    'linkurl'   => $recordModel->getCalendarSettingsDetailViewUrl(),
+                    'linkicon'  => '',
+                ];
             }
 
             if (Users_Privileges_Model::isPermittedToChangeUsername($recordId)) {

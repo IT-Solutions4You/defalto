@@ -12,7 +12,8 @@ require_once 'include/Webservices/WebServiceError.php';
 require_once 'include/Webservices/WebServiceErrorCode.php';
 
 /**
- * PDF Maker (free edition) operations used by the core webservice handlers (pdf_templates, pdf_generate).
+ * PDF Maker (free edition) operations used by the core webservice handlers (pdf_templates, pdf_generate and the
+ * template operations template_variables, pdf_template_create, template_get, template_update, template_restore).
  * PDF Maker Pro ships its own class with the same public API and return shapes; keep both editions aligned.
  * The free edition has one template per inventory module: a template id from getTemplates() is required,
  * and generation renders that module template.
@@ -20,6 +21,19 @@ require_once 'include/Webservices/WebServiceErrorCode.php';
 class PDFMaker_Webservice_Model
 {
     public const ERROR_INVALID_PARAMETER = 'INVALID_PARAMETER';
+    public const MAKER = 'pdf';
+
+    /** Keys template_update accepts in the free edition. */
+    public const UPDATE_KEYS = ['description', 'body', 'header', 'footer', 'format', 'orientation', 'margins', 'accept_unknown', 'check_only'];
+
+    /** Keys only PDF Maker Pro can change. */
+    public const PRO_KEYS = ['name', 'file_name', 'sharing', 'members', 'is_default', 'is_active'];
+
+    /** Settings columns a restore never changes. */
+    public const RESTORE_SKIP_SETTINGS = ['templateid', 'owner', 'sharingtype', 'is_portal', 'is_listview'];
+
+    /** Largest size in bytes of the header and footer columns (TEXT). */
+    public const MAX_HEADER_FOOTER_BYTES = 65535;
 
     /**
      * Returns a new instance of the webservice model.
@@ -284,5 +298,351 @@ class PDFMaker_Webservice_Model
         $moduleModel = Vtiger_Module_Model::getInstance('PDFMaker');
 
         return $moduleModel;
+    }
+
+    /**
+     * Returns the variables of a module for PDF templates (template_variables).
+     *
+     * @param string $moduleName template module
+     * @return array
+     * @throws Exception
+     */
+    public function getTemplateVariables(string $moduleName): array
+    {
+        $this->checkTemplateAccess();
+        $moduleName = Core_TemplateWebservice_Helper::getTargetModule($moduleName);
+
+        return Core_TemplateVariables_Model::getInstance(self::MAKER)->getVariables($moduleName);
+    }
+
+    /**
+     * Creating templates is a PDF Maker Pro feature; the free edition has one template per inventory module.
+     *
+     * @param array $element template data
+     * @return array
+     * @throws WebServiceException ACCESS_DENIED
+     */
+    public function createTemplate(array $element): array
+    {
+        $this->checkTemplateAccess();
+
+        throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'Creating PDF templates needs PDF Maker Pro.');
+    }
+
+    /**
+     * Returns the summary, content and backups of a template (template_get).
+     *
+     * @param int $templateId template id
+     * @return array
+     * @throws Exception
+     */
+    public function getTemplate(int $templateId): array
+    {
+        $this->checkTemplateAccess();
+        $rows = $this->getTemplateRows($templateId);
+        Core_TemplateWebservice_Helper::getTargetModule((string)$rows['main']['module']);
+
+        return array_merge($this->getTemplateSummary($rows), [
+            'content' => [
+                'body' => (string)$rows['main']['body'],
+                'header' => (string)($rows['settings']['header'] ?? ''),
+                'footer' => (string)($rows['settings']['footer'] ?? ''),
+            ],
+            'backups' => (new Core_TemplateBackup_Model())->getBackups(self::MAKER, $templateId),
+        ]);
+    }
+
+    /**
+     * Changes the given parts and settings of a template after a backup (template_update).
+     * The free edition changes description, body, header, footer, format, orientation and margins.
+     *
+     * @param int   $templateId template id
+     * @param array $element    changes
+     * @return array
+     * @throws Exception
+     */
+    public function updateTemplate(int $templateId, array $element): array
+    {
+        $rows = $this->getEditableTemplateRows($templateId);
+        $proKeys = array_values(array_filter(self::PRO_KEYS, static fn($key) => array_key_exists($key, $element) && null !== $element[$key]));
+
+        if (!empty($proKeys)) {
+            throw Core_TemplateWebservice_Helper::getInvalidParameter(sprintf('Changing %s needs PDF Maker Pro.', implode(', ', $proKeys)));
+        }
+
+        $unknownKeys = array_values(array_diff(array_keys($element), self::UPDATE_KEYS, self::PRO_KEYS));
+
+        if (!empty($unknownKeys)) {
+            throw Core_TemplateWebservice_Helper::getInvalidParameter(sprintf('Unknown keys: %s.', implode(', ', $unknownKeys)));
+        }
+
+        $moduleName = (string)$rows['main']['module'];
+        $removed = [];
+        $parts = Core_TemplateWebservice_Helper::getCleanParts($element, ['body', 'header', 'footer'], $removed, [
+            'header' => self::MAX_HEADER_FOOTER_BYTES,
+            'footer' => self::MAX_HEADER_FOOTER_BYTES,
+        ]);
+        $main = [];
+        $settings = [];
+        $description = Core_TemplateWebservice_Helper::getText($element, 'description', Core_TemplateWebservice_Helper::MAX_DESCRIPTION_BYTES);
+
+        if (null !== $description) {
+            $main['description'] = $description;
+        }
+
+        if (isset($parts['body'])) {
+            $main['body'] = $parts['body'];
+        }
+
+        foreach (['header', 'footer'] as $part) {
+            if (isset($parts[$part])) {
+                $settings[$part] = $parts[$part];
+            }
+        }
+
+        $format = Core_TemplateWebservice_Helper::getPdfFormat($element);
+        $orientation = Core_TemplateWebservice_Helper::getPdfOrientation($element);
+
+        if (null !== $format) {
+            $settings['format'] = $format;
+        }
+
+        if (null !== $orientation) {
+            $settings['orientation'] = $orientation;
+        }
+
+        foreach ((array)Core_TemplateWebservice_Helper::getPdfMargins($element, false) as $side => $centimetres) {
+            $settings['margin_' . $side] = $centimetres;
+        }
+
+        if (empty($main) && empty($settings)) {
+            throw Core_TemplateWebservice_Helper::getInvalidParameter('Nothing to change. Give at least one part or setting.');
+        }
+
+        if (!empty($settings) && empty($rows['settings'])) {
+            throw Core_TemplateWebservice_Helper::getInvalidParameter('The template has no page settings yet. Open and save it once in PDF Maker, then try again.');
+        }
+
+        $this->checkTemplateVariables($moduleName, $parts, (bool)Core_TemplateWebservice_Helper::getBool($element, 'accept_unknown'));
+
+        if (Core_TemplateWebservice_Helper::getBool($element, 'check_only')) {
+            return Core_TemplateWebservice_Helper::getCheckOnlyResult([
+                'name' => (string)$rows['main']['filename'],
+                'module' => $moduleName,
+                'used_by_others' => $this->getUsedByOthers($rows),
+                'removed' => $removed,
+            ]);
+        }
+
+        // The backup is written first; saveBackup() throws when it fails, so the template is not changed then.
+        $backupId = (new Core_TemplateBackup_Model())->saveBackup(self::MAKER, $templateId, ['main' => $rows['main'], 'settings' => $rows['settings']], Core_TemplateBackup_Model::REASON_UPDATE);
+        $this->saveTemplateRows($templateId, $main, $settings);
+
+        return array_merge($this->getTemplateSummary($this->getTemplateRows($templateId)), [
+            'backup_id' => (string)$backupId,
+            'removed' => $removed,
+        ]);
+    }
+
+    /**
+     * Restores the content and page settings of a template from a backup after backing up its current state
+     * (template_restore). Module, owner, sharing and portal flags are never changed.
+     *
+     * @param int $templateId template id
+     * @param int $backupId   backup id, 0 for the newest backup made before a change
+     * @return array
+     * @throws Exception
+     */
+    public function restoreTemplate(int $templateId, int $backupId): array
+    {
+        $rows = $this->getEditableTemplateRows($templateId);
+        $backupModel = new Core_TemplateBackup_Model();
+        $backup = $backupModel->getBackup(self::MAKER, $templateId, $backupId);
+        $main = array_intersect_key($backup['rows']['main'], array_flip(['description', 'body']));
+        $settings = array_diff_key((array)($backup['rows']['settings'] ?? []), array_flip(self::RESTORE_SKIP_SETTINGS));
+        $settings = array_intersect_key($settings, (array)$rows['settings']);
+
+        if (empty($main) && empty($settings)) {
+            throw Core_TemplateWebservice_Helper::getInvalidParameter('The backup is empty or damaged. Nothing was changed.');
+        }
+
+        // Backups hold HTML saved earlier (also from the editor); it is cleaned like an update before it is written back.
+        $removed = [];
+        $parts = Core_TemplateWebservice_Helper::getCleanParts([
+            'body' => $main['body'] ?? null,
+            'header' => $settings['header'] ?? null,
+            'footer' => $settings['footer'] ?? null,
+        ], ['body', 'header', 'footer'], $removed, [
+            'header' => self::MAX_HEADER_FOOTER_BYTES,
+            'footer' => self::MAX_HEADER_FOOTER_BYTES,
+        ]);
+
+        if (isset($parts['body'])) {
+            $main['body'] = $parts['body'];
+        }
+
+        foreach (['header', 'footer'] as $part) {
+            if (isset($parts[$part])) {
+                $settings[$part] = $parts[$part];
+            }
+        }
+
+        $newBackupId = $backupModel->saveBackup(self::MAKER, $templateId, ['main' => $rows['main'], 'settings' => $rows['settings']], Core_TemplateBackup_Model::REASON_RESTORE);
+        $this->saveTemplateRows($templateId, $main, $settings);
+
+        return array_merge($this->getTemplateSummary($this->getTemplateRows($templateId)), [
+            'restored_backup_id' => (string)$backup['id'],
+            'backup_id' => (string)$newBackupId,
+            'removed' => $removed,
+        ]);
+    }
+
+    /**
+     * Requires active PDF Maker, the module privilege and the PDF Maker profile permission.
+     *
+     * @param string $action PDF Maker profile action: DETAIL or EDIT
+     * @return void
+     * @throws WebServiceException ACCESS_DENIED
+     */
+    protected function checkTemplateAccess(string $action = 'DETAIL'): void
+    {
+        $pdfMaker = PDFMaker_PDFMaker_Model::getInstance();
+        $userPrivileges = Users_Privileges_Model::getCurrentUserPrivilegesModel();
+
+        if (!vtlib_isModuleActive('PDFMaker') || !$userPrivileges->hasModulePermission(getTabid('PDFMaker')) || !$pdfMaker->checkPermissions($action)) {
+            throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'You are not allowed to use PDF Maker templates.');
+        }
+    }
+
+    /**
+     * Returns the rows of a template the current user may edit.
+     *
+     * @param int $templateId template id
+     * @return array ['main' => array, 'settings' => array]
+     * @throws WebServiceException RECORD_NOT_FOUND, ACCESS_DENIED
+     */
+    protected function getEditableTemplateRows(int $templateId): array
+    {
+        $this->checkTemplateAccess('EDIT');
+        $rows = $this->getTemplateRows($templateId);
+
+        if (!PDFMaker_PDFMaker_Model::getInstance()->isTemplateEditable($templateId)) {
+            throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'You are not allowed to change this PDF template.');
+        }
+
+        Core_TemplateWebservice_Helper::getTargetModule((string)$rows['main']['module']);
+
+        return $rows;
+    }
+
+    /**
+     * Returns the stored rows of a template, not HTML-encoded.
+     *
+     * @param int $templateId template id
+     * @return array ['main' => array, 'settings' => array]
+     * @throws WebServiceException RECORD_NOT_FOUND for a missing or deleted template
+     */
+    protected function getTemplateRows(int $templateId): array
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT * FROM vtiger_pdfmaker WHERE templateid = ? AND deleted = ?', [$templateId, 0]);
+        $main = $db->fetchByAssoc($result, -1, false);
+
+        if (empty($main)) {
+            throw new WebServiceException(WebServiceErrorCode::$RECORDNOTFOUND, 'PDF template not found.');
+        }
+
+        $result = $db->pquery('SELECT * FROM vtiger_pdfmaker_settings WHERE templateid = ?', [$templateId]);
+        $settings = $db->fetchByAssoc($result, -1, false);
+
+        return ['main' => $main, 'settings' => is_array($settings) ? $settings : []];
+    }
+
+    /**
+     * Writes changed columns of the template and its settings.
+     *
+     * @param int   $templateId template id
+     * @param array $main       vtiger_pdfmaker column => value
+     * @param array $settings   vtiger_pdfmaker_settings column => value
+     * @return void
+     */
+    protected function saveTemplateRows(int $templateId, array $main, array $settings): void
+    {
+        $db = PearDatabase::getInstance();
+
+        foreach (['vtiger_pdfmaker' => $main, 'vtiger_pdfmaker_settings' => $settings] as $table => $data) {
+            if (empty($data)) {
+                continue;
+            }
+
+            $columns = implode(', ', array_map(static fn($column) => '`' . $column . '` = ?', array_keys($data)));
+            $db->pquery('UPDATE ' . $table . ' SET ' . $columns . ' WHERE templateid = ?', array_merge(array_values($data), [$templateId]));
+        }
+    }
+
+    /**
+     * Checks the variables of the changed parts against the variables of the template module.
+     *
+     * @param string $moduleName    template module
+     * @param array  $parts         part name => HTML
+     * @param bool   $acceptUnknown true when the user confirmed unknown variables
+     * @return void
+     * @throws Exception
+     */
+    protected function checkTemplateVariables(string $moduleName, array $parts, bool $acceptUnknown): void
+    {
+        if (empty($parts)) {
+            return;
+        }
+
+        $known = Core_TemplateVariables_Model::getKnownVariables(Core_TemplateVariables_Model::getInstance(self::MAKER)->getVariables($moduleName));
+        Core_TemplateVariables_Helper::checkVariables(self::MAKER, $moduleName, $parts, $known, $acceptUnknown);
+    }
+
+    /**
+     * The bundled templates of the free edition are used by every user.
+     *
+     * @param array $rows template rows
+     * @return string[]
+     */
+    protected function getUsedByOthers(array $rows): array
+    {
+        return ['template used by all users'];
+    }
+
+    /**
+     * Returns the template summary shared by get, update and restore.
+     *
+     * @param array $rows template rows
+     * @return array
+     */
+    protected function getTemplateSummary(array $rows): array
+    {
+        $main = $rows['main'];
+        $settings = $rows['settings'];
+        $margins = [];
+
+        foreach (Core_TemplateWebservice_Helper::MARGIN_SIDES as $side) {
+            $margins[$side] = (float)($settings['margin_' . $side] ?? 0);
+        }
+
+        return [
+            'maker' => self::MAKER,
+            'id' => (string)$main['templateid'],
+            'name' => (string)$main['filename'],
+            'module' => (string)$main['module'],
+            'description' => (string)$main['description'],
+            'sharing' => 'public',
+            'members' => [],
+            'owner' => Core_TemplateWebservice_Helper::getUserName((int)($settings['owner'] ?? 1)),
+            'is_active' => true,
+            'is_default' => true,
+            'used_by_others' => $this->getUsedByOthers($rows),
+            'url' => Core_TemplateWebservice_Helper::getUrl('module=PDFMaker&view=DetailFree&templateid=' . (int)$main['templateid']),
+            'format' => (string)($settings['format'] ?? 'A4'),
+            'orientation' => (string)($settings['orientation'] ?? 'portrait'),
+            'margins_cm' => $margins,
+            'file_name' => (string)($settings['file_name'] ?? ''),
+        ];
     }
 }

@@ -182,9 +182,19 @@ class Users_List_View extends Settings_Vtiger_List_View
             $viewer->assign('PAGE_COUNT', $pageCount);
             $viewer->assign('LISTVIEW_COUNT', $totalCount);
         }
+
+        $isModuleEditable = $listViewModel->getModule()->isPermitted('EditView');
+        $isModuleDeletable = $listViewModel->getModule()->isPermitted('Delete');
+        $recordActionLinks = [];
+
+        foreach ($this->listViewEntries as $recordId => $record) {
+            $recordActionLinks[$recordId] = $listViewModel->getRecordActionLinks($record, $isModuleEditable, $isModuleDeletable);
+        }
+
         $viewer->assign('MODULE_MODEL', $listViewModel->getModule());
-        $viewer->assign('IS_MODULE_EDITABLE', $listViewModel->getModule()->isPermitted('EditView'));
-        $viewer->assign('IS_MODULE_DELETABLE', $listViewModel->getModule()->isPermitted('Delete'));
+        $viewer->assign('IS_MODULE_EDITABLE', $isModuleEditable);
+        $viewer->assign('IS_MODULE_DELETABLE', $isModuleDeletable);
+        $viewer->assign('LISTVIEW_RECORD_ACTION_LINKS', $recordActionLinks);
         $viewer->assign('USER_MODEL', Users_Record_Model::getCurrentUserModel());
         $viewer->assign('SEARCH_VALUE', $searchValue);
         $viewer->assign('SEARCH_DETAILS', $searchParams);

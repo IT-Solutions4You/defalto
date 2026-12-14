@@ -1,3 +1,12 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # List filtering
 
 - `Documents_List_View` overrides list initialization to support document folders (`folder_id` and `folder_value` are passed to `Documents_ListView_Model`); `Documents_ListAjax_View` inherits it. Query execution and folder restrictions stay in `Documents_ListView_Model`; filter metadata and editor assets belong to Core. Documents list JavaScript inherits the shared Vtiger search pipeline.
@@ -14,6 +23,7 @@
 # Document storage
 
 - Uploaded files use `Core_Storage_Model::initAttachmentFileDirectory()`. The root is `$storage_directory`; an unset or empty value falls back to `storage/`. Absolute roots outside the web directory are supported.
+- `Documents_Record_Model::createFromAttachment()` creates an internal document for a file already written and validated by `Core_Attachment_Model`. The Documents entity saves the attachment metadata and file relation inside the document save lifecycle before post-save events. Direct Document uploads still use their normal input.
 - `CRMEntity::getAttachmentUploadPath()` is the shared upload hook and delegates to `decideFilePath()`, so Documents follows the same storage policy as other persisted attachments.
 - The dated `<year>/<month name>/week<N>` directory (week 1-5) is created recursively and written to `vtiger_attachments.path`. Downloads resolve files through `Core_Storage_Model::getAttachmentFilePath()` from that stored path, so existing documents keep their original location when `$storage_directory` changes. Relative stored paths resolve against `root_directory`.
 

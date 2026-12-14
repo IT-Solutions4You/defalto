@@ -9,6 +9,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Vtiger shared runtime
 
+- For an authenticated request with no module, WebUI resolves an active, non-Home landing module through its `getDefaultViewName()` contract. The base module default is List; Home/inactive/missing landing modules retain the Home DashBoard fallback, and anonymous requests retain Users Login. Explicit module/view requests bypass this landing resolution.
+
+- `Vtiger_Link_Model` declares `URL_DIVIDER` (`divider:`) and `URL_LABEL` (`label:`) as exact presentation markers, `URL_TEMPLATE` (`template:`) and `URL_JAVASCRIPT` (`javascript:`) as prefixes, and `URL_PAGE` (`index`) as the legacy CRM-page prefix. `linktype` identifies the link group independently. Use the constants in configurations and `isDivider()`, `isLabel()`, `isTemplate()` or `isPageLoadLink()` when rendering; page-prefix matching and template parsing retain their existing contracts. A template URL is `URL_TEMPLATE . 'File.tpl:Module'`; an omitted module defaults to Vtiger.
+
 - `Vtiger_Install_Model::installModule()` registers Checklist through the shared field-type and event-handler registries after schema creation and the fresh-install legacy field-type seed. `installTables()` must not seed `vtiger_ws_fieldtype` or register handlers. Repeated setup must retain one Checklist field type and the ordinary after-save handler.
 
 - Vtiger_Util_Helper::getUploadSizeInMegabytes() normalizes upload limits: current values below 1048576 are MB; legacy values at or above 1048576 are bytes. getMaxUploadSize()/getMaxUploadSizeInBytes() share this conversion without rewriting configuration. Settings, imports, task uploads, email attachments and webservice field metadata use these helpers. Preserve fractional MB when reading legacy byte limits.
@@ -72,6 +76,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 ## Picklist presentation
 
+- The shared picklist edit template honors `isUnlistedPicklistOptionAllowed()`. An opted-out field with an unlisted value on an existing record uses a disabled placeholder so an unrelated save omits that field. New records and copies keep the field's normal required validation.
 - `Field_Model::getPicklistColors()` normalizes fetched value keys with the same double HTML decoding as `Util_Helper::getPickListValues()`. Color maps must use the original picklist value, including Unicode, quotes and ampersands; templates and dynamic field factories apply escaping at their output boundary. Test values belong only in the authorized CRM configuration, never in runtime defaults.
 
 - Shared record edit forms render standard fields through `blocks/Fields.tpl`; label containers omit `text-secondary` and inherit normal theme text color. The same template serves full create/edit forms, overlays and mass edit. Address blocks use Core-owned edit templates. Quick Create and summary labels have independent styling.

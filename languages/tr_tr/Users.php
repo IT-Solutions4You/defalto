@@ -214,6 +214,7 @@ $languageStrings = [
     //picklist values for Default Calendar View field in MyPreference Page
     'ListView'                            => 'Liste Görünümü',
     'MyCalendar'                          => 'Benim Takvim',
+    'TeamCalendar' => 'Takım Takvimi',
     'SharedCalendar'                      => 'Paylaşılan Takvim',
     'LBL_OWNERSHIP_TRANSFERRED_SUCCESSFULLY' => 'CRM Sahibi başarıyla değiştirildi',
     'LBL_OWNERSHIP_TRANSFERRED_FAILED'       => 'Başarısız değişen CRM sahibi',

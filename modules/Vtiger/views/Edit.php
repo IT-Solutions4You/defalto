@@ -223,6 +223,11 @@ class Vtiger_Edit_View extends Vtiger_Index_View
         $viewer->assign('RECORD_STRUCTURE_MODEL', $recordStructureInstance);
         $recordStructure = $recordStructureInstance->getStructure();
         $recordActionDenyReason = null;
+        $attachments = Core_RecordAttachments_Model::getFieldForCreate($recordModel);
+
+        if ($attachments) {
+            $recordStructure[$attachments->get('block')->get('label')][$attachments->getName()] = $attachments;
+        }
 
         // Fields locked by record action rules are shown read-only and not submitted (not for copies)
         if (!empty($record) && !$request->get('isDuplicate') && !in_array($moduleName, Core_RecordActionPermission_Model::NON_ENTITY_MODULES, true)) {
@@ -268,11 +273,17 @@ class Vtiger_Edit_View extends Vtiger_Index_View
         }
     }
 
+    public function getHeaderScripts(Vtiger_Request $request): array
+    {
+        return array_merge(parent::getHeaderScripts($request), $this->checkAndConvertJsScripts(['modules.Core.resources.AttachmentUpload']));
+    }
+
     public function getOverlayHeaderScripts(Vtiger_Request $request)
     {
         $moduleName = $request->getModule();
         $jsFileNames = [
             "modules.$moduleName.resources.Edit",
+            'modules.Core.resources.AttachmentUpload',
         ];
         $jsScriptInstances = $this->checkAndConvertJsScripts($jsFileNames);
 

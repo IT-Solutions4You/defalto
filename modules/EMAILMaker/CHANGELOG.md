@@ -1,3 +1,7 @@
+## 1.8 - 2026-12-14
+
+- The Defalto AI Connector can list the variables of a module and create, read, change and restore e-mail templates with the same editing and sharing permissions as the CRM. Every change is checked for unsafe HTML and unknown variables and is backed up first, so a previous version can be restored.
+
 ## 1.7 - 2026-12-08
 
 - Restricted saving and deleting self-defined labels and their translations to administrators, including direct requests and bulk deletion.

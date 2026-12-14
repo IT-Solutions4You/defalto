@@ -171,7 +171,7 @@ class Vtiger_WebUI extends Vtiger_EntryPoint
                     if (!empty($defaultModule) && $defaultModule != 'Home' && $moduleModel && $moduleModel->isActive()) {
                         $module = $defaultModule;
                         $qualifiedModuleName = $defaultModule;
-                        $view = 'List';
+                        $view = $moduleModel->getDefaultViewName();
                     } else {
                         $module = 'Home';
                         $qualifiedModuleName = 'Home';

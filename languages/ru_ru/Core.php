@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Вложения',
+    'LBL_ATTACHMENTS_HINT' => 'Максимальный размер одного файла: %s МБ.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Введите название группы длиной от 1 до 100 символов без запятых, двойных кавычек и угловых скобок.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Выберите хотя бы одного участника группы.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Группа создана.',

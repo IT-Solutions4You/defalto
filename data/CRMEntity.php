@@ -762,7 +762,7 @@ class CRMEntity extends CRMExtension
                     $fldvalue = Vtiger_Currency_UIType::convertToDBFormat($this->column_fields[$fieldname], null, true);
                 } elseif ($uitype == 69) {
                     $fldvalue = $this->column_fields[$fieldname];
-                    if (php7_count($_FILES)) {
+                    if (!empty($_FILES[$fieldname])) {
                         $IMG_FILES = $_FILES[$fieldname];
                         if ($_REQUEST['action'] == 'MassSave' || $_REQUEST['action'] == 'MassEditSave') {
                             if ($IMG_FILES[0]['error'] == 0) {
@@ -829,7 +829,7 @@ class CRMEntity extends CRMExtension
                         }
                         $fldvalue = implode(',', $uploadedFileNames);
                     }
-                } elseif ($uitype == 61 && php7_count($_FILES)) {
+                } elseif ($uitype == 61 && !empty($_FILES[$fieldname])) {
                     if ($module == "ModComments") {
                         $UPLOADED_FILES = $_FILES[$fieldname];
                         $uploadedFileNames = [];

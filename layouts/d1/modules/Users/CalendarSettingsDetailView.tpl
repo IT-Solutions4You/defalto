@@ -19,7 +19,7 @@
             <div class="container-fluid border-bottom p-3">
                 <div class="row align-items-center">
                     <div class="col-lg">
-                        <h4 class="m-0">{vtranslate($BLOCK_LABEL_KEY, $MODULE_NAME)}</h4>
+                        <h4 class="m-0">{vtranslate($BLOCK_LABEL_KEY, $MODULE_NAME)}: {$RECORD->getDisplayName()|escape}</h4>
                     </div>
                     <div class="col-lg-auto">
                         <div class="detailViewButtoncontainer">

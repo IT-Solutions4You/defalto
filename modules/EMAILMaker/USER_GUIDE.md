@@ -67,3 +67,7 @@ Existing recipient rows remain saved when your permissions no longer allow selec
 ## Amounts with their own currency
 
 Insert a payment's **Amount** field like any other template field. Amount fields with their own currency display the saved amount with that currency's symbol, including USD **$**, using the template's number formatting settings. The sender's currency does not convert the amount. Related-record amount fields use the related record's currency.
+
+# Defalto AI Connector
+
+The Defalto AI Connector can show the variables of a module and create, read, change and restore e-mail templates. It follows the same EMAILMaker editing permissions and template sharing as the CRM; only the owner of a template or an administrator can change its sharing. Scripts and other unsafe HTML are removed before saving, and variables that the module does not know are refused unless you confirm them. Before every change the previous version is backed up, so you can ask the assistant to restore it. Templates created by the assistant are owned by you and appear in the normal template list.

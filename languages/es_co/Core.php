@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Archivos adjuntos',
+    'LBL_ATTACHMENTS_HINT' => 'Tamaño máximo por archivo: %s MB.',
     'LBL_ADD_GROUP' => 'Agregar grupo',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Introduzca un nombre de grupo de 1 a 100 caracteres sin comas, comillas dobles ni signos de menor o mayor.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Seleccione al menos un miembro del grupo.',

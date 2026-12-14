@@ -24,3 +24,5 @@ Amount fields with their own currency show the saved amount and its currency sym
 ## Defalto AI Connector
 
 The Defalto AI Connector can list the PDF template available for a record and save a generated PDF as a Document related to the record. It uses the active CRM languages and follows the same record, PDF export, and Documents permissions as the CRM.
+
+The AI Connector can also show the variables of a module and read, change and restore the PDF templates you may edit: description, body, header, footer, page format, orientation and margins. Scripts and other unsafe HTML are removed before saving, and variables that the module does not know are refused unless you confirm them. Before every change the previous version is backed up, so you can ask the assistant to restore it. Changed templates look and work the same as templates edited in PDF Maker. Creating new PDF templates and changing their name, sharing or default status needs PDF Maker Pro.

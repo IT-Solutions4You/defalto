@@ -428,7 +428,7 @@ class Contacts extends CRMEntity
         );
         $old_attachmentid = $adb->query_result($old_result, 0, 'crmid');
 
-        foreach ($_FILES as $fileindex => $files) {
+        foreach (Core_RecordAttachments_Model::getLegacyUploads($_FILES) as $fileindex => $files) {
             if ($files['name'] != '' && $files['size'] > 0) {
                 $files['original_name'] = vtlib_purify($_REQUEST[$fileindex . '_hidden']);
                 $file_saved = $this->uploadAndSaveFile($id, $module, $files);

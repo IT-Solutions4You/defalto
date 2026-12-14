@@ -1710,6 +1710,11 @@ class Vtiger_Field_Model extends Vtiger_Field
         return true;
     }
 
+    public function isUnlistedPicklistOptionAllowed(): bool
+    {
+        return true;
+    }
+
     public function isReferenceField()
     {
         return ($this->getFieldDataType() == self::REFERENCE_TYPE) ? true : false;
@@ -1883,7 +1888,7 @@ class Vtiger_Field_Model extends Vtiger_Field
 
         if (in_array($fieldName, ['description', 'signature', 'accesskey', 'imagename']) ||
             in_array((int)$this->get('uitype'), [self::UITYPE_FULL_WIDTH_TEXT_AREA, self::UITYPE_IMAGE]) ||
-            in_array($this->getFieldDataType(), ['recurrence', 'reminder', 'checklist'])
+            in_array($this->getFieldDataType(), ['recurrence', 'reminder', 'checklist', 'AttachmentUpload'])
         ) {
             return true;
         }

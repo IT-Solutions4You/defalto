@@ -1,6 +1,17 @@
+<!--
+This file is part of Defalto, a CRM software developed by IT-Solutions4You s.r.o.
+
+Copyright (c) IT-Solutions4You s.r.o.
+
+This file is licensed under the GNU AGPL v3 License.
+See LICENSE-AGPLv3.txt for more details.
+-->
+
 # Documents
 
 Documents stores files uploaded by users and makes them available from document records and related CRM records. Documents can be organized into folders, marked active or inactive, previewed when their type is supported, and downloaded according to user permissions.
+
+Files selected under **Attachments** while creating a supported record appear in that record’s **Documents** tab after saving.
 
 Document lists can be sorted by available document fields in ascending or descending order. Invalid or unavailable sort fields are rejected to keep list and record navigation safe.
 

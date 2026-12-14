@@ -127,6 +127,29 @@ class Appointments_Events_Action extends Core_Controller_Action
         $response->emit();
     }
 
+    public function SaveSelection(Vtiger_Request $request): void
+    {
+        Appointments_UsersGroups_Model::getInstance()->saveRequestedSelection(
+            (array)$request->get('users_groups'),
+            $request->get('users_groups_mode')
+        );
+
+        $response = new Vtiger_Response();
+        $response->setResult(['success' => true]);
+        $response->emit();
+    }
+
+    public function requiresPermission(Vtiger_Request $request): array
+    {
+        $permissions = parent::requiresPermission($request);
+
+        if ('SaveSelection' === $request->getMode()) {
+            $permissions[] = ['module_parameter' => 'module', 'action' => 'DetailView'];
+        }
+
+        return $permissions;
+    }
+
     /**
      * @param Vtiger_Request $request
      *
@@ -147,7 +170,7 @@ class Appointments_Events_Action extends Core_Controller_Action
      */
     public function validateRequest(Vtiger_Request $request): bool
     {
-        if (in_array($request->getMode(), ['DeleteEventType', 'EditEventType'])) {
+        if (in_array($request->getMode(), ['DeleteEventType', 'EditEventType', 'SaveSelection'], true)) {
             return $request->validateWriteAccess();
         }
 
@@ -161,6 +184,7 @@ class Appointments_Events_Action extends Core_Controller_Action
     {
         parent::__construct();
         $this->exposeMethod('Range');
+        $this->exposeMethod('SaveSelection');
         $this->exposeMethod('EditEventType');
         $this->exposeMethod('DeleteEventType');
         $this->exposeMethod('EventInfo');

@@ -335,9 +335,12 @@ class Appointments_Events_Model extends Vtiger_Base_Model
         $filter = (array)$request->get('filter');
         $visibleEventTypes = (array)$filter['event_types'];
         $events = [];
+        $ownerIds = null;
 
         if (!empty($filter['users_groups'])) {
-            $_SESSION['users_groups_selected'] = $filter['users_groups'];
+            $usersGroups = Appointments_UsersGroups_Model::getInstance();
+            $filter['users_groups'] = $usersGroups->getRequestedSelection((array)$filter['users_groups']);
+            $ownerIds = $usersGroups->getOwnerIds($filter['users_groups']);
         }
 
         /** @var Appointments_Events_Model $instance */
@@ -357,7 +360,8 @@ class Appointments_Events_Model extends Vtiger_Base_Model
 
             $instance->set('start_date', $request->get('start'));
             $instance->set('end_date', $request->get('end'));
-            $instance->set('filter', $request->get('filter'));
+            $instance->set('filter', $filter);
+            $instance->set('filter_owner_ids', $ownerIds);
 
             $events = array_merge($events, $instance->getRecords());
         }
@@ -422,27 +426,6 @@ class Appointments_Events_Model extends Vtiger_Base_Model
         }
 
         return $value;
-    }
-
-    /**
-     * @param string $name
-     *
-     * @return array
-     */
-    public function getGroupUserNames(string $name): array
-    {
-        $group = Appointments_Groups_Model::getInstance();
-        $userNames = [];
-
-        if ($group) {
-            $users = $group->getUsersList($name);
-
-            foreach ($users as $user) {
-                $userNames[] = decode_html($user->getName());
-            }
-        }
-
-        return $userNames;
     }
 
     /**
@@ -611,6 +594,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
         $record = [
             'id'              => $this->get('id') . 'x' . $recordModel->getId(),
             'title'           => decode_html($recordModel->getName()),
+            'owner'           => Appointments_UsersGroups_Model::getOwnerAvatar((int)$recordModel->get('assigned_user_id')),
             'start'           => $startDate,
             'end'             => $startDate,
             'url'             => $recordModel->getDetailViewUrl(),
@@ -937,7 +921,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
 
         [$startField, $endField] = $fields;
 
-        /** @var EnhancedQueryGenerator|Appointments_QueryGenerator_Model $queryGenerator */
+        /** @var Core_QueryGenerator_Model $queryGenerator */
         $queryGenerator = $this->listViewModel->get('query_generator');
 
         if ($this->isCalendar() && $queryGenerator instanceof Appointments_QueryGenerator_Model) {
@@ -1020,8 +1004,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
     public function retrieveFilterConditions()
     {
         $filter = $this->get('filter');
-        $currentUser = Users_Record_Model::getCurrentUserModel();
-        /** @var EnhancedQueryGenerator $queryGenerator */
+        /** @var Core_QueryGenerator_Model $queryGenerator */
         $queryGenerator = $this->listViewModel->get('query_generator');
 
         if ($this->isCalendar() && !empty($filter['calendar_type'])) {
@@ -1029,35 +1012,16 @@ class Appointments_Events_Model extends Vtiger_Base_Model
         }
 
         if (!empty($filter['users_groups'])) {
-            $selectedUsers = (array)$filter['users_groups'];
-            $searchUsers = [];
+            $usersGroups = Appointments_UsersGroups_Model::getInstance();
+            $selectedValues = (array)$filter['users_groups'];
+            $ownerIds = $this->get('filter_owner_ids') ?? $usersGroups->getOwnerIds($selectedValues);
 
-            foreach ($selectedUsers as $selectedUser) {
-                [$type, $name] = explode('::::', $selectedUser);
-
-                if ('UsersByGroups' === $type) {
-                    $searchUsers = array_merge($searchUsers, $this->getGroupUserNames($name));
-                } else {
-                    $searchUsers[] = decode_html($name);
-                }
-            }
-
-            if ($queryGenerator->conditionInstanceCount > 0) {
-                $queryGenerator->startGroup($queryGenerator::$AND);
+            if ($queryGenerator instanceof Appointments_QueryGenerator_Model && $usersGroups->isCurrentUserOnly($selectedValues)) {
+                $currentUser = Users_Record_Model::getCurrentUserModel();
+                $queryGenerator->addOwnerIdsOrInvitedUserCondition($ownerIds, (int)$currentUser->getId());
             } else {
-                $queryGenerator->startGroup('');
+                $queryGenerator->addOwnerIdsCondition($ownerIds);
             }
-
-            $queryGenerator->addCondition('assigned_user_id', implode(',', $searchUsers), 'c');
-
-            if ($this->isCalendar() && 1 === count($selectedUsers) && $selectedUsers[0] === decode_html('Users::::' . $currentUser->getName())) {
-                $queryGenerator->addCondition('invite_users', 'replace_invite_users', 'e', $queryGenerator::$OR);
-                $this->listViewModel->set('src_module', 'Appointments');
-                $this->listViewModel->set('src_field', 'invite_users');
-                $this->listViewModel->set('src_record', $currentUser->getId());
-            }
-
-            $queryGenerator->endGroup();
         }
     }
 
@@ -1072,7 +1036,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
 
         $queryGenerator = $this->isCalendar()
             ? new Appointments_QueryGenerator_Model($module, $user)
-            : new EnhancedQueryGenerator($module, $user);
+            : new Core_QueryGenerator_Model($module, $user);
         $queryGenerator->setFields($this->getListFields());
 
         $moduleSpecificControllerPath = 'modules/' . $module . '/controllers/ListViewController.php';

@@ -51,6 +51,13 @@
                                 <div class="col">
                                     <div class="text-truncate">{$TYPE_VALUE}</div>
                                 </div>
+                                {if $CURRENT_USER->isAdminUser()}
+                                    <div class="col-auto p-0">
+                                        <button type="button" class="btn btn-sm text-inherit calendarTypeColorEdit" data-value="{Vtiger_Util_Helper::toSafeHTML($TYPE_KEY)}" data-value-id="{$TYPE_VALUE_IDS[$TYPE_KEY]}" data-field-id="{$TYPE_FIELD_ID}" title="{vtranslate('LBL_SELECT_COLOR', 'Settings:Picklist')}">
+                                            <i class="fa-solid fa-palette"></i>
+                                        </button>
+                                    </div>
+                                {/if}
                             </label>
                         {/foreach}
                     </div>
@@ -118,36 +125,47 @@
                             {/foreach}
                         </div>
                     {/if}
-                    <div id="users_groups_tabs" class="mt-3">
+                    <div id="users_groups_tabs" class="mt-3" data-selection-mode="{$USERS_GROUPS_MODE|escape}">
                         <div class="btn-group w-100 mb-2">
-                            <button type="button" class="select_user btn-select btn btn-primary active">
+                            <button type="button" data-selection-mode="my" class="select_user btn-select btn btn-primary{if 'my' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
                                 <div>
                                     <i class="fa fa-user"></i>
                                 </div>
                                 <span>{vtranslate('LBL_CALENDAR_VIEW', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" class="select_users btn-select btn btn-primary">
+                            <button type="button" data-selection-mode="shared" class="select_users btn-select btn btn-primary{if 'shared' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
                                 <div>
                                     <i class="fa fa-users"></i>
                                 </div>
                                 <span>{vtranslate('LBL_SHARED_CALENDAR', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" class="select_groups btn-select btn btn-primary">
-                                <div>
-                                    <i class="fa-solid fa-people-group"></i>
+                            {if !empty($USERS_GROUPS_TABS)}
+                                <button type="button" data-selection-mode="teams" class="select_groups btn-select btn btn-primary{if 'teams' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
+                                    <div>
+                                        <i class="fa-solid fa-people-group"></i>
+                                    </div>
+                                    <span>{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</span>
+                                </button>
+                            {/if}
+                        </div>
+                        {if !empty($USERS_GROUPS_TABS)}
+                            <div class="mb-2 select_groups_actions container-fluid hide">
+                                <div class="row align-items-center py-2 rounded">
+                                    <div class="col-auto">
+                                        <input id="massSelectTeams" type="checkbox" class="form-check-input m-0 massSelectTeams">
+                                    </div>
+                                    <label class="col text-truncate fw-bold" for="massSelectTeams">{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</label>
                                 </div>
-                                <span>{vtranslate('LBL_TEAM_CALENDAR', $QUALIFIED_MODULE)}</span>
-                            </button>
-                        </div>
-                        <div class="mb-2 select_groups_actions hide">
-                            <select class="form-select select_group">
                                 {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
-                                    <option class="select_group" value="Groups::::{$USERS_GROUPS_TAB['name']}" data-name="Groups::::{$USERS_GROUPS_TAB['name']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])}'>
-                                        {$USERS_GROUPS_TAB['name']}
-                                    </option>
+                                    <label class="row align-items-center py-2 rounded">
+                                        <span class="col-auto">
+                                            <input type="checkbox" class="form-check-input m-0 selectTeam" value="Groups::::{$USERS_GROUPS_TAB['id']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])|escape}'>
+                                        </span>
+                                        <span class="col text-truncate">{$USERS_GROUPS_TAB['name']|escape}</span>
+                                    </label>
                                 {/foreach}
-                            </select>
-                        </div>
+                            </div>
+                        {/if}
                         <div class="mb-2 select_users_actions hide">
                             <div class="select_users_and_groups btn btn-outline-secondary w-100 d-flex justify-content-between">
                                 <span class="ms-2">{vtranslate('LBL_FILTER', $QUALIFIED_MODULE)}</span>
@@ -155,7 +173,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="selected_user_and_groups_images">
+                    <div id="selected_user_and_groups_images" data-remove-label="{vtranslate('LBL_REMOVE', 'Core')|escape}">
                         <textarea id="users_and_groups_images" class="hide">{json_encode($USERS_GROUPS_INFO)}</textarea>
                         <textarea id="users_groups_group_selected" class="hide">{json_encode($USERS_GROUPS_GROUP_SELECTED)}</textarea>
                         <textarea id="users_groups_user_selected" class="hide">{json_encode($USERS_GROUPS_USER_SELECTED)}</textarea>

@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Załączniki',
+    'LBL_ATTACHMENTS_HINT' => 'Maksymalny rozmiar pojedynczego pliku: %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Wpisz nazwę grupy o długości od 1 do 100 znaków bez przecinków, cudzysłowów i nawiasów ostrych.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Wybierz co najmniej jednego członka grupy.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Grupa została utworzona.',

@@ -10,6 +10,21 @@
 
 class Appointments_QueryGenerator_Model extends Core_QueryGenerator_Model
 {
+    public function addOwnerIdsOrInvitedUserCondition(array $ownerIds, int $userId): self
+    {
+        $ownerIds = array_map('intval', $ownerIds ?: [0]);
+
+        return $this->addStructuredWhereCondition(
+            sprintf(
+                '(%s IN (%s) OR %s IN (SELECT record_id FROM its4you_invited_users WHERE user_id = ?))',
+                $this->getOwnerColumn(),
+                generateQuestionMarks($ownerIds),
+                $this->getBaseTableIndexColumn()
+            ),
+            array_merge($ownerIds, [$userId])
+        );
+    }
+
     public function parseAdvFilterList($advFilterList, $glue = '')
     {
         $hasTodayEventRange = false;

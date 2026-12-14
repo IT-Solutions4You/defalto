@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12 - 2026-12-14
+
+- Documents saved again at the end of the same request (for example a status change by the document approval) no longer save the rows of the simplified product block twice.
+
 ## 1.12 - 2026-12-09
 
 - Automatic item discounts: new items (and items whose product is changed) get a discount from a matrix of a product or service picklist (rows) and an organization picklist (columns), with default rows and columns. Administrators set the matrix, the fields and the documents that use it (Quotes, Sales Orders and Invoices by default) in Settings > Inventory Items > Discounts; a row can be excluded with Do not apply. Saving the settings does not change saved documents.
