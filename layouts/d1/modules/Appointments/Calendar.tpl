@@ -127,20 +127,20 @@
                     {/if}
                     <div id="users_groups_tabs" class="mt-3" data-selection-mode="{$USERS_GROUPS_MODE|escape}">
                         <div class="btn-group w-100 mb-2">
-                            <button type="button" data-selection-mode="my" class="select_user btn-select btn btn-primary{if !$IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
+                            <button type="button" data-selection-mode="my" class="select_user btn-select btn btn-primary{if 'my' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
                                 <div>
                                     <i class="fa fa-user"></i>
                                 </div>
                                 <span>{vtranslate('LBL_CALENDAR_VIEW', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" data-selection-mode="shared" class="select_users btn-select btn btn-primary{if $IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
+                            <button type="button" data-selection-mode="shared" class="select_users btn-select btn btn-primary{if 'shared' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
                                 <div>
                                     <i class="fa fa-users"></i>
                                 </div>
                                 <span>{vtranslate('LBL_SHARED_CALENDAR', $QUALIFIED_MODULE)}</span>
                             </button>
                             {if !empty($USERS_GROUPS_TABS)}
-                                <button type="button" data-selection-mode="teams" class="select_groups btn-select btn btn-primary">
+                                <button type="button" data-selection-mode="teams" class="select_groups btn-select btn btn-primary{if 'teams' === $USERS_GROUPS_ACTIVE_TAB} active{/if}">
                                     <div>
                                         <i class="fa-solid fa-people-group"></i>
                                     </div>
@@ -173,7 +173,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="selected_user_and_groups_images">
+                    <div id="selected_user_and_groups_images" data-remove-label="{vtranslate('LBL_REMOVE', 'Core')|escape}">
                         <textarea id="users_and_groups_images" class="hide">{json_encode($USERS_GROUPS_INFO)}</textarea>
                         <textarea id="users_groups_group_selected" class="hide">{json_encode($USERS_GROUPS_GROUP_SELECTED)}</textarea>
                         <textarea id="users_groups_user_selected" class="hide">{json_encode($USERS_GROUPS_USER_SELECTED)}</textarea>

@@ -339,10 +339,7 @@ class Appointments_Events_Model extends Vtiger_Base_Model
 
         if (!empty($filter['users_groups'])) {
             $usersGroups = Appointments_UsersGroups_Model::getInstance();
-            $filter['users_groups'] = $usersGroups->saveRequestedSelection(
-                (array)$filter['users_groups'],
-                $filter['users_groups_mode'] ?? null
-            );
+            $filter['users_groups'] = $usersGroups->getRequestedSelection((array)$filter['users_groups']);
             $ownerIds = $usersGroups->getOwnerIds($filter['users_groups']);
         }
 

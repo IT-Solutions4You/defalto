@@ -209,18 +209,9 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             return [];
         }
 
-        let self = this,
-            select = $('#field_users_groups'),
-            value = select.val();
+        const values = $('#field_users_groups').val();
 
-        if (!value || !value.length) {
-            let valueSelected = self.getUserSelected();
-
-            self.setUsersGroups(valueSelected);
-            value = select.val();
-        }
-
-        return value;
+        return values?.length ? values : this.getUserSelected();
     },
     hasEmptyTeamSelection: function () {
         const tabsContainer = $('#users_groups_tabs');
@@ -238,12 +229,14 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
     popoverElement: null,
     popoverTemplate: '<div class="popover popoverTemplate" style=""><div class="popover-arrow"></div><div class="popover-content popoverContent"></div></div>',
     registerCloseUsersGroupsButton: function () {
-        $('#selected_user_and_groups_images').on('click', '[data-remove-user]', function () {
-            let element = $('#field_users_groups'),
-                value = $(this).data('remove-user');
+        const self = this;
 
-            element.find('option[value="' + value + '"]').remove();
-            element.trigger('change');
+        $('#selected_user_and_groups_images').on('click', '[data-remove-user]', function (event) {
+            const value = $(this).data('remove-user');
+
+            event.stopPropagation();
+            self.setButtonActive($('#users_groups_tabs .select_users'), 'custom');
+            self.setUsersGroups(self.getUsersAndGroups().filter(owner => owner !== value));
         });
     },
     registerDeleteEvent: function () {
@@ -582,6 +575,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             form = $('#CalendarFilter');
 
         form.on('change', '#field_users_groups', function () {
+            self.saveCalendarSelection();
             self.retrieveEventsRange();
         });
 
@@ -796,20 +790,10 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
     },
     registerSelectUsers: function () {
         const self = this,
-            tabsContainer = $('#users_groups_tabs'),
-            selectedValues = self.getGroupSelected(),
-            selectionMode = tabsContainer.data('selectionMode'),
-            activeButtonMode = selectionMode === 'custom' ? 'shared' : selectionMode;
+            tabsContainer = $('#users_groups_tabs');
 
-        if (selectionMode === 'teams') {
-            tabsContainer.find('.selectTeam').each(function () {
-                $(this).prop('checked', selectedValues.includes($(this).val()));
-            });
-            self.updateMassSelectTeams();
-        }
-
-        self.setButtonActive(tabsContainer.find('.btn-select[data-selection-mode="' + activeButtonMode + '"]'), selectionMode);
-        self.setUsersGroups(selectedValues.length ? selectedValues : self.getUserSelected());
+        self.selectionStorageKey = 'Appointments.calendarSelection.' + app.getUserId();
+        self.restoreCalendarSelection(tabsContainer);
 
         tabsContainer.on('click', '.select_users_and_groups', function () {
             const params = {
@@ -862,6 +846,81 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             }
 
             self.setUsersGroups(self.getSelectedTeamsValues());
+        });
+    },
+    restoreCalendarSelection: function (tabsContainer) {
+        const pending = JSON.parse(sessionStorage.getItem(this.selectionStorageKey)),
+            teams = tabsContainer.find('.selectTeam');
+        let selectionMode = pending?.users_groups_mode ?? tabsContainer.data('selectionMode'),
+            selectedValues = pending?.users_groups ?? this.getGroupSelected();
+
+        if (selectionMode === 'shared' && pending) {
+            selectedValues = this.getUsersSelected();
+        } else if (selectionMode === 'teams') {
+            teams.each(function () {
+                $(this).prop('checked', selectedValues.includes($(this).val()));
+            });
+
+            if (teams.length) {
+                if (!teams.filter(':checked').length) {
+                    teams.prop('checked', true);
+                }
+
+                this.updateMassSelectTeams();
+                selectedValues = this.getSelectedTeamsValues();
+            } else {
+                selectionMode = 'my';
+                selectedValues = this.getUserSelected();
+            }
+        }
+
+        const activeTab = selectionMode === 'custom' ? 'shared' : selectionMode;
+
+        this.setButtonActive(tabsContainer.find('.btn-select[data-selection-mode="' + activeTab + '"]'), selectionMode);
+        this.setUsersGroups(selectedValues);
+
+        if (pending) {
+            this.saveCalendarSelection();
+        }
+    },
+    saveCalendarSelection: function () {
+        const values = this.getUsersAndGroups();
+
+        if (!values.length) {
+            return;
+        }
+
+        // Retain the latest change if navigation interrupts the save request.
+        sessionStorage.setItem(this.selectionStorageKey, JSON.stringify({
+            users_groups: values,
+            users_groups_mode: this.selectionMode,
+        }));
+        this.sendCalendarSelection();
+    },
+    sendCalendarSelection: function () {
+        const pending = sessionStorage.getItem(this.selectionStorageKey);
+
+        if (this.isSavingCalendarSelection || !pending) {
+            return;
+        }
+
+        this.isSavingCalendarSelection = true;
+        app.request.post({data: {
+            module: 'Appointments',
+            action: 'Events',
+            mode: 'SaveSelection',
+            ...JSON.parse(pending),
+        }}).then((error, result) => {
+            this.isSavingCalendarSelection = false;
+
+            if (sessionStorage.getItem(this.selectionStorageKey) !== pending) {
+                this.sendCalendarSelection();
+            } else if (!error && result?.success === true) {
+                sessionStorage.removeItem(this.selectionStorageKey);
+                app.helper.showSuccessNotification({message: app.vtranslate('JS_SAVED_SUCCESSFULLY')});
+            } else {
+                app.helper.showErrorNotification({message: error?.message || app.vtranslate('JS_ERROR')});
+            }
         });
     },
     getSelectedTeamsValues: function () {
@@ -1166,7 +1225,6 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
                 filter: {
                     'calendar_type': self.getCalendarType(),
                     'users_groups': self.getUsersAndGroups(),
-                    'users_groups_mode': self.selectionMode,
                     'event_types': self.getEventType(),
                 }
             };
@@ -1335,11 +1393,12 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         $('.fc-scrollgrid-sync-table tr').attr('style', 'height:16%;');
     },
     setUsersGroups: function (values) {
-        const field = $('#field_users_groups')
+        const field = $('#field_users_groups'),
+            selectedValues = values?.length || this.hasEmptyTeamSelection() ? values : this.getUserSelected();
 
         field.html('');
 
-        $.each(values, function (valueKey, valueData) {
+        $.each(selectedValues, function (valueKey, valueData) {
             field.append($('<option>').val(valueData).text(valueData).prop('selected', true));
         });
 
@@ -1414,11 +1473,13 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         });
     },
     updateSelectedUserImages: function () {
-        let self = this,
+        const self = this,
             visibleElement = $('.selected_user_and_groups_visible'),
             hiddenElement = $('.selected_user_and_groups_hidden'),
             imagesPlusElement = $('.selected_user_and_groups_toggle'),
-            selectUsers = self.getSelectedUserImages();
+            selectUsers = self.getSelectedUserImages(),
+            canRemoveOwner = Object.keys(selectUsers).length > 1,
+            removeLabel = $('#selected_user_and_groups_images').data('removeLabel');
 
         visibleElement.html('');
         hiddenElement.html('');
@@ -1452,6 +1513,15 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             }
 
             row.append(avatar, $('<div>').addClass('col selected_name text-truncate').text(imageInfo.name));
+
+            if (canRemoveOwner) {
+                const removeButton = $('<button type="button">').addClass('btn-close')
+                    .attr('data-remove-user', imageInfo.id)
+                    .attr('aria-label', removeLabel + ' ' + imageInfo.name);
+
+                row.append($('<div>').addClass('col-auto ps-0').append(removeButton));
+            }
+
             appendElement.append(row);
             index++;
         });

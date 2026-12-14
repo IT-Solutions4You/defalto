@@ -10,7 +10,10 @@
 
 class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 {
+    private const SELECTION_MODES = ['my', 'shared', 'teams', 'custom'];
+
     protected static array $ownerAvatars = [];
+    protected ?array $tabs = null;
 
     /**
      * @return array
@@ -67,7 +70,17 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         $values = $this->getSavedSelection();
 
         if ($values) {
-            $mode = $_SESSION['users_groups_mode'] ?? $this->getModeForLegacySelection($values);
+            $mode = $this->getSelectedTab();
+
+            if ('shared' === $mode) {
+                $values = $this->getUsersSelected();
+            } elseif ('teams' === $mode) {
+                $values = $this->getTeamsSelected($values);
+                $mode = $values ? 'teams' : 'my';
+            } elseif ('' === $mode) {
+                // A legacy selection may be a custom list. Keep its saved owners.
+                $mode = $this->getModeForLegacySelection($values);
+            }
         } else {
             $values = $this->getDefaultViewSelected();
             $mode = match (Appointments_Module_Model::getUserDefaultView()) {
@@ -77,27 +90,46 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             };
         }
 
-        if ('teams' === $mode && !isset($this->getTabs()[$values[0] ?? ''])) {
-            return ['mode' => 'my', 'values' => []];
-        }
-
         return ['mode' => $mode, 'values' => $values];
     }
 
-    public function saveRequestedSelection(array $values, mixed $mode): array
+    public function getSelectedTab(): string
+    {
+        $mode = $_SESSION['users_groups_mode'] ?? null;
+
+        return in_array($mode, self::SELECTION_MODES, true) ? $mode : '';
+    }
+
+    public function getTeamsSelected(array $values): array
+    {
+        $tabs = $this->getTabs();
+        $selectedTabs = array_intersect_key($tabs, array_flip($values));
+        $selected = [];
+
+        foreach ($selectedTabs ?: $tabs as $tab) {
+            $selected = array_merge($selected, $tab['values']);
+        }
+
+        return array_values(array_unique($selected));
+    }
+
+    public function getRequestedSelection(array $values): array
+    {
+        return $this->getIdValues($values) ?: ($this->getGroupSelected() ?: $this->getUserSelected());
+    }
+
+    public function saveRequestedSelection(array $values, mixed $mode): void
     {
         $values = $this->getIdValues($values);
 
         if (!$values) {
-            return $this->getGroupSelected() ?: $this->getUserSelected();
+            throw new Exception(vtranslate('LBL_INVALID_FILTER', 'Core'));
         }
 
         $_SESSION['users_groups_selected'] = $values;
-        $_SESSION['users_groups_mode'] = in_array($mode, ['my', 'shared', 'teams', 'custom'], true)
+        $_SESSION['users_groups_mode'] = in_array($mode, self::SELECTION_MODES, true)
             ? $mode
             : $this->getModeForLegacySelection($values);
-
-        return $values;
     }
 
     public function getDefaultViewSelected(): array
@@ -118,12 +150,6 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         return [];
     }
 
-    public function isSharedDefaultViewSelected(): bool
-    {
-        return !$this->getSavedSelection()
-            && Appointments_Module_Model::DEFAULT_VIEW_SHARED_CALENDAR === Appointments_Module_Model::getUserDefaultView();
-    }
-
     protected function getSavedSelection(): array
     {
         return $this->getIdValues((array)($_SESSION['users_groups_selected'] ?? []));
@@ -131,11 +157,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
     protected function getModeForLegacySelection(array $values): string
     {
-        if (str_starts_with($values[0], 'Groups::::')) {
-            return 'teams';
-        }
-
-        return count($values) > 1 ? 'shared' : 'my';
+        return $this->isCurrentUserOnly($values) ? 'my' : 'custom';
     }
 
     /**
@@ -256,6 +278,10 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
      */
     public function getTabs()
     {
+        if (null !== $this->tabs) {
+            return $this->tabs;
+        }
+
         $userRecord = Users_Record_Model::getCurrentUserModel();
         $userId = $userRecord->getId();
         $groups = Appointments_Groups_Model::getInstance();
@@ -283,7 +309,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             ];
         }
 
-        return $tabs;
+        return $this->tabs = $tabs;
     }
 
     /**

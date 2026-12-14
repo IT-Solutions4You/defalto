@@ -9,8 +9,11 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Appointments changelog
 
-## 1.6 - 2026-12-11
+## 1.6 - 2026-12-14
 
+- The calendar keeps your latest owner filter if you refresh while it is being saved and opens with the correct tab highlighted.
+- Reopening Shared shows newly available users and groups. Teams refreshes the members of selected teams, and falls back to all available teams if none of the saved teams are available.
+- Removing a person or group from the sidebar keeps the remaining owners as a custom filter when you reopen the calendar.
 - The calendar sidebar and appointment form offer only the categories available to your role. Editing an existing appointment preserves its current category until you choose another one.
 - Calendar filters show only the selected people or groups, even when their names are similar or identical. The sidebar can hide each owner's events separately.
 - The Users by Group filter includes people from nested groups, roles and subordinate roles. My Calendar shows appointments you own and those you are invited to.
@@ -36,7 +39,6 @@ See LICENSE-AGPLv3.txt for more details.
 - Shared Calendar initially selects all accessible users and groups with global view/edit permission, or users from your role and subordinate roles otherwise; Team Calendar selects the first available team. Saved calendar selections take priority, and users without teams fall back to My Calendar.
 - The Teams tab lets you show several teams or all teams together, without repeating shared members. Clearing all teams empties the calendar until a team is selected again.
 - The calendar hides the Teams tab and team selector when no teams are available to the current user, preventing a previous shared selection from appearing as a team calendar.
-- Reopening the calendar with a previously selected team that is no longer available now shows My Calendar.
 - Appointments now include a Documents related list for uploading or selecting attachments, and a Documents widget between key fields and comments in Summary.
 - Calendar events show the owner's photo, initials or group icon with their name on hover in month, week, day and list views.
 - Week and day events show the activity icon, time range and owner on the first line, with the subject below. Month events stay on one line.
