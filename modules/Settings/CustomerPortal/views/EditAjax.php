@@ -61,6 +61,8 @@ class Settings_CustomerPortal_EditAjax_View extends Settings_Vtiger_IndexAjax_Vi
             $viewer->assign('QUALIFIED_MODULE', $qualifiedName);
             $viewer->assign('MODULE', $sourceModule);
             $viewer->assign('RECORD_PERMISSIONS', $recordPermissions);
+            $viewer->assign('HIDDEN_STATUS_OPTIONS', $customerModuleModel->getHiddenStatusOptions($sourceModule));
+            $viewer->assign('HIDDEN_STATUSES', $customerModuleModel->getHiddenStatuses($sourceModule));
 
             Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

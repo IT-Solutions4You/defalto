@@ -193,7 +193,24 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
         formData['recordPermissions'] = recordPermissionsInfo;
         formData['paymentTransfer'] = JSON.stringify(this.getPaymentTransferSettings(form));
         formData['paymentCard'] = JSON.stringify(this.getPaymentCardSettings(form));
+        formData['hiddenStatuses'] = JSON.stringify(this.getHiddenStatuses());
         return formData;
+    },
+    /**
+     * Returns the statuses hidden in the portal of the modules whose settings were opened; an empty list is sent too,
+     * so clearing the selection shows every record again.
+     * @returns {Object} Module name => status values
+     */
+    getHiddenStatuses: function () {
+        let hiddenStatuses = {};
+
+        jQuery('.js-portal-hidden-statuses').each(function () {
+            let element = jQuery(this);
+
+            hiddenStatuses[element.data('module')] = element.val() || [];
+        });
+
+        return hiddenStatuses;
     },
     /**
      * Returns the settings of card payments; empty keys keep the stored ones.
@@ -416,6 +433,7 @@ Vtiger.Class('Settings_Customer_Portal_Js', {}, {
                         }
 
                         vtUtils.showSelect2ElementView(jQuery('#addField_' + targetModule));
+                        vtUtils.showSelect2ElementView(jQuery('#hiddenStatuses_' + targetModule));
                         thisInstance.updateFieldInfo(targetModule);
                         thisInstance.registerAddFieldAction();
                         thisInstance.registerDeleteField(targetModule);

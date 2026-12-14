@@ -73,6 +73,18 @@
 				{/if}
 			</div>
 			<br>
+			{if $HIDDEN_STATUS_OPTIONS}
+				<h4>{vtranslate('LBL_HIDDEN_STATUSES',$QUALIFIED_MODULE)}</h4>
+				<div class="my-3">
+					<select class="inputElement form-select select2 js-portal-hidden-statuses" multiple="multiple" id="hiddenStatuses_{$MODULE}" data-module="{$MODULE}" data-placeholder="{vtranslate('LBL_HIDDEN_STATUSES_NONE',$QUALIFIED_MODULE)}">
+						{foreach from=$HIDDEN_STATUS_OPTIONS key=STATUS_VALUE item=STATUS_LABEL}
+							<option value="{$STATUS_VALUE}" {if in_array($STATUS_VALUE, $HIDDEN_STATUSES)}selected{/if}>{$STATUS_LABEL}</option>
+						{/foreach}
+					</select>
+					<div class="form-text">{vtranslate('LBL_HIDDEN_STATUSES_INFO',$QUALIFIED_MODULE,vtranslate($MODULE,$MODULE))}</div>
+				</div>
+				<br>
+			{/if}
 			{if $MODULE neq 'Faq'}
 				<h4>{vtranslate('LBL_RELATED_INFORMATION',$QUALIFIED_MODULE)}</h4>
 				<div class="portal-record-privilege">

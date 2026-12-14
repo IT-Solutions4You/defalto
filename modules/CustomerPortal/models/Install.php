@@ -135,6 +135,7 @@ class CustomerPortal_Install_Model extends Core_Install_Model
             ->createTable('tabid')
             ->createColumn('fieldinfo', 'text DEFAULT NULL')
             ->createColumn('records_visible', 'int(1) DEFAULT NULL')
+            ->createColumn('hidden_statuses', 'text DEFAULT NULL')
             ->createKey('PRIMARY KEY IF NOT EXISTS (`tabid`)')
         ;
 
