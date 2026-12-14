@@ -17,7 +17,7 @@ class PDFMaker extends CRMExtension
     public string $moduleName = 'PDFMaker';
     public string $moduleLabel = 'PDFMaker';
     public string $parentName = 'TOOLS';
-    public string $moduleVersion = '0.8';
+    public string $moduleVersion = '0.9';
     /**
      * @var mixed|null
      */
