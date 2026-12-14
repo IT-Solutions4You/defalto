@@ -303,12 +303,6 @@ class Appointments_Module_Model extends Vtiger_Module_Model
      */
     public function getQueryByModuleField(string $sourceModule, string $field, $record, string $listQuery): string
     {
-        if ('Appointments' === $sourceModule && 'invite_users' === $field) {
-            $search = "its4you_calendar.invite_users = 'replace_invite_users'";
-            $replace = sprintf("its4you_calendar.its4you_calendar_id IN (SELECT record_id FROM its4you_invited_users WHERE user_id='%s')", (int)$record);
-            $listQuery = str_replace($search, $replace, $listQuery);
-        }
-
         $db = PearDatabase::getInstance();
         $condition = ' vtiger_crmentity.crmid NOT IN (SELECT relcrmid FROM vtiger_crmentityrel WHERE crmid = ? UNION SELECT crmid FROM vtiger_crmentityrel WHERE relcrmid = ?) ';
         $params = [$record, $record];

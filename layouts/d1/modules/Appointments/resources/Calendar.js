@@ -500,6 +500,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
     },
     registerEvents: function () {
         this._super();
+        this.registerSelectUsers();
         this.retrieveCalendar();
         this.registerFieldsChange();
         this.registerEditEvents();
@@ -509,7 +510,6 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         this.registerPopoverEditView();
         this.registerPopoverEditSave();
         this.registerQuickEditSave();
-        this.registerSelectUsers();
         this.registerSelectedUserImages();
         this.registerCloseUsersGroupsButton();
         this.registerDeleteEvent();
@@ -797,29 +797,19 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
     registerSelectUsers: function () {
         const self = this,
             tabsContainer = $('#users_groups_tabs'),
-            selectedGroup = self.getGroupSelected();
+            selectedValues = self.getGroupSelected(),
+            selectionMode = tabsContainer.data('selectionMode'),
+            activeButtonMode = selectionMode === 'custom' ? 'shared' : selectionMode;
 
-        if (selectedGroup && selectedGroup.length) {
-            const selectedUser = self.getUserSelected(),
-                selectedGroupLength = selectedGroup.length,
-                firstValue = selectedGroup[0],
-                firstType = firstValue.split('::::')[0];
-
-            if ('Groups' === firstType) {
-                tabsContainer.find('.selectTeam').each(function () {
-                    $(this).prop('checked', -1 !== selectedGroup.indexOf($(this).val()));
-                });
-                self.updateMassSelectTeams();
-
-                self.setButtonActive(tabsContainer.find('.select_groups'));
-            } else if (1 < selectedGroupLength) {
-                self.setButtonActive(tabsContainer.find('.select_users'));
-            }
-
-            if (!(1 === selectedGroupLength && selectedGroup[0] === selectedUser[0])) {
-                self.setUsersGroups(selectedGroup);
-            }
+        if (selectionMode === 'teams') {
+            tabsContainer.find('.selectTeam').each(function () {
+                $(this).prop('checked', selectedValues.includes($(this).val()));
+            });
+            self.updateMassSelectTeams();
         }
+
+        self.setButtonActive(tabsContainer.find('.btn-select[data-selection-mode="' + activeButtonMode + '"]'), selectionMode);
+        self.setUsersGroups(selectedValues.length ? selectedValues : self.getUserSelected());
 
         tabsContainer.on('click', '.select_users_and_groups', function () {
             const params = {
@@ -843,17 +833,13 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         });
 
         tabsContainer.on('click', '.select_user', function () {
-            let values = self.getUserSelected();
-
-            self.setUsersGroups(values);
             self.setButtonActive($(this));
+            self.setUsersGroups(self.getUserSelected());
         });
 
         tabsContainer.on('click', '.select_users', function () {
-            let values = self.getUsersSelected();
-
-            self.setUsersGroups(values);
             self.setButtonActive($(this));
+            self.setUsersGroups(self.getUsersSelected());
         });
 
         tabsContainer.on('change', '.selectTeam', function () {
@@ -903,8 +889,9 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
         const self = this;
 
         $('.selectUsersGroups').on('click', function () {
-            let values = $('[name="field_users_groups_modal"]').val();
+            const values = $('[name="field_users_groups_modal"]').val();
 
+            self.setButtonActive($('#users_groups_tabs .select_users'), 'custom');
             self.setUsersGroups(values);
 
             app.helper.hideModal();
@@ -1179,6 +1166,7 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
                 filter: {
                     'calendar_type': self.getCalendarType(),
                     'users_groups': self.getUsersAndGroups(),
+                    'users_groups_mode': self.selectionMode,
                     'event_types': self.getEventType(),
                 }
             };
@@ -1284,11 +1272,12 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
             });
         }
     },
-    setButtonActive: function (buttonElement) {
+    setButtonActive: function (buttonElement, selectionMode = buttonElement.data('selectionMode')) {
         let tabsContainer = $('#users_groups_tabs'),
             groupsActions = tabsContainer.find('.select_groups_actions'),
             usersActions = tabsContainer.find('.select_users_actions');
 
+        this.selectionMode = selectionMode;
         tabsContainer.find('.active').removeClass('active');
 
         buttonElement.addClass('active');
@@ -1405,13 +1394,11 @@ Vtiger_Index_Js('Appointments_Calendar_Js', {
     isEventOwnerHidden: function (event) {
         const owner = event.extendedProps ? event.extendedProps.owner : null;
 
-        if (!owner || !owner.name || !this.hiddenOwners.length) {
+        if (!owner || !owner.id || !this.hiddenOwners.length) {
             return false;
         }
 
-        const type = String(owner.icon).indexOf('fa-user') !== -1 ? 'Users' : 'Groups';
-
-        return this.hiddenOwners.indexOf(type + '::::' + owner.name) !== -1;
+        return this.hiddenOwners.indexOf(owner.id) !== -1;
     },
     updateEventsVisibility: function () {
         const self = this;

@@ -25,56 +25,65 @@ class Appointments_Groups_Model extends Vtiger_Base_Model
      */
     public function getUsersList($groupId)
     {
-        $userIdsList = $usersList = [];
-        $membersModel = Settings_Groups_Record_Model::getInstance($groupId);
-        $members = $membersModel->getMembers();
+        $visitedGroups = $usersList = [];
+        $userIds = $this->retrieveGroupUserIds($groupId, $visitedGroups, false);
 
-        foreach ($members['Users'] as $memberModel) {
-            $userId = $memberModel->get('userId');
-            $userIdsList[$userId] = $userId;
-        }
-
-        foreach ($members['Groups'] as $memberModel) {
-            $groupModel = Settings_Groups_Record_Model::getInstance($memberModel->get('groupId'));
-            $groupMembers = $groupModel->getMembers();
-
-            foreach ($groupMembers['Users'] as $groupMemberModel) {
-                $userId = $groupMemberModel->get('userId');
-                $userIdsList[$userId] = $userId;
-            }
-        }
-
-        foreach ($members['Roles'] as $memberModel) {
-            $roleUsers = getRoleUsers($memberModel->get('roleId'));
-
-            foreach ($roleUsers as $userId => $userLabel) {
-                $userIdsList[$userId] = $userId;
-            }
-        }
-
-        foreach ($members['RoleAndSubordinates'] as $memberModel) {
-            $roleUsers = getRoleUsers($memberModel->get('roleId'));
-
-            foreach ($roleUsers as $userId => $userLabel) {
-                $userIdsList[$userId] = $userId;
-            }
-
-            $subordinateRoles = getRoleSubordinates($memberModel->get('roleId'));
-
-            foreach ($subordinateRoles as $subordinateRole) {
-                $roleUsers = getRoleUsers($subordinateRole);
-
-                foreach ($roleUsers as $userId => $userLabel) {
-                    $userIdsList[$userId] = $userId;
-                }
-            }
-        }
-
-        foreach ($userIdsList as $userId) {
-            $userRecordModel = Users_Record_Model::getInstanceById($userId, 'Users');
-            $usersList[$userId] = $userRecordModel;
+        foreach (array_keys($userIds) as $userId) {
+            $usersList[$userId] = Users_Record_Model::getInstanceById($userId, 'Users');
         }
 
         return $usersList;
+    }
+
+    public function getCalendarUserIds(int $groupId): array
+    {
+        $visitedGroups = [];
+
+        return array_keys($this->retrieveGroupUserIds($groupId, $visitedGroups, true));
+    }
+
+    protected function retrieveGroupUserIds($groupId, array &$visitedGroups, bool $includeNestedMemberships, bool $directUsersOnly = false): array
+    {
+        if (isset($visitedGroups[$groupId])) {
+            return [];
+        }
+
+        $visitedGroups[$groupId] = true;
+        $group = Settings_Groups_Record_Model::getInstance($groupId);
+
+        if (!$group) {
+            return [];
+        }
+
+        $members = $group->getMembers();
+        $userIds = [];
+
+        foreach ($members['Users'] as $member) {
+            $userIds[$member->get('userId')] = true;
+        }
+
+        if ($directUsersOnly) {
+            return $userIds;
+        }
+
+        foreach ($members['Groups'] as $member) {
+            // Invitations include only direct users of child groups.
+            $userIds += $this->retrieveGroupUserIds($member->get('groupId'), $visitedGroups, $includeNestedMemberships, !$includeNestedMemberships);
+        }
+
+        foreach ($members['Roles'] as $member) {
+            $userIds += getRoleUsers($member->get('roleId'));
+        }
+
+        foreach ($members['RoleAndSubordinates'] as $member) {
+            $roleId = $member->get('roleId');
+            $userIds += getRoleUsers($roleId);
+
+            foreach (getRoleSubordinates($roleId) as $subordinateRole) {
+                $userIds += getRoleUsers($subordinateRole);
+            }
+        }
+
+        return $userIds;
     }
 }

@@ -38,12 +38,14 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $viewer->assign('IS_EVENT_TYPES_VISIBLE', $moduleModel->isEventTypesVisible());
 
         $usersGroups = Appointments_UsersGroups_Model::getInstance();
+        $selection = $usersGroups->getSelection();
 
         $viewer->assign('USERS_GROUPS', $usersGroups);
         $viewer->assign('USERS_GROUPS_INFO', $usersGroups->getInfo());
         $viewer->assign('USERS_GROUPS_USER_SELECTED', $usersGroups->getUserSelected());
         $viewer->assign('USERS_GROUPS_USERS_SELECTED', $usersGroups->getUsersSelected());
-        $viewer->assign('USERS_GROUPS_GROUP_SELECTED', $usersGroups->getGroupSelected());
+        $viewer->assign('USERS_GROUPS_GROUP_SELECTED', $selection['values']);
+        $viewer->assign('USERS_GROUPS_MODE', $selection['mode']);
         $viewer->assign('USERS_GROUPS_TABS', $usersGroups->getTabs());
         $viewer->assign('IS_SHARED_DEFAULT_VIEW_SELECTED', $usersGroups->isSharedDefaultViewSelected());
 

@@ -125,22 +125,22 @@
                             {/foreach}
                         </div>
                     {/if}
-                    <div id="users_groups_tabs" class="mt-3">
+                    <div id="users_groups_tabs" class="mt-3" data-selection-mode="{$USERS_GROUPS_MODE|escape}">
                         <div class="btn-group w-100 mb-2">
-                            <button type="button" class="select_user btn-select btn btn-primary{if !$IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
+                            <button type="button" data-selection-mode="my" class="select_user btn-select btn btn-primary{if !$IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
                                 <div>
                                     <i class="fa fa-user"></i>
                                 </div>
                                 <span>{vtranslate('LBL_CALENDAR_VIEW', $QUALIFIED_MODULE)}</span>
                             </button>
-                            <button type="button" class="select_users btn-select btn btn-primary{if $IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
+                            <button type="button" data-selection-mode="shared" class="select_users btn-select btn btn-primary{if $IS_SHARED_DEFAULT_VIEW_SELECTED} active{/if}">
                                 <div>
                                     <i class="fa fa-users"></i>
                                 </div>
                                 <span>{vtranslate('LBL_SHARED_CALENDAR', $QUALIFIED_MODULE)}</span>
                             </button>
                             {if !empty($USERS_GROUPS_TABS)}
-                                <button type="button" class="select_groups btn-select btn btn-primary">
+                                <button type="button" data-selection-mode="teams" class="select_groups btn-select btn btn-primary">
                                     <div>
                                         <i class="fa-solid fa-people-group"></i>
                                     </div>
@@ -159,7 +159,7 @@
                                 {foreach from=$USERS_GROUPS_TABS item=USERS_GROUPS_TAB}
                                     <label class="row align-items-center py-2 rounded">
                                         <span class="col-auto">
-                                            <input type="checkbox" class="form-check-input m-0 selectTeam" value="Groups::::{$USERS_GROUPS_TAB['name']|escape}" data-values='{json_encode($USERS_GROUPS_TAB['values'])|escape}'>
+                                            <input type="checkbox" class="form-check-input m-0 selectTeam" value="Groups::::{$USERS_GROUPS_TAB['id']}" data-values='{json_encode($USERS_GROUPS_TAB['values'])|escape}'>
                                         </span>
                                         <span class="col text-truncate">{$USERS_GROUPS_TAB['name']|escape}</span>
                                     </label>

@@ -11,6 +11,11 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-11
 
+- Calendar filters show only the selected people or groups, even when their names are similar or identical. The sidebar can hide each owner's events separately.
+- The Users by Group filter includes people from nested groups, roles and subordinate roles. My Calendar shows appointments you own and those you are invited to.
+- After upgrading, old calendar selections saved by name fall back to your default view.
+- Reopening Calendar restores a custom group filter under Shared, including groups that are unavailable in Teams.
+
 - Shared Calendar now selects all accessible users and groups for administrators and profiles with View All or Edit All, with people first and each section sorted by name. Teams includes accessible groups even without membership. Shared selections also recognize names containing encoded accents.
 - Click a person or group in the calendar sidebar to hide or restore their events until page reload. Hidden owners are faded and crossed out; users without photos show initials and groups show a group icon.
 

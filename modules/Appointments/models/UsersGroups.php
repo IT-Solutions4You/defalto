@@ -26,8 +26,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
                 continue;
             }
 
-            $userName = decode_html($userName);
-            $usersAndGroups['Users'][$userName] = $userName;
+            $usersAndGroups['Users'][$userId] = decode_html($userName);
         }
 
         $groups = (array)$currentUser->getAccessibleGroups();
@@ -38,8 +37,8 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             }
 
             $groupName = decode_html($groupName);
-            $usersAndGroups['Groups'][$groupName] = $groupName;
-            $usersAndGroups['UsersByGroups'][$groupName] = vtranslate('LBL_USERS_BY_GROUP', 'Appointments') . $groupName;
+            $usersAndGroups['Groups'][$groupId] = $groupName;
+            $usersAndGroups['UsersByGroups'][$groupId] = vtranslate('LBL_USERS_BY_GROUP', 'Appointments') . $groupName;
         }
 
         return array_filter($usersAndGroups);
@@ -58,22 +57,45 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         return '#' . $color;
     }
 
-    /**
-     * @return array|mixed
-     */
-    public function getGroupSelected()
+    public function getGroupSelected(): array
     {
-        $values = [];
+        return $this->getSelection()['values'];
+    }
 
-        if (!empty($_SESSION['users_groups_selected'])) {
-            $values = $_SESSION['users_groups_selected'];
+    public function getSelection(): array
+    {
+        $values = $this->getSavedSelection();
+
+        if ($values) {
+            $mode = $_SESSION['users_groups_mode'] ?? $this->getModeForLegacySelection($values);
         } else {
             $values = $this->getDefaultViewSelected();
+            $mode = match (Appointments_Module_Model::getUserDefaultView()) {
+                Appointments_Module_Model::DEFAULT_VIEW_SHARED_CALENDAR => 'shared',
+                Appointments_Module_Model::DEFAULT_VIEW_TEAM_CALENDAR => $values ? 'teams' : 'my',
+                default => 'my',
+            };
         }
 
-        if ($this->hasUnavailableSelectedTeam($values)) {
-            return [];
+        if ('teams' === $mode && !isset($this->getTabs()[$values[0] ?? ''])) {
+            return ['mode' => 'my', 'values' => []];
         }
+
+        return ['mode' => $mode, 'values' => $values];
+    }
+
+    public function saveRequestedSelection(array $values, mixed $mode): array
+    {
+        $values = $this->getIdValues($values);
+
+        if (!$values) {
+            return $this->getGroupSelected() ?: $this->getUserSelected();
+        }
+
+        $_SESSION['users_groups_selected'] = $values;
+        $_SESSION['users_groups_mode'] = in_array($mode, ['my', 'shared', 'teams', 'custom'], true)
+            ? $mode
+            : $this->getModeForLegacySelection($values);
 
         return $values;
     }
@@ -98,25 +120,22 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
     public function isSharedDefaultViewSelected(): bool
     {
-        return empty($_SESSION['users_groups_selected'])
+        return !$this->getSavedSelection()
             && Appointments_Module_Model::DEFAULT_VIEW_SHARED_CALENDAR === Appointments_Module_Model::getUserDefaultView();
     }
 
-    protected function hasUnavailableSelectedTeam(array $values): bool
+    protected function getSavedSelection(): array
     {
-        $selectedTeam = $values[0] ?? '';
+        return $this->getIdValues((array)($_SESSION['users_groups_selected'] ?? []));
+    }
 
-        if (!str_starts_with($selectedTeam, 'Groups::::')) {
-            return false;
+    protected function getModeForLegacySelection(array $values): string
+    {
+        if (str_starts_with($values[0], 'Groups::::')) {
+            return 'teams';
         }
 
-        foreach ($this->getTabs() as $tab) {
-            if ($selectedTeam === 'Groups::::' . $tab['name']) {
-                return false;
-            }
-        }
-
-        return true;
+        return count($values) > 1 ? 'shared' : 'my';
     }
 
     /**
@@ -138,7 +157,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
             $recordModel = Users_Record_Model::getInstanceById($userId, 'Users');
             $imageDetails = $recordModel->getImageDetails();
             $userBackground = self::getBackground($userId);
-            $id = 'Users::::' . $userName;
+            $id = 'Users::::' . $userId;
             $images[$id][$userId] = [
                 'id' => $id,
                 'name' => $userName,
@@ -160,7 +179,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
             $groupName = decode_html($groupName);
             $groupBackground = self::getBackground($groupId);
-            $id = 'Groups::::' . $groupName;
+            $id = 'Groups::::' . $groupId;
             $images[$id][$groupId] = [
                 'id' => $id,
                 'name' => $groupName,
@@ -170,7 +189,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
                 'border' => $groupBackground,
                 'color' => Settings_Picklist_Module_Model::getTextColor($groupBackground),
             ];
-            $id = 'UsersByGroups::::' . $groupName;
+            $id = 'UsersByGroups::::' . $groupId;
             $images[$id][$groupId] = [
                 'id' => $id,
                 'name' => vtranslate('Users by', 'Appointments') . ' ' . $groupName,
@@ -224,6 +243,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         }
 
         return self::$ownerAvatars[$ownerId] = [
+            'id' => ($isUser ? 'Users' : 'Groups') . '::::' . $ownerId,
             'name' => $name,
             'image' => $image,
             'label' => self::getInitials($name),
@@ -243,20 +263,20 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
 
         foreach ($userRecord->getAccessibleGroups() as $groupId => $groupName) {
             $groupName = decode_html($groupName);
-            $groupUsers = $groups->getUsersList($groupId);
-            $groupWithUsers = [];
+            $groupUserIds = $groups->getCalendarUserIds((int)$groupId);
 
-            if (empty($groupUsers[$userId]) && !$this->isAllCalendarsVisible()) {
+            if (!in_array((int)$userId, $groupUserIds, true) && !$this->isAllCalendarsVisible()) {
                 continue;
             }
 
-            $groupWithUsers[] = 'Groups::::' . $groupName;
+            $teamValue = 'Groups::::' . $groupId;
+            $groupWithUsers = [$teamValue];
 
-            foreach ($groupUsers as $groupUser) {
-                $groupWithUsers[] = 'Users::::' . decode_html($groupUser->getName());
+            foreach ($groupUserIds as $groupUserId) {
+                $groupWithUsers[] = 'Users::::' . $groupUserId;
             }
 
-            $tabs['Groups::::' . $groupId] = [
+            $tabs[$teamValue] = [
                 'id' => $groupId,
                 'name' => $groupName,
                 'values' => $groupWithUsers,
@@ -274,7 +294,7 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
         $currentUser = Users_Record_Model::getCurrentUserModel();
 
         return [
-            'Users::::' . $currentUser->getName(),
+            'Users::::' . $currentUser->getId(),
         ];
     }
 
@@ -291,26 +311,60 @@ class Appointments_UsersGroups_Model extends Vtiger_Base_Model
                 $names = array_map('decode_html', array_filter((array)$names));
                 $this->sortNames($names);
 
-                foreach ($names as $name) {
-                    $values[] = $type . '::::' . $name;
+                foreach (array_keys($names) as $id) {
+                    $values[] = $type . '::::' . $id;
                 }
             }
 
             return $values;
         }
 
-        foreach (getRoleAndSubordinateUsers($currentUser->get('roleid')) as $userId => $userName) {
-            $userRecord = Users_Record_Model::getInstanceById($userId, 'Users');
-            $values[] = 'Users::::' . decode_html($userRecord->getName());
+        foreach (array_keys(getRoleAndSubordinateUsers($currentUser->get('roleid'))) as $userId) {
+            $values[] = 'Users::::' . $userId;
         }
 
         return $values;
     }
 
+    public function getOwnerIds(array $values): array
+    {
+        $ownerIds = [];
+        $groups = Appointments_Groups_Model::getInstance();
+
+        foreach (array_unique($this->getIdValues($values)) as $value) {
+            [$type, $id] = explode('::::', $value);
+
+            if ('UsersByGroups' === $type) {
+                $ownerIds = array_merge($ownerIds, $groups->getCalendarUserIds((int)$id));
+            } else {
+                $ownerIds[] = (int)$id;
+            }
+        }
+
+        return array_values(array_unique(array_map('intval', $ownerIds)));
+    }
+
+    public function isCurrentUserOnly(array $values): bool
+    {
+        return 1 === count($values) && $this->getUserSelected()[0] === reset($values);
+    }
+
+    public function isIdValue(mixed $value): bool
+    {
+        return is_string($value)
+            && 1 === preg_match('/^(Users|Groups|UsersByGroups)::::[1-9][0-9]*$/D', $value)
+            && false !== filter_var(explode('::::', $value)[1], FILTER_VALIDATE_INT);
+    }
+
+    protected function getIdValues(array $values): array
+    {
+        return array_values(array_filter($values, [$this, 'isIdValue']));
+    }
+
     protected function sortNames(array &$names): void
     {
         if (class_exists('Collator')) {
-            (new Collator((string)vglobal('default_language')))->sort($names);
+            (new Collator((string)vglobal('default_language')))->asort($names);
 
             return;
         }
