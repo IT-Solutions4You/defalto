@@ -11,6 +11,10 @@ See LICENSE-AGPLv3.txt for more details.
 
 - The shared `vtws_transferOwnershipForWorkflowTasks()` in `include/Webservices/Utils.php` serves group deletion and user ownership transfer and delegates to `Settings_Workflows_TaskRecord_Model::updateTaskOwners()`. The model owns task selection, deserialization and persistence; keep the helper free of database access and assignment rules.
 
+## Query generator owner filters
+
+- `Core_QueryGenerator_Model::addOwnerIdsCondition()` adds an exact, parameterized filter for owner IDs. `getOwnerColumn()` resolves and registers the module's `assigned_user_id` metadata field. The structured WHERE API combines the condition with the existing access rules and other filters.
+
 ## Module library requirements
 
 - `Core_Install_Model::$requiredLibraries` is a list of Composer package names required by a module (for example `['jakiestfu/mention']`). It is diagnostic metadata only: it never installs packages, writes data or changes the install lifecycle. Installer module requirements check the declared `vendor/<package-name>` directories; an empty list adds no library section.
