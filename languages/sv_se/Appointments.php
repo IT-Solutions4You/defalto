@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Bilagorna är för stora för att skickas med e-post. Du hittar dem i bokningen i CRM',
     'LBL_INVITATION_ACCEPTED' => 'Deltar',
     'LBL_INVITATION_TENTATIVE' => 'Kanske',
     'LBL_INVITATION_DECLINED' => 'Deltar inte',

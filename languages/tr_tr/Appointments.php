@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Ekler e-postayla gönderilemeyecek kadar büyük. Bunları CRM’deki randevu kaydında bulabilirsiniz',
     'LBL_INVITATION_ACCEPTED' => 'Katılacak',
     'LBL_INVITATION_TENTATIVE' => 'Belki',
     'LBL_INVITATION_DECLINED' => 'Katılmayacak',

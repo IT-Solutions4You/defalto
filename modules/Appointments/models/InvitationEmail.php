@@ -13,6 +13,7 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
     public const TYPE_CANCELLED = 'removed';
     protected string $invitationType = 'new';
     protected int $sequence = 0;
+    protected ?array $documentFiles = null;
     /**
      * @var PearDatabase
      */
@@ -164,6 +165,8 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
         $viewer->assign('IS_CANCELLED', self::TYPE_CANCELLED === $this->invitationType);
         $viewer->assign('IS_ORGANIZER', $this->invitedUsers->isOrganizer($userId));
         $viewer->assign('RESPONSE_LINKS', self::TYPE_CANCELLED === $this->invitationType ? [] : $this->invitedUsers->getResponseLinks($userId));
+        $viewer->assign('DOCUMENTS_IN_CRM', self::TYPE_CANCELLED === $this->invitationType || $this->isDocumentSizeWithinLimit()
+            ? '' : implode(', ', array_column($this->getDocumentFiles(), 'name')));
 
         return $viewer->view('InvitationEmail.tpl', 'Appointments', true);
     }
@@ -171,6 +174,51 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
     protected function getIcsMethod(): string
     {
         return self::TYPE_CANCELLED === $this->invitationType ? 'CANCEL' : 'PUBLISH';
+    }
+
+    protected function getDocumentFiles(): array
+    {
+        if (null !== $this->documentFiles) {
+            return $this->documentFiles;
+        }
+
+        $this->documentFiles = [];
+        $recordId = (int)$this->invitedUsers->getRecordModel()->getId();
+        $result = $this->adb->pquery(
+            "SELECT DISTINCT a.attachmentsid, a.name, a.storedname, a.path, a.type
+            FROM vtiger_notes n
+            INNER JOIN vtiger_crmentity e ON e.crmid = n.notesid AND e.deleted = 0
+            INNER JOIN vtiger_seattachmentsrel s ON s.crmid = n.notesid
+            INNER JOIN vtiger_attachments a ON a.attachmentsid = s.attachmentsid
+            WHERE n.filelocationtype = 'I' AND n.notesid IN (
+                SELECT relcrmid FROM vtiger_crmentityrel WHERE crmid = ? AND relmodule = 'Documents'
+                UNION
+                SELECT crmid FROM vtiger_crmentityrel WHERE relcrmid = ? AND module = 'Documents'
+            ) ORDER BY a.attachmentsid",
+            [$recordId, $recordId]
+        );
+        $storage = Core_Storage_Model::getInstance();
+
+        while ($file = $this->adb->fetchByAssoc($result)) {
+            $path = $storage->getAttachmentFilePath($file);
+
+            if (!is_file($path) || !is_readable($path)) {
+                continue;
+            }
+
+            $size = filesize($path);
+
+            if (false !== $size) {
+                $this->documentFiles[] = ['name' => $file['name'], 'path' => $path, 'type' => $file['type'], 'size' => $size];
+            }
+        }
+
+        return $this->documentFiles;
+    }
+
+    protected function isDocumentSizeWithinLimit(): bool
+    {
+        return array_sum(array_column($this->getDocumentFiles(), 'size')) <= Vtiger_Util_Helper::getMaxUploadSizeInBytes();
     }
 
     protected function translate(string $key, string $module = 'Appointments'): string
@@ -191,6 +239,7 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
             'organizer' => $this->translate('LBL_INVITATION_ORGANIZER'),
             'isOrganizer' => $this->translate('LBL_INVITATION_YOU_ARE_ORGANIZER'),
             'cancelled' => $this->translate('LBL_INVITATION_CANCELLED'),
+            'documentsInCrm' => $this->translate('LBL_INVITATION_DOCUMENTS_IN_CRM'),
         ];
     }
 
@@ -440,7 +489,15 @@ class Appointments_InvitationEmail_Model extends Vtiger_Base_Model
 
             /** @var ITS4YouEmails_Record_Model $emailRecord */
             $emailRecord = ITS4YouEmails_Record_Model::getInstanceById($emailRecord->getId(), $moduleName);
-            $emailRecord->getMailer()->AddAttachment($attachment, $this->getIcsAttachmentName(), 'base64', 'text/calendar; method=' . $this->getIcsMethod());
+            $mailer = $emailRecord->getMailer();
+            $mailer->AddAttachment($attachment, $this->getIcsAttachmentName(), 'base64', 'text/calendar; method=' . $this->getIcsMethod());
+
+            if (self::TYPE_CANCELLED !== $type && $this->isDocumentSizeWithinLimit()) {
+                foreach ($this->getDocumentFiles() as $file) {
+                    $mailer->AddAttachment($file['path'], $file['name'], 'base64', $file['type']);
+                }
+            }
+
             $emailRecord->send();
             unlink($attachment);
         }

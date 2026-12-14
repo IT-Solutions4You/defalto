@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Liitteet ovat liian suuria sähköpostitse lähetettäviksi. Löydät ne CRM:n tapaamisesta',
     'LBL_INVITATION_ACCEPTED' => 'Osallistuu',
     'LBL_INVITATION_TENTATIVE' => 'Ehkä',
     'LBL_INVITATION_DECLINED' => 'Ei osallistu',

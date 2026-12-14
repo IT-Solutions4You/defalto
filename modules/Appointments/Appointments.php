@@ -288,6 +288,11 @@ class Appointments extends CRMEntity
         $this->retrieveAttendees();
 
         $this->insertIntoReminder();
+
+        if ('edit' !== $this->mode) {
+            Vtiger_Module_Model::getInstance('Appointments')->saveCreateAttachments((int)$this->id);
+        }
+
         $this->insertIntoInvitedUsers();
         $this->insertIntoRecurring();
 

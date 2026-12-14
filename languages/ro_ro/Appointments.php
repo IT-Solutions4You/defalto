@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Atașamentele sunt prea mari pentru a fi trimise prin e-mail. Le găsiți în activitatea din CRM',
     'LBL_INVITATION_ACCEPTED' => 'Participă',
     'LBL_INVITATION_TENTATIVE' => 'Poate',
     'LBL_INVITATION_DECLINED' => 'Nu participă',

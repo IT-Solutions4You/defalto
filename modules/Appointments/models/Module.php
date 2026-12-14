@@ -11,6 +11,7 @@
 class Appointments_Module_Model extends Vtiger_Module_Model
 {
     public const DEFAULT_VIEW_LIST = 'ListView';
+    public const ATTACHMENTS_FIELD = 'appointment_attachments';
     public const DEFAULT_VIEW_MY_CALENDAR = 'MyCalendar';
     public const DEFAULT_VIEW_SHARED_CALENDAR = 'SharedCalendar';
     public const DEFAULT_VIEW_TEAM_CALENDAR = 'TeamCalendar';
@@ -21,6 +22,53 @@ class Appointments_Module_Model extends Vtiger_Module_Model
     ];
 
     public $todayRecordsListModel;
+
+    protected static bool $createAttachmentsHandled = false;
+
+    public function isCreateAttachmentsEnabled(): bool
+    {
+        return Core_RecordAttachments_Model::isDocumentUploadEnabled();
+    }
+
+    public function getAttachmentsField(): Vtiger_Field_Model
+    {
+        $blocks = $this->getBlocks();
+
+        return Core_AttachmentUpload_UIType::getField(self::ATTACHMENTS_FIELD, $blocks['LBL_DESCRIPTION_INFORMATION'] ?? reset($blocks));
+    }
+
+    public function saveRecord(Vtiger_Record_Model $recordModel)
+    {
+        if ('edit' !== $recordModel->get('mode') && $this->getPendingCreateAttachments()) {
+            Core_Storage_Model::getInstance()->initAttachmentFileDirectory();
+        }
+
+        return parent::saveRecord($recordModel);
+    }
+
+    public function saveCreateAttachments(int $recordId): void
+    {
+        $files = $this->getPendingCreateAttachments();
+
+        if (!$files) {
+            return;
+        }
+
+        // The same request can save additional occurrences of a recurring appointment.
+        self::$createAttachmentsHandled = true;
+        Core_RecordAttachments_Model::saveDocumentUploads($recordId, $files);
+    }
+
+    protected function getPendingCreateAttachments(): array
+    {
+        $files = $_FILES[self::ATTACHMENTS_FIELD] ?? [];
+
+        if (!$files || self::$createAttachmentsHandled || !$this->isCreateAttachmentsEnabled()) {
+            return [];
+        }
+
+        return Core_RecordAttachments_Model::getValidUploads($files);
+    }
 
     public function getCalendarTypeValueIds(): array
     {

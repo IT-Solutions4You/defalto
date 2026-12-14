@@ -39,7 +39,11 @@ The Appointments record Summary displays the available standard widgets, such as
 
 Open an appointment's Documents related list and use **File Upload** to upload a new document or **Select Document** to link an existing document. Linked documents also appear in the Summary Documents widget between Key Fields and Comments, according to your permissions. Installing or updating Appointments enables this relation; repeated updates keep a single Documents related list and widget. Existing Emails and Comments remain available.
 
-When an appointment with invited users is saved, each invited user receives an email with the appointment attached as a calendar (.ics) file.
+When creating an appointment, use **Attachments** in the full or quick form to drag in files or select them from your computer. You can add files in several batches and remove individual files before saving. The form shows the limit for each file. Attachments are available when Documents is active and you have permission to create documents. Each uploaded file appears in the appointment’s Documents list. For recurring appointments, the files are linked to the first appointment in the series.
+
+New and updated invitations include the calendar (.ics) file and the appointment’s linked files stored in the CRM. If those files together exceed the system upload limit, the email lists their names so recipients with access can find them on the appointment in the CRM. Cancellation emails include only the calendar file.
+
+To add files after creation, use the appointment’s **Documents** list. Linking a document does not send an email by itself. The file is included the next time an updated invitation is sent.
 
 Email reminders are sent according to the appointment time regardless of the server's configured time zone.
 

@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'De bijlagen zijn te groot om te e-mailen. Je vindt ze bij de afspraak in het CRM',
     'LBL_INVITATION_ACCEPTED' => 'Neemt deel',
     'LBL_INVITATION_TENTATIVE' => 'Misschien',
     'LBL_INVITATION_DECLINED' => 'Neemt niet deel',

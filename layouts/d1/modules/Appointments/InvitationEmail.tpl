@@ -24,6 +24,9 @@
                     <p style="margin:0;color:#495057">{$LABELS.organizer|escape}: {$EVENT_INFO.organizer|escape}</p>
                     {if $EVENT_INFO.description}<p style="margin:18px 0 0;word-wrap:break-word">{$EVENT_INFO.description|escape|nl2br}</p>{/if}
                 {/if}
+                {if $DOCUMENTS_IN_CRM ne ''}
+                    <p style="margin:12px 0 0;color:#6c757d">{$LABELS.documentsInCrm|escape}: {$DOCUMENTS_IN_CRM|escape}</p>
+                {/if}
             </td></tr>
             {if !$IS_CANCELLED}
                 <tr><td style="padding:20px 24px;border-top:1px solid #dee2e6">

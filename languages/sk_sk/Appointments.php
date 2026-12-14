@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Prílohy sú na e-mail príliš veľké. Nájdete ich v CRM pri udalosti',
     'CV_ALL' => 'Všetky aktivity',
     'SINGLE_Appointments' => 'Kalendár',
     'Appointments' => 'Kalendár',

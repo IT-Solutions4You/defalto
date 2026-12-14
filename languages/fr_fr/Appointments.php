@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Les pièces jointes sont trop volumineuses pour être envoyées par e-mail. Vous les trouverez dans le rendez-vous dans le CRM',
     'LBL_INVITATION_ACCEPTED' => 'Participera',
     'LBL_INVITATION_TENTATIVE' => 'Peut-être',
     'LBL_INVITATION_DECLINED' => 'Ne participera pas',

@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'المرفقات كبيرة جدًا لإرسالها بالبريد الإلكتروني. ستجدها في سجل الموعد في نظام إدارة علاقات العملاء',
     'LBL_INVITATION_ACCEPTED' => 'سيحضر',
     'LBL_INVITATION_TENTATIVE' => 'ربما',
     'LBL_INVITATION_DECLINED' => 'لن يحضر',

@@ -11,6 +11,8 @@ See LICENSE-AGPLv3.txt for more details.
 
 ## 1.6 - 2026-12-14
 
+- Add multiple files when creating an appointment from the full or quick form. The files are saved in Documents and sent with the invitation when they fit the system size limit.
+- Updated invitations include the appointment’s internal documents. If they exceed the combined limit, the email lists the files available in the CRM.
 - Saving an appointment keeps users added through the Sharing tab. Removing an invitee revokes the access granted by the invitation.
 - Invitees can view private appointments in the calendar and appointment list after the appointment is saved.
 - Turning off All Day starts the appointment at your configured Day Starts At time and applies your default duration for its type.

@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Os anexos são grandes demais para envio por e-mail. Você pode encontrá-los no compromisso no CRM',
     'LBL_INVITATION_ACCEPTED' => 'Participará',
     'LBL_INVITATION_TENTATIVE' => 'Talvez',
     'LBL_INVITATION_DECLINED' => 'Não participará',

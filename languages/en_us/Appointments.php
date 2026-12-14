@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'The attachments are too large to email. You can find them on the appointment in the CRM',
     'CV_ALL' => 'All Activities',
     'SINGLE_Appointments' => 'Calendar',
     'Appointments' => 'Calendar',

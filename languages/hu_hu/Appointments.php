@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'A mellékletek túl nagyok az e-mailes küldéshez. A CRM-ben, az eseménynél találja őket',
     'LBL_INVITATION_ACCEPTED' => 'Részt vesz',
     'LBL_INVITATION_TENTATIVE' => 'Talán',
     'LBL_INVITATION_DECLINED' => 'Nem vesz részt',

@@ -8,6 +8,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  */
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Вложения слишком велики для отправки по электронной почте. Они доступны в записи события в CRM',
     'LBL_INVITATION_ACCEPTED' => 'Придёт',
     'LBL_INVITATION_TENTATIVE' => 'Возможно',
     'LBL_INVITATION_DECLINED' => 'Не придёт',

@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Die Anhänge sind zu groß für den E-Mail-Versand. Sie finden sie beim Termin im CRM',
     'CV_ALL' => 'Alle Aktivitäten',
     'Activity Type' => 'Aktivitätentyp',
     'Appointments' => 'Kalender',
