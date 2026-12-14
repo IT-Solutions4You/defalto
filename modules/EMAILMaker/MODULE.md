@@ -84,6 +84,14 @@
 - getSelectedRecordRecipients() loads the template and its ordered rules once per call, lazily after record access/template availability checks. Record permissions and display conditions are evaluated independently for every source; options remain cached only on the resolver instance. The ordered result retains duplicate source occurrences. Single-record getSelectedAddresses() preserves its existing contract. getPreselection() retrieves its one source record at most once after the first offered rule.
 - Instantiate EMAILMaker_TemplateRecipient_Model through getInstance(): self. Each call returns a fresh model; resolver option caches remain local to that instance.
 
+# Webservice model (AI Connector / MCP)
+
+- `models/Webservice.php` (`EMAILMaker_Webservice_Model`) serves the core template operations with `maker=email` (`include/Webservices/Template.php`): `getTemplateVariables()`, `createTemplate()` (`email_template_create`), `getTemplate()`, `updateTemplate()`, `restoreTemplate()`; shapes and messages are shared with `PDFMaker_Webservice_Model` through the `Core_Template*` helpers.
+- Authorization from stored state: module privilege of EMAILMaker, `isTemplateCreatable($module)` for create, `returnTemplatePermissionsData($module, $id)['detail']` for get, `isTemplateEditable($id)` for update/restore, `DetailView` on the template module. Only the owner or an administrator changes sharing.
+- Create writes `vtiger_emakertemplates` through `EMAILMaker_Record_Model::saveTemplate()` (owner = current user, never a theme, list view off), `saveUserStatus()` (detail-view default and active for the current user, list-view default and order kept on update), `saveSharing()` and `AddLinks()`. It never writes the global decimal settings, ignored picklist values, default From, display conditions or PDF links.
+- Themes (`is_theme = 1`) are reported as not found. Templates without a module use only the general, company, user, date and recipient variables. `templatename` holds 100 characters.
+- Restore writes back `templatename`, `description`, `subject`, `body`, `category`; module, owner and sharing stay.
+
 # Amount currency rendering
 
 - `EMAILContent::replaceFieldsToContent()` passes the exact primary, related or recipient record to `getFieldDisplayValue()`. Uitype 35 uses `Core_AmountCurrency_Model` before generic numeric formatting: retain EMAILMaker decimal settings, add the symbol from `<field>_currency_id`, and never apply the inventory or user currency rate.
