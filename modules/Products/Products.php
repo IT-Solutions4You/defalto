@@ -19,7 +19,7 @@ class Products extends CRMEntity
 {
     use Core_UnitPrice_Trait;
 
-    public string $moduleVersion = '1.3';
+    public string $moduleVersion = '1.4';
     public string $moduleName = 'Products';
     public string $parentName = 'INVENTORY';
 
@@ -174,7 +174,7 @@ class Products extends CRMEntity
         $log->debug("Entering into insertIntoAttachment($id,$module) method.");
 
         $file_saved = false;
-        foreach ($_FILES as $fileindex => $files) {
+        foreach (Core_RecordAttachments_Model::getLegacyUploads($_FILES) as $fileindex => $files) {
             if ($files['name'] != '' && $files['size'] > 0) {
                 if ($_REQUEST[$fileindex . '_hidden'] != '') {
                     $files['original_name'] = vtlib_purify($_REQUEST[$fileindex . '_hidden']);
