@@ -69,7 +69,7 @@ Unpaid invoices in the portal show the button **Pay by bank transfer**. It opens
 
 Add **Payments** in Settings → Customer Portal (Add a module to the portal), turn it on, choose its fields (for example number, date, direction, amount, payment method, status and document) and press **Create or update portal user**. Customers then see one read-only list of their incoming and outgoing payments: payments linked to them and the payments of their invoices. A card payment from the portal is linked to the paying contact and the organization of the invoice.
 
-## Payment by card
+## Online payment (Stripe)
 
 With a Stripe account customers can pay unpaid invoices online: the invoice shows **Pay online**, the customer pays on the secure Stripe payment page and returns to the portal, which confirms the payment. The CRM records it as a received incoming payment and the invoice becomes paid. Card details are entered only at Stripe.
 
@@ -83,11 +83,11 @@ The owner of the invoice receives an e-mail about every card payment, refund and
 
 After every card payment, including each renewal of a card subscription, the customer receives an e-mail confirming the payment, with the paid invoice attached as a PDF of its customer portal template. The e-mail is in the language the customer used in the portal when starting the payment and goes to their portal login address. Edit its text in EMAIL Maker (template **Customer Portal Payment Receipt**) or turn it off with **Invoice to the customer** in Settings → Customer Portal → Payments. Without a customer portal PDF template for invoices the e-mail is sent without the attachment.
 
-Set it up in Settings → Customer Portal → Payment by card:
+Set it up in Settings → Customer Portal → Payments, section **Online payment**:
 
 1. In Stripe → Developers → API keys copy the **secret key**. Start with the test key (sk_test_…); in test mode Stripe accepts only test cards, for example 4242 4242 4242 4242 with any future date and any CVC, and no money moves.
 2. In Stripe → Developers → Webhooks add an endpoint with the **Webhook address** shown in the settings and the events checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, charge.dispute.created and charge.dispute.closed, then paste its **signing secret** (whsec_…). The webhook confirms payments even when a customer closes the browser before returning to the portal.
-3. Turn on **Payment by card in the portal** and save. The badge shows Test mode or Live mode. For real payments follow **Going live with Stripe** below.
+3. Turn on **Online payment in the portal (Stripe)** and save. The badge shows Test mode or Live mode. For real payments follow **Going live with Stripe** below.
 
 Card payments need the Incoming Payments module and `$PORTAL_URL`, because Stripe returns the customer to the portal address set in the CRM.
 
@@ -95,7 +95,7 @@ Card payments need the Incoming Payments module and `$PORTAL_URL`, because Strip
 
 Recurring sales orders (Enable Recurring with a frequency) marked **Pay by Card Subscription** can be paid by a card subscription: the customer opens the order in the portal, sees for example "Payment 49,00 EUR monthly" and presses **Subscribe by card**. After the first payment on the Stripe page, Stripe charges the card in the frequency of the order until the subscription is cancelled. Every payment is the order total and creates an invoice of the order with the received card payment. The order shows the subscription status and the next payment date.
 
-Set it up in Settings → Customer Portal → Payments (card payments must be on):
+Set it up in Settings → Customer Portal → Payments (online payment must be on):
 
 1. Turn on **Card subscriptions**.
 2. In the Stripe webhook add the events invoice.paid, invoice.payment_failed, invoice.payment_action_required, customer.subscription.updated and customer.subscription.deleted.
@@ -139,7 +139,7 @@ Stripe keeps test mode and live mode completely apart: keys, webhooks, payment m
 
 **5. Switch**
 
-1. In Settings → Customer Portal → Payments paste the live secret key and the live signing secret, keep **Payment by card in the portal** on and save. The badge changes to **Live mode**.
+1. In Settings → Customer Portal → Payments paste the live secret key and the live signing secret, keep **Online payment in the portal (Stripe)** on and save. The badge changes to **Live mode**.
 2. Pay a small invoice (for example 1 EUR) in the portal with your own card. Check that the invoice is paid, the incoming payment has the right payment method, the invoice e-mail arrived and the owner was notified.
 3. In Stripe → Developers → Webhooks open the live endpoint: the recent events must show the response 200. Then refund the test payment in the Stripe Dashboard and check that the CRM recorded the outgoing payment.
 
@@ -157,7 +157,7 @@ Stripe keeps test mode and live mode completely apart: keys, webhooks, payment m
 
 ## Web server
 
-On servers managed by ISPConfig (nginx), add an nginx directive for `modules/Api/endpoint.php` that turns off `fastcgi_intercept_errors`; otherwise error messages of the API (wrong password, invalid form values, expired session) reach the portal as an error page instead of a readable message. Add the same directive for `modules/Api/webhook.php` when card payments are used, so Stripe receives the real answer (for example 400 for a wrong signature) instead of a server error:
+On servers managed by ISPConfig (nginx), add an nginx directive for `modules/Api/endpoint.php` that turns off `fastcgi_intercept_errors`; otherwise error messages of the API (wrong password, invalid form values, expired session) reach the portal as an error page instead of a readable message. Add the same directive for `modules/Api/webhook.php` when online payments are used, so Stripe receives the real answer (for example 400 for a wrong signature) instead of a server error:
 
 ```nginx
 location = /modules/Api/webhook.php {
