@@ -18,6 +18,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'المرفقات',
+    'LBL_ATTACHMENTS_HINT' => 'الحد الأقصى لحجم كل ملف هو %s ميغابايت.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'أدخل اسم مجموعة من 1 إلى 100 حرف دون فاصلة أو علامات اقتباس أو أقواس زاوية.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'اختر عضوًا واحدًا على الأقل للمجموعة.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'تم إنشاء المجموعة.',

@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Ekler',
+    'LBL_ATTACHMENTS_HINT' => 'Dosya başına en fazla %s MB yükleyebilirsiniz.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Virgül, çift tırnak veya açılı ayraç içermeyen 1–100 karakterlik bir grup adı girin.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'En az bir grup üyesi seçin.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Grup oluşturuldu.',

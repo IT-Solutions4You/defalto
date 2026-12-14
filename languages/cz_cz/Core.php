@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Přílohy',
+    'LBL_ATTACHMENTS_HINT' => 'Maximální velikost jednoho souboru je %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Zadejte název skupiny o délce 1 až 100 znaků bez čárky, uvozovek a lomených závorek.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Vyberte alespoň jednoho člena skupiny.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Skupina byla vytvořena.',

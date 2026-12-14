@@ -7,6 +7,12 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+# Attachments on record forms
+
+When a form offers **Attachments**, choose files from your computer or drag them onto the form. You can add files in several batches and remove individual files before saving. The form shows the size limit for each file.
+
+The full and quick forms for new records offer this field in modules that allow adding related Documents. You need permission to create Documents. After saving, open the new record’s **Documents** tab to find the uploaded files.
+
 # User references
 
 Workflows containing calendar or extension actions no longer prevent ownership transfers during group deletion or user management.

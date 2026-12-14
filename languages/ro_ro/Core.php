@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Atașamente',
+    'LBL_ATTACHMENTS_HINT' => 'Dimensiunea maximă per fișier: %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Introduceți un nume de grup de 1–100 de caractere, fără virgule, ghilimele duble sau paranteze unghiulare.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Selectați cel puțin un membru al grupului.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Grup creat.',

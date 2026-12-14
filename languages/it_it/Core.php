@@ -18,6 +18,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Allegati',
+    'LBL_ATTACHMENTS_HINT' => 'Dimensione massima per file: %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Inserisci un nome del gruppo da 1 a 100 caratteri senza virgole, virgolette doppie o parentesi angolari.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Seleziona almeno un membro del gruppo.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Gruppo creato.',

@@ -18,6 +18,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Anhänge',
+    'LBL_ATTACHMENTS_HINT' => 'Maximale Größe pro Datei: %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Geben Sie einen Gruppennamen mit 1 bis 100 Zeichen ohne Komma, Anführungszeichen oder spitze Klammern ein.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Wählen Sie mindestens ein Gruppenmitglied aus.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'Gruppe erstellt.',
