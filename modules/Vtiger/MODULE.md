@@ -76,6 +76,7 @@ This module holds shared base behavior inherited by other modules. It has no sta
 
 ## Picklist presentation
 
+- The shared picklist edit template honors `isUnlistedPicklistOptionAllowed()`. An opted-out field with an unlisted value on an existing record uses a disabled placeholder so an unrelated save omits that field. New records and copies keep the field's normal required validation.
 - `Field_Model::getPicklistColors()` normalizes fetched value keys with the same double HTML decoding as `Util_Helper::getPickListValues()`. Color maps must use the original picklist value, including Unicode, quotes and ampersands; templates and dynamic field factories apply escaping at their output boundary. Test values belong only in the authorized CRM configuration, never in runtime defaults.
 
 - Shared record edit forms render standard fields through `blocks/Fields.tpl`; label containers omit `text-secondary` and inherit normal theme text color. The same template serves full create/edit forms, overlays and mass edit. Address blocks use Core-owned edit templates. Quick Create and summary labels have independent styling.

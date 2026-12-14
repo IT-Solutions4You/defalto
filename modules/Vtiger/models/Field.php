@@ -1710,6 +1710,11 @@ class Vtiger_Field_Model extends Vtiger_Field
         return true;
     }
 
+    public function isUnlistedPicklistOptionAllowed(): bool
+    {
+        return true;
+    }
+
     public function isReferenceField()
     {
         return ($this->getFieldDataType() == self::REFERENCE_TYPE) ? true : false;
