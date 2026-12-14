@@ -71,9 +71,11 @@ Add **Payments** in Settings → Customer Portal (Add a module to the portal), t
 
 ## Payment by card
 
-With a Stripe account customers can pay unpaid invoices by card: the invoice shows **Pay by card**, the customer pays on the secure Stripe payment page and returns to the portal, which confirms the payment. The CRM records it as a received incoming payment (payment method Credit card) and the invoice becomes paid. Card details are entered only at Stripe.
+With a Stripe account customers can pay unpaid invoices online: the invoice shows **Pay online**, the customer pays on the secure Stripe payment page and returns to the portal, which confirms the payment. The CRM records it as a received incoming payment and the invoice becomes paid. Card details are entered only at Stripe.
 
-Sales orders can be paid by card as well: the order shows its amount and **Pay by card**. After the payment the CRM creates the invoice of the order automatically (with the items, organization and contact of the order, dated today, source Customer Portal) and records the payment, so the order and its invoice are settled at once: when incoming payments track sales orders, the payment belongs to the order and counts on its invoice; otherwise it belongs to the invoice. A refund is recorded on the same document as the payment. Once an order has an invoice, the order shows a link to the invoice instead and the invoice is paid there.
+Stripe offers the payment methods turned on in the Stripe Dashboard (Settings → Payment methods): cards with Apple Pay and Google Pay, and for customers abroad local methods such as iDEAL (Netherlands), Bancontact (Belgium), EPS (Austria), Przelewy24 and BLIK (Poland, BLIK only in PLN), SEPA Direct Debit or PayPal. The payment method of the incoming payment follows the method the customer used: Credit card for cards, Bank Transfer for bank payments and SEPA Direct Debit, Paypal for PayPal and Other for anything else; a refund keeps the method of the payment. Payment buttons of Slovak and Czech banks are not available in Stripe. A SEPA Direct Debit payment is confirmed only after the bank collects it, usually within a few working days.
+
+Sales orders can be paid online as well: the order shows its amount and **Pay online**. After the payment the CRM creates the invoice of the order automatically (with the items, organization and contact of the order, dated today, source Customer Portal) and records the payment, so the order and its invoice are settled at once: when incoming payments track sales orders, the payment belongs to the order and counts on its invoice; otherwise it belongs to the invoice. A refund is recorded on the same document as the payment. Once an order has an invoice, the order shows a link to the invoice instead and the invoice is paid there.
 
 When you refund a card payment in the Stripe dashboard (fully or partially), the CRM records the refund as an outgoing payment of the invoice. The refund lowers the paid amount of the invoice when outgoing payments are set up as refunds of invoices in the payment settings. When a customer disputes a card payment through their bank (a chargeback), the owner of the invoice receives an e-mail with the reason and the deadline for evidence; answer the dispute in the Stripe Dashboard. When the dispute is lost, the CRM records the amount as an outgoing payment of the invoice, like a refund; a won dispute is e-mailed as well.
 
@@ -85,7 +87,7 @@ Set it up in Settings → Customer Portal → Payment by card:
 
 1. In Stripe → Developers → API keys copy the **secret key**. Start with the test key (sk_test_…); in test mode Stripe accepts only test cards, for example 4242 4242 4242 4242 with any future date and any CVC, and no money moves.
 2. In Stripe → Developers → Webhooks add an endpoint with the **Webhook address** shown in the settings and the events checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, charge.dispute.created and charge.dispute.closed, then paste its **signing secret** (whsec_…). The webhook confirms payments even when a customer closes the browser before returning to the portal.
-3. Turn on **Payment by card in the portal** and save. The badge shows Test mode or Live mode. For real payments replace the keys with the live ones.
+3. Turn on **Payment by card in the portal** and save. The badge shows Test mode or Live mode. For real payments follow **Going live with Stripe** below.
 
 Card payments need the Incoming Payments module and `$PORTAL_URL`, because Stripe returns the customer to the portal address set in the CRM.
 
@@ -100,6 +102,53 @@ Set it up in Settings → Customer Portal → Payments (card payments must be on
 3. In Stripe → Settings → Billing → Customer portal activate the customer portal (customers change the card and cancel there; allow cancelling at the end of the billing period and turn on **Cancellation reasons**, so the order shows why the customer cancelled). In Stripe → Settings → Billing → Subscriptions and emails → Manage failed payments choose to cancel the subscription after all retries fail.
 
 Customers manage the card and cancel with **Manage subscription** in the portal. CRM users cancel in the More menu of the order; the subscription then ends with the paid period. Failed payments are e-mailed to the owner of the order, and so is a cancellation by the customer right away, with the end date, the reason and the comment the customer chose. The reason and comment are also stored on the order (Cancellation Reason, Cancellation Comment). The owner receives one more e-mail when the subscription has ended. Refunds of subscription payments made in Stripe are recorded like other card refunds.
+
+## Going live with Stripe
+
+Stripe keeps test mode and live mode completely apart: keys, webhooks, payment methods, the customer portal settings, customers and subscriptions exist separately in each mode. Going live therefore means setting everything up once more in live mode. Plan it for a quiet moment; the switch itself takes a few minutes.
+
+**1. Prepare the Stripe account**
+
+1. In the Stripe Dashboard finish the account activation: company details, the person responsible, identity verification and the bank account for payouts. Live payments are refused until Stripe confirms the account.
+2. In Settings → Business set the public business name, the support e-mail and phone and the **statement descriptor** (the text customers see on their bank statement, for example your company name).
+3. In Settings → Branding upload the logo and choose the colours of the Stripe payment page and of Stripe e-mails.
+4. Switch the Dashboard to **live mode** (the test mode switch in the top bar) and in Settings → Payment methods turn on the methods you want to offer: cards (with Apple Pay and Google Pay) and, for customers abroad, for example iDEAL, Bancontact, EPS, Przelewy24, BLIK or SEPA Direct Debit.
+5. In Settings → Customer emails decide whether Stripe should also e-mail its own receipts. The CRM already sends the customer the invoice after every payment (**Invoice to the customer**), so Stripe receipts are usually turned off to avoid two e-mails.
+
+**2. Card subscriptions (only when you use them)**
+
+1. In live mode, Settings → Billing → Customer portal: activate the customer portal, allow cancelling at the end of the billing period and turn on **Cancellation reasons**.
+2. In Settings → Billing → Subscriptions and emails → Manage failed payments choose how often Stripe retries a failed payment and to cancel the subscription after all retries fail.
+
+**3. Live key and webhook**
+
+1. In live mode, Developers → API keys: reveal and copy the **secret key** (sk_live_…). Keep it secret; store it only in the CRM.
+2. In live mode, Developers → Webhooks: add an endpoint with the **Webhook address** from Settings → Customer Portal → Payments and these events:
+   - checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired;
+   - charge.refunded, charge.dispute.created, charge.dispute.closed;
+   - with card subscriptions also invoice.paid, invoice.payment_failed, invoice.payment_action_required, customer.subscription.updated, customer.subscription.deleted.
+3. Copy the **signing secret** (whsec_…) of the new live endpoint. The test endpoint has a different secret and does not receive live events.
+
+**4. Check the CRM**
+
+- `$PORTAL_URL` is the HTTPS address of the portal and customers can sign in.
+- Incoming Payments is active; Outgoing Payments is active and set up as refunds of invoices, so refunds and lost disputes lower the paid amount.
+- Company Details contain the company name, address, registration numbers and bank details; PDF Maker has the customer portal template for invoices; EMAIL Maker has the template **Customer Portal Payment Receipt**.
+- Outgoing e-mail works (send yourself a test e-mail from the CRM) and the CRM scheduler (cron) runs.
+- Card subscription orders still running in test mode will not continue in live mode: cancel them in the Stripe test Dashboard and let customers subscribe again after the switch.
+
+**5. Switch**
+
+1. In Settings → Customer Portal → Payments paste the live secret key and the live signing secret, keep **Payment by card in the portal** on and save. The badge changes to **Live mode**.
+2. Pay a small invoice (for example 1 EUR) in the portal with your own card. Check that the invoice is paid, the incoming payment has the right payment method, the invoice e-mail arrived and the owner was notified.
+3. In Stripe → Developers → Webhooks open the live endpoint: the recent events must show the response 200. Then refund the test payment in the Stripe Dashboard and check that the CRM recorded the outgoing payment.
+
+**6. Running**
+
+- Stripe e-mails the account owner when the webhook keeps failing; fix the cause quickly, Stripe retries the events for up to three days and the CRM records them once they arrive.
+- Answer disputes in the Stripe Dashboard before the deadline in the dispute e-mail.
+- Payouts to your bank account and Stripe fees are shown in the Stripe Dashboard; the CRM records the full amount the customer paid.
+- To return to testing, put the test keys back; live payments already recorded in the CRM stay unchanged.
 
 ## Tips
 

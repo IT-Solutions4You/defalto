@@ -691,7 +691,10 @@ class Api_CardSubscription_Model
         }
 
         $invoices = Api_SubscriptionInvoice_Model::getInstance();
+        $card = Api_PaymentCard_Model::getInstance();
         $transactionId = (string)($stripeInvoice['payment_intent'] ?? $stripeInvoice['id']);
+        // Read before the claim: a Stripe error then leaves the invoice unclaimed for the webhook retry.
+        $paymentMethod = $card->getPaymentMethod($transactionId);
         $invoiceRowId = $invoices->claimInvoice((int)$row['id'], (string)$stripeInvoice['id'], $transactionId, $amount, $currency);
 
         if ($invoiceRowId < 1) {
@@ -700,8 +703,7 @@ class Api_CardSubscription_Model
 
         $invoice = Invoice_Record_Model::createFromSalesOrder((int)$row['salesorder_id'], Api_PaymentCard_Model::INVOICE_SOURCE);
 
-        $card = Api_PaymentCard_Model::getInstance();
-        $paymentId = $card->createPayment('IncomingPayment', $invoice, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', $amount, $currency, $transactionId, (int)$row['contact_id']);
+        $paymentId = $card->createPayment('IncomingPayment', $invoice, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', $amount, $currency, $transactionId, (int)$row['contact_id'], $paymentMethod);
         $invoices->saveRecords($invoiceRowId, (int)$invoice->getId(), $paymentId);
         $card->sendNotification($invoice, 'PAYMENT', $amount, $currency, (int)$row['contact_id']);
         $card->sendReceipt($invoice, $amount, $currency, (int)$row['contact_id'], (string)($row['language'] ?? ''));

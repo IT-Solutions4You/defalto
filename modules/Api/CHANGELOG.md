@@ -2,6 +2,7 @@
 
 ## 1.0 - 2026-12-01
 
+- Online payments can use any payment method turned on in Stripe (for example iDEAL, Bancontact, EPS, Przelewy24, BLIK or SEPA Direct Debit besides cards); the incoming payment records the method actually used and refunds keep it. The portal offers Pay online.
 - After every card payment, including subscription renewals, the customer receives an e-mail with the paid invoice as a PDF in their portal language; the text is an editable EMAIL Maker template and the e-mail can be turned off in Settings → Customer Portal → Payments.
 - Invoices and other documents downloaded from the portal show their items and VAT summary.
 - Disputed card payments (chargebacks) are e-mailed to the owner of the invoice with the reason and the deadline for evidence; a lost dispute is recorded as an outgoing payment of the invoice.

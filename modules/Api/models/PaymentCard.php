@@ -38,6 +38,23 @@ class Api_PaymentCard_Model
     public const REASON_SUBSCRIPTION = 'subscription';
     /** Payment method of the recorded payments. */
     public const PAYMENT_METHOD = 'Credit card';
+    /** Payment method of the CRM payment for the Stripe payment method type; other types are Other. */
+    public const PAYMENT_METHODS = [
+        'card' => 'Credit card',
+        'link' => 'Credit card',
+        'paypal' => 'Paypal',
+        'ideal' => 'Bank Transfer',
+        'bancontact' => 'Bank Transfer',
+        'eps' => 'Bank Transfer',
+        'p24' => 'Bank Transfer',
+        'blik' => 'Bank Transfer',
+        'sepa_debit' => 'Bank Transfer',
+        'sofort' => 'Bank Transfer',
+        'giropay' => 'Bank Transfer',
+        'customer_balance' => 'Bank Transfer',
+    ];
+    /** Payment method for a Stripe payment method type missing in PAYMENT_METHODS. */
+    public const OTHER_PAYMENT_METHOD = 'Other';
     /** Stripe Checkout languages the portal languages map to. */
     public const CHECKOUT_LOCALES = ['sk' => 'sk', 'cz' => 'cs', 'de' => 'de', 'en' => 'en'];
     /** States of a Stripe dispute that still waits for evidence or a decision (inquiries included). */
@@ -350,17 +367,19 @@ class Api_PaymentCard_Model
         }
 
         $sessions = Api_PaymentSession_Model::getInstance();
+        $transactionId = (string)($checkout['payment_intent'] ?? $checkout['id']);
+        // Read before the claim: a Stripe error then leaves the session open and the webhook retry records it.
+        $paymentMethod = $this->getPaymentMethod($transactionId);
 
         if (!$sessions->claimSession((int)$session['id'])) {
             return (string)($sessions->getSessionByReference((string)$session['reference'])['status'] ?? Api_PaymentSession_Model::STATUS_PROCESSING);
         }
 
-        $transactionId = (string)($checkout['payment_intent'] ?? $checkout['id']);
         $invoice = $this->getInvoiceToPay($session);
         $document = $this->isPaidOnSalesOrder($session)
             ? Vtiger_Record_Model::getInstanceById((int)$session['record_id'], 'SalesOrder')
             : $invoice;
-        $paymentId = $this->createPayment('IncomingPayment', $document, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', (float)$session['amount'], (string)$session['currency'], $transactionId, (int)$session['contact_id']);
+        $paymentId = $this->createPayment('IncomingPayment', $document, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', (float)$session['amount'], (string)$session['currency'], $transactionId, (int)$session['contact_id'], $paymentMethod);
         $sessions->savePaid((int)$session['id'], $paymentId, (int)$invoice->getId(), $transactionId);
         $this->sendNotification($invoice, 'PAYMENT', (float)$session['amount'], (string)$session['currency'], (int)$session['contact_id']);
         $this->sendReceipt($invoice, (float)$session['amount'], (string)$session['currency'], (int)$session['contact_id'], (string)($session['language'] ?? ''));
@@ -578,12 +597,37 @@ class Api_PaymentCard_Model
     {
         $invoice = Vtiger_Record_Model::getInstanceById((int)$session['invoice_id'], 'Invoice');
         $paymentId = (int)$session['payment_id'];
-        $documentId = $paymentId > 0 && isRecordExists($paymentId)
-            ? (int)Vtiger_Record_Model::getInstanceById($paymentId, 'IncomingPayment')->get('reference_id')
-            : 0;
+        $payment = $paymentId > 0 && isRecordExists($paymentId) ? Vtiger_Record_Model::getInstanceById($paymentId, 'IncomingPayment') : null;
+        $documentId = null === $payment ? 0 : (int)$payment->get('reference_id');
         $document = $documentId > 0 && isRecordExists($documentId) ? Vtiger_Record_Model::getInstanceById($documentId) : $invoice;
+        // A refund goes back the way the customer paid.
+        $paymentMethod = null === $payment ? '' : decode_html((string)$payment->get('payment_method'));
 
-        return $this->createPayment('OutgoingPayment', $document, $invoice, $nameLabel, $amount, $currency, $refundId, (int)$session['contact_id']);
+        return $this->createPayment('OutgoingPayment', $document, $invoice, $nameLabel, $amount, $currency, $refundId, (int)$session['contact_id'], '' !== $paymentMethod ? $paymentMethod : self::PAYMENT_METHOD);
+    }
+
+    /**
+     * Returns the payment method of the CRM payment for a Stripe payment: card (also Apple Pay, Google Pay, Link)
+     * Credit card, bank payments (iDEAL, Bancontact, EPS, Przelewy24, BLIK, SEPA Direct Debit…) Bank Transfer,
+     * PayPal Paypal and other types Other. Without a PaymentIntent (a free invoice) it is Credit card.
+     *
+     * @param string $transactionId PaymentIntent id (pi_...) or another Stripe id
+     * @return string Value of the payment method picklist
+     * @throws Exception The Stripe error while reading the PaymentIntent
+     */
+    public function getPaymentMethod(string $transactionId): string
+    {
+        if (!str_starts_with($transactionId, 'pi_')) {
+            return self::PAYMENT_METHOD;
+        }
+
+        $type = (string)($this->getClient()->retrievePaymentIntent($transactionId, ['payment_method'])['payment_method']['type'] ?? '');
+
+        if ('' === $type) {
+            return self::PAYMENT_METHOD;
+        }
+
+        return self::PAYMENT_METHODS[$type] ?? self::OTHER_PAYMENT_METHOD;
     }
 
     /**
@@ -599,10 +643,11 @@ class Api_PaymentCard_Model
      * @param string              $currency      ISO 4217 code
      * @param string              $transactionId Transaction id of Stripe
      * @param int                 $contactId     Paying contact
+     * @param string              $paymentMethod Value of the payment method picklist (getPaymentMethod())
      * @return int Payment record id
      * @throws Exception When the payment cannot be saved
      */
-    public function createPayment(string $moduleName, Vtiger_Record_Model $document, Vtiger_Record_Model $invoice, string $nameLabel, float $amount, string $currency, string $transactionId, int $contactId): int
+    public function createPayment(string $moduleName, Vtiger_Record_Model $document, Vtiger_Record_Model $invoice, string $nameLabel, float $amount, string $currency, string $transactionId, int $contactId, string $paymentMethod = self::PAYMENT_METHOD): int
     {
         $today = DateTimeField::convertToUserFormat(date('Y-m-d'));
         $payment = Vtiger_Record_Model::getCleanInstance($moduleName);
@@ -613,7 +658,7 @@ class Api_PaymentCard_Model
         $payment->set(Core_PaymentConfig_Helper::FIELD_AMOUNT_CURRENCY, $this->getCurrencyId($currency));
         $payment->set('payment_date', $today);
         $payment->set('due_date', $today);
-        $payment->set('payment_method', self::PAYMENT_METHOD);
+        $payment->set('payment_method', $paymentMethod);
         $payment->set('transaction_id', $transactionId);
         $payment->set('reference_id', (string)$document->getId());
         // The paying contact and the organization of the invoice, as on a payment entered in the CRM.
