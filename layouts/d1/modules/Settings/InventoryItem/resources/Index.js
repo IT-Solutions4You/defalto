@@ -18,6 +18,7 @@ Settings_Vtiger_Index_Js("Settings_InventoryItem_Index_Js", {}, {
         this.registerConversionMapping();
         this.registerDiscounts();
         this.registerDiscountExceptions();
+        this.registerRoleLimits();
     },
 
     makeColumnListSortable: function () {
@@ -377,6 +378,99 @@ Settings_Vtiger_Index_Js("Settings_InventoryItem_Index_Js", {}, {
                 app.helper.showSuccessNotification({message: app.vtranslate('JS_DISCOUNTS_SAVED')});
             });
         });
+    },
+
+    /**
+     * Tab "Role limits": a changed value gives the role its own settings, the reset button returns it to the settings of
+     * its parent role. Only the roles with their own settings are saved; the tab is rendered again after the save.
+     */
+    registerRoleLimits: function () {
+        const self = this,
+            form = jQuery('#roleLimitsForm');
+
+        if (!form.length) {
+            return;
+        }
+
+        form.on('change input', '.roleOwnMode, .roleOwnPlus, .roleApproveMode, .roleApprovePlus', function (e) {
+            const row = jQuery(e.currentTarget).closest('.roleLimitRow');
+
+            self.setRoleLimitOwn(row, true);
+            jQuery('.roleOwnPlusWrap', row).toggleClass('d-none', 'matrix_plus' !== jQuery('.roleOwnMode', row).val());
+            jQuery('.roleApprovePlusWrap', row).toggleClass('d-none', 'matrix_plus' !== jQuery('.roleApproveMode', row).val());
+        });
+
+        form.on('click', '.roleLimitReset', function (e) {
+            self.setRoleLimitOwn(jQuery(e.currentTarget).closest('.roleLimitRow'), false);
+        });
+
+        form.on('submit', function (e) {
+            e.preventDefault();
+
+            const limits = {};
+            let message = '';
+
+            jQuery('.roleLimitRow[data-own="1"]', form).each(function (index, element) {
+                const row = jQuery(element),
+                    ownMode = jQuery('.roleOwnMode', row).val(),
+                    approveMode = jQuery('.roleApproveMode', row).val(),
+                    ownPlus = 'matrix_plus' === ownMode ? self.getDiscountPercent(String(jQuery('.roleOwnPlus', row).val())) : 0,
+                    approvePlus = 'matrix_plus' === approveMode ? self.getDiscountPercent(String(jQuery('.roleApprovePlus', row).val())) : 0;
+
+                if (null === ownPlus || null === approvePlus || isNaN(ownPlus) || isNaN(approvePlus)) {
+                    message = app.vtranslate('JS_DISCOUNT_INVALID_PERCENT');
+
+                    return false;
+                }
+
+                limits[row.attr('data-roleid')] = {own_mode: ownMode, own_plus: ownPlus, approve_mode: approveMode, approve_plus: approvePlus};
+            });
+
+            if (message) {
+                app.helper.showErrorNotification({message: message});
+
+                return;
+            }
+
+            app.helper.showProgress();
+            app.request.post({
+                data: {
+                    module: 'InventoryItem',
+                    parent: 'Settings',
+                    action: 'RoleLimitsSave',
+                    limits: JSON.stringify(limits)
+                }
+            }).then(function (error) {
+                if (error) {
+                    app.helper.hideProgress();
+                    app.helper.showErrorNotification({message: error.message});
+
+                    return;
+                }
+
+                app.request.post({data: {module: 'InventoryItem', parent: 'Settings', view: 'RoleLimits'}}).then(function (viewError, data) {
+                    app.helper.hideProgress();
+
+                    if (!viewError) {
+                        jQuery('.roleLimitsContainer', form).html(data);
+                    }
+
+                    app.helper.showSuccessNotification({message: app.vtranslate('JS_ROLE_LIMITS_SAVED')});
+                });
+            });
+        });
+    },
+
+    /**
+     * @param {jQuery} row .roleLimitRow
+     * @param {boolean} isOwn the role has its own settings (false: inherits from its parent role)
+     */
+    setRoleLimitOwn: function (row, isOwn) {
+        row.attr('data-own', isOwn ? '1' : '0');
+        row.toggleClass('text-secondary', !isOwn);
+        jQuery('.roleOwnMode, .roleApproveMode', row).toggleClass('text-secondary', !isOwn);
+        jQuery('.roleLimitOwnLabel, .roleLimitReset', row).toggleClass('d-none', !isOwn);
+        jQuery('.roleLimitInheritLabel', row).toggleClass('d-none', isOwn);
     },
 
     /**

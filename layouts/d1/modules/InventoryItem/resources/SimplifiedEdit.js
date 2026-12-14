@@ -337,6 +337,163 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
         this.container.find('.simplifiedItemsGrandTotal').text(self.formatNumber(netTotal + taxTotal));
         // Grand total: the total with the tax and the adjustment, the same as the server saves it
         this.container.find('.simplifiedItemsFinalTotal').text(self.formatNumber(netTotal + taxTotal + self.parseNumber(self.getFormValue('adjustment'))));
+        this.scheduleApprovalsCheck();
+    },
+
+    /**
+     * @returns {boolean} the items of the module are checked against the discount limits of an approval rule (AutoDiscountsConfig.tpl)
+     */
+    isApprovalsCheckActive: function () {
+        return '1' === String(this.container.find('.autoDiscountsConfig').first().attr('data-approvals-check'));
+    },
+
+    /**
+     * The rows are checked against the discount limits of the approval rule once the user stops changing them (400 ms). Only the
+     * rows whose values changed since their last check are sent; nothing at all without an active rule.
+     */
+    scheduleApprovalsCheck: function () {
+        const self = this;
+
+        if (!this.isApprovalsCheckActive()) {
+            return;
+        }
+
+        clearTimeout(this.container.data('approvalsCheckTimer'));
+        this.container.data('approvalsCheckTimer', setTimeout(function () {
+            self.checkApprovalLimits();
+        }, 400));
+    },
+
+    checkApprovalLimits: function () {
+        const self = this,
+            productRows = this.getProductRows(),
+            adjustment = this.parseNumber(this.getFormValue('adjustment'));
+        let itemsTotal = 0;
+
+        productRows.each(function () {
+            itemsTotal += parseFloat(jQuery(this).data('net')) || 0;
+        });
+
+        const documentParams = {
+            source_record: this.getFormValue('record') || '',
+            source_module: app.getModuleName(),
+            account_id: this.getFormValue('account_id') || '',
+            currency_id: this.getFormValue('currency_id') || '',
+            document_date: this.getDocumentDate(),
+            overall_discount: this.parseNumber(this.getFormValue('overall_discount')),
+            // Only a negative adjustment lowers the discounts: it is split among the items in proportion to their totals
+            adjustment: adjustment < 0 ? adjustment : 0,
+            items_total: adjustment < 0 ? Math.round(itemsTotal * 100) / 100 : '',
+        };
+
+        // Removed rows, text rows and rows without a product are not over any limit
+        this.container.find('.simplifiedItemRow').not(productRows).each(function () {
+            self.setApprovalsResult(jQuery(this), null);
+        });
+
+        productRows.each(function () {
+            self.checkApprovalLimit(jQuery(this), documentParams);
+        });
+
+        this.updateApprovalsSummary();
+    },
+
+    /**
+     * @param {jQuery} row
+     * @param {Object} documentParams values of the document for Approvals CheckItem
+     */
+    checkApprovalLimit: function (row, documentParams) {
+        const self = this,
+            inputDiscount = this.getDiscountInput(row),
+            params = jQuery.extend({
+                module: 'Approvals',
+                action: 'CheckItem',
+                plain_numbers: 1,
+                productid: row.find('.simplifiedItemProductId').val(),
+                pricebookid: row.find('.simplifiedItemPriceBookId').val() || 0,
+                quantity: this.parseNumber(row.find('.simplifiedItemQuantity').val()),
+                price: this.parseNumber(row.find('.simplifiedItemPrice').val()),
+                discount_type: null !== inputDiscount ? 'Percentage' : row.attr('data-discount-type') || '',
+                discount: null !== inputDiscount ? inputDiscount : this.parseNumber(row.attr('data-discount')),
+                discount_amount: this.parseNumber(row.attr('data-discount-amount')),
+            }, documentParams),
+            signature = JSON.stringify(params);
+
+        if (signature === row.data('approvalsSignature')) {
+            return;
+        }
+
+        row.data('approvalsSignature', signature);
+
+        app.request.post({data: params}).then(function (error, result) {
+            // An older answer (the row changed again) is ignored
+            if (signature !== row.data('approvalsSignature')) {
+                return;
+            }
+
+            self.setApprovalsResult(row, !error && result && result.checked && result.over ? result : null);
+            self.updateApprovalsSummary();
+        });
+    },
+
+    /**
+     * Badge "over the limit" next to the discount of the row, with the discount, the limit, its source and the approver
+     *
+     * @param {jQuery} row
+     * @param {?Object} result CheckItem result of an item over the limit, null when the row is within the limits
+     */
+    setApprovalsResult: function (row, result) {
+        row.find('.approvalsOverLimit').remove();
+        row.data('approvalsResult', result);
+
+        if (!result) {
+            return;
+        }
+
+        const badge = jQuery('<span class="badge bg-danger-subtle text-danger-emphasis ms-1 approvalsOverLimit"></span>'),
+            discountElement = row.find('.simplifiedItemDiscount, .simplifiedItemDiscountState').first(),
+            cell = discountElement.length ? discountElement.closest('td') : row.find('.simplifiedItemTotal').closest('td');
+        let title = app.vtranslate('JS_APPROVALS_OVER_LIMIT_TITLE', InventoryItem_Discounts_Js.formatPercent(result.discount), InventoryItem_Discounts_Js.formatPercent(result.limit), result.limit_source);
+
+        if (result.approver) {
+            title += ' · ' + app.vtranslate('JS_APPROVALS_APPROVER', result.approver);
+        }
+
+        badge.text(app.vtranslate('JS_APPROVALS_OVER_LIMIT')).attr('title', title);
+        cell.append(badge);
+    },
+
+    /**
+     * Line below the block: how many items are over the limit and who would approve them. The document can still be saved.
+     */
+    updateApprovalsSummary: function () {
+        const summary = this.container.find('.simplifiedItemsApprovalsSummary'),
+            approvers = [];
+        let count = 0;
+
+        this.getProductRows().each(function () {
+            const result = jQuery(this).data('approvalsResult');
+
+            if (!result) {
+                return;
+            }
+
+            count++;
+
+            if (result.approver && -1 === approvers.indexOf(result.approver)) {
+                approvers.push(result.approver);
+            }
+        });
+
+        if (!count) {
+            summary.addClass('d-none').text('');
+
+            return;
+        }
+
+        const text = approvers.length ? app.vtranslate('JS_APPROVALS_SUMMARY', count, approvers.join(', ')) : app.vtranslate('JS_APPROVALS_SUMMARY_NO_APPROVER', count);
+
+        summary.removeClass('d-none').text(text);
     },
 
     /**
@@ -965,6 +1122,11 @@ Vtiger.Class('InventoryItem_SimplifiedEdit_Js', {}, {
 
         this.registerSettings();
         this.registerSortable();
+
+        // The account, the currency or the date of the document changes the limits of the items
+        jQuery('#EditView').on('change', function () {
+            self.scheduleApprovalsCheck();
+        });
 
         this.container.on('click', '.removeSimplifiedItem', function () {
             self.removeRow(jQuery(this).closest('.simplifiedItemRow'));

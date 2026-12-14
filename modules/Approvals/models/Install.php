@@ -291,6 +291,17 @@ class Approvals_Install_Model extends Core_Install_Model
                     'quickcreate' => 3,
                     'masseditable' => 0,
                 ],
+                'approver_role' => [
+                    'uitype' => 1,
+                    'column' => 'approver_role',
+                    'table' => 'df_approvals',
+                    'label' => 'Approver Role',
+                    'typeofdata' => 'V~O',
+                    'columntype' => 'VARCHAR(255)',
+                    'displaytype' => 3,
+                    'quickcreate' => 3,
+                    'masseditable' => 0,
+                ],
             ],
         ];
     }
@@ -302,7 +313,7 @@ class Approvals_Install_Model extends Core_Install_Model
      */
     public function getTables(): array
     {
-        return ['df_approvals', 'df_approvalscf', 'df_approval_rules'];
+        return ['df_approvals', 'df_approvalscf', 'df_approval_rules', 'df_approval_role_limits'];
     }
 
     /**
@@ -328,6 +339,7 @@ class Approvals_Install_Model extends Core_Install_Model
             ->createColumn('decision_comment', 'text DEFAULT NULL')
             ->createColumn('approval_details', 'mediumtext DEFAULT NULL')
             ->createColumn('fingerprint', 'varchar(64) DEFAULT NULL')
+            ->createColumn('approver_role', 'varchar(255) DEFAULT NULL')
             ->createKey('PRIMARY KEY IF NOT EXISTS (`approvalid`)')
             ->createKey('INDEX IF NOT EXISTS `approvals_related_to_idx` (`related_to`)')
             ->createKey('CONSTRAINT `fk_crmid_df_approvals` FOREIGN KEY IF NOT EXISTS (`approvalid`) REFERENCES `vtiger_crmentity` (`crmid`) ON DELETE CASCADE');
@@ -345,6 +357,14 @@ class Approvals_Install_Model extends Core_Install_Model
             ->createColumn('modified_by', self::$COLUMN_INT)
             ->createColumn('modified_time', 'datetime DEFAULT NULL')
             ->createKey('UNIQUE INDEX IF NOT EXISTS `approval_rules_module_idx` (`module`)');
+
+        // Discount limits of the roles (Approvals_RoleLimit_Model); a role without a row inherits from its parent role
+        $this->getTable('df_approval_role_limits', null)
+            ->createTable('roleid', 'varchar(255) NOT NULL PRIMARY KEY')
+            ->createColumn('own_mode', "varchar(20) NOT NULL DEFAULT 'matrix'")
+            ->createColumn('own_plus', 'decimal(5,2) NOT NULL DEFAULT 0')
+            ->createColumn('approve_mode', "varchar(20) NOT NULL DEFAULT 'no'")
+            ->createColumn('approve_plus', 'decimal(5,2) NOT NULL DEFAULT 0');
     }
 
     /**

@@ -496,7 +496,47 @@ class InventoryItem_Discount_Model
      */
     public static function decide(int $productId, int $accountId, string $parentModule, float $quantity = 1.0, string $date = ''): ?array
     {
-        if (self::$suspended || !self::isEnabledForModule($parentModule) || $productId <= 0) {
+        if (self::$suspended) {
+            return null;
+        }
+
+        $candidates = self::getDecisionCandidates($productId, $accountId, $parentModule, $quantity, $date);
+
+        if (null === $candidates) {
+            return null;
+        }
+
+        [$matrixDecision, $exception] = $candidates;
+
+        if (null === $exception) {
+            return $matrixDecision;
+        }
+
+        $matrixMax = $matrixDecision['max'] ?? null;
+
+        return [
+            'discount' => $exception['discount'],
+            'source'   => self::SOURCE_EXCEPTION . $exception['id'],
+            'label'    => self::getExceptionLabel($exception),
+            'max'      => null === $matrixMax ? null : max($matrixMax, $exception['discount']),
+        ];
+    }
+
+    /**
+     * Candidates of the decision of an item (see decide()), without the suspension of the request.
+     *
+     * @param int    $productId
+     * @param int    $accountId
+     * @param string $parentModule
+     * @param float  $quantity
+     * @param string $date Y-m-d; '' = today
+     *
+     * @return array|null [matrix decision (getMatrixDecision()) or null, winning exception (getBestException()) or null];
+     *                    null when the parent module is not enabled or the product is not a Products/Services record
+     */
+    protected static function getDecisionCandidates(int $productId, int $accountId, string $parentModule, float $quantity, string $date): ?array
+    {
+        if (!self::isEnabledForModule($parentModule) || $productId <= 0) {
             return null;
         }
 
@@ -514,18 +554,56 @@ class InventoryItem_Discount_Model
         $matrixDecision = self::getMatrixDecision($section, $rowKey, $accountId);
         $exception = self::getBestException($productId, $section, max(0, $accountId), $quantity, self::getNormalizedDate($date) ?: self::getToday(), self::isMatrixRowSkipped($section, $rowKey));
 
-        if (null === $exception) {
-            return $matrixDecision;
+        return [$matrixDecision, $exception];
+    }
+
+    /**
+     * Discount limit of an item for approvals (PT0040 phase 3a): the maximum (max %) of the matrix cell of the item and
+     * the account group, raised to the discount of decide() (an exception or a promotion may give more than the cell max).
+     * Unlike decide() it does not depend on the suspension of the request (import), so a document saved by an import is
+     * still checked.
+     *
+     * @param int    $productId    product or service of the item
+     * @param int    $accountId    account of the parent document
+     * @param string $parentModule module of the parent document
+     * @param float  $quantity     quantity of the item (minimum quantity of the exceptions)
+     * @param string $date         date of the document, Y-m-d (getDocumentDate()); '' = today
+     *
+     * @return array|null ['base' => float (the limit: max(cell max, auto)), 'auto' => float (discount of decide(), 0
+     *                    without a decision), 'label' => string (source of the limit: '<row> × <column>' of the cell, or
+     *                    getExceptionLabel() when the exception gives the limit)]; null when nothing is to be checked: the
+     *                    module is not enabled, the item is not a product/service, or the cell has no max and no exception applies
+     */
+    public static function getItemLimit(int $productId, int $accountId, string $parentModule, float $quantity, string $date): ?array
+    {
+        $candidates = self::getDecisionCandidates($productId, $accountId, $parentModule, $quantity, $date);
+
+        if (null === $candidates) {
+            return null;
         }
 
-        $matrixMax = $matrixDecision['max'] ?? null;
+        [$matrixDecision, $exception] = $candidates;
+        $cellMax = $matrixDecision['max'] ?? null;
 
-        return [
-            'discount' => $exception['discount'],
-            'source'   => self::SOURCE_EXCEPTION . $exception['id'],
-            'label'    => self::getExceptionLabel($exception),
-            'max'      => null === $matrixMax ? null : max($matrixMax, $exception['discount']),
-        ];
+        if (null === $cellMax && null === $exception) {
+            return null;
+        }
+
+        $auto = (float)(null !== $exception ? $exception['discount'] : ($matrixDecision['discount'] ?? 0.0));
+        $label = self::isLimitFromException($cellMax, $exception) ? self::getExceptionLabel($exception) : (string)$matrixDecision['label'];
+
+        return ['base' => max((float)$cellMax, $auto), 'auto' => $auto, 'label' => $label];
+    }
+
+    /**
+     * @param float|null $cellMax   max of the matrix cell of the item
+     * @param array|null $exception winning exception of the item
+     *
+     * @return bool the exception gives the limit: there is no cell max or the exception discount is higher
+     */
+    protected static function isLimitFromException(?float $cellMax, ?array $exception): bool
+    {
+        return null !== $exception && (null === $cellMax || $exception['discount'] > $cellMax);
     }
 
     /**

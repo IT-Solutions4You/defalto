@@ -9,14 +9,11 @@
  */
 
 /**
- * Settings of the approval rules: options of the rule form (status fields and values, users, grid fields) and saving.
+ * Settings of the approval rules: options of the rule form (status fields and values, users) and saving.
  */
 class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
 {
     public $name = 'Approvals';
-
-    /** Modules whose reference fields may select the column of the discount grid */
-    public const COLUMN_MODULES = ['Accounts', 'Contacts', 'Vendors'];
 
     /**
      * @param string $moduleName
@@ -46,6 +43,14 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
     public function getEditUrl(string $moduleName): string
     {
         return 'index.php?module=Approvals&parent=Settings&view=Edit&sourceModule=' . urlencode($moduleName);
+    }
+
+    /**
+     * @return string URL of the discount settings of InventoryItem (matrix with the limits of the item discount check)
+     */
+    public function getDiscountSettingsUrl(): string
+    {
+        return 'index.php?module=InventoryItem&parent=Settings&view=Index&tab=discounts';
     }
 
     /**
@@ -94,62 +99,6 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
         }
 
         return $values;
-    }
-
-    /**
-     * Returns the fields that can select the column of the discount grid: picklist fields of a record referenced
-     * by the document (organization, contact, vendor).
-     *
-     * @param string $moduleName
-     *
-     * @return array ["<reference field>.<field>" => ['label' => ..., 'module' => ...]]
-     */
-    public function getColumnFields(string $moduleName): array
-    {
-        $moduleModel = Vtiger_Module_Model::getInstance($moduleName);
-        $fields = [];
-
-        if (!$moduleModel) {
-            return [];
-        }
-
-        foreach ($moduleModel->getFieldsByType('reference') as $referenceName => $referenceField) {
-            foreach ($referenceField->getReferenceList() as $referenceModule) {
-                if (!in_array($referenceModule, self::COLUMN_MODULES, true)) {
-                    continue;
-                }
-
-                foreach ($this->getPicklistFields($referenceModule) as $fieldName => $fieldLabel) {
-                    $fields[$referenceName . '.' . $fieldName] = [
-                        'label' => vtranslate($referenceField->get('label'), $moduleName) . ': ' . $fieldLabel,
-                        'module' => $referenceModule,
-                    ];
-                }
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
-     * Returns the values of a column field of the discount grid.
-     *
-     * @param string $moduleName
-     * @param string $columnField "<reference field>.<field>"
-     *
-     * @return array [value => translated label]
-     */
-    public function getColumnValues(string $moduleName, string $columnField): array
-    {
-        $columnFields = $this->getColumnFields($moduleName);
-
-        if (!isset($columnFields[$columnField])) {
-            return [];
-        }
-
-        [, $fieldName] = explode('.', $columnField, 2);
-
-        return $this->getPicklistValues($columnFields[$columnField]['module'], $fieldName);
     }
 
     /**
@@ -221,8 +170,8 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
             $config['restrictions'][$phase] = $this->getList((array)($data['restrictions'] ?? []), $phase);
         }
 
-        // The grid is kept also while another check is selected
-        $config['check_config'] = $this->getItemDiscountConfig($moduleName, $data);
+        // The item discount check takes its limits from the discount matrix of InventoryItem; it has no settings of its own
+        $config['check_config'] = [];
 
         return $config;
     }
@@ -266,41 +215,6 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
     }
 
     /**
-     * Builds the settings of the item discount check; the grid is posted with indexed rows and columns.
-     *
-     * @param string $moduleName
-     * @param array  $data
-     *
-     * @return array
-     */
-    protected function getItemDiscountConfig(string $moduleName, array $data): array
-    {
-        $columnField = $this->getString($data, 'column_field');
-        $columnFields = $this->getColumnFields($moduleName);
-        $rows = $this->getList($data, 'limit_rows', false);
-        $columns = isset($columnFields[$columnField]) ? $this->getList($data, 'limit_columns', false) : [''];
-        $limits = [];
-
-        foreach ($rows as $rowIndex => $rowValue) {
-            foreach ($columns as $columnIndex => $columnValue) {
-                $limit = trim(str_replace(',', '.', (string)($data['limits'][$rowIndex][$columnIndex] ?? '')));
-                $limits[$rowValue][$columnValue] = is_numeric($limit) ? (string)(float)$limit : '';
-            }
-        }
-
-        return [
-            'row_field' => $this->getString($data, 'row_field'),
-            'column_field' => isset($columnFields[$columnField]) ? $columnField : '',
-            'column_module' => $columnFields[$columnField]['module'] ?? '',
-            'default_row' => $this->getString($data, 'default_row'),
-            'default_column' => isset($columnFields[$columnField]) ? $this->getString($data, 'default_column') : '',
-            'skip_rows' => $this->getList($data, 'skip_rows'),
-            'skip_services' => !empty($data['skip_services']) ? 1 : 0,
-            'limits' => $limits,
-        ];
-    }
-
-    /**
      * @param array  $data
      * @param string $key
      *
@@ -314,14 +228,13 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
     /**
      * @param array  $data
      * @param string $key
-     * @param bool   $removeEmpty
      *
-     * @return array decoded values
+     * @return array decoded, non-empty values
      */
-    protected function getList(array $data, string $key, bool $removeEmpty = true): array
+    protected function getList(array $data, string $key): array
     {
         $values = array_map(fn($value) => trim(decode_html((string)$value)), (array)($data[$key] ?? []));
 
-        return $removeEmpty ? array_values(array_filter($values, 'strlen')) : $values;
+        return array_values(array_filter($values, 'strlen'));
     }
 }

@@ -113,4 +113,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Přepočítat slevy',
     'JS_KEEP_DISCOUNTS' => 'Ponechat slevy',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Například %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Nad limit',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Sleva %s, limit %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'schvaluje: %s',
+    'JS_APPROVALS_SUMMARY' => 'Položky nad limit: %s. Doklad můžete uložit; před odesláním půjde ke schválení (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Položky nad limit: %s. Doklad můžete uložit; před odesláním půjde ke schválení.',
 ];

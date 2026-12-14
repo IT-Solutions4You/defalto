@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'İndirimleri yeniden hesapla',
     'JS_KEEP_DISCOUNTS' => 'İndirimleri koru',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Örneğin %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Limit üstü',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'İndirim %s, limit %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'onaylayan: %s',
+    'JS_APPROVALS_SUMMARY' => 'Limit üstü kalemler: %s. Belgeyi kaydedebilirsiniz; gönderilmeden önce onaya gidecek (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Limit üstü kalemler: %s. Belgeyi kaydedebilirsiniz; gönderilmeden önce onaya gidecek.',
 ];

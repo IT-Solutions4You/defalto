@@ -16,7 +16,7 @@ class Approvals_AlwaysCheck_Model extends Approvals_Check_Model
     /**
      * @inheritDoc
      */
-    public function evaluate(Vtiger_Record_Model $recordModel): array
+    public function evaluate(Vtiger_Record_Model $recordModel, int $requesterId = 0): array
     {
         return [
             'required' => true,

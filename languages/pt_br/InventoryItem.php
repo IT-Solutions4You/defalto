@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Recalcular descontos',
     'JS_KEEP_DISCOUNTS' => 'Manter descontos',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Por exemplo %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Acima do limite',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Desconto %s, limite %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'aprova: %s',
+    'JS_APPROVALS_SUMMARY' => 'Itens acima do limite: %s. Você pode salvar o documento; antes do envio ele irá para aprovação (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Itens acima do limite: %s. Você pode salvar o documento; antes do envio ele irá para aprovação.',
 ];

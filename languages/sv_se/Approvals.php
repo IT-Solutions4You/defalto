@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Begäran väntar på beslut från:',
     'LBL_RESTRICTED_IN_PHASE' => 'Inte tillgängligt just nu:',
     'LBL_ROW_PRODUCT' => 'Produkt',
-    'LBL_ROW_CATEGORY' => 'Kategori',
+    'LBL_ROW_LIMIT_SOURCE' => 'Gränsens källa',
     'LBL_ROW_DISCOUNT' => 'Rabatt',
     'LBL_ROW_LIMIT' => 'Gräns',
     'LBL_APPROVE' => 'Godkänn',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Orsak',
     'LBL_MAIL_DECIDED_TIME' => 'beslutat %s',
     'LBL_MAIL_FOOTER' => 'Detta e-postmeddelande skickades automatiskt av CRM för %s.',
+    'Approver Role' => 'Godkännarens roll',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · roll %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, godkänner upp till %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, godkänner utan gräns',
 ];
 
 $jsLanguageStrings = [];

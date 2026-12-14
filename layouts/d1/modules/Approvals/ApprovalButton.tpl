@@ -55,7 +55,7 @@
                             {/if}
                         {/if}
                     {elseif $APPROVAL['phase'] eq 'pending'}
-                        <p class="mb-2">{vtranslate('LBL_PENDING_INFO', 'Approvals')} <span class="fw-semibold">{$APPROVAL['approvers']|escape}</span></p>
+                        <p class="mb-2">{vtranslate('LBL_PENDING_INFO', 'Approvals')} <span class="fw-semibold">{$APPROVAL['approvers']|escape}</span>{if !empty($APPROVAL['approver_info'])} <span class="text-secondary">({$APPROVAL['approver_info']|escape})</span>{/if}</p>
                     {/if}
                     {if !empty($APPROVAL['restricted_labels'])}
                         <p class="mb-2 small text-secondary">

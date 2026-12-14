@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Recalculează reducerile',
     'JS_KEEP_DISCOUNTS' => 'Păstrează reducerile',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'De exemplu %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Peste limită',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Reducere %s, limită %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'aprobă: %s',
+    'JS_APPROVALS_SUMMARY' => 'Articole peste limită: %s. Puteți salva documentul; înainte de trimitere va merge la aprobare (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Articole peste limită: %s. Puteți salva documentul; înainte de trimitere va merge la aprobare.',
 ];

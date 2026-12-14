@@ -192,6 +192,8 @@
                 </tfoot>
             </table>
         </div>
+        {* Items over the discount limits of an approval rule (SimplifiedEdit.js, only with data-approvals-check of AutoDiscountsConfig.tpl) *}
+        <div class="alert alert-warning mt-2 mb-0 d-none simplifiedItemsApprovalsSummary"></div>
         {* Text row: only the text. Product or service row: the module is set when the row is added *}
         <template id="simplifiedTextRowTemplate">
             {include file=vtemplate_path('partials/SimplifiedItemRow.tpl', 'InventoryItem') ROW_INDEX='__INDEX__' ROW=['id' => 0, 'item_text' => '', 'productid' => 0, 'module' => '', 'is_text' => true, 'quantity' => '', 'unit' => '', 'price' => '', 'tax' => '', 'taxid' => 0, 'total' => '', 'discount_type' => '', 'discount' => 0, 'discount_amount' => 0, 'discount_input' => '', 'auto_discount' => '', 'auto_discount_label' => '']}

@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Wniosek czeka na decyzję:',
     'LBL_RESTRICTED_IN_PHASE' => 'Teraz niedostępne:',
     'LBL_ROW_PRODUCT' => 'Produkt',
-    'LBL_ROW_CATEGORY' => 'Kategoria',
+    'LBL_ROW_LIMIT_SOURCE' => 'Źródło limitu',
     'LBL_ROW_DISCOUNT' => 'Rabat',
     'LBL_ROW_LIMIT' => 'Limit',
     'LBL_APPROVE' => 'Zaakceptuj',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Powód',
     'LBL_MAIL_DECIDED_TIME' => 'zdecydowano %s',
     'LBL_MAIL_FOOTER' => 'Ten e-mail został wysłany automatycznie przez CRM %s.',
+    'Approver Role' => 'Rola zatwierdzającego',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · rola %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, zatwierdza do %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, zatwierdza bez limitu',
 ];
 
 $jsLanguageStrings = [];

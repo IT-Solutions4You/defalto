@@ -107,4 +107,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Rabatte neu berechnen',
     'JS_KEEP_DISCOUNTS' => 'Rabatte beibehalten',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Zum Beispiel %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Über dem Limit',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Rabatt %s, Limit %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'genehmigt: %s',
+    'JS_APPROVALS_SUMMARY' => 'Positionen über dem Limit: %s. Sie können den Beleg speichern; vor dem Versand geht er zur Genehmigung (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Positionen über dem Limit: %s. Sie können den Beleg speichern; vor dem Versand geht er zur Genehmigung.',
 ];

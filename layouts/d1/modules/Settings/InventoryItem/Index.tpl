@@ -14,6 +14,9 @@
 {if isset($smarty.request.tab) && $smarty.request.tab eq 'discounts'}
     {assign var=ACTIVE_TAB value='discounts'}
 {/if}
+{if isset($smarty.request.tab) && $smarty.request.tab eq 'roleLimits' && $ROLE_LIMITS_AVAILABLE}
+    {assign var=ACTIVE_TAB value='roleLimits'}
+{/if}
 <div class="listViewPageDiv detailViewContainer px-4 pb-4" id="listViewContent">
     <div class="bg-body rounded" id="InventoryItemsContainer">
         <div class="p-3 border-bottom">
@@ -46,6 +49,13 @@
                         <strong>{vtranslate('LBL_DISCOUNTS', $QUALIFIED_MODULE)}</strong>
                     </a>
                 </li>
+                {if $ROLE_LIMITS_AVAILABLE}
+                    <li class="tab-item roleLimitsTab {if $ACTIVE_TAB eq 'roleLimits'}active{/if} ms-3">
+                        <a class="nav-link {if $ACTIVE_TAB eq 'roleLimits'}active{/if}" data-bs-toggle="tab" href="#roleLimits">
+                            <strong>{vtranslate('LBL_ROLE_LIMITS', $QUALIFIED_MODULE)}</strong>
+                        </a>
+                    </li>
+                {/if}
             </ul>
             <div class="tab-content layoutContent pb-3 overflowVisible">
                 <div class="tab-pane {if $ACTIVE_TAB eq 'block'}active{/if}" id="block">
@@ -315,6 +325,24 @@
                         <div class="form-text">{vtranslate('LBL_DISCOUNT_EXCEPTIONS_HELP', $QUALIFIED_MODULE)}</div>
                     </div>
                 </div>
+                {if $ROLE_LIMITS_AVAILABLE}
+                    <div class="tab-pane {if $ACTIVE_TAB eq 'roleLimits'}active{/if}" id="roleLimits">
+                        <form name="roleLimitsForm" id="roleLimitsForm" method="POST">
+                            <div class="detailViewInfo container-fluid pt-3 px-3">
+                                <h5>{vtranslate('LBL_ROLE_LIMITS', $QUALIFIED_MODULE)}</h5>
+                                <div class="roleLimitsContainer">
+                                    {include file="RoleLimits.tpl"|vtemplate_path:$QUALIFIED_MODULE}
+                                </div>
+                                <div class="alert alert-info mt-3 mb-0">{vtranslate('LBL_ROLE_LIMITS_HELP', $QUALIFIED_MODULE)}</div>
+                            </div>
+                            <div class="container-fluid py-3">
+                                <div class="row">
+                                    <div class="col text-center"><button type="submit" class="btn btn-primary active saveButton">{vtranslate('LBL_SAVE', $MODULE)}</button></div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                {/if}
             </div>
         </div>
     </div>

@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Kedvezmények újraszámítása',
     'JS_KEEP_DISCOUNTS' => 'Kedvezmények megtartása',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Például %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Limit felett',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Kedvezmény %s, limit %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'jóváhagyja: %s',
+    'JS_APPROVALS_SUMMARY' => 'Limit feletti tételek: %s. A bizonylat menthető; elküldés előtt jóváhagyásra kerül (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Limit feletti tételek: %s. A bizonylat menthető; elküldés előtt jóváhagyásra kerül.',
 ];

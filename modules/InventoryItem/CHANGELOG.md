@@ -3,6 +3,9 @@
 ## 1.12 - 2026-12-14
 
 - Documents saved again at the end of the same request (for example a status change by the document approval) no longer save the rows of the simplified product block twice.
+- The maximum discount (max. %) of the discount matrix is now the limit of the document approval check "Item discount over the limit"; an exception or a promotion with a higher discount raises it.
+- Settings > Inventory Items has a new tab Role limits (shown while Document Approvals is active): the own discount limit of each role and the discount it approves for the roles below, inherited from the parent role when a role has no settings of its own.
+- Simplified product block: with an active document approval rule "Item discount over the limit" the rows over the discount limit get the badge "Over limit" (tooltip with the discount, the limit, its source and the approver) and a line below the block says how many items will need an approval. Saving is not blocked.
 
 ## 1.12 - 2026-12-09
 

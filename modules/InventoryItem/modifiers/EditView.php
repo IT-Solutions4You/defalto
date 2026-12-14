@@ -64,6 +64,8 @@ class InventoryItem_EditView_Modifier implements Core_Modifier_Interface
         $viewer->assign('AUTO_DISCOUNTS_STATUS_FIELD', InventoryItem_Discount_Model::getStatusField($moduleName));
         $viewer->assign('AUTO_DISCOUNTS_DATE_FIELD', InventoryItem_Discount_Model::getDocumentDateField($moduleName));
         $viewer->assign('AUTO_DISCOUNTS_ENABLED', InventoryItem_Discount_Model::isEnabledForModule($moduleName));
+        // Items over the discount limits of an approval rule get a notice in the simplified product block
+        $viewer->assign('AUTO_DISCOUNTS_APPROVALS_CHECK', vtlib_isModuleActive('Approvals') && Approvals_Process_Model::getInstance()->isItemCheckActive($moduleName));
         $viewer->assign('AUTO_DISCOUNTS_LOCKED_STATES_JSON', json_encode(array_values(InventoryItem_Discount_Model::getLockedStates()[$moduleName] ?? []), JSON_UNESCAPED_UNICODE));
     }
 

@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'إعادة حساب الخصومات',
     'JS_KEEP_DISCOUNTS' => 'الإبقاء على الخصومات',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'على سبيل المثال %s: %s ← %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'فوق الحد',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'الخصم %s، الحد %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'يعتمد: %s',
+    'JS_APPROVALS_SUMMARY' => 'بنود فوق الحد: %s. يمكنك حفظ المستند؛ قبل إرساله سيُحال إلى الاعتماد (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'بنود فوق الحد: %s. يمكنك حفظ المستند؛ قبل إرساله سيُحال إلى الاعتماد.',
 ];

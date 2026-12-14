@@ -94,4 +94,9 @@ $jsLanguageStrings = [
     'JS_RECALCULATE_DISCOUNTS' => 'Kortingen herberekenen',
     'JS_KEEP_DISCOUNTS' => 'Kortingen behouden',
     'JS_RECALCULATE_DISCOUNTS_EXAMPLE' => 'Bijvoorbeeld %s: %s → %s',
+    'JS_APPROVALS_OVER_LIMIT' => 'Boven limiet',
+    'JS_APPROVALS_OVER_LIMIT_TITLE' => 'Korting %s, limiet %s (%s)',
+    'JS_APPROVALS_APPROVER' => 'keurt goed: %s',
+    'JS_APPROVALS_SUMMARY' => 'Artikelen boven de limiet: %s. U kunt het document opslaan; voor verzending gaat het ter goedkeuring (%s).',
+    'JS_APPROVALS_SUMMARY_NO_APPROVER' => 'Artikelen boven de limiet: %s. U kunt het document opslaan; voor verzending gaat het ter goedkeuring.',
 ];
