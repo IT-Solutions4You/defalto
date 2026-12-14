@@ -2,6 +2,7 @@
 
 ## 1.12 - 2026-12-14
 
+- Refactoring: the automatic item discounts are split into smaller classes (settings, matrix, exceptions, decision, document, records, item updates, organization overview); behaviour is unchanged.
 - Documents saved again at the end of the same request (for example a status change by the document approval) no longer save the rows of the simplified product block twice.
 - The maximum discount (max. %) of the discount matrix is now the limit of the document approval check "Item discount over the limit"; an exception or a promotion with a higher discount raises it.
 - Settings > Inventory Items has a new tab Role limits (shown while Document Approvals is active): the own discount limit of each role and the discount it approves for the roles below, inherited from the parent role when a role has no settings of its own.

@@ -10,8 +10,8 @@
 
 /**
  * Storage of the exceptions of the automatic item discounts (df_inventoryitem_discount_exceptions). Only rows are read
- * and written here; validation, the request cache and the decision are owned by InventoryItem_Discount_Model, which
- * other code must use instead of this model.
+ * and written here; validation and the request cache are owned by InventoryItem_DiscountExceptions_Model and the
+ * decision by InventoryItem_DiscountResolver_Model. Other code must use InventoryItem_Discount_Model instead of this model.
  */
 class InventoryItem_DiscountException_Model extends Core_DatabaseData_Model
 {
