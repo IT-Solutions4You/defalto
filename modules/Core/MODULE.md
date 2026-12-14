@@ -394,3 +394,7 @@ class Example_Filter_Model extends Core_Filter_Model
 
 - `Core_DatabaseData_Model::retrieveFromRequest($request): void` is the shared non-persisting request hydration contract. Its default implementation copies only declared `columns` and serializes array values as JSON; ordinary CRM record models declare no such columns. Module Record models may override it for domain validation and preparation, with errors propagating before save.
 - Standard Vtiger Save and SaveAjax call the hook once after field/UI-type hydration, before returning the record to the save lifecycle. Preserve those conversions, permission checks, original raw request access and downstream record-action validation. Custom actions replacing request assembly without calling the parent must explicitly invoke the hook; parent-delegating actions already inherit it. Vtiger_Record_Model calls the Core parent and stages validated checklist drafts; module overrides must call parent to retain that shared preparation. Do not call it again after persistence or read global request data from models.
+
+## Record sharing grants
+
+- `Core_SharingRecord_Model::INVITATION_READ` is an automatic read grant in `its4you_sharing_users`. Permission checks treat it as read access. The Sharing tab displays it as read access, while its manual edit form and save process manage only manual grants. A manual save keeps the record marked as shared when any invitation grant remains.

@@ -12,6 +12,8 @@ require_once 'include/events/include.inc';
 
 class Core_SharingRecord_Model extends Vtiger_Base_Model
 {
+    public const INVITATION_READ = 3;
+
     private $isShared;
     protected $members;
 
@@ -238,8 +240,8 @@ class Core_SharingRecord_Model extends Vtiger_Base_Model
 
         $sql = 'SELECT its4you_sharing_users.type, vtiger_users.id, vtiger_users.last_name, vtiger_users.first_name FROM vtiger_users
                 INNER JOIN its4you_sharing_users ON its4you_sharing_users.userid = vtiger_users.id
-                WHERE its4you_sharing_users.crmid = ?';
-        $result = $db->pquery($sql, [$record]);
+                WHERE its4you_sharing_users.crmid = ? AND its4you_sharing_users.type <> ?';
+        $result = $db->pquery($sql, [$record, self::INVITATION_READ]);
 
         while ($row = $db->fetchByAssoc($result)) {
             $members[$row['type']]['Users']['Users:' . $row['id']] = getFullNameFromArray('Users', $row);
@@ -363,26 +365,33 @@ class Core_SharingRecord_Model extends Vtiger_Base_Model
             $isShared = 1;
         }
 
-        $db->pquery('UPDATE vtiger_crmentity SET isshared=? WHERE crmid=?', [$isShared, $this->get('record')]);
+        $db->pquery(
+            'UPDATE vtiger_crmentity SET isshared = (? OR EXISTS (
+                SELECT 1 FROM its4you_sharing_users WHERE crmid = vtiger_crmentity.crmid AND type = ?
+            )) WHERE crmid = ?',
+            [$isShared, self::INVITATION_READ, $this->get('record')]
+        );
     }
 
     /**
      * @param $recordId
      *
+     * @param bool $includeInvitations
      * @return self
      */
-    public static function getInstance($recordId)
+    public static function getInstance($recordId, bool $includeInvitations = false)
     {
         $db = PearDatabase::getInstance();
         $role = new self();
         $users = [1 => [], 2 => []];
         $sql = 'SELECT its4you_sharing_users.type, vtiger_users.id, vtiger_users.last_name, vtiger_users.first_name FROM vtiger_users
                 INNER JOIN its4you_sharing_users ON its4you_sharing_users.userid = vtiger_users.id
-                WHERE its4you_sharing_users.crmid = ?';
-        $result = $db->pquery($sql, [$recordId]);
+                WHERE its4you_sharing_users.crmid = ? AND (? = 1 OR its4you_sharing_users.type <> ?)';
+        $result = $db->pquery($sql, [$recordId, (int)$includeInvitations, self::INVITATION_READ]);
 
         while ($row = $db->fetchByAssoc($result)) {
-            $users[$row['type']]['Users'][$row['id']] = getFullNameFromArray('Users', $row);
+            $type = (int)$row['type'] === self::INVITATION_READ ? 1 : $row['type'];
+            $users[$type]['Users'][$row['id']] = getFullNameFromArray('Users', $row);
         }
 
         $sql = 'SELECT its4you_sharing_groups.type, vtiger_groups.groupid, vtiger_groups.groupname FROM vtiger_groups
