@@ -18,6 +18,13 @@
 jQuery.Class('Approvals_Approvals_Js', {
     _instance: null,
 
+    /** jQuery.Class calls the static init once the class is defined; the events are registered when the page is ready. */
+    init() {
+        jQuery(function () {
+            Approvals_Approvals_Js.getInstance().registerEvents();
+        });
+    },
+
     getInstance() {
         if (!this._instance) {
             this._instance = new Approvals_Approvals_Js();
@@ -309,8 +316,4 @@ jQuery.Class('Approvals_Approvals_Js', {
             }
         });
     },
-});
-
-jQuery(function () {
-    Approvals_Approvals_Js.getInstance().registerEvents();
 });
