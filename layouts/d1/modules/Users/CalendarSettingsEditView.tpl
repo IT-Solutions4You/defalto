@@ -24,8 +24,8 @@
                     <input type="hidden" name="action" value="Save" />
                     <input type="hidden" name="record" value="{$RECORD_ID}" />
                     <input type="hidden" name="mode" value="Calendar" />
-                    <input type="hidden" name="defaultCallDuration" value="{$USER_MODEL->get('callduration')}" />
-                    <input type="hidden" name="defaultOtherEventDuration" value="{$USER_MODEL->get('othereventduration')}" />
+                    <input type="hidden" name="defaultCallDuration" value="{$RECORD->get('callduration')}" />
+                    <input type="hidden" name="defaultOtherEventDuration" value="{$RECORD->get('othereventduration')}" />
                     {include file="partials/EditViewReturn.tpl"|vtemplate_path:$MODULE}
                     {include file="partials/CalendarSettingsEditView.tpl"|@vtemplate_path:$MODULE}
                 </div>

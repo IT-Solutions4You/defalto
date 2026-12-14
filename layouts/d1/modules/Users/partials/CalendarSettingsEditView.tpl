@@ -14,7 +14,7 @@
         {foreach key=BLOCK_LABEL item=BLOCK_FIELDS from=$RECORD_STRUCTURE name=blockIterator}
             {if $BLOCK_FIELDS|@count gt 0}
                 <div class="fieldBlockContainer">
-                    <h4 class="fieldBlockHeader m-0 p-3 border-bottom" >{vtranslate($BLOCK_LABEL, $MODULE)}</h4>
+                    <h4 class="fieldBlockHeader m-0 p-3 border-bottom" >{vtranslate($BLOCK_LABEL, $MODULE)}: {$RECORD->getDisplayName()|escape}</h4>
                     <div class="container-fluid p-3">
                         <div class="row">
                             {foreach key=FIELD_NAME item=FIELD_MODEL from=$BLOCK_FIELDS name=blockfields}

@@ -42,6 +42,11 @@ class Appointments_Field_Model extends Vtiger_Field_Model
         return true;
     }
 
+    public function isUnlistedPicklistOptionAllowed(): bool
+    {
+        return 'calendar_type' !== $this->getFieldName() && parent::isUnlistedPicklistOptionAllowed();
+    }
+
     /**
      * @return bool
      */

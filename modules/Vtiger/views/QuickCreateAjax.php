@@ -54,6 +54,12 @@ class Vtiger_QuickCreateAjax_View extends Vtiger_IndexAjax_View
 
         $recordStructureInstance = Vtiger_RecordStructure_Model::getInstanceFromRecordModel($recordModel, Vtiger_RecordStructure_Model::RECORD_STRUCTURE_MODE_QUICKCREATE);
         $picklistDependencyDatasource = Vtiger_DependencyPicklist::getPicklistDependencyDatasource($moduleName);
+        $recordStructure = $recordStructureInstance->getStructure();
+        $attachments = Core_RecordAttachments_Model::getFieldForCreate($recordModel);
+
+        if ($attachments) {
+            $recordStructure[$attachments->getName()] = $attachments;
+        }
 
         $viewer = $this->getViewer($request);
         $viewer->assign('PICKIST_DEPENDENCY_DATASOURCE', Vtiger_Functions::jsonEncode($picklistDependencyDatasource));
@@ -63,7 +69,7 @@ class Vtiger_QuickCreateAjax_View extends Vtiger_IndexAjax_View
         $viewer->assign('MODULE_MODEL', $moduleModel);
         $viewer->assign('RECORD', $recordModel);
         $viewer->assign('RECORD_STRUCTURE_MODEL', $recordStructureInstance);
-        $viewer->assign('RECORD_STRUCTURE', $recordStructureInstance->getStructure());
+        $viewer->assign('RECORD_STRUCTURE', $recordStructure);
         $viewer->assign('USER_MODEL', Users_Record_Model::getCurrentUserModel());
         $viewer->assign('FIELDS_INFO', json_encode($fieldsInfo));
 
@@ -93,7 +99,8 @@ class Vtiger_QuickCreateAjax_View extends Vtiger_IndexAjax_View
         $moduleName = $request->getModule();
 
         $jsFileNames = [
-            "modules.$moduleName.resources.Edit"
+            "modules.$moduleName.resources.Edit",
+            'modules.Core.resources.AttachmentUpload',
         ];
 
         Core_Modifiers_Model::modifyVariableForClass(get_class($this), 'getHeaderScripts', $request->getModule(), $jsFileNames, $request);

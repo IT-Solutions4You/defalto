@@ -7,6 +7,14 @@ This file is licensed under the GNU AGPL v3 License.
 See LICENSE-AGPLv3.txt for more details.
 -->
 
+## Ownership transfer and workflow tasks
+
+- The shared `vtws_transferOwnershipForWorkflowTasks()` in `include/Webservices/Utils.php` serves group deletion and user ownership transfer and delegates to `Settings_Workflows_TaskRecord_Model::updateTaskOwners()`. The model owns task selection, deserialization and persistence; keep the helper free of database access and assignment rules.
+
+## Query generator owner filters
+
+- `Core_QueryGenerator_Model::addOwnerIdsCondition()` adds an exact, parameterized filter for owner IDs. `getOwnerColumn()` resolves and registers the module's `assigned_user_id` metadata field. The structured WHERE API combines the condition with the existing access rules and other filters.
+
 ## Module library requirements
 
 - `Core_Install_Model::$requiredLibraries` is a list of Composer package names required by a module (for example `['jakiestfu/mention']`). It is diagnostic metadata only: it never installs packages, writes data or changes the install lifecycle. Installer module requirements check the declared `vendor/<package-name>` directories; an empty list adds no library section.
@@ -21,6 +29,7 @@ See LICENSE-AGPLv3.txt for more details.
 
 # Core UI ownership
 
+- `DropdownLinks.tpl` renders a caller-authorized `LINKS` array of `Vtiger_Link_Model` instances inside an existing dropdown list. The model's `isDivider()` and `isLabel()` recognize the exact `URL_DIVIDER` and `URL_LABEL` markers; `isTemplate()` delegates to `getTemplate()` and includes a template supplying complete list items. `linktype` remains the link group, never its presentation. Ordinary links use their URL, icon and optional `linkclass`. Page links retain `href` and `data-url`; JavaScript links execute as click handlers so the native `event` remains available. The caller owns ordering, availability and endpoint permissions. See Vtiger's MODULE.md for the URL constant catalog.
 - Topbar.tpl accepts an optional controller-owned MODULE_BREADCRUMB_TEMPLATE, resolved through the ordinary module template lookup. It replaces only the final breadcrumb content; absent the variable, ordinary List custom views and other existing header branches remain unchanged. The supplying view owns its selection data, authorization and JavaScript. Project Gantt uses this for saved-list navigation without loading the full List controller.
 
 - CustomViewGroups.tpl renders nonempty Default, Mine and Shared groups in order for the standard List and Project Gantt breadcrumb menus. Each caller supplies accessible groups and its record item template. The standard List owns tag rendering and omits the Tags heading when there are no tags.
@@ -307,7 +316,10 @@ class Example_Filter_Model extends Core_Filter_Model
 - Custom actions: `isActionPermitted()` and `saveRule()` accept any action string, so modules can store and check their own actions; only `getActions()` are offered in the workflow task.
 - Validate with lint, the class loader check, and a scenario covering user/group/role/all levels, allow vs deny, an administrator, webservice update/revise/delete, duplicate and quote conversion, mass edit/delete, locked fields in edit/inline/mass edit, status values, PDF export and email, the workflow tasks and the banner removal.
 
-# Attachment storage
+# Attachment upload fields and storage
+
+- `Core_AttachmentUpload_UIType::getField($name, $block, $label)` provides an optional virtual multi-file field for edit and quick-create record structures. Pass a unique input name and an existing module block. The picker uses the standard form variables `MAX_UPLOAD_LIMIT_MB` and `MAX_UPLOAD_LIMIT_BYTES`. Standard full and overlay edit forms are already multipart. Standard Quick Create submits multipart when a Core attachment field has files. A module with a custom submit handler must pass the files through its own multipart request. The consuming module validates permission and uploads on the server and owns persistence, relations and delivery.
+- Standard create forms use `Core_RecordAttachments_Model` to offer a virtual `record_attachments` field for record modules with an active Documents tab that supports adding documents. Core checks Documents creation permission for both the standard forms and Calendar. The default Save and SaveAjax path asks `getNewRecordUploads()` for accepted files and initializes the destination before saving the record. `Core_Attachment_Model::copyUploadedFile()` prepares and verifies each file before it is passed to Documents. Legacy entity upload loops use `getLegacyUploads()` to skip the virtual field without removing it from the request. Calendar handles its own attachment field before invitations are sent. Test a new record in both forms, edit, permissions, mixed record images and documents, size limits and a storage directory that cannot be created.
 
 - `Core_Storage_Model` resolves and creates the attachment directory: `$storage_directory` (may be absolute; unset or empty falls back to `storage/`) plus a dated `<year>/<month>/week<N>/` subpath, created recursively. The upload operation validates the actual write because PHP `is_writable()` can reject valid Windows paths.
 - `decideFilePath()` and `CRMEntity::getAttachmentUploadPath()` delegate to it, so every writer that calls `decideFilePath()` shares the configured root. `getAttachmentFilePath()` resolves both legacy relative and new absolute paths stored in `vtiger_attachments.path`; keep that value readable by existing download and preview flows.
@@ -361,6 +373,7 @@ class Example_Filter_Model extends Core_Filter_Model
 - This is a shared field component, not a replacement for domain validation or assignee permissions. Each consuming module owns its filter semantics, persistence and save lifecycle. SalesFunnel in the extensions checkout is the interaction reference; this component has no dependency on that extension.
 
 - Vtiger_AssigneeSelect_Js.getInitials(label) owns the shared initials format for selector avatars and consuming modules: first/last word initials, or the first two letters of a single word.
+- `Vtiger_AssigneeSelect_Js.createAvatar(label, imageUrl)` renders the shared 24px photo/initials avatar without a selector instance. The existing instance method `getAvatar(option)` delegates to it, retaining the native-option contract used by selector options/summaries and Project Schedule. Users list avatars call the static renderer directly.
 
 - Link Settings labels are shared Core translations across all locales; Settings/LayoutEditor owns the six detail/list action groups, installation-default markers, read-only runtime definitions and administrative deletion flow.
 
@@ -395,3 +408,7 @@ class Example_Filter_Model extends Core_Filter_Model
 
 - `Core_DatabaseData_Model::retrieveFromRequest($request): void` is the shared non-persisting request hydration contract. Its default implementation copies only declared `columns` and serializes array values as JSON; ordinary CRM record models declare no such columns. Module Record models may override it for domain validation and preparation, with errors propagating before save.
 - Standard Vtiger Save and SaveAjax call the hook once after field/UI-type hydration, before returning the record to the save lifecycle. Preserve those conversions, permission checks, original raw request access and downstream record-action validation. Custom actions replacing request assembly without calling the parent must explicitly invoke the hook; parent-delegating actions already inherit it. Vtiger_Record_Model calls the Core parent and stages validated checklist drafts; module overrides must call parent to retain that shared preparation. Do not call it again after persistence or read global request data from models.
+
+## Record sharing grants
+
+- `Core_SharingRecord_Model::INVITATION_READ` is an automatic read grant in `its4you_sharing_users`. Permission checks treat it as read access. The Sharing tab displays it as read access, while its manual edit form and save process manage only manual grants. A manual save keeps the record marked as shared when any invitation grant remains.

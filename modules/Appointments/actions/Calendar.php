@@ -24,6 +24,7 @@ class Appointments_Calendar_Action extends Core_Controller_Action
             'info'    => [
                 'call_duration'  => $currentUser->get('callduration'),
                 'other_duration' => $currentUser->get('othereventduration'),
+                'start_hour'     => $currentUser->get('start_hour'),
             ],
             'message' => 'LBL_SUCCESS',
             'success' => true,

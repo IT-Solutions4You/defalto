@@ -163,6 +163,11 @@ class Users_Field_Model extends Vtiger_Field_Model
         $picklistValues = parent::getPicklistValues();
 
         if (is_array($picklistValues)) {
+            if ($this->hasUnavailableReminderInterval($picklistValues)) {
+                $currentValue = $this->get('fieldvalue');
+                $picklistValues[$currentValue] = vtranslate($currentValue, 'Users');
+            }
+
             foreach (array_keys($picklistValues) as $picklistValue) {
                 if ($this->isSpaceSeparatorValue($picklistValue)) {
                     $picklistValues[$picklistValue] = vtranslate('Space', 'Users');
@@ -171,6 +176,16 @@ class Users_Field_Model extends Vtiger_Field_Model
         }
 
         return $picklistValues;
+    }
+
+    protected function hasUnavailableReminderInterval(array $picklistValues): bool
+    {
+        $currentValue = $this->get('fieldvalue');
+
+        return 'reminder_interval' === $this->getName()
+            && is_string($currentValue)
+            && '' !== $currentValue
+            && !array_key_exists($currentValue, $picklistValues);
     }
 
     /**

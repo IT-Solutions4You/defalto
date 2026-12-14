@@ -16,12 +16,27 @@ class Appointments_EditRecordStructure_Model extends Vtiger_EditRecordStructure_
     public function getStructure(): array
     {
         $structure = parent::getStructure();
+        $recordModel = $this->getRecord();
+        $moduleModel = $this->getModule();
 
-        if (!$this->getRecord()->isAllDayEvent()) {
-            return $structure;
+        if (!$recordModel->getId() && $moduleModel->isCreateAttachmentsEnabled()) {
+            $attachmentBlock = array_key_first($structure);
+
+            foreach ($structure as $label => $fields) {
+                if (isset($fields['description'])) {
+                    $attachmentBlock = $label;
+                    break;
+                }
+            }
+
+            if (null !== $attachmentBlock) {
+                $structure[$attachmentBlock][Appointments_Module_Model::ATTACHMENTS_FIELD] = $moduleModel->getAttachmentsField();
+            }
         }
 
-        $recordModel = $this->getRecord();
+        if (!$recordModel->isAllDayEvent()) {
+            return $structure;
+        }
 
         foreach ($structure as $fields) {
             foreach ($fields as $fieldModel) {

@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_INVITATION_DOCUMENTS_IN_CRM' => 'Přílohy jsou pro e-mail příliš velké. Najdete je u události v CRM',
     'CV_ALL' => 'Všechny aktivity',
     'SINGLE_Appointments' => 'Kalendář',
     'Appointments' => 'Kalendář',
@@ -134,8 +135,6 @@ $languageStrings = [
     'LBL_CONTACT_LIST' => 'Seznam kontaktů',
     'LBL_APP_DESCRIPTION' => 'Popis',
     'LBL_REGARDS_STRING' => 'Děkujeme a s pozdravem',
-    'LBL_UPDATED_INVITATION' => 'Aktualizovaná pozvánka',
-    'LBL_INVITATION' => 'Pozvánka',
     'LBL_EDIT_RECURRING_EVENT' => 'Upravit opakovanou událost',
     'LBL_ALL_EVENTS_EDIT_INFO' => 'Všechny události v sérii budou změněny.<br> Změny ostatních událostí zůstanou zachovány.',
     'LBL_FUTURE_EVENTS_EDIT_INFO' => 'Tato a všechny následující události budou změněny.<br> Změny budoucích událostí budou ztraceny.',
@@ -205,6 +204,22 @@ $languageStrings = [
     'Calendar No' => 'Číslo kalendáře',
     'Creator' => 'Tvůrce',
     'Duration' => 'Trvání',
+    'LBL_INVITATION_ACCEPTED' => 'Přijde',
+    'LBL_INVITATION_TENTATIVE' => 'Možná',
+    'LBL_INVITATION_DECLINED' => 'Nepřijde',
+    'LBL_INVITATION_PENDING' => 'Čeká na odpověď',
+    'LBL_INVITATION_YOUR_RESPONSE' => 'Vaše účast',
+    'LBL_INVITATION_PROPOSE' => 'Navrhnout jiný termín',
+    'LBL_INVITATION_QUESTION' => 'Zúčastníte se?',
+    'LBL_INVITATION_ORGANIZER' => 'Organizátor',
+    'LBL_INVITATION_YOU_ARE_ORGANIZER' => 'Jste organizátorem tohoto setkání.',
+    'LBL_INVITATION_CONFIRM' => 'Potvrdit',
+    'LBL_INVITATION_THANKS' => 'Děkujeme za odpověď.',
+    'LBL_INVITATION_INVALID' => 'Odkaz na pozvánku je neplatný nebo již vypršel.',
+    'LBL_INVITATION_PROPOSAL_INVALID' => 'Zadejte návrh o délce 1–1000 znaků.',
+    'LBL_INVITATION_CANCELLED' => 'Pozvánka zrušena',
+    'LBL_INVITATION' => 'Pozvánka',
+    'LBL_UPDATED_INVITATION' => 'Změněná pozvánka',
 ];
 $jsLanguageStrings = [
     'JS_ONE_DAY_EVENT' => 'Jednodenní událost',
@@ -280,4 +295,5 @@ $jsLanguageStrings = [
     'JS_MARK_AS_DONE_ERROR' => 'Záznam se nepodařilo označit jako dokončený',
     'JS_MARK_AS_DONE_QUESTION' => 'Opravdu chcete označit tento záznam jako dokončený?',
     'JS_DRAG_EDIT_CONFIRMATION' => 'Chcete aktualizovat data?',
+    'JS_INVITATION_PROPOSAL_INVALID' => 'Zadejte návrh o délce 1–1000 znaků.',
 ];

@@ -533,6 +533,12 @@ Settings_Vtiger_List_Js("Settings_Users_List_Js", {
         return listSearchParams;
     },
 
+    registerUserAvatars: function () {
+        this.getListViewContainer().find('[data-user-avatar-label]').each(function () {
+            this.replaceChildren(Vtiger_AssigneeSelect_Js.createAvatar(this.dataset.userAvatarLabel, this.dataset.userAvatarImage));
+        });
+    },
+
     registerEvents: function () {
         this._super();
         this.registerUserStatusToggleEvent();
@@ -542,5 +548,7 @@ Settings_Vtiger_List_Js("Settings_Users_List_Js", {
         this.registerRemoveListViewSort();
         this.registerDynamicDropdownPosition('table-actions', 'listview-table');
         this.registerEditLink();
+        this.registerUserAvatars();
+        app.event.on('post.listViewFilter.click', () => this.registerUserAvatars());
     }
 });

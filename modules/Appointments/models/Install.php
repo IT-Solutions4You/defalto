@@ -12,6 +12,10 @@ class Appointments_Install_Model extends Core_Install_Model
 {
     public array $requiredLibraries = ['fullcalendar/fullcalendar'];
 
+    public array $registerRelatedLists = [
+        self::DOCUMENTS_RELATED_LIST,
+    ];
+
     /**
      * @var array
      * [name, handler, frequency, module, sequence, description]
@@ -89,6 +93,7 @@ class Appointments_Install_Model extends Core_Install_Model
         'contact_id',
         'parent_id',
         'assigned_user_id',
+        'invite_users',
         'description',
     ];
 
@@ -130,6 +135,7 @@ class Appointments_Install_Model extends Core_Install_Model
         $this->updatePicklists();
         $this->updateHistory();
         $this->updateComments();
+        $this->updateRelatedList();
     }
 
     /**
@@ -141,6 +147,7 @@ class Appointments_Install_Model extends Core_Install_Model
         $this->updateWorkflows(false);
         $this->updateHistory(false);
         $this->updateComments(false);
+        $this->updateRelatedList(false);
     }
 
     /**
@@ -517,11 +524,7 @@ class Appointments_Install_Model extends Core_Install_Model
             ->createColumn('datetime_start', 'datetime')
             ->createColumn('status', 'int(2)');
 
-        $this->getTable('its4you_invited_users', 'invited_users_id')
-            ->createTable()
-            ->createColumn('user_id', 'int(11)')
-            ->createColumn('record_id', 'int(11)')
-            ->createColumn('status', 'varchar(50)');
+        $this->installInvitationTable();
 
         $this->getTable('its4you_recurring', 'recurring_id')
             ->createTable()
@@ -609,6 +612,20 @@ class Appointments_Install_Model extends Core_Install_Model
         }
 
         return $date . ' 00:00:00';
+    }
+
+    public function installInvitationTable(): void
+    {
+        $this->getTable('its4you_invited_users', 'invited_users_id')
+            ->createTable()
+            ->createColumn('user_id', 'int(11)')
+            ->createColumn('record_id', 'int(11)')
+            ->createColumn('status', 'varchar(50)')
+            ->createColumn('status_time', 'datetime DEFAULT NULL')
+            ->createColumn('sequence', 'int(11) NOT NULL DEFAULT 0')
+            ->createColumn('sent_hash', "varchar(64) NOT NULL DEFAULT ''")
+            ->createColumn('response_token', "varchar(64) NOT NULL DEFAULT ''")
+            ->createColumn('response_url_id', "varchar(64) NOT NULL DEFAULT ''");
     }
 
     protected function getAllDayMigrationUser(int $userId): ?object
@@ -709,7 +726,6 @@ class Appointments_Install_Model extends Core_Install_Model
      */
     protected function updatePicklists()
     {
-        $this->db->pquery('DELETE FROM vtiger_defaultcalendarview WHERE defaultcalendarview IN (?)', ['SharedCalendar']);
         $this->db->pquery('DELETE FROM vtiger_activity_view WHERE activity_view IN (?,?)', ['This Year', 'Agenda']);
         $this->db->pquery('UPDATE vtiger_calendar_type SET presence=? WHERE calendar_type IN (?,?,?,?)', ['0', 'Call', 'Meeting', 'Email', 'Reminder']);
     }

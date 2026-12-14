@@ -29,19 +29,24 @@ class Appointments_Calendar_View extends Vtiger_Index_View
 
         $viewer = $this->getViewer($request);
         $viewer->assign('CURRENT_USER', Users_Record_Model::getCurrentUserModel());
-        $viewer->assign('FIELD_TYPE_VALUES', $typeField->getPicklistValues());
+        $viewer->assign('FIELD_TYPE_VALUES', $typeField->getEditablePicklistValues());
         $viewer->assign('TYPE_COLORS', $typeField->getPicklistColors());
+        $viewer->assign('TYPE_FIELD_ID', $typeField->getId());
+        $viewer->assign('TYPE_VALUE_IDS', $moduleModel->getCalendarTypeValueIds());
         $viewer->assign('EVENT_TYPES', Appointments_Events_Model::getEventTypes());
         $viewer->assign('HIDE_DAYS', $moduleModel->getHideDays());
         $viewer->assign('IS_EVENT_TYPES_VISIBLE', $moduleModel->isEventTypesVisible());
 
         $usersGroups = Appointments_UsersGroups_Model::getInstance();
+        $selection = $usersGroups->getSelection();
 
         $viewer->assign('USERS_GROUPS', $usersGroups);
         $viewer->assign('USERS_GROUPS_INFO', $usersGroups->getInfo());
         $viewer->assign('USERS_GROUPS_USER_SELECTED', $usersGroups->getUserSelected());
         $viewer->assign('USERS_GROUPS_USERS_SELECTED', $usersGroups->getUsersSelected());
-        $viewer->assign('USERS_GROUPS_GROUP_SELECTED', $usersGroups->getGroupSelected());
+        $viewer->assign('USERS_GROUPS_GROUP_SELECTED', $selection['values']);
+        $viewer->assign('USERS_GROUPS_MODE', $selection['mode']);
+        $viewer->assign('USERS_GROUPS_ACTIVE_TAB', 'custom' === $selection['mode'] ? 'shared' : $selection['mode']);
         $viewer->assign('USERS_GROUPS_TABS', $usersGroups->getTabs());
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'Calendar', $request->getModule(), $viewer, $request);
@@ -109,6 +114,8 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $dateFields = $eventType->getFormattedDates();
         $popoverValues = $eventType->getPopoverValues();
         $qualifiedModule = $request->getModule(false);
+        $invitationData = 'Appointments' === $recordModel->getModuleName()
+            ? Appointments_InvitedUsers_Model::getInstance($recordId)->getInvitationData((int)Users_Record_Model::getCurrentUserModel()->getId()) : [];
 
         $viewer = $this->getViewer($request);
         $viewer->assign('HEADER_VALUES', $popoverValues);
@@ -119,6 +126,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
         $viewer->assign('QUALIFIED_MODULE', $qualifiedModule);
         $viewer->assign('EVENT_TYPE', $eventType);
         $viewer->assign('EVENT_TYPE_DETAIL_LINK', $eventType->getDetailLink());
+        $viewer->assign('INVITATION_DATA', $invitationData);
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'PopoverContainer', $request->getModule(), $viewer, $request);
 
@@ -181,6 +189,7 @@ class Appointments_Calendar_View extends Vtiger_Index_View
             '~/libraries/jquery/colorpicker/js/colorpicker.js',
             'modules.Vtiger.resources.Detail',
             "modules.$moduleName.resources.Calendar",
+            'modules.Appointments.resources.Invitation',
         ];
 
         return array_merge($headerScriptInstances, $this->checkAndConvertJsScripts($jsFileNames));

@@ -17,6 +17,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Mellékletek',
+    'LBL_ATTACHMENTS_HINT' => 'A fájlonkénti méretkorlát %s MB.',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Adjon meg egy 1–100 karakteres csoportnevet vessző, idézőjel és csúcsos zárójel nélkül.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Válasszon legalább egy csoporttagot.',
     'LBL_ASSIGNEE_GROUP_CREATED' => 'A csoport létrejött.',

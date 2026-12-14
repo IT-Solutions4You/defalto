@@ -9,6 +9,8 @@
  */
 
 $languageStrings = [
+    'LBL_ATTACHMENTS' => 'Liitteet',
+    'LBL_ATTACHMENTS_HINT' => 'Tiedoston enimmäiskoko on %s Mt.',
     'LBL_ADD_GROUP' => 'Lisää ryhmä',
     'LBL_ASSIGNEE_GROUP_INVALID_NAME' => 'Anna ryhmälle 1–100 merkin nimi ilman pilkkuja, lainausmerkkejä tai kulmasulkeita.',
     'LBL_ASSIGNEE_GROUP_MEMBERS_REQUIRED' => 'Valitse vähintään yksi ryhmän jäsen.',

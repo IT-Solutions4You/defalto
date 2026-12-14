@@ -1017,72 +1017,7 @@ function vtws_updateWebformsRoundrobinUsersLists($ownerId, $newOwnerId)
 
 function vtws_transferOwnershipForWorkflowTasks($ownerModel, $newOwnerModel)
 {
-    $db = PearDatabase::getInstance();
-
-    //update workflow tasks Assigned User from Deleted User to Transfer User
-    $newOwnerName = $newOwnerModel->get('user_name');
-    if (!$newOwnerName) {
-        $newOwnerName = $newOwnerModel->getName();
-    }
-    $newOwnerId = $newOwnerModel->getId();
-
-    $ownerName = $ownerModel->get('user_name');
-    if (!$ownerName) {
-        $ownerName = $ownerModel->getName();
-    }
-    $ownerId = $ownerModel->getId();
-
-    $nameSearchValue = '"fieldname":"assigned_user_id","value":"' . $ownerName . '"';
-    $idSearchValue = '"fieldname":"assigned_user_id","value":"' . $ownerId . '"';
-    $fieldSearchValue = 's:16:"assigned_user_id"';
-    $query = "SELECT task,task_id,workflow_id FROM com_vtiger_workflowtasks where task LIKE '%" . $nameSearchValue . "%' OR task LIKE '%" . $idSearchValue .
-        "%' OR task LIKE '%" . $fieldSearchValue . "%'";
-    $result = $db->pquery($query, []);
-
-    $num_rows = $db->num_rows($result);
-    for ($i = 0; $i < $num_rows; $i++) {
-        $row = $db->raw_query_result_rowdata($result, $i);
-        $task = $row['task'];
-        $taskComponents = explode(':', $task);
-        $classNameWithDoubleQuotes = $taskComponents[2];
-        $className = str_replace('"', '', $classNameWithDoubleQuotes);
-        require_once("modules/com_vtiger_workflow/VTTaskManager.inc");
-        require_once 'modules/com_vtiger_workflow/tasks/' . $className . '.inc';
-        $unserializeTask = unserialize($task);
-        if (property_exists($unserializeTask, "field_value_mapping")) {
-            $fieldMapping = Zend_Json::decode($unserializeTask->field_value_mapping);
-            if (!empty($fieldMapping)) {
-                foreach ($fieldMapping as $key => $condition) {
-                    if ($condition['fieldname'] == 'assigned_user_id') {
-                        $value = $condition['value'];
-                        if (is_numeric($value) && $value == $ownerId) {
-                            $condition['value'] = $newOwnerId;
-                        } elseif ($value == $ownerName) {
-                            $condition['value'] = $newOwnerName;
-                        }
-                    }
-                    $fieldMapping[$key] = $condition;
-                }
-                $updatedTask = Zend_Json::encode($fieldMapping);
-                $unserializeTask->field_value_mapping = $updatedTask;
-                $serializeTask = serialize($unserializeTask);
-
-                $query = 'UPDATE com_vtiger_workflowtasks SET task=? where workflow_id=? AND task_id=?';
-                $db->pquery($query, [$serializeTask, $row['workflow_id'], $row['task_id']]);
-            }
-        } else {
-            //For VTCreateTodoTask and VTCreateEventTask
-            if (property_exists($unserializeTask, 'assigned_user_id')) {
-                $value = $unserializeTask->assigned_user_id;
-                if ($value == $ownerId) {
-                    $unserializeTask->assigned_user_id = $newOwnerId;
-                }
-                $serializeTask = serialize($unserializeTask);
-                $query = 'UPDATE com_vtiger_workflowtasks SET task=? where workflow_id=? AND task_id=?';
-                $db->pquery($query, [$serializeTask, $row['workflow_id'], $row['task_id']]);
-            }
-        }
-    }
+    (new Settings_Workflows_TaskRecord_Model())->updateTaskOwners($ownerModel, $newOwnerModel);
 }
 
 function vtws_getWebserviceTranslatedStringForLanguage($label, $currentLanguage)
