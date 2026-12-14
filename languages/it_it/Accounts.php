@@ -41,6 +41,7 @@ $languageStrings = [
     'Prospect'                   => 'Potenziale',
     'Reseller'                   => 'Rivenditore',
     'Type'                       => 'Tipo',
+    'Discount group'             => 'Gruppo di sconto',
     'LBL_START_DATE'             => 'Data Inizio',
     'LBL_END_DATE'               => 'Data Fine',
     'LBL_DUPLICATES_EXIST'       => 'Nome azienda già esistente',

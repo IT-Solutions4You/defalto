@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Het verzoek wacht op een beslissing van:',
     'LBL_RESTRICTED_IN_PHASE' => 'Nu niet beschikbaar:',
     'LBL_ROW_PRODUCT' => 'Product',
-    'LBL_ROW_CATEGORY' => 'Categorie',
+    'LBL_ROW_LIMIT_SOURCE' => 'Herkomst van de limiet',
     'LBL_ROW_DISCOUNT' => 'Korting',
     'LBL_ROW_LIMIT' => 'Limiet',
     'LBL_APPROVE' => 'Goedkeuren',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Reden',
     'LBL_MAIL_DECIDED_TIME' => 'beslist %s',
     'LBL_MAIL_FOOTER' => 'Deze e-mail is automatisch verzonden door het CRM van %s.',
+    'Approver Role' => 'Rol van de goedkeurder',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · rol %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, keurt goed tot %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, keurt onbeperkt goed',
 ];
 
 $jsLanguageStrings = [];

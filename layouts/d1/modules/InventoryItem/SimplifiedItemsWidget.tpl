@@ -15,6 +15,9 @@
                 <td class="font-bold textAlignRight">{vtranslate('Quantity', 'InventoryItem')}</td>
                 <td class="font-bold">{vtranslate('Unit', 'InventoryItem')}</td>
                 <td class="font-bold textAlignRight">{vtranslate('Price', 'InventoryItem')}</td>
+                {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+                    <td class="font-bold textAlignRight">{vtranslate('Discount', 'InventoryItem')}</td>
+                {/if}
                 {if !empty($SIMPLIFIED_TAXES)}
                     <td class="font-bold textAlignRight">{vtranslate('Tax', 'InventoryItem')}</td>
                 {/if}
@@ -34,6 +37,9 @@
                     <td class="textAlignRight">{$ROW['quantity_display']}</td>
                     <td>{$SIMPLIFIED_UNITS[$ROW['unit']]|default:$ROW['unit']|escape}</td>
                     <td class="textAlignRight">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}{$ROW['price_display']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                    {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+                        <td class="textAlignRight"><span class="badge rounded-pill fw-semibold {if $ROW['discount_state'] eq 'auto'}bg-primary-subtle text-primary-emphasis{elseif $ROW['discount_state'] eq 'manual'}bg-warning-subtle text-warning-emphasis{else}bg-secondary-subtle text-secondary-emphasis{/if}" title="{$ROW['discount_title']|escape}">{$ROW['discount_display']}</span></td>
+                    {/if}
                     {if !empty($SIMPLIFIED_TAXES)}
                         <td class="textAlignRight">{$ROW['tax_display']}</td>
                     {/if}

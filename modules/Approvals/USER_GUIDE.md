@@ -28,11 +28,22 @@ return the document to preparation.
 
 With the check "Item discount over the limit" you see in advance what will need an approval:
 
-- the item window shows below the item whether its discount is within the limit or over it,
+- the item window shows below the item whether its discount is within the limit or over it, and where the limit comes
+  from (the cell of the discount matrix or an exception),
 - the **Approval** button of a document in preparation turns orange ("Not approved · 2 over the limit") and lists the
-  items over the limit; when everything is within the limits it says the document will be approved automatically.
+  items over the limit; when everything is within the limits it says the document will be approved automatically,
+- with the simplified product block the edit view marks every item over its limit with "Over limit" next to its
+  discount (point at it to see the discount, the limit, where the limit comes from and who would approve it) and a
+  line below the items says how many items are over the limit and who will approve them. It works for a new document
+  too and uses the customer, currency and date selected in the form.
 
-The notice does not block anything – a higher discount is allowed, it just goes to the approver.
+The notice does not block anything – a higher discount is allowed, it just goes to the approver. The approver shown
+for one item is a preview: when the document goes for approval, the approver is chosen for all items over the limit
+together, so it can be a higher role.
+
+A negative **Adjustment** of the document counts as a discount: it is split among the items in proportion to their
+totals (for example −10 on items worth 100 lowers every item by 10 %). A positive adjustment (a fee) does not change the
+check. Changing the adjustment of an approved document makes the approval invalid, the same as changing an item.
 
 ## Status options
 
@@ -56,12 +67,36 @@ and the document is checked again. Other fields (notes, dates, assignment) can b
 ## Discount over the limit
 
 With the check "Item discount over the limit" the discount of every item is compared with its price list price – a
-lowered unit price and the overall discount count too. The maximum discount comes from a grid set by the administrator
-(for example product category × price category of the partner). A discount up to the limit is fine, a higher one needs
-an approval. Products priced on request are not checked.
+lowered unit price and the overall discount count too. The maximum discount comes from the discount matrix
+(Settings > Inventory Items > Discounts): the column "max. %" of the cell of the product category and the price group
+of the customer. An exception or a promotion that gives the customer a higher discount raises the limit to that
+discount. A discount up to the limit is fine, a higher one needs an approval; the column "Limit source" shows which
+cell or exception the limit comes from. Not checked: products priced on request, items whose cell has no maximum and
+no exception applies, and documents of modules without automatic discounts (e.g. purchase orders).
+
+## Limits by role
+
+The administrator can give each role its own limits (Settings > Inventory Items > Role limits):
+
+- **Own limit** – the discount a user of the role gives without an approval: only the automatic discount, the matrix
+  maximum, or the matrix maximum + X percentage points.
+- **Approves up to** – the discount a user of the role approves for users of the roles below: nothing, the matrix
+  maximum + Y percentage points, or without a limit.
+
+A role without its own settings uses the settings of its parent role; without any settings the matrix maximum applies
+and the approvers of the rule decide. Your own limit depends on your role – the column "Limit source" shows it (for
+example "CRM Applications × B · role Sales Person").
+
+A request over your limit goes to the nearest role above yours that approves all items over the limit and has an
+active user. One user decides alone; with more users any of them decides (they share the group "Approvers – <role>").
+The Approval button shows who decides and up to what discount (for example "Approver: Jane Smith (Sales Manager,
+approves up to 30 %)"). When no role above yours can approve the discount, the approvers of the rule decide. You never
+approve your own request.
 
 ## For administrators
 
 Settings > Automation > Approvals: switch approvals on for a module, choose the status values, the approvers, the check
 and the actions not available before the approval. Records created before the date "Applies to records created from"
-are not checked.
+are not checked. The limits of the check "Item discount over the limit" are set in the discount matrix; the rule form
+links to it. The limits of the roles and who approves for them are set in Settings > Inventory Items > Role limits
+(the tab is shown while the Approvals module is active).

@@ -232,6 +232,8 @@ class Approvals_Process_Model
 
         $fingerprint = $this->getFingerprint($recordModel);
         $sourceDocument = $this->getApprovedSourceDocument($recordModel, $fingerprint);
+        // The user who saves the record in the trigger status asks for the approval; his role gives the limits
+        $requesterId = (int)Users_Record_Model::getCurrentUserModel()->getId();
 
         if ($sourceDocument) {
             $result = [
@@ -240,7 +242,7 @@ class Approvals_Process_Model
                 'rows' => [],
             ];
         } else {
-            $result = $rule->evaluate($recordModel);
+            $result = $rule->evaluate($recordModel, $requesterId);
         }
 
         if (empty($result['required'])) {
@@ -253,11 +255,12 @@ class Approvals_Process_Model
             return Approvals_Rule_Model::PHASE_APPROVED;
         }
 
-        $request = $this->createRequest($recordModel, $rule, self::STATUS_PENDING, $result, $fingerprint);
+        $approverRole = Approvals_RoleLimit_Model::getInstance()->getApproverRole($requesterId, (array)$result['rows']);
+        $request = $this->createRequest($recordModel, $rule, self::STATUS_PENDING, $result, $fingerprint, $approverRole);
         $this->setRecordStatus($recordModel, $rule, (string)$rule->getConfigValue('pending_value'));
 
         if ($rule->getConfigValue('notify')) {
-            Approvals_Mail_Model::getInstance()->sendRequest($request, $recordModel, $rule);
+            Approvals_Mail_Model::getInstance()->sendRequest($request, $recordModel, $this->getRequestApproverIds($request, $rule));
         }
 
         return Approvals_Rule_Model::PHASE_PENDING;
@@ -401,7 +404,7 @@ class Approvals_Process_Model
     {
         $data = $this->getPendingData($recordId, $requestId);
 
-        if (!$data[1]->isApprover((int)Users_Record_Model::getCurrentUserModel()->getId())) {
+        if (!$this->isRequestApprover($data[2], $data[1], (int)Users_Record_Model::getCurrentUserModel()->getId())) {
             throw new Exception(vtranslate('LBL_NOT_APPROVER', 'Approvals'));
         }
 
@@ -478,6 +481,99 @@ class Approvals_Process_Model
 
         return self::STATUS_PENDING === $request->get('approval_status')
             && in_array($userId, [$this->getRequesterId($request), (int)$recordModel->get('assigned_user_id')], true);
+    }
+
+    /**
+     * Returns the users who decide about a request. A request without an approver role is decided by the approvers of
+     * the rule (as they are set now). A request of an approver role (Approvals_RoleLimit_Model::getApproverRole()) is
+     * decided by its owner: the user, or the users of the group of the role; never by the requester.
+     *
+     * @param Vtiger_Record_Model  $request
+     * @param Approvals_Rule_Model $rule
+     *
+     * @return array user ids
+     */
+    public function getRequestApproverIds(Vtiger_Record_Model $request, Approvals_Rule_Model $rule): array
+    {
+        if ($request->isEmpty('approver_role')) {
+            return $rule->getApproverIds();
+        }
+
+        $ownerId = (int)$request->get('assigned_user_id');
+        $userIds = [$ownerId];
+
+        if ('Groups' === vtws_getOwnerType($ownerId)) {
+            $userIds = [];
+            $group = Settings_Groups_Record_Model::getInstance($ownerId);
+            $members = $group ? (array)($group->getMembers()[Settings_Groups_Member_Model::MEMBER_TYPE_USERS] ?? []) : [];
+
+            foreach (array_keys($members) as $member) {
+                $userIds[] = (int)substr((string)$member, strlen(Settings_Groups_Member_Model::MEMBER_TYPE_USERS) + 1);
+            }
+        }
+
+        return array_values(array_diff(array_filter($userIds), [$this->getRequesterId($request)]));
+    }
+
+    /**
+     * @param Vtiger_Record_Model  $request
+     * @param Approvals_Rule_Model $rule
+     * @param int                  $userId
+     *
+     * @return bool the user decides about the request (getRequestApproverIds())
+     */
+    public function isRequestApprover(Vtiger_Record_Model $request, Approvals_Rule_Model $rule, int $userId): bool
+    {
+        if ($request->isEmpty('approver_role')) {
+            return $rule->isApprover($userId);
+        }
+
+        return in_array($userId, $this->getRequestApproverIds($request, $rule), true);
+    }
+
+    /**
+     * Describes the approver role of a request: its name and the discount it approves (approve_limit of the rows).
+     *
+     * @param Vtiger_Record_Model $request
+     *
+     * @return string '' for a request without an approver role
+     */
+    public function getApproverInfo(Vtiger_Record_Model $request): string
+    {
+        $roleId = (string)$request->get('approver_role');
+
+        if ('' === $roleId) {
+            return '';
+        }
+
+        $roleName = Approvals_RoleLimit_Model::getInstance()->getRoleName($roleId);
+        $rows = json_decode(decode_html((string)$request->get('approval_details')), true) ?: [];
+        $limits = [];
+
+        foreach ($rows as $row) {
+            if (!array_key_exists('approve_limit', (array)$row)) {
+                continue;
+            }
+
+            // null = unlimited
+            if (null === $row['approve_limit']) {
+                return sprintf(vtranslate('LBL_APPROVER_ROLE_UNLIMITED', 'Approvals'), $roleName);
+            }
+
+            $limits[] = (float)$row['approve_limit'];
+        }
+
+        if (empty($limits)) {
+            return $roleName;
+        }
+
+        $limit = Approvals_ItemDiscountCheck_Model::formatPercent(min($limits));
+
+        if (min($limits) !== max($limits)) {
+            $limit .= '–' . Approvals_ItemDiscountCheck_Model::formatPercent(max($limits));
+        }
+
+        return sprintf(vtranslate('LBL_APPROVER_ROLE_INFO', 'Approvals'), $roleName, $limit);
     }
 
     /**
@@ -559,8 +655,11 @@ class Approvals_Process_Model
         $preview = null;
 
         if (Approvals_Rule_Model::PHASE_PREPARE === $phase && $rule->getCheck() instanceof Approvals_ItemDiscountCheck_Model && $this->hasItems($recordModel)) {
-            $preview = $rule->evaluate($recordModel);
+            $preview = $rule->evaluate($recordModel, $userId);
         }
+
+        $isPending = $isCurrent && Approvals_Rule_Model::PHASE_PENDING === $phase;
+        $hasApproverRole = $isPending && !$request->isEmpty('approver_role');
 
         return [
             'phase' => $phase,
@@ -568,11 +667,13 @@ class Approvals_Process_Model
             'record_id' => $recordId,
             'status_field' => $rule->getStatusField(),
             'trigger_labels' => $triggerLabels,
-            'approvers' => $rule->getApproverNames(),
+            // A request of an approver role keeps its approvers; otherwise the approvers of the rule decide
+            'approvers' => $hasApproverRole ? decode_html((string)$request->get('approvers')) : $rule->getApproverNames(),
+            'approver_info' => $hasApproverRole ? $this->getApproverInfo($request) : '',
             'request' => $request ? $this->getRequestData($request) : null,
             'is_current' => $isCurrent,
             'is_rejected' => !$isCurrent && $request && self::STATUS_REJECTED === $request->get('approval_status'),
-            'can_decide' => $isCurrent && Approvals_Rule_Model::PHASE_PENDING === $phase && $rule->isApprover($userId),
+            'can_decide' => $isPending && $this->isRequestApprover($request, $rule, $userId),
             'can_withdraw' => $isCurrent && $this->canWithdraw($request, $recordModel),
             'restricted_labels' => $restrictedLabels,
             'no_items' => Approvals_Rule_Model::PHASE_PREPARE === $phase && !$this->hasItems($recordModel),
@@ -581,19 +682,40 @@ class Approvals_Process_Model
     }
 
     /**
-     * Checks an item edited in the item window of a document against the discount limits of the active rule.
+     * Whether the items of a module are checked against discount limits (active rule with the item discount check and
+     * automatic discounts on). The edit views ask it once, so no item is sent for a check otherwise.
      *
-     * @param int   $recordId document
+     * @param string $moduleName
+     *
+     * @return bool
+     */
+    public function isItemCheckActive(string $moduleName): bool
+    {
+        $rule = Approvals_Rule_Model::getActiveInstance($moduleName);
+
+        return $rule && $rule->getCheck() instanceof Approvals_ItemDiscountCheck_Model && InventoryItem_Discount_Model::isEnabledForModule($moduleName);
+    }
+
+    /**
+     * Checks an item edited in a document (item window or simplified product block) against the discount limits of the
+     * active rule. Nothing is saved. The document may be new (not saved yet); the values of the edit form (account,
+     * currency, date, adjustment) win over the stored ones.
+     *
+     * @param int   $recordId document; 0 = a new document of $document['module']
      * @param array $data     item values in the database format (productid, quantity, price, discount_type,
      *                        discount, discount_amount, overall_discount, pricebookid)
+     * @param array $document values of the edit form, each optional: module (new document), account_id, currency_id,
+     *                        date (Y-m-d), adjustment, items_total (sum of the item totals after the overall discount)
      *
-     * @return array ['checked' => bool, 'over' => bool, 'message' => string]
+     * @return array ['checked' => bool, 'over' => bool, 'message' => string, 'limit' => float|null,
+     *               'limit_source' => string (origin of the limit in the discount matrix and the role),
+     *               'discount' => float|null, 'approver' => string (role or approvers of the rule that would decide)]
      * @throws Exception
      */
-    public function checkItem(int $recordId, array $data): array
+    public function checkItem(int $recordId, array $data, array $document = []): array
     {
-        $result = ['checked' => false, 'over' => false, 'message' => ''];
-        $moduleName = $recordId && isRecordExists($recordId) ? (string)getSalesEntityType($recordId) : '';
+        $result = ['checked' => false, 'over' => false, 'message' => '', 'limit' => null, 'limit_source' => '', 'discount' => null, 'approver' => ''];
+        $moduleName = $recordId ? (isRecordExists($recordId) ? (string)getSalesEntityType($recordId) : '') : (string)($document['module'] ?? '');
         $rule = $moduleName ? Approvals_Rule_Model::getActiveInstance($moduleName) : null;
         $check = $rule ? $rule->getCheck() : null;
 
@@ -601,19 +723,34 @@ class Approvals_Process_Model
             return $result;
         }
 
-        $recordModel = Vtiger_Record_Model::getInstanceById($recordId, $moduleName);
+        $recordModel = $recordId ? Vtiger_Record_Model::getInstanceById($recordId, $moduleName) : Vtiger_Record_Model::getCleanInstance($moduleName);
 
         if (!$rule->isRecordCovered($recordModel)) {
             return $result;
         }
 
-        $row = $check->checkItem($recordModel, Approvals_RecordItems_Model::calculateItem($data));
+        foreach ([InventoryItem_Discount_Model::PARENT_ACCOUNT_FIELD, 'currency_id'] as $fieldName) {
+            if (isset($document[$fieldName])) {
+                $recordModel->set($fieldName, (int)$document[$fieldName]);
+            }
+        }
+
+        if (!empty($document['date'])) {
+            $check->setDocumentDate($recordId, (string)$document['date']);
+        }
+
+        // A negative adjustment of the document lowers the item total in proportion (as in evaluate())
+        $adjustment = isset($document['adjustment']) ? (float)$document['adjustment'] : (float)$recordModel->get('adjustment');
+        $itemsTotal = isset($document['items_total']) ? (float)$document['items_total'] : Approvals_ItemDiscountCheck_Model::getItemsTotal(Approvals_RecordItems_Model::getItems($recordId));
+        $item = Approvals_RecordItems_Model::calculateItem($data);
+        $item['price_after_overall_discount'] = round((float)$item['price_after_overall_discount'] * Approvals_ItemDiscountCheck_Model::getAdjustmentFactor($adjustment, $itemsTotal), 2);
+        $userId = (int)Users_Record_Model::getCurrentUserModel()->getId();
+        $row = $check->checkItem($recordModel, $item, $userId);
 
         if (!$row) {
             return $result;
         }
 
-        $category = $row['column'] ? $row['row'] . ', ' . $row['column'] : $row['row'];
         $message = $row['over'] ? 'LBL_ITEM_OVER_LIMIT' : 'LBL_ITEM_WITHIN_LIMIT';
 
         return [
@@ -623,9 +760,32 @@ class Approvals_Process_Model
                 vtranslate($message, 'Approvals'),
                 Approvals_ItemDiscountCheck_Model::formatPercent($row['discount']),
                 Approvals_ItemDiscountCheck_Model::formatPercent($row['limit']),
-                $category
+                $row['limit_source']
             ),
+            'limit' => $row['limit'],
+            'limit_source' => $row['limit_source'],
+            'discount' => $row['discount'],
+            'approver' => $row['over'] ? $this->getItemApprover($rule, $userId, $row) : '',
         ];
+    }
+
+    /**
+     * Returns who would decide about an item over its limit if it were the only one: the approver role found for the
+     * requester (Approvals_RoleLimit_Model::getApproverRole()), otherwise the approvers of the rule. The request
+     * itself is created on saving, for all the items of the document together.
+     *
+     * @param Approvals_Rule_Model $rule
+     * @param int                  $requesterId
+     * @param array                $row result of Approvals_ItemDiscountCheck_Model::checkItem()
+     *
+     * @return string
+     */
+    protected function getItemApprover(Approvals_Rule_Model $rule, int $requesterId, array $row): string
+    {
+        $roleLimit = Approvals_RoleLimit_Model::getInstance();
+        $approverRole = $roleLimit->getApproverRole($requesterId, [$row]);
+
+        return $approverRole ? $roleLimit->getRoleName((string)$approverRole['roleid']) : $rule->getApproverNames();
     }
 
     /**
@@ -709,23 +869,49 @@ class Approvals_Process_Model
      * @param string               $status      STATUS_PENDING or STATUS_AUTO_APPROVED
      * @param array                $result      result of the check
      * @param string               $fingerprint
+     * @param array|null           $approverRole Approvals_RoleLimit_Model::getApproverRole(): the role and its users
+     *                                           decide instead of the approvers of the rule
      *
      * @return Vtiger_Record_Model
      * @throws Exception
      */
-    protected function createRequest(Vtiger_Record_Model $recordModel, Approvals_Rule_Model $rule, string $status, array $result, string $fingerprint): Vtiger_Record_Model
-    {
+    protected function createRequest(
+        Vtiger_Record_Model $recordModel,
+        Approvals_Rule_Model $rule,
+        string $status,
+        array $result,
+        string $fingerprint,
+        ?array $approverRole = null
+    ): Vtiger_Record_Model {
+        $rows = array_values((array)$result['rows']);
+
+        if (!$approverRole) {
+            $ownerId = $rule->getOwnerId();
+            $approverNames = $rule->getApproverNames();
+        } else {
+            $roleLimit = Approvals_RoleLimit_Model::getInstance();
+            $ownerId = $roleLimit->getApproverOwnerId($approverRole['roleid'], $approverRole['users']);
+            $approverNames = implode(', ', array_filter(array_map(static fn(int $userId) => trim(decode_html(getUserFullName($userId))), $approverRole['users'])));
+
+            foreach ($rows as $index => $row) {
+                $approveLimit = $roleLimit->getApproveLimit($approverRole['roleid'], (float)$row['matrix_limit']);
+                // null = unlimited (INF is not valid JSON)
+                $rows[$index]['approve_limit'] = is_infinite((float)$approveLimit) ? null : $approveLimit;
+            }
+        }
+
         $request = Vtiger_Record_Model::getCleanInstance('Approvals');
         $request->set('mode', '');
         $request->set('subject', $this->getRequestSubject($recordModel));
         $request->set('related_to', (int)$recordModel->getId());
         $request->set('approval_status', $status);
         // The approvers own the request, so only they see it in the private module; the requester is stored separately
-        $request->set('assigned_user_id', $rule->getOwnerId());
+        $request->set('assigned_user_id', $ownerId);
         $request->set('requested_by', (int)Users_Record_Model::getCurrentUserModel()->getId());
-        $request->set('approvers', $rule->getApproverNames());
+        $request->set('approvers', $approverNames);
+        $request->set('approver_role', $approverRole ? $approverRole['roleid'] : '');
         $request->set('approval_reason', (string)$result['reason']);
-        $request->set('approval_details', json_encode(array_values((array)$result['rows']), JSON_UNESCAPED_UNICODE));
+        $request->set('approval_details', json_encode($rows, JSON_UNESCAPED_UNICODE));
         $note = $this->pullRequestNote((int)$recordModel->getId());
 
         if (self::STATUS_PENDING === $status) {
@@ -1004,7 +1190,7 @@ class Approvals_Process_Model
             return false;
         }
 
-        return !empty($rule->evaluate($recordModel)['required']);
+        return !empty($rule->evaluate($recordModel, (int)Users_Record_Model::getCurrentUserModel()->getId())['required']);
     }
 
     /**
@@ -1050,7 +1236,9 @@ class Approvals_Process_Model
     }
 
     /**
-     * Returns the fingerprint of the approved content: currency, partner and items with prices and discounts.
+     * Returns the fingerprint of the approved content: currency, partner, items with prices and discounts and the
+     * adjustment of the document. The adjustment is added only when it is not 0, so the fingerprints of the documents
+     * without an adjustment (all the requests before Approvals 1.1) stay the same.
      *
      * @param Vtiger_Record_Model $recordModel
      *
@@ -1075,6 +1263,12 @@ class Approvals_Process_Model
                 round((float)$item['overall_discount'], 4),
                 round((float)$item['price_after_overall_discount'], 2),
             ];
+        }
+
+        $adjustment = round((float)$recordModel->get('adjustment'), 2);
+
+        if (0.0 !== $adjustment) {
+            $content['adjustment'] = $adjustment;
         }
 
         return md5(json_encode($content));

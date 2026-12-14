@@ -44,6 +44,7 @@ $languageStrings = [
     'Phone'                      => 'الهاتف الرئيسي',
     'Email'                      => 'البريد الالكتروني الرئيسي',
     'Type'                       => 'النوع',
+    'Discount group'             => 'مجموعة الخصم',
     //Added for existing picklist entries
 
     'Analyst'                   => 'محلل',

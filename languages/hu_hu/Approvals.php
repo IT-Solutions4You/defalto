@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'A kérelem az alábbiak döntésére vár:',
     'LBL_RESTRICTED_IN_PHASE' => 'Jelenleg nem érhető el:',
     'LBL_ROW_PRODUCT' => 'Termék',
-    'LBL_ROW_CATEGORY' => 'Kategória',
+    'LBL_ROW_LIMIT_SOURCE' => 'A limit forrása',
     'LBL_ROW_DISCOUNT' => 'Kedvezmény',
     'LBL_ROW_LIMIT' => 'Limit',
     'LBL_APPROVE' => 'Jóváhagyás',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Indok',
     'LBL_MAIL_DECIDED_TIME' => 'döntés %s',
     'LBL_MAIL_FOOTER' => 'Ezt az e-mailt a(z) %s CRM automatikusan küldte.',
+    'Approver Role' => 'Jóváhagyó szerepkör',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · szerepkör: %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, jóváhagy %s %%-ig',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, korlátlanul jóváhagy',
 ];
 
 $jsLanguageStrings = [];

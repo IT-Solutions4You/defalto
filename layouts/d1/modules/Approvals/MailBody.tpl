@@ -49,7 +49,7 @@
                 </tr>
                 {foreach from=$MAIL['rows'] item=MAIL_ROW}
                     <tr>
-                        <td style="padding:9px 8px 9px 0;border-bottom:1px solid #EEF1F5;line-height:1.4;"><b>{$MAIL_ROW['product']|escape}</b>{if $MAIL_ROW['category']}<br><span style="color:#6B7684;font-size:12px;">{$MAIL_ROW['category']|escape}</span>{/if}</td>
+                        <td style="padding:9px 8px 9px 0;border-bottom:1px solid #EEF1F5;line-height:1.4;"><b>{$MAIL_ROW['product']|escape}</b>{if $MAIL_ROW['limit_source']}<br><span style="color:#6B7684;font-size:12px;">{$MAIL['col_limit_source']|escape}: {$MAIL_ROW['limit_source']|escape}</span>{/if}</td>
                         <td align="right" style="padding:9px 0;border-bottom:1px solid #EEF1F5;color:#B42318;font-weight:bold;white-space:nowrap;">{$MAIL_ROW['discount']|escape}</td>
                         <td align="right" style="padding:9px 0 9px 12px;border-bottom:1px solid #EEF1F5;white-space:nowrap;">{$MAIL_ROW['limit']|escape}</td>
                     </tr>

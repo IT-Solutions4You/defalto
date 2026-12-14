@@ -127,94 +127,12 @@
                         <div class="col-lg-8 form-text align-self-end">{vtranslate('LBL_CHECK_INFO', $QUALIFIED_MODULE)}</div>
                     </div>
                     <div class="approvalsItemDiscount mb-4 {if !$IS_ITEM_DISCOUNT}d-none{/if}">
-                        <p class="text-secondary">{vtranslate('LBL_ITEM_DISCOUNT_INFO', $QUALIFIED_MODULE)}</p>
-                        <div class="row g-3 mb-3">
-                            <div class="col-lg-3">
-                                <label class="form-label fw-semibold" for="approvalsRowField">{vtranslate('LBL_ROW_FIELD', $QUALIFIED_MODULE)}</label>
-                                <select class="form-select approvalsReloadField" id="approvalsRowField" name="row_field">
-                                    {foreach from=$ROW_FIELDS key=FIELD_NAME item=FIELD_LABEL}
-                                        <option value="{$FIELD_NAME|escape}" {if $FIELD_NAME eq $CHECK_CONFIG['row_field']}selected{/if}>{$FIELD_LABEL|escape}</option>
-                                    {/foreach}
-                                </select>
-                            </div>
-                            <div class="col-lg-3">
-                                <label class="form-label fw-semibold" for="approvalsColumnField">{vtranslate('LBL_COLUMN_FIELD', $QUALIFIED_MODULE)}</label>
-                                <select class="form-select approvalsReloadField" id="approvalsColumnField" name="column_field">
-                                    <option value="">{vtranslate('LBL_NO_COLUMNS', $QUALIFIED_MODULE)}</option>
-                                    {foreach from=$COLUMN_FIELDS key=FIELD_NAME item=COLUMN_FIELD}
-                                        <option value="{$FIELD_NAME|escape}" {if $FIELD_NAME eq $CHECK_CONFIG['column_field']}selected{/if}>{$COLUMN_FIELD['label']|escape}</option>
-                                    {/foreach}
-                                </select>
-                            </div>
-                            <div class="col-lg-3">
-                                <label class="form-label fw-semibold" for="approvalsDefaultRow">{vtranslate('LBL_DEFAULT_ROW', $QUALIFIED_MODULE)}</label>
-                                <select class="form-select" id="approvalsDefaultRow" name="default_row">
-                                    <option value="">{vtranslate('LBL_NOT_CHECKED', $QUALIFIED_MODULE)}</option>
-                                    {foreach from=$ROW_VALUES key=ROW_VALUE item=ROW_LABEL}
-                                        <option value="{$ROW_VALUE|escape}" {if $ROW_VALUE eq $CHECK_CONFIG['default_row']}selected{/if}>{$ROW_LABEL|escape}</option>
-                                    {/foreach}
-                                </select>
-                                <div class="form-text">{vtranslate('LBL_DEFAULT_ROW_INFO', $QUALIFIED_MODULE)}</div>
-                            </div>
-                            {if !empty($COLUMN_VALUES)}
-                                <div class="col-lg-3">
-                                    <label class="form-label fw-semibold" for="approvalsDefaultColumn">{vtranslate('LBL_DEFAULT_COLUMN', $QUALIFIED_MODULE)}</label>
-                                    <select class="form-select" id="approvalsDefaultColumn" name="default_column">
-                                        {foreach from=$COLUMN_VALUES key=COLUMN_VALUE item=COLUMN_LABEL}
-                                            <option value="{$COLUMN_VALUE|escape}" {if $COLUMN_VALUE eq $CHECK_CONFIG['default_column']}selected{/if}>{$COLUMN_LABEL|escape}</option>
-                                        {/foreach}
-                                    </select>
-                                    <div class="form-text">{vtranslate('LBL_DEFAULT_COLUMN_INFO', $QUALIFIED_MODULE)}</div>
-                                </div>
-                            {/if}
-                            <div class="col-lg-6">
-                                <label class="form-label fw-semibold" for="approvalsSkipRows">{vtranslate('LBL_SKIP_ROWS', $QUALIFIED_MODULE)}</label>
-                                <select class="form-select select2" multiple="multiple" id="approvalsSkipRows" name="skip_rows[]">
-                                    {foreach from=$ROW_VALUES key=ROW_VALUE item=ROW_LABEL}
-                                        <option value="{$ROW_VALUE|escape}" {if in_array($ROW_VALUE, (array)$CHECK_CONFIG['skip_rows'])}selected{/if}>{$ROW_LABEL|escape}</option>
-                                    {/foreach}
-                                </select>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-check mt-4">
-                                    <input class="form-check-input" type="checkbox" id="approvalsSkipServices" name="skip_services" value="1" {if !empty($CHECK_CONFIG['skip_services'])}checked{/if}/>
-                                    <label class="form-check-label" for="approvalsSkipServices">{vtranslate('LBL_SKIP_SERVICES', $QUALIFIED_MODULE)}</label>
-                                </div>
-                                <div class="form-text">{vtranslate('LBL_ZERO_PRICE_INFO', $QUALIFIED_MODULE)}</div>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-bordered align-middle w-auto approvalsLimits">
-                                <thead>
-                                    <tr>
-                                        <th>{vtranslate('LBL_MAX_DISCOUNT', $QUALIFIED_MODULE)}</th>
-                                        {foreach from=$GRID_COLUMNS key=COLUMN_VALUE item=COLUMN_LABEL name=COLUMNS}
-                                            <th class="text-center text-nowrap">
-                                                <input type="hidden" name="limit_columns[{$smarty.foreach.COLUMNS.index}]" value="{$COLUMN_VALUE|escape}"/>
-                                                {$COLUMN_LABEL|escape}
-                                            </th>
-                                        {/foreach}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {foreach from=$GRID_ROWS key=ROW_INDEX item=GRID_ROW}
-                                        <tr>
-                                            <td>
-                                                <input type="hidden" name="limit_rows[{$ROW_INDEX}]" value="{$GRID_ROW['value']|escape}"/>
-                                                {$GRID_ROW['label']|escape}
-                                            </td>
-                                            {foreach from=$GRID_ROW['cells'] key=CELL_INDEX item=CELL_VALUE}
-                                                <td style="width: 7rem;">
-                                                    <input class="form-control form-control-sm text-end" type="text" inputmode="decimal"
-                                                           name="limits[{$ROW_INDEX}][{$CELL_INDEX}]" value="{$CELL_VALUE|escape}"/>
-                                                </td>
-                                            {/foreach}
-                                        </tr>
-                                    {/foreach}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="form-text">{vtranslate('LBL_LIMITS_INFO', $QUALIFIED_MODULE)}</div>
+                        <p class="text-secondary mb-2">{vtranslate('LBL_ITEM_DISCOUNT_INFO', $QUALIFIED_MODULE)}</p>
+                        <p class="text-secondary mb-2">{vtranslate('LBL_ITEM_DISCOUNT_LIMITS_INFO', $QUALIFIED_MODULE)}</p>
+                        <p class="text-secondary mb-2">{vtranslate('LBL_ZERO_PRICE_INFO', $QUALIFIED_MODULE)}</p>
+                        <a class="btn btn-outline-secondary btn-sm" href="{$MODULE_MODEL->getDiscountSettingsUrl()}">
+                            <i class="fa-solid fa-table-cells me-2"></i>{vtranslate('LBL_DISCOUNT_MATRIX_LINK', $QUALIFIED_MODULE)}
+                        </a>
                     </div>
 
                     <h5>{vtranslate('LBL_SECTION_RESTRICTIONS', $QUALIFIED_MODULE)}</h5>

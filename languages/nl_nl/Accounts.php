@@ -41,6 +41,7 @@ $languageStrings = [
     'Prospect'                   => 'Prospect',
     'Reseller'                   => 'Wederverkoper',
     'Type'                       => 'Type',
+    'Discount group'             => 'Kortingsgroep',
     'LBL_START_DATE'             => 'Startdatum',
     'LBL_END_DATE'               => 'Einddatum',
     'LBL_DUPLICATES_EXIST'       => 'Organisatienaam bestaat al',

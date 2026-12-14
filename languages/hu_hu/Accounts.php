@@ -41,6 +41,7 @@ $languageStrings = [
     'Prospect'                   => 'Vevőjelölt',
     'Reseller'                   => 'Viszonteladó',
     'Type'                       => 'Típus',
+    'Discount group'             => 'Kedvezménycsoport',
     'LBL_START_DATE'             => 'Kezdő dátum',
     'LBL_END_DATE'               => 'Záró dátum',
     'LBL_DUPLICATES_EXIST'       => 'Ez a cégnév már használatos',

@@ -9,8 +9,14 @@
 
 {* Simplified product block: read-only, the items are changed in the edit view *}
 <div class="{$BLOCK_MARGIN_CLASS|default:'mt-3'} bg-body rounded block block_{$BLOCK_LABEL_KEY} simplifiedItemsDetail" data-block="{$BLOCK_LABEL_KEY}" data-blockid="{$BLOCK_LIST[$BLOCK_LABEL_KEY]->get('id')}">
-    <div class="p-3">
+    <div class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <span class="fs-4 fw-bold text-truncate">{vtranslate($BLOCK_LABEL_KEY, $MODULE_NAME)}</span>
+        {if !empty($AUTO_DISCOUNTS_RECALCULABLE)}
+            <button type="button" class="btn btn-outline-secondary recalculateAutoDiscounts" title="{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS_DESCRIPTION', 'InventoryItem')}">
+                <i class="fa fa-refresh me-2"></i>
+                <span>{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS', 'InventoryItem')}</span>
+            </button>
+        {/if}
     </div>
     <div class="px-3 pb-3">
         <div class="table-responsive">
@@ -21,6 +27,9 @@
                     <th class="fw-bold text-end">{vtranslate('Quantity', 'InventoryItem')}</th>
                     <th class="fw-bold">{vtranslate('Unit', 'InventoryItem')}</th>
                     <th class="fw-bold text-end">{vtranslate('Price', 'InventoryItem')}</th>
+                    {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+                        <th class="fw-bold text-end">{vtranslate('Discount', 'InventoryItem')}</th>
+                    {/if}
                     {if !empty($SIMPLIFIED_TAXES)}
                         <th class="fw-bold text-end">{vtranslate('Tax', 'InventoryItem')}</th>
                     {/if}
@@ -45,6 +54,10 @@
                             <td class="text-end">{$ROW['quantity_display']}</td>
                             <td>{$SIMPLIFIED_UNITS[$ROW['unit']]|default:$ROW['unit']|escape}</td>
                             <td class="text-end">{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem') PLACE='before'}{$ROW['price_display']}{include file=vtemplate_path('partials/SimplifiedCurrencySymbol.tpl', 'InventoryItem')}</td>
+                            {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+                                {* Blue: automatic discount, yellow: changed by hand, grey: no discount *}
+                                <td class="text-end"><span class="badge rounded-pill fw-semibold {if $ROW['discount_state'] eq 'auto'}bg-primary-subtle text-primary-emphasis{elseif $ROW['discount_state'] eq 'manual'}bg-warning-subtle text-warning-emphasis{else}bg-secondary-subtle text-secondary-emphasis{/if}" title="{$ROW['discount_title']|escape}">{$ROW['discount_display']}</span></td>
+                            {/if}
                             {if !empty($SIMPLIFIED_TAXES)}
                                 <td class="text-end">{$ROW['tax_display']}</td>
                             {/if}

@@ -7,7 +7,7 @@
  * See LICENSE-AGPLv3.txt for more details.
  *}
 
-{* A text row is the full width of the table, it only has the text. The other rows are the product or service with quantity, unit, price, tax and total
+{* A text row is the full width of the table, it only has the text. The other rows are the product or service with quantity, unit, price, discount, tax and total
    and below them a row with the description. Every item is one tbody, so that both of its rows are added and removed together *}
 {assign var=IS_TEXT_ROW value=empty($ROW['module'])}
 {if !$IS_TEXT_ROW && !empty($SIMPLIFIED_UNITS_BY_MODULE[$ROW['module']])}
@@ -15,7 +15,7 @@
 {else}
     {assign var=ROW_UNITS value=$SIMPLIFIED_UNITS}
 {/if}
-<tbody class="simplifiedItemRow{if $IS_TEXT_ROW} simplifiedTextRow{/if}" data-row-index="{$ROW_INDEX}" data-module="{$ROW['module']|default:''}" data-discount-type="{$ROW['discount_type']|default:''}" data-discount="{$ROW['discount']|default:0}" data-discount-amount="{$ROW['discount_amount']|default:0}">
+<tbody class="simplifiedItemRow{if $IS_TEXT_ROW} simplifiedTextRow{/if}" data-row-index="{$ROW_INDEX}" data-module="{$ROW['module']|default:''}" data-discount-type="{$ROW['discount_type']|default:''}" data-discount="{$ROW['discount']|default:0}" data-discount-amount="{$ROW['discount_amount']|default:0}" data-auto-discount="{$ROW['auto_discount']|default:''}" data-auto-discount-label="{$ROW['auto_discount_label']|default:''|escape}">
 <tr class="simplifiedItemMainRow">
     <td{if $IS_TEXT_ROW} colspan="{$SIMPLIFIED_COLUMNS - 1}"{/if}>
         <input type="hidden" name="simplified_items[{$ROW_INDEX}][id]" value="{$ROW['id']}">
@@ -49,6 +49,20 @@
                 {if !$SIMPLIFIED_SYMBOL_BEFORE}<span class="input-group-text simplifiedCurrencySymbol">{$SIMPLIFIED_CURRENCY_SYMBOL|escape}</span>{/if}
             </div>
         </td>
+        {if $SIMPLIFIED_DISCOUNT_VIEWABLE}
+            <td class="text-end">
+                {* Percentage discount of the item. Empty: the stored discount stays, a new or changed product gets the automatic discount.
+                   The script colours the state (automatic, manual, none) and writes its tooltip *}
+                {if $SIMPLIFIED_DISCOUNT_EDITABLE}
+                    <div class="input-group">
+                        <input type="text" inputmode="decimal" class="form-control text-end simplifiedItemDiscount" name="simplified_items[{$ROW_INDEX}][discount]" value="{$ROW['discount_input']|default:''}" placeholder="0" autocomplete="off">
+                        <span class="input-group-text simplifiedItemDiscountState">%</span>
+                    </div>
+                {else}
+                    <span class="badge rounded-pill fw-semibold bg-secondary-subtle text-secondary-emphasis simplifiedItemDiscountState"></span>
+                {/if}
+            </td>
+        {/if}
         {if !empty($SIMPLIFIED_TAXES)}
             <td>
                 {* The options are the taxes of the product, filled when it is selected. The value is the percentage, the same as in the standard block *}

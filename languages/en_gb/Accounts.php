@@ -48,6 +48,7 @@ $languageStrings = [
     'LBL_IMAGE_INFORMATION'      => 'Profile Picture',
     'Organization Image'         => 'Organisation Image',
     'Type'                       => 'Type',
+    'Discount group'             => 'Discount group',
 
     'Other Phone' => 'Other Phone',
     'Phone'       => 'Phone',

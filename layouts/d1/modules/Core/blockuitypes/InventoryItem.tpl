@@ -222,6 +222,14 @@
                         </button>
                     {/foreach}
                 </div>
+                {if !empty($AUTO_DISCOUNTS_RECALCULABLE)}
+                    <div>
+                        <button type="button" class="btn btn-outline-secondary mb-2 recalculateAutoDiscounts" title="{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS_DESCRIPTION', 'InventoryItem')}">
+                            <i class="fa fa-refresh me-2"></i>
+                            <span>{vtranslate('LBL_RECALCULATE_AUTO_DISCOUNTS', 'InventoryItem')}</span>
+                        </button>
+                    </div>
+                {/if}
             </div>
             <div class="inventoryItemTotalsContainer flex-shrink-0 w-100" style="max-width: 390px;">
                 <table class="table table-borderless m-0 inventoryItemTotals">

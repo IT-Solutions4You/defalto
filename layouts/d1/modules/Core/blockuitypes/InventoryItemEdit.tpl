@@ -11,3 +11,4 @@
         {include file=vtemplate_path($FIELD_MODEL->getUITypeModel()->getTemplateName(),$MODULE)}
     {/foreach}
 </div>
+{include file=vtemplate_path('partials/AutoDiscountsConfig.tpl', 'InventoryItem')}

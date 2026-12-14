@@ -41,6 +41,7 @@ $languageStrings = [
     'Prospect'                   => 'Prospecto',
     'Reseller'                   => 'Revendedor',
     'Type'                       => 'Tipo',
+    'Discount group'             => 'Grupo de descuento',
     'LBL_START_DATE'             => 'Inicio',
     'LBL_END_DATE'               => 'Vencimiento',
     'LBL_DUPLICATES_EXIST'       => 'El nombre de esta Cuenta ya existe',

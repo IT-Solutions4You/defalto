@@ -61,6 +61,7 @@ $languageStrings = [
     'Reseller' => 'Wiederverkäufer',
     'SINGLE_Accounts' => 'Organisation',
     'Type' => 'Typ',
+    'Discount group' => 'Rabattgruppe',
     'Website' => 'Webseite',
     'industry' => 'Branche',
     'Potential client' => 'Potential client',
