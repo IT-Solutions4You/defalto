@@ -1,3 +1,7 @@
+## 1.8 - 2026-12-14
+
+- The Portal Detail View URL variable opens the record in the Defalto customer portal, for example an invoice the customer can pay online.
+
 ## 1.7 - 2026-12-08
 
 - Restricted saving and deleting self-defined labels and their translations to administrators, including direct requests and bulk deletion.

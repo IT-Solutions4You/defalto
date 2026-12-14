@@ -229,6 +229,8 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
      * The portal API lists and shows the records of the source modules under the view module, read only.
      */
     public const VIEW_MODULES = ['Payments' => ['IncomingPayment', 'OutgoingPayment']];
+    /** Status fields of portal modules whose records can be hidden in the portal by their status. */
+    public const STATUS_FIELDS = ['Invoice' => 'invoicestatus', 'Quotes' => 'quotestage', 'SalesOrder' => 'sostatus'];
     /** Modules never offered to be added to the portal: activities, profile modules, internal and sales modules. */
     public const EXCLUDED_PORTAL_MODULES = ['Calendar', 'Events', 'Appointments', 'Emails', 'ITS4YouEmails', 'ModComments', 'Contacts', 'Accounts', 'Leads', 'Potentials', 'PurchaseOrder', 'Campaigns', 'Vendors', 'SMSNotifier', 'PBXManager'];
 
@@ -821,6 +823,7 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
         $widgets = $this->get('widgets');
         $recordsVisible = $this->get('recordsVisible');
         $recordPermissions = $this->get('recordPermissions');
+        $hiddenStatuses = $this->get('hiddenStatuses');
 
         // Saved first: an invalid account stops the save before any other setting changes.
         if ($this->has('paymentTransfer')) {
@@ -900,6 +903,13 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
                 } elseif ($info == 'onlymine') {
                     $db->pquery('UPDATE vtiger_customerportal_fields SET records_visible = ? WHERE tabid = ?', [0, $tabid]);
                 }
+            }
+        }
+
+        // Only modules whose settings were opened are sent; an empty list shows every record again.
+        if (is_array($hiddenStatuses)) {
+            foreach ($hiddenStatuses as $module => $statuses) {
+                $this->saveHiddenStatuses((string)$module, is_array($statuses) ? $statuses : []);
             }
         }
 
@@ -1046,6 +1056,85 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
         }
 
         return $visibilityInfo;
+    }
+
+    /**
+     * Returns the status field of a portal module whose records can be hidden in the portal by their status, when it
+     * is active.
+     *
+     * @param string $moduleName Module name
+     * @return Vtiger_Field_Model|null Status field, null for a module without one
+     */
+    public function getStatusField(string $moduleName): ?Vtiger_Field_Model
+    {
+        $fieldName = self::STATUS_FIELDS[$moduleName] ?? '';
+
+        if ('' === $fieldName || !vtlib_isModuleActive($moduleName)) {
+            return null;
+        }
+
+        $fieldModel = Vtiger_Module_Model::getInstance($moduleName)->getField($fieldName);
+
+        return $fieldModel && $fieldModel->isActiveField() ? $fieldModel : null;
+    }
+
+    /**
+     * Returns the values of the status field of a portal module offered to hide its records in the portal.
+     *
+     * @param string $moduleName Module name
+     * @return array Stored value => translated label, empty for a module without a status field
+     */
+    public function getHiddenStatusOptions(string $moduleName): array
+    {
+        $fieldModel = $this->getStatusField($moduleName);
+
+        return $fieldModel ? (array)$fieldModel->getPicklistValues() : [];
+    }
+
+    /**
+     * Returns the statuses whose records are not shown in the portal (vtiger_customerportal_fields.hidden_statuses).
+     *
+     * @param string $moduleName Module name
+     * @return string[] Stored values of the status field, empty when every record is shown
+     */
+    public function getHiddenStatuses(string $moduleName): array
+    {
+        if (null === $this->getStatusField($moduleName)) {
+            return [];
+        }
+
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT hidden_statuses FROM vtiger_customerportal_fields WHERE tabid = ?', [getTabid($moduleName)]);
+        $row = $db->fetchByAssoc($result, -1, false);
+        $statuses = $row ? json_decode((string)$row['hidden_statuses'], true) : null;
+
+        return is_array($statuses) ? array_values(array_filter($statuses, 'is_string')) : [];
+    }
+
+    /**
+     * Stores the statuses whose records are not shown in the portal; values that are not values of the status field
+     * are left out.
+     *
+     * @param string $moduleName Module name
+     * @param array  $statuses   Values of the status field
+     * @return void
+     */
+    public function saveHiddenStatuses(string $moduleName, array $statuses): void
+    {
+        $options = $this->getHiddenStatusOptions($moduleName);
+
+        if (!$options) {
+            return;
+        }
+
+        // The request is purified (HTML-encoded), so values are compared decoded and the stored value is kept.
+        $requested = array_map(fn($status) => decode_html((string)$status), $statuses);
+        $storedValues = array_filter(array_map('strval', array_keys($options)), fn(string $option) => in_array(decode_html($option), $requested, true));
+        $value = json_encode(array_values($storedValues));
+        PearDatabase::getInstance()->pquery(
+            'INSERT INTO vtiger_customerportal_fields (tabid, hidden_statuses) VALUES (?, ?) ON DUPLICATE KEY UPDATE hidden_statuses = ?',
+            [getTabid($moduleName), $value, $value]
+        );
     }
 
     public function getRecordPermissions($tabid)

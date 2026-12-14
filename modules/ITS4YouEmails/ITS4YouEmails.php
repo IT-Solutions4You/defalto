@@ -10,7 +10,7 @@
 
 class ITS4YouEmails extends CRMEntity
 {
-    public string $moduleVersion = '1.8';
+    public string $moduleVersion = '1.9';
     public string $moduleName = 'ITS4YouEmails';
     public string $parentName = 'Tools';
     public string $moduleLabel = 'Emails';

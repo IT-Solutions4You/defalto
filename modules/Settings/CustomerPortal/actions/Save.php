@@ -36,6 +36,7 @@ class Settings_CustomerPortal_Save_Action extends Settings_Vtiger_Index_Action
             $moduleModel->set('relatedModuleList', $request->get('relatedModuleList'));
             $moduleModel->set('widgets', $request->get('activeWidgets'));
             $moduleModel->set('recordsVisible', $request->get('recordsVisible'));
+            $moduleModel->set('hiddenStatuses', $request->get('hiddenStatuses'));
             $moduleModel->set('recordPermissions', $request->get('recordPermissions'));
 
             if ($request->has('portalUser')) {
