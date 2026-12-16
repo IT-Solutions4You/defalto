@@ -10,6 +10,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Húzással rendezze az e-mail-mezőket. Egyetlen rekordból küldve az első elérhető cím lesz kiválasztva.',
     'EMAILMaker' => 'EMAIL Maker',
     'SINGLE_EMAILMaker' => 'EMAIL Maker',
     'LBL_MODULE_NAME' => 'EMAIL Maker',

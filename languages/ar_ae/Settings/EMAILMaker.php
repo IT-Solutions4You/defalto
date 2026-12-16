@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'رتّب حقول البريد الإلكتروني بالسحب. عند الإرسال من سجل واحد، يُختار أول عنوان متاح.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

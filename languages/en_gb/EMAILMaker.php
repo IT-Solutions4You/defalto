@@ -10,6 +10,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Drag the email fields into order. When sending from one record, the first available address is selected.',
     'EMAILMaker' => 'EMAIL Maker',
     'SINGLE_EMAILMaker' => 'EMAIL Maker',
     'LBL_MODULE_NAME' => 'EMAIL Maker',

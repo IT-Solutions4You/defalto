@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Dra e-postfälten till önskad ordning. Vid utskick från en enskild post väljs den första tillgängliga adressen.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

@@ -126,18 +126,39 @@ class EMAILMaker_TemplateRecipient_Model
 
     private function isRecipientChoiceAllowed(string $type, string $choice, array $options, array $existing): bool
     {
-        return in_array($type, ['cc', 'bcc'], true) && (isset($options[$choice]) || isset($existing[$type . ':' . $choice]));
+        $allowedType = in_array($type, ['cc', 'bcc'], true) || ('to' === $type && str_starts_with($choice, 'field:'));
+
+        return $allowedType && (isset($options[$choice]) || isset($existing[$type . ':' . $choice]));
     }
 
     public function getPreselection(array $templateIds, string $moduleName, int $recordId = 0): array
     {
         $options = $this->getOptions($moduleName);
         $data = [];
+        $toSelections = [];
         $record = null;
         $recordLoaded = false;
 
         foreach (Core_TemplateRecipient_Model::getInstance()->getRules('EMAILMaker', $templateIds) as $rule) {
             $choice = $rule['source'] . ':' . $rule['value'];
+            $templateId = (int)$rule['template_id'];
+            $isTo = 'to' === $rule['recipient_type'];
+
+            if ($isTo) {
+                if (!$recordId || !empty($toSelections[$templateId]['id'])) {
+                    continue;
+                }
+
+                if (!isset($toSelections[$templateId])) {
+                    $template = EMAILMaker_Record_Model::getInstanceById($templateId);
+
+                    if (!$template || $template->get('module') !== $moduleName) {
+                        continue;
+                    }
+
+                    $toSelections[$templateId] = ['id' => '', 'type' => 'to', 'label' => ''];
+                }
+            }
 
             if (!isset($options[$choice])) {
                 continue;
@@ -151,6 +172,16 @@ class EMAILMaker_TemplateRecipient_Model
                     $recordLoaded = true;
                 }
 
+                if ($isTo) {
+                    $selection = $record ? $this->getToSelection($rule, $record, $label) : null;
+
+                    if ($selection) {
+                        $toSelections[$templateId] = $selection;
+                    }
+
+                    continue;
+                }
+
                 $addresses = $record ? $this->getRuleAddresses($rule, $record) : [];
 
                 if (!$addresses && 'sender' !== $rule['source']) {
@@ -162,14 +193,38 @@ class EMAILMaker_TemplateRecipient_Model
                 }
             }
 
-            $data[(int)$rule['template_id']][] = [
+            $data[$templateId][] = [
                 'id' => 'template_recipient|' . $rule['id'] . '|EMAILMaker',
                 'type' => $rule['recipient_type'],
                 'label' => $label,
             ];
         }
 
+        foreach ($toSelections as $templateId => $selection) {
+            $data[$templateId][] = $selection;
+        }
+
         return $data;
+    }
+
+    private function getToSelection(array $rule, object $record, string $label): ?array
+    {
+        if ('field' !== $rule['source']) {
+            return null;
+        }
+
+        [$target, $fieldName] = $this->getFieldRecipient($rule['value'], $record);
+        $address = $target ? trim((string)$target->get($fieldName)) : '';
+
+        if (!$target || $target->get('emailoptout') || !filter_var($address, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+
+        return [
+            'id' => implode('|', [$target->getId(), $fieldName, $target->getModuleName()]),
+            'type' => 'to',
+            'label' => $label . ': ' . $address,
+        ];
     }
 
     public function hasSelectedRules(array $fieldLists): bool
@@ -318,15 +373,10 @@ class EMAILMaker_TemplateRecipient_Model
         $value = $rule['value'];
 
         if ('field' === $source) {
-            [$reference, $moduleName, $fieldName] = array_pad(explode(':', $value), 3, '');
-            $target = $reference ? $this->getAccessibleRecord((int)$record->get($reference), $moduleName) : $record;
+            [$target, $fieldName] = $this->getFieldRecipient($value, $record);
 
-            if ($target && $target->getModuleName() === $moduleName) {
-                $field = Vtiger_Module_Model::getInstance($moduleName)->getField($fieldName);
-
-                if ($field && $field->isViewable() && 'email' === $field->getFieldDataType()) {
-                    $addresses[] = (string)$target->get($fieldName);
-                }
+            if ($target) {
+                $addresses[] = (string)$target->get($fieldName);
             }
         } elseif ('sender' === $source) {
             $addresses[] = $sender ?: (string)Users_Record_Model::getCurrentUserModel()->get('email1');
@@ -346,6 +396,22 @@ class EMAILMaker_TemplateRecipient_Model
         }
 
         return array_values(array_unique(array_filter(array_map('trim', $addresses), static fn(string $email) => false !== filter_var($email, FILTER_VALIDATE_EMAIL))));
+    }
+
+    private function getFieldRecipient(string $value, object $record): array
+    {
+        [$reference, $moduleName, $fieldName] = array_pad(explode(':', $value), 3, '');
+        $target = $reference ? $this->getAccessibleRecord((int)$record->get($reference), $moduleName) : $record;
+
+        if ($target && $target->getModuleName() === $moduleName) {
+            $field = Vtiger_Module_Model::getInstance($moduleName)->getField($fieldName);
+
+            if ($field && $field->isViewable() && 'email' === $field->getFieldDataType()) {
+                return [$target, $fieldName];
+            }
+        }
+
+        return [null, $fieldName];
     }
 
     private function isGroup(int $id): bool

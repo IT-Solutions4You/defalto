@@ -1,3 +1,7 @@
+## 1.8 - 2026-12-15
+
+- Added ordered To fields per template for single-record emails. Choose a billing address first and a contact address as a fallback.
+
 ## 1.7 - 2026-12-08
 
 - Restricted saving and deleting self-defined labels and their translations to administrators, including direct requests and bulk deletion.

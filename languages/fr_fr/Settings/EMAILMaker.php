@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Faites glisser les champs e-mail pour les classer. Lors d’un envoi depuis une seule fiche, la première adresse disponible est sélectionnée.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

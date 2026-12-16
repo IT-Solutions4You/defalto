@@ -58,12 +58,27 @@ jQuery.Class('EMAILMaker_Actions_Js', {
     registerRecipientPreselection: function (container) {
         const self = this,
             template = container.find('#use_common_email_template'),
+            toField = container.find('#emailField'),
+            originalTo = toField.val() || [],
             preselection = template.data('template-recipients') || {},
             apply = function () {
             container.find('option[data-template-recipient]').remove();
             const added = preselection[template.val()] || [];
+            const priority = added.find(item => item.type === 'to');
 
-            jQuery.each(added, function (index, item) {
+            if (priority) {
+                if (priority.id && !toField.find('option').filter(function () { return this.value === priority.id; }).length) {
+                    toField.append(jQuery('<option>').val(priority.id).text(priority.label).attr('data-template-recipient', '1'));
+                }
+
+                toField.val(priority.id ? [priority.id] : []).trigger('change');
+            } else if (appliedPriority) {
+                toField.val(originalTo).trigger('change');
+            }
+
+            appliedPriority = Boolean(priority);
+
+            jQuery.each(added.filter(item => item.type !== 'to'), function (index, item) {
                 const field = container.find('#email' + item.type + 'Field');
                 field.append(jQuery('<option>').val(item.id).text(item.label).attr('data-template-recipient', '1').prop('selected', true));
                 self.showOtherEmailsSelect(container, 'bcc' === item.type ? 'b' : '');
@@ -71,6 +86,7 @@ jQuery.Class('EMAILMaker_Actions_Js', {
             container.find('#emailccField, #emailbccField').trigger('change');
         };
 
+        let appliedPriority = false;
         template.off('change.templateRecipients').on('change.templateRecipients', apply);
         apply();
     },

@@ -8,9 +8,10 @@
  *}
 <div class="templateRecipientRow row g-2 mb-2">
     <div class="col-3">
-        <select name="template_recipients[{$RECIPIENT_ROW_INDEX}][recipient_type]" class="form-select" aria-label="{vtranslate('LBL_AUTOMATIC_RECIPIENTS', $MODULE)|escape}">
+        <select name="template_recipients[{$RECIPIENT_ROW_INDEX}][recipient_type]" class="form-select templateRecipientType" aria-label="{vtranslate('LBL_AUTOMATIC_RECIPIENTS', $MODULE)|escape}">
             <option value="cc" {if $RECIPIENT.recipient_type eq 'cc'}selected{/if}>{vtranslate('LBL_CC', $MODULE)}</option>
             <option value="bcc" {if $RECIPIENT.recipient_type eq 'bcc'}selected{/if}>{vtranslate('LBL_BCC', $MODULE)}</option>
+            <option value="to" {if $RECIPIENT.recipient_type eq 'to'}selected{/if}>{vtranslate('LBL_TO', 'Core')}</option>
         </select>
     </div>
     <div class="col">
@@ -24,6 +25,7 @@
         </select>
     </div>
     <div class="col-auto">
+        <span class="btn btn-outline-secondary cursorMove templateRecipientHandle me-1" title="{vtranslate('LBL_TO_PRIORITY_INFO', $MODULE)|escape}"><i class="fa fa-grip-vertical" aria-hidden="true"></i></span>
         <button type="button" class="btn btn-outline-danger removeTemplateRecipient" title="{vtranslate('LBL_DELETE', 'Vtiger')|escape}"><i class="fa fa-trash"></i></button>
     </div>
 </div>

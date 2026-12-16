@@ -10,6 +10,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Arraste os campos de e-mail para ordená-los. Ao enviar de um único registro, o primeiro endereço disponível é selecionado.',
     'EMAILMaker' => 'EMAIL Maker',
     'SINGLE_EMAILMaker' => 'EMAIL Maker',
     'LBL_MODULE_NAME' => 'EMAIL Maker',

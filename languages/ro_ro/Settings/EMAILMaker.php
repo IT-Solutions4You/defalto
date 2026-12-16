@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Trageți câmpurile de e-mail pentru a le ordona. La trimiterea dintr-o singură înregistrare se selectează prima adresă disponibilă.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

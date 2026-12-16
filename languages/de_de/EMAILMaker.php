@@ -10,6 +10,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Sortieren Sie die E-Mail-Felder per Drag-and-drop. Beim Senden aus einem einzelnen Datensatz wird die erste verfügbare Adresse ausgewählt.',
     'COPYRIGHT' => ':: IT-Solutions4You',
     'CRM Detail View Url' => 'CRM Detail Anzeigen Url',
     'CRM_TEMPLATES_ADMIN' => 'Sie können eine neue Email vorlage erstellen ',

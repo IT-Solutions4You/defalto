@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Potiahnutím zoraďte e-mailové polia. Pri odosielaní z jedného záznamu sa vyberie prvá dostupná adresa.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAIL Maker',

@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Przeciągnij pola e-mail, aby ustawić ich kolejność. Przy wysyłaniu z jednego rekordu zostanie wybrany pierwszy dostępny adres.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

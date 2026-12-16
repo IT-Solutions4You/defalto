@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Sortieren Sie die E-Mail-Felder per Drag-and-drop. Beim Senden aus einem einzelnen Datensatz wird die erste verfügbare Adresse ausgewählt.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',

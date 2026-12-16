@@ -77,7 +77,7 @@
                                                     <div class="col-4 fieldLabel"><label class="text-muted">{vtranslate('LBL_AUTOMATIC_RECIPIENTS', $MODULE)}</label></div>
                                                     <div class="col-lg fieldValue">
                                                         {foreach from=$TEMPLATE_RECIPIENT_DATA.rules item=RECIPIENT}
-                                                            <div>{if $RECIPIENT.recipient_type eq 'bcc'}{vtranslate('LBL_BCC', $MODULE)}{else}{vtranslate('LBL_CC', $MODULE)}{/if}: {$RECIPIENT.label|escape}</div>
+                                                            <div>{if $RECIPIENT.recipient_type eq 'to'}{vtranslate('LBL_TO', 'Core')}{elseif $RECIPIENT.recipient_type eq 'bcc'}{vtranslate('LBL_BCC', $MODULE)}{else}{vtranslate('LBL_CC', $MODULE)}{/if}: {$RECIPIENT.label|escape}</div>
                                                         {foreachelse}
                                                             <span class="text-muted">{vtranslate('LBL_NONE', $MODULE)}</span>
                                                         {/foreach}

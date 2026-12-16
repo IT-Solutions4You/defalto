@@ -25,6 +25,7 @@
                         </template>
                         <button type="button" class="btn btn-outline-secondary addTemplateRecipient">{vtranslate('LBL_ADD', 'Vtiger')}</button>
                         <div class="form-text">{vtranslate('LBL_RECIPIENT_HINT', $MODULE)}</div>
+                        <div class="form-text">{vtranslate('LBL_TO_PRIORITY_INFO', $MODULE)}</div>
                     </div>
                 </div>
             {/if}

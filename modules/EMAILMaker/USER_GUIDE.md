@@ -61,6 +61,8 @@ Open an email template and select **Sending options → Automatic recipients**. 
 
 Selecting the template preselects its recipient sources. The next compose window displays resolved addresses and lets you add or remove them. In mass sending, each record has its own recipients; use the record selector to inspect them. Blank, invalid and unavailable addresses are skipped. Groups include active users from nested groups and configured role membership. If a record is assigned to a group, its active members receive the copy.
 
+For an invoice template, add a **To** row for **Organization Name → Organizations → Secondary Email** and another **To** row for **Contact Name → Contacts → Primary Email**. Drag the rows so the organization address comes first. When you select the template while sending from one invoice, **To** shows the first usable address. If none are available, choose a recipient yourself. You can change the selection before continuing to compose.
+
 The sender source follows the selected **From** address. Removing its automatic address prevents it from being added again when you change the sender. Before saving each outgoing message, duplicate addresses are removed with **To**, then **Cc**, then **Bcc** taking precedence. A template with no automatic recipients retains the usual recipient selection workflow.
 
 Existing recipient rows remain saved when your permissions no longer allow selecting their source. They show **Access denied** and can be removed explicitly. A sender copy temporarily omitted because its address is already in **To** or another copy follows later changes to **From**. An address also selected through another source stays in place.

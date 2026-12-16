@@ -363,6 +363,21 @@ Vtiger_Edit_Js("EMAILMaker_Edit_Js", {
         });
 
         editor.off('.templateRecipients');
+        editor.find('.templateRecipientRows').sortable({handle: '.templateRecipientHandle', items: '.templateRecipientRow'});
+        editor.on('change.templateRecipients', '.templateRecipientType', function () {
+            const isTo = this.value === 'to',
+                choices = jQuery(this).closest('.templateRecipientRow').find('.templateRecipientChoice'),
+                available = choices.find('option').filter(function () { return this.value.startsWith('field:'); });
+
+            choices.find('option').prop('disabled', false).prop('hidden', false);
+            if (isTo) {
+                choices.find('option').not(available).prop('disabled', true).prop('hidden', true);
+                if (!available.filter(':selected').length) {
+                    choices.val(available.first().val() || '');
+                }
+            }
+        });
+        editor.find('.templateRecipientType').trigger('change.templateRecipients');
         editor.on('click.templateRecipients', '.addTemplateRecipient', function () {
             const markup = editor.find('.templateRecipientPrototype').html().replace(/__INDEX__/g, String(nextIndex++));
             editor.find('.templateRecipientRows').append(markup);

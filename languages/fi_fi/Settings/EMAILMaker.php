@@ -9,6 +9,7 @@
  */
 
 $languageStrings = [
+    'LBL_TO_PRIORITY_INFO' => 'Järjestä sähköpostikentät vetämällä. Kun lähetät yhdestä tietueesta, ensimmäinen käytettävissä oleva osoite valitaan.',
     'EMAILMaker' => 'EMAILMaker',
     'SINGLE_EMAILMaker' => 'EMAILMaker',
     'LBL_MODULE_NAME' => 'EMAILMaker',
