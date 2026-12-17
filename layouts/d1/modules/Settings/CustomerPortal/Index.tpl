@@ -96,21 +96,6 @@
 								</div>
 							</div>
 						</div>
-						<div class="container-fluid px-3">
-							<div class="form-group row align-items-center">
-								<label for="showHistory" class="col-lg-3 control-label fieldLabel pb-3">
-									<span>{vtranslate('LBL_PORTAL_SHOW_HISTORY', $QUALIFIED_MODULE)}</span>
-								</label>
-								<div class="col-lg-6 fieldValue pb-3">
-									<div class="d-flex align-items-center gap-2">
-										<div class="form-check form-switch mb-0">
-											<input class="form-check-input" type="checkbox" role="switch" id="showHistory" name="showHistory" value="1"{if $PORTAL_SHOW_HISTORY} checked{/if}>
-										</div>
-										<i class="fa fa-info-circle" data-bs-toggle="tooltip" title="{vtranslate('LBL_PORTAL_SHOW_HISTORY_MESSAGE', $QUALIFIED_MODULE)|escape}"></i>
-									</div>
-								</div>
-							</div>
-						</div>
 						{if !empty($PORTAL_LOGIN_COLLISIONS)}
 							<div class="container-fluid px-3">
 								<div class="alert alert-warning">

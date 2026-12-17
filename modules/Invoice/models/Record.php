@@ -95,4 +95,28 @@ class Invoice_Record_Model extends Vtiger_Record_Model
 
         return $db->num_rows($result) ? (int)$db->query_result($result, 0, 'invoiceid') : 0;
     }
+
+    /**
+     * Returns the invoices of a sales order that are not deleted, the oldest first.
+     *
+     * @param int $salesOrderId Sales order
+     * @return int[] Invoice ids
+     */
+    public static function fetchSalesOrderInvoiceIds(int $salesOrderId): array
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery(
+            'SELECT vtiger_invoice.invoiceid FROM vtiger_invoice
+            INNER JOIN vtiger_crmentity ON vtiger_crmentity.crmid = vtiger_invoice.invoiceid AND vtiger_crmentity.deleted = 0
+            WHERE vtiger_invoice.salesorder_id = ? ORDER BY vtiger_invoice.invoiceid',
+            [$salesOrderId]
+        );
+        $invoiceIds = [];
+
+        while ($row = $db->fetchByAssoc($result)) {
+            $invoiceIds[] = (int)$row['invoiceid'];
+        }
+
+        return $invoiceIds;
+    }
 }

@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => '%s kullanıcı adı bir yöneticiye veya etkin olmayan bir kullanıcıya ait. Bu kullanıcıyı yeniden adlandırın veya başka bir portal kullanıcısı seçin.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Müşteri portalı API kullanıcısının hakları: portal modüllerini görüntüleme, portalın izin verdiği yerde oluşturma ve düzenleme, asla silme.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Bu portal e-posta adresleri, portal erişimi olan birden fazla kişi tarafından kullanılıyor. Bu müşteriler, adres yalnızca bir kişide kalana kadar oturum açamaz ve parolalarını sıfırlayamaz:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Değişiklik geçmişi',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Müşteriler kayıt ayrıntısında görünür alanları kimin ve ne zaman değiştirdiğini, çalışanların adlarıyla birlikte görür.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Modül portala eklendi.',

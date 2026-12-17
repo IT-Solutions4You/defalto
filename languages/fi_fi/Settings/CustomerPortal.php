@@ -133,8 +133,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Käyttäjänimi %s kuuluu järjestelmänvalvojalle tai passiiviselle käyttäjälle. Nimeä käyttäjä uudelleen tai valitse toinen portaalin käyttäjä.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Asiakasportaalin API-käyttäjän oikeudet: portaalin moduulien katselu, luonti ja muokkaus portaalin salliessa, ei koskaan poistoa.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Nämä portaalin sähköpostiosoitteet ovat usean portaalin käyttöoikeuden omaavan yhteyshenkilön käytössä. Nämä asiakkaat eivät voi kirjautua tai palauttaa salasanaa, ennen kuin osoite jää vain yhdelle yhteyshenkilölle:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Muutoshistoria',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Asiakkaat näkevät tietueen tiedoissa, kuka muutti näkyviä kenttiä ja milloin, työntekijöiden nimet mukaan lukien.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Moduuli lisättiin portaaliin.',

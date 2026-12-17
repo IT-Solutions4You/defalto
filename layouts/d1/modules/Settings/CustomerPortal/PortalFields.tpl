@@ -9,7 +9,7 @@
 {strip}
 	<input type="hidden" name="availableFields_{$MODULE}" value='{Vtiger_Functions::jsonEncode($ALLFIELDS)}' />
 	<input type="hidden" name="selectedFields_{$MODULE}" value='{Vtiger_Functions::jsonEncode($SELECTED_FIELDS)}' />
-	<input type="hidden" name="relatedModules_{$MODULE}" value='{Vtiger_Functions::jsonEncode($RELATED_MODULES[$MODULE])}' />
+	<input type="hidden" name="relatedModules_{$MODULE}" value='{Vtiger_Functions::jsonEncode($RELATED_MODULE_VALUES)}' />
 	<input type="hidden" name="recordPermissions_{$MODULE}" value='{Vtiger_Functions::jsonEncode($RECORD_PERMISSIONS)}'/>
 	<div class="row" id="moduleData_{$MODULE}">
 		<div class="col-lg-12">
@@ -85,19 +85,17 @@
 				</div>
 				<br>
 			{/if}
-			{if $MODULE neq 'Faq'}
+			{if $MODULE neq 'Faq' AND $RELATED_MODULE_OPTIONS}
 				<h4>{vtranslate('LBL_RELATED_INFORMATION',$QUALIFIED_MODULE)}</h4>
 				<div class="portal-record-privilege">
-					{if $RELATED_MODULES[$MODULE]}
-						{foreach from=$RELATED_MODULES[$MODULE] key=KEY item=VALUE}
-							<div class="checkbox label-checkbox"{if !vtlib_isModuleActive($VALUE['name']) AND $VALUE['name'] neq 'History'} hidden {/if}>
-								<label class="form-check">
-									<input class="form-check-input relmoduleinfo_{$MODULE}" data-relmodule ="{$VALUE['name']}" type="checkbox" name="{$VALUE['name']}" id="{$VALUE['name']}" value="{$VALUE['value']}" {if $VALUE['value']}checked{/if}/>
-									<span>{vtranslate($VALUE['name'],$QUALIFIED_MODULE)}</span>
-								</label>
-							</div>
-						{/foreach}
-					{/if}
+					{foreach from=$RELATED_MODULE_OPTIONS item=OPTION}
+						<div class="checkbox label-checkbox">
+							<label class="form-check">
+								<input class="form-check-input relmoduleinfo_{$MODULE}" data-relmodule="{$OPTION['name']}" type="checkbox" name="{$OPTION['name']}" value="{$OPTION['value']}" {if $OPTION['value']}checked{/if}/>
+								<span>{$OPTION['label']}</span>
+							</label>
+						</div>
+					{/foreach}
 				</div>
 			{/if}
 			<br> 

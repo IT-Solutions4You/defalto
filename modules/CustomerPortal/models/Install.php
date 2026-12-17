@@ -22,8 +22,29 @@ class CustomerPortal_Install_Model extends Core_Install_Model
     {
         $this->removeSettingsLinks();
         $this->updateToStandardModule();
-        $this->addModuleToCustomerPortal();
+        $this->deleteSelfFromCustomerPortal();
         $this->updateCustomerPortalModules();
+    }
+
+    /**
+     * Removes the CustomerPortal module itself from the modules of the portal and its portal settings. Earlier
+     * installations added it there, but it has no records to show in the portal.
+     *
+     * @return void
+     */
+    public function deleteSelfFromCustomerPortal(): void
+    {
+        $tabId = (int)getTabid($this->moduleName);
+
+        if ($tabId < 1) {
+            return;
+        }
+
+        $adb = $this->getDB();
+
+        foreach (['vtiger_customerportal_tabs', 'vtiger_customerportal_prefs', 'vtiger_customerportal_fields', 'vtiger_customerportal_relatedmoduleinfo'] as $table) {
+            $adb->pquery('DELETE FROM ' . $table . ' WHERE tabid = ?', [$tabId]);
+        }
     }
 
     /**

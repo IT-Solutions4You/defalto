@@ -2,6 +2,7 @@
 
 ## 1.3 - 2026-12-07
 
+- **Pay by Card Subscription** is ticked automatically when the customer subscribes to a recurring order in the customer portal.
 - Recurring sales orders marked **Pay by Card Subscription** can be paid by a card subscription in the customer portal. The new **Card Subscription** block holds this option and shows the **Subscription Status** and the **Next Subscription Payment**; every payment is the order total.
 - A running card subscription can be cancelled from the More menu of the order at the end of the paid period.
 - The **Cancellation Reason** and **Cancellation Comment** fields show why the customer cancelled the card subscription in the portal, or that Stripe ended it after failed or disputed payments.

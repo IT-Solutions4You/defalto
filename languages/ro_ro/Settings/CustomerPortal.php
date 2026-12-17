@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Numele de utilizator %s aparține unui administrator sau unui utilizator inactiv. Redenumiți acel utilizator sau selectați alt utilizator al portalului.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Drepturile utilizatorului API al portalului clienților: vizualizarea modulelor portalului, creare și editare unde portalul permite, niciodată ștergere.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Aceste adrese de e-mail de portal sunt folosite de mai multe contacte cu acces la portal. Acești clienți nu se pot autentifica și nu își pot reseta parola până când adresa nu rămâne la un singur contact:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Istoricul modificărilor',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Clienții văd în detaliul înregistrării cine și când a modificat câmpurile vizibile, inclusiv numele angajaților.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Modulul a fost adăugat în portal.',

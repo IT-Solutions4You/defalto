@@ -38,7 +38,7 @@ A scheduled job creates an invoice with the status **AutoCreated** on each billi
 
 ## Card subscriptions in the customer portal
 
-A recurring order (Enable Recurring with a frequency) marked **Pay by Card Subscription** can be paid by the customer in the customer portal by a card subscription, when card subscriptions are turned on in Settings → Customer Portal → Payments. Stripe then charges the card in the frequency of the order and every payment creates an invoice of the order with the received payment. The scheduled recurring invoices are never created for a marked order, also before the customer subscribes, so mark only orders that should be paid by card. Recurring orders without the mark are invoiced by the schedule as before.
+A recurring order (Enable Recurring with a frequency) marked **Pay by Card Subscription** can be paid by the customer in the customer portal by a card subscription, when card subscriptions are turned on in Settings → Customer Portal → Payments. Stripe then charges the card in the frequency of the order and every payment creates an invoice of the order with the received payment. The scheduled recurring invoices are never created for a marked order, also before the customer subscribes, so mark only orders that should be paid by card. Recurring orders without the mark are invoiced by the schedule as before; the customer can pay each invoice in the portal or subscribe to the order there. Subscribing marks the order **Pay by Card Subscription**, stops the scheduled invoices and the first subscription payment pays the oldest open invoice of the order with the same amount.
 
 - **Pay by Card Subscription** – the order is paid by a card subscription in the portal instead of scheduled invoices.
 

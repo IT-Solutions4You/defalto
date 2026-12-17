@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Il nome utente %s appartiene a un amministratore o a un utente inattivo. Rinomina quell\'utente o seleziona un altro utente del portale.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Permessi dell\'utente API del portale clienti: visualizzare i moduli del portale, creare e modificare dove il portale lo consente, mai eliminare.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Questi indirizzi e-mail del portale sono usati da più contatti con accesso al portale. Questi clienti non possono accedere né reimpostare la password finché l\'indirizzo non resta a un solo contatto:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Cronologia modifiche',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'I clienti vedono nel dettaglio del record chi ha modificato quali campi visibili e quando, inclusi i nomi dei dipendenti.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Il modulo è stato aggiunto al portale.',
