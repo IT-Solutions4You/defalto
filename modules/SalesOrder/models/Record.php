@@ -40,6 +40,19 @@ class SalesOrder_Record_Model extends Vtiger_Record_Model
     }
 
     /**
+     * Marks a sales order as paid by a card subscription (Pay by Card Subscription) when the customer started the
+     * subscription in the portal (Api_CardSubscription_Model). The field is written directly like the state of the
+     * subscription, so the recurring invoice schedule skips the order from now on.
+     *
+     * @param int $salesOrderId Sales order
+     * @return void
+     */
+    public static function saveCardSubscription(int $salesOrderId): void
+    {
+        PearDatabase::getInstance()->pquery('UPDATE vtiger_salesorder SET card_subscription = 1 WHERE salesorderid = ?', [$salesOrderId]);
+    }
+
+    /**
      * Stores why the card subscription of a sales order was cancelled (Api_CardSubscription_Model). The read-only
      * fields are written directly like the state of the subscription; empty values clear them after a renewal. The
      * comment is plain text of the customer, so it is stored HTML-encoded like values saved by the record save.
