@@ -286,21 +286,6 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
-     * Tells whether the portal shows the change history of records of the module: the history is turned on in
-     * Settings → Customer Portal (off by default) and ModTracker tracks the module.
-     *
-     * @param string $moduleName Module name
-     * @return bool True when portal.records.history returns the history
-     */
-    public function isHistoryModule(string $moduleName): bool
-    {
-        return !$this->isViewModule($moduleName)
-            && Settings_Vtiger_Module_Model::getInstance('Settings:CustomerPortal')->isHistoryEnabled()
-            && vtlib_isModuleActive('ModTracker')
-            && ModTracker::isTrackingEnabledForModule($moduleName);
-    }
-
-    /**
      * Tells whether records of the module can be downloaded as PDF in the portal: PDF Maker is active, supports
      * portal templates (the free PDF Maker of Defalto; the PDF Maker extension installed by the Installer replaces
      * it with its own classes without them) and the module's template is marked for the customer portal.
@@ -521,24 +506,59 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
 
     /**
      * Returns the visible fields shown as columns of the record list: the columns of the module filter "All"
-     * that the contact may see, in the order of the visible fields, or the first five visible fields when the
-     * filter has none of them.
+     * that the contact may see, in the order of the filter, or the first five visible fields when the filter has
+     * none of them. The record number (for example the order number) is always the first column when it is visible.
+     * References to the organization or contact are never columns: the contact sees only its own records.
      *
      * @param string $moduleName Module name
      * @return array Field names
      */
     public function getListFieldNames(string $moduleName): array
     {
-        $visibleFields = $this->getFieldNames($moduleName, self::ACTION_VIEW);
+        $visibleFields = array_values(array_filter(
+            $this->getFieldNames($moduleName, self::ACTION_VIEW),
+            fn(string $fieldName) => !$this->isProfileReferenceField($moduleName, $fieldName)
+        ));
         $filterFields = [];
 
         foreach (CustomView_Record_Model::getAllFilterByModule($moduleName)->getSelectedFields() as $column) {
             $filterFields[] = explode(':', (string)$column)[2] ?? '';
         }
 
-        $listFields = array_values(array_intersect($visibleFields, $filterFields));
+        $listFields = array_values(array_intersect($filterFields, $visibleFields)) ?: array_slice($visibleFields, 0, 5);
+        $numberFields = array_values(array_filter($visibleFields, fn(string $fieldName) => $this->isRecordNumberField($moduleName, $fieldName)));
 
-        return $listFields ?: array_slice($visibleFields, 0, 5);
+        return array_values(array_unique([...$numberFields, ...$listFields]));
+    }
+
+    /**
+     * Tells whether a field references only the organization or contact of the customer (Accounts, Contacts), whose
+     * records the portal shows only in the profile.
+     *
+     * @param string $moduleName Module name
+     * @param string $fieldName  Field name
+     * @return bool True for such a reference field
+     */
+    protected function isProfileReferenceField(string $moduleName, string $fieldName): bool
+    {
+        $fieldModel = Vtiger_Module_Model::getInstance($moduleName)->getField($fieldName);
+        $referenceModules = $fieldModel && 'reference' === $fieldModel->getFieldDataType() ? (array)$fieldModel->getReferenceList() : [];
+
+        return [] !== $referenceModules && [] === array_diff($referenceModules, self::PROFILE_MODULES);
+    }
+
+    /**
+     * Tells whether a field is the automatic record number of the module (for example salesorder_no).
+     *
+     * @param string $moduleName Module name
+     * @param string $fieldName  Field name
+     * @return bool True for the record number field
+     */
+    protected function isRecordNumberField(string $moduleName, string $fieldName): bool
+    {
+        $fieldModel = Vtiger_Module_Model::getInstance($moduleName)->getField($fieldName);
+
+        return $fieldModel && 4 === (int)$fieldModel->get('uitype');
     }
 
     /**
@@ -602,7 +622,8 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
     }
 
     /**
-     * Returns the active, viewable fields of the portal field settings; for writing only the writable ones.
+     * Returns the active, viewable fields of the portal field settings; for writing only the writable ones. The fields
+     * follow the layout of the CRM: by the order of their blocks, then by their order within the block.
      *
      * @param string $moduleName Module name
      * @param array  $fieldInfo  Field name => 1 when the portal settings mark it editable
@@ -631,10 +652,12 @@ class Api_PortalPolicy_Model extends Core_RecordScope_Model
                 continue;
             }
 
-            $fieldNames[] = $fieldName;
+            $fieldNames[$fieldName] = [(int)($fieldModel->block->sequence ?? 0), (int)$fieldModel->get('sequence'), count($fieldNames)];
         }
 
-        return $fieldNames;
+        asort($fieldNames);
+
+        return array_keys($fieldNames);
     }
 
     /**

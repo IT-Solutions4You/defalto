@@ -2,6 +2,10 @@
 
 ## 1.0 - 2026-12-01
 
+- Recurring sales orders without **Pay by Card Subscription** also offer the card subscription in the portal, next to their invoices. The customer must confirm the automatic card charges; subscribing marks the order **Pay by Card Subscription** and the first payment pays the open invoice of the order.
+- Record details in the portal show the fields in the blocks and order of the CRM layout.
+- Record lists in the portal start with the record number, for example the order number, followed by the columns of the CRM filter All; the organization and contact columns are left out, because they always show the customer itself.
+- The related records shown on a record in the portal follow the choice under **Related Information** in Settings → Customer Portal; modules without records are listed too, with 0.
 - The payment confirmation does not attach the invoice again when it was already e-mailed to the customer from the CRM with a PDF.
 - Invoices, quotes and sales orders in the statuses chosen under Hide by status in Settings → Customer Portal are not shown in the portal, for example invoices created automatically by recurring orders.
 - Online payments can use any payment method turned on in Stripe (for example iDEAL, Bancontact, EPS, Przelewy24, BLIK or SEPA Direct Debit besides cards); the incoming payment records the method actually used and refunds keep it. The portal offers Pay online, and payment names and e-mails to the invoice owner say online payment.
@@ -33,7 +37,6 @@
 - The recent changes on the portal home page list only the customer's own records, not the shared FAQ, product and service catalog.
 - Settings → Customer Portal is shown again in the Settings menu (Configuration) while the API is enabled.
 - Customers can choose a related record, such as the product of a ticket, in forms of the portal; only records of portal modules they may see are offered.
-- Customers can see the change history of their records in the portal (when a record was created and which visible fields were changed, by whom and when) after it is turned on in Settings → Customer Portal.
 - Picklist values are sent with the colors set in the CRM, so the portal shows, for example, ticket statuses in their colors.
 - Customers can upload the file of a new document in the portal when the file field is editable in Settings → Customer Portal.
 - Quotes, orders and invoices in the portal show their items: product or service, quantity, unit price, discount, amount without VAT, VAT and total.

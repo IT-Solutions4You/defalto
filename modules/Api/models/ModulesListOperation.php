@@ -54,7 +54,6 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
                             'editable' => ['type' => 'boolean', 'description' => 'The contact may edit its records'],
                             'comments' => ['type' => 'boolean', 'description' => 'Records have comments the contact may read and add'],
                             'pdf' => ['type' => 'boolean', 'description' => 'Records can be downloaded as PDF from a template marked for the customer portal'],
-                            'history' => ['type' => 'boolean', 'description' => 'The change history of records is shown (Settings → Customer Portal, tracked module)'],
                         ],
                     ],
                 ],
@@ -82,7 +81,6 @@ class Api_ModulesListOperation_Model extends Api_PortalOperation_Model
                 'editable' => $policy->isModuleAccessible($moduleName, Core_RecordScope_Model::ACTION_EDIT),
                 'comments' => $policy->hasComments($moduleName),
                 'pdf' => $policy->isPdfModule($moduleName),
-                'history' => $policy->isHistoryModule($moduleName),
             ];
         }
 

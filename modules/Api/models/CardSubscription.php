@@ -141,17 +141,30 @@ class Api_CardSubscription_Model
     }
 
     /**
+     * Tells whether the portal offers a card subscription for a sales order: it is a subscription order, or any
+     * recurring order in a supported frequency while subscriptions are on. An order without Pay by Card Subscription
+     * keeps its recurring invoices and one-time payments until the customer starts the subscription.
+     *
+     * @param Vtiger_Record_Model $salesOrder Sales order
+     * @return bool True when the subscription is offered or was started
+     */
+    public function isSubscriptionOffered(Vtiger_Record_Model $salesOrder): bool
+    {
+        return $this->isSubscriptionOrder($salesOrder) || ($this->isEnabled() && $this->isRecurringOrder($salesOrder));
+    }
+
+    /**
      * Returns the subscription of a sales order for the portal: the offer before the start (amounts, frequency,
      * whether it can be started and why not), then its state.
      *
      * @param Vtiger_Record_Model $salesOrder Sales order visible to the contact
      * @return array|null ['available', 'reason', 'frequency', 'regular_amount' => {amount, currency},
-     *                    'status', 'next_payment', 'manage_available', 'ends_on'], null when the order is not a
-     *                    subscription order
+     *                    'status', 'next_payment', 'manage_available', 'ends_on'], null when no subscription is
+     *                    offered for the order
      */
     public function getOffer(Vtiger_Record_Model $salesOrder): ?array
     {
-        if (!$this->isSubscriptionOrder($salesOrder)) {
+        if (!$this->isSubscriptionOffered($salesOrder)) {
             return null;
         }
 
@@ -179,16 +192,16 @@ class Api_CardSubscription_Model
     }
 
     /**
-     * Returns why a subscription cannot be started: subscriptions are off, the order has a subscription that has not
-     * ended (a cancelled one can be started again), it
-     * is cancelled or without an amount, or the currency is not supported.
+     * Returns why a subscription cannot be started: subscriptions are off or the order does not recur in a supported
+     * frequency, the order has a subscription that has not ended (a cancelled one can be started again), it is
+     * cancelled or without an amount, or the currency is not supported.
      *
      * @param Vtiger_Record_Model $salesOrder Sales order
      * @return string Reason code, empty when the subscription can be started
      */
     public function getUnavailableReason(Vtiger_Record_Model $salesOrder): string
     {
-        if (!$this->isEnabled() || !$this->isCardSubscriptionOrder($salesOrder) || !$this->isRecurringOrder($salesOrder)) {
+        if (!$this->isEnabled() || !$this->isRecurringOrder($salesOrder)) {
             return self::REASON_DISABLED;
         }
 
@@ -565,6 +578,8 @@ class Api_CardSubscription_Model
         }
 
         Api_PaymentSubscription_Model::getInstance()->saveStripeIds((int)$row['id'], $subscriptionId, (string)($checkout['customer'] ?? ''));
+        // A recurring order the customer subscribed to in the portal is paid by the subscription from now on.
+        SalesOrder_Record_Model::saveCardSubscription((int)$row['salesorder_id']);
         $row['subscription_id'] = $subscriptionId;
         $subscription = $client->retrieveSubscription($subscriptionId, ['latest_invoice']);
         $this->saveSubscription($row, $subscription);
@@ -673,8 +688,10 @@ class Api_CardSubscription_Model
     }
 
     /**
-     * Records a paid Stripe invoice once: a new CRM invoice of the order, the incoming payment of the paid amount on it
-     * and the notification of the owner.
+     * Records a paid Stripe invoice once: the incoming payment of the paid amount on a CRM invoice of the order and the
+     * notification of the owner. The first payment of a subscription pays the oldest open invoice of the order with
+     * the same amount (for example one created by the recurring schedule before the subscription started); every
+     * other payment gets a new invoice.
      *
      * @param array $row           Row of df_api_subscriptions
      * @param array $stripeInvoice Invoice of Stripe
@@ -695,20 +712,57 @@ class Api_CardSubscription_Model
         $transactionId = (string)($stripeInvoice['payment_intent'] ?? $stripeInvoice['id']);
         // Read before the claim: a Stripe error then leaves the invoice unclaimed for the webhook retry.
         $paymentMethod = $card->getPaymentMethod($transactionId);
+        $isFirstPayment = 0 === $invoices->getFirstInvoiceId((int)$row['id']);
         $invoiceRowId = $invoices->claimInvoice((int)$row['id'], (string)$stripeInvoice['id'], $transactionId, $amount, $currency);
 
         if ($invoiceRowId < 1) {
             return false;
         }
 
-        $invoice = Invoice_Record_Model::createFromSalesOrder((int)$row['salesorder_id'], Api_PaymentCard_Model::INVOICE_SOURCE);
-
+        $invoice = ($isFirstPayment ? $this->getOpenOrderInvoice((int)$row['salesorder_id'], $amount, $currency) : null)
+            ?? Invoice_Record_Model::createFromSalesOrder((int)$row['salesorder_id'], Api_PaymentCard_Model::INVOICE_SOURCE);
         $paymentId = $card->createPayment('IncomingPayment', $invoice, $invoice, 'LBL_PORTAL_CARD_PAYMENT_NAME', $amount, $currency, $transactionId, (int)$row['contact_id'], $paymentMethod);
         $invoices->saveRecords($invoiceRowId, (int)$invoice->getId(), $paymentId);
         $card->sendNotification($invoice, 'PAYMENT', $amount, $currency, (int)$row['contact_id']);
         $card->sendReceipt($invoice, $amount, $currency, (int)$row['contact_id'], (string)($row['language'] ?? ''));
 
         return true;
+    }
+
+    /**
+     * Returns the oldest open invoice of a sales order whose balance is the paid amount in the paid currency.
+     *
+     * @param int    $salesOrderId Sales order
+     * @param float  $amount       Paid amount
+     * @param string $currency     ISO 4217 code of the payment
+     * @return Vtiger_Record_Model|null Invoice, null when the order has no such invoice
+     */
+    protected function getOpenOrderInvoice(int $salesOrderId, float $amount, string $currency): ?Vtiger_Record_Model
+    {
+        foreach (Invoice_Record_Model::fetchSalesOrderInvoiceIds($salesOrderId) as $invoiceId) {
+            $invoice = Vtiger_Record_Model::getInstanceById($invoiceId, 'Invoice');
+
+            if ($this->isOpenInvoiceOf($invoice, $amount, $currency)) {
+                return $invoice;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Tells whether an invoice is not paid or closed and its balance is exactly the amount in the currency.
+     *
+     * @param Vtiger_Record_Model $invoice  Invoice
+     * @param float               $amount   Paid amount
+     * @param string              $currency ISO 4217 code of the payment
+     * @return bool True for an open invoice of the amount
+     */
+    protected function isOpenInvoiceOf(Vtiger_Record_Model $invoice, float $amount, string $currency): bool
+    {
+        return !Api_PaymentTransfer_Model::getInstance($invoice)->isClosed()
+            && abs(round((float)$invoice->get('balance'), 2) - round($amount, 2)) < 0.005
+            && strtoupper(Api_RecordData_Helper::getRecordCurrencyCode($invoice->getModule(), $invoice->get('currency_id'))) === strtoupper($currency);
     }
 
     /**

@@ -28,7 +28,6 @@ class Api_Registry_Model extends Core_OperationRegistry_Model
         'Api_RecordSaveOperation_Model',
         'Api_ReferenceSearchOperation_Model',
         'Api_RecordsRelatedOperation_Model',
-        'Api_RecordHistoryOperation_Model',
         'Api_RecordPdfOperation_Model',
         'Api_FilesDownloadOperation_Model',
         'Api_CommentsListOperation_Model',

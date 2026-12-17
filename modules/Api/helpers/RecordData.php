@@ -223,7 +223,7 @@ class Api_RecordData_Helper
      * @param Vtiger_Field_Model $fieldModel Field
      * @param bool               $isEditable The contact may fill in or change the field
      * @param bool               $isList     The field is a column of the record list
-     * @return array ['name', 'label', 'type', 'block', 'list', 'editable', 'mandatory', 'options', 'default']
+     * @return array ['name', 'label', 'type', 'block', 'block_name', 'list', 'editable', 'mandatory', 'options', 'default']
      */
     public static function getFieldDescription(Vtiger_Field_Model $fieldModel, bool $isEditable, bool $isList): array
     {
@@ -245,6 +245,8 @@ class Api_RecordData_Helper
             'label' => decode_html(vtranslate($fieldModel->get('label'), $moduleName)),
             'type' => $type,
             'block' => $fieldModel->getBlockId() ? decode_html(vtranslate((string)$fieldModel->block->label, $moduleName)) : '',
+            // Untranslated block label, for example LBL_ITEM_DETAILS for the totals of the item lines.
+            'block_name' => $fieldModel->getBlockId() ? (string)$fieldModel->block->label : '',
             'list' => $isList,
             // Types must be accepted by portal.records.save, otherwise a form with them could never be saved; a
             // reference also needs a referenced portal module to choose from (portal.reference.search).

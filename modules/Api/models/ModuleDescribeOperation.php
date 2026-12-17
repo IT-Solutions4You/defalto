@@ -62,7 +62,7 @@ class Api_ModuleDescribeOperation_Model extends Api_PortalOperation_Model
                 'label' => ['type' => 'string'],
                 'fields' => [
                     'type' => 'array',
-                    'description' => 'Fields in the order of the CRM detail: name, label, type, block, list, editable, mandatory, options [{value, label}], default',
+                    'description' => 'Fields in the order of the CRM detail: name, label, type, block (translated), block_name (untranslated, e.g. LBL_ITEM_DETAILS), list, list_sequence (column position in the record list, record number first; null outside the list), editable, mandatory, options [{value, label}], default',
                     'items' => ['type' => 'object'],
                 ],
             ],
@@ -93,11 +93,12 @@ class Api_ModuleDescribeOperation_Model extends Api_PortalOperation_Model
         $fields = [];
 
         foreach ($policy->getFieldNames($moduleName, Core_RecordScope_Model::ACTION_VIEW) as $fieldName) {
+            $listPosition = array_search($fieldName, $listFields, true);
             $fields[] = Api_RecordData_Helper::getFieldDescription(
                 $moduleModel->getField($fieldName),
                 in_array($fieldName, $writableFields, true),
-                in_array($fieldName, $listFields, true)
-            );
+                false !== $listPosition
+            ) + ['list_sequence' => false !== $listPosition ? $listPosition + 1 : null];
         }
 
         return [

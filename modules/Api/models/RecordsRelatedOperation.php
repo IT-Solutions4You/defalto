@@ -10,7 +10,8 @@
 
 /**
  * Returns the records related to a record of the contact, grouped by portal module: only modules shown in the
- * portal and only records the contact may see, at most RECORDS_LIMIT per group (total is the full count).
+ * portal and only records the contact may see, at most RECORDS_LIMIT per group (total is the full count). Every related
+ * module selected in Settings → Customer Portal is returned, also without records (total 0).
  */
 class Api_RecordsRelatedOperation_Model extends Api_PortalOperation_Model
 {
@@ -34,7 +35,7 @@ class Api_RecordsRelatedOperation_Model extends Api_PortalOperation_Model
      */
     public function getDescription(): string
     {
-        return 'Returns the records related to a record visible to the signed-in contact, grouped by portal module, with the list fields of each group.';
+        return 'Returns the records related to a record visible to the signed-in contact, grouped by portal module (also modules without records), with the list fields of each group.';
     }
 
     /**
@@ -89,13 +90,8 @@ class Api_RecordsRelatedOperation_Model extends Api_PortalOperation_Model
         $groups = [];
 
         foreach ($policy->getRelatedModuleNames($moduleName) as $relatedModule) {
-            $relatedIds = $policy->getRelatedRecordIdsOf($recordId, $moduleName, $relatedModule);
-
-            if (empty($relatedIds)) {
-                continue;
-            }
-
-            $groups[] = $this->getGroup($policy, $relatedModule, $relatedIds);
+            // Modules without related records are returned too (total 0), so the portal shows every selected module.
+            $groups[] = $this->getGroup($policy, $relatedModule, $policy->getRelatedRecordIdsOf($recordId, $moduleName, $relatedModule));
         }
 
         return ['related' => $groups];
@@ -113,12 +109,6 @@ class Api_RecordsRelatedOperation_Model extends Api_PortalOperation_Model
     {
         $moduleModel = Vtiger_Module_Model::getInstance($relatedModule);
         $fieldNames = $policy->getListFieldNames($relatedModule);
-        $queryGenerator = Core_QueryGenerator_Model::getInstance($relatedModule);
-        $queryGenerator->setFields(['id', ...$fieldNames, ...Api_RecordData_Helper::getAdditionalListFields($moduleModel, $fieldNames)]);
-        $queryGenerator->addRecordIdsCondition($relatedIds);
-        $queryGenerator->setOrderByColumns(['vtiger_crmentity.modifiedtime' => 'DESC', $queryGenerator->getBaseTableIndexColumn() => 'DESC']);
-        $queryGenerator->setOrderByClauseRequired(true);
-        $queryGenerator->setLimit(self::RECORDS_LIMIT);
         $fields = [];
         $records = [];
 
@@ -126,8 +116,17 @@ class Api_RecordsRelatedOperation_Model extends Api_PortalOperation_Model
             $fields[] = Api_RecordData_Helper::getFieldDescription($moduleModel->getField($fieldName), false, true);
         }
 
-        foreach ($queryGenerator->getProjectedRows() as $recordId => $row) {
-            $records[] = Api_RecordData_Helper::getRowValues($moduleModel, (int)$recordId, $row, $fieldNames);
+        if (!empty($relatedIds)) {
+            $queryGenerator = Core_QueryGenerator_Model::getInstance($relatedModule);
+            $queryGenerator->setFields(['id', ...$fieldNames, ...Api_RecordData_Helper::getAdditionalListFields($moduleModel, $fieldNames)]);
+            $queryGenerator->addRecordIdsCondition($relatedIds);
+            $queryGenerator->setOrderByColumns(['vtiger_crmentity.modifiedtime' => 'DESC', $queryGenerator->getBaseTableIndexColumn() => 'DESC']);
+            $queryGenerator->setOrderByClauseRequired(true);
+            $queryGenerator->setLimit(self::RECORDS_LIMIT);
+
+            foreach ($queryGenerator->getProjectedRows() as $recordId => $row) {
+                $records[] = Api_RecordData_Helper::getRowValues($moduleModel, (int)$recordId, $row, $fieldNames);
+            }
         }
 
         return [

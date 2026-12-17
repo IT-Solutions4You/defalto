@@ -32,7 +32,6 @@ The scheduled task **ApiCleanup** (Settings → Scheduler) deletes expired sign-
 - To let customers upload documents, allow creating documents in Settings → Customer Portal and mark the field of the file as editable. The portal then offers a file input; the upload limits of Settings → Customer Portal apply.
 - To let customers accept or reject quotes, allow editing quotes and keep the other quote fields read-only; the portal then shows Accept and Reject buttons on a quote that is not decided yet.
 - Quotes, orders and invoices show their items in the portal: product or service, description, quantity and unit, unit price, discount, amount without VAT, VAT and total in the currency of the document. Purchase prices and margins are never shown to customers.
-- In Settings → Customer Portal you can turn on **Change history** (off by default). Customers then see the change history of their records: when a record was created and which fields they can see were changed, by whom and when, including the names of employees. Changes made in the portal are shown as "Customer portal". The history follows the change tracking of the module (ModTracker); a module without tracking shows no history.
 - Passwords are stored securely and older stored passwords are upgraded automatically at the next sign-in.
 - After several wrong passwords the sign-in is blocked for a while, also when the attempts come from different places.
 - Customers cannot change their e-mail address in the portal, because it is their portal user name.
@@ -94,7 +93,7 @@ Card payments need the Incoming Payments module and `$PORTAL_URL`, because Strip
 
 ## Card subscriptions
 
-Recurring sales orders (Enable Recurring with a frequency) marked **Pay by Card Subscription** can be paid by a card subscription: the customer opens the order in the portal, sees for example "Payment 49,00 EUR monthly" and presses **Subscribe by card**. After the first payment on the Stripe page, Stripe charges the card in the frequency of the order until the subscription is cancelled. Every payment is the order total and creates an invoice of the order with the received card payment. The order shows the subscription status and the next payment date.
+Recurring sales orders (Enable Recurring with a frequency) can be paid by a card subscription: the customer opens the order in the portal, sees for example "Payment 49,00 EUR monthly", confirms that the card will be charged automatically and presses **Subscribe by card**. Orders marked **Pay by Card Subscription** are paid only this way. Other recurring orders keep their scheduled invoices, which the customer can pay one by one, and offer the subscription too; when the customer subscribes, the order is marked **Pay by Card Subscription** automatically, the schedule stops creating invoices and the first subscription payment pays the oldest open invoice of the order with the same amount instead of creating a new one. After the first payment on the Stripe page, Stripe charges the card in the frequency of the order until the subscription is cancelled. Every payment is the order total and creates an invoice of the order with the received card payment. The order shows the subscription status and the next payment date.
 
 Set it up in Settings → Customer Portal → Payments (online payment must be on):
 
