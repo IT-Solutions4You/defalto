@@ -692,37 +692,6 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
     }
 
     /**
-     * Tells whether customers see the change history of their records in the portal (off by default).
-     *
-     * @return bool True when the history is shown
-     */
-    public function isHistoryEnabled(): bool
-    {
-        $db = PearDatabase::getInstance();
-        $result = $db->pquery("SELECT prefvalue FROM vtiger_customerportal_prefs WHERE tabid = 0 AND prefkey = 'showhistory'", []);
-
-        return (int)$db->query_result($result, 0, 'prefvalue') === 1;
-    }
-
-    /**
-     * Turns the change history of records in the portal on or off.
-     *
-     * @param bool $enabled True to show the history to customers
-     * @return void
-     */
-    public function saveHistoryEnabled(bool $enabled): void
-    {
-        $db = PearDatabase::getInstance();
-        $result = $db->pquery("SELECT 1 FROM vtiger_customerportal_prefs WHERE tabid = 0 AND prefkey = 'showhistory'", []);
-
-        if ($db->num_rows($result)) {
-            $db->pquery("UPDATE vtiger_customerportal_prefs SET prefvalue = ? WHERE tabid = 0 AND prefkey = 'showhistory'", [(int)$enabled]);
-        } else {
-            $db->pquery("INSERT INTO vtiger_customerportal_prefs (tabid, prefkey, prefvalue) VALUES (0, 'showhistory', ?)", [(int)$enabled]);
-        }
-    }
-
-    /**
      * Removes the technical CRM user of the customer portal API; the API then refuses portal calls.
      *
      * @return void
@@ -860,10 +829,6 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
             );
         }
 
-        if ($this->has('showHistory')) {
-            $this->saveHistoryEnabled((bool)$this->get('showHistory'));
-        }
-
         if ($this->has('uploadMaxSize')) {
             $this->saveUploadLimits((int)$this->get('uploadMaxSize'), (int)$this->get('uploadMaxFiles'), (string)$this->get('uploadExtensions'));
         }
@@ -936,6 +901,50 @@ class Settings_CustomerPortal_Module_Model extends Settings_Vtiger_Module_Model
                 [$updatedPermissions['create'], $updatedPermissions['edit'], getTabid($updatedPermissions['module'])]
             );
         }
+    }
+
+    /**
+     * Returns the related modules that can be shown as tabs on a record of a portal module: modules related to it in
+     * the CRM that are portal modules themselves (never the excluded ones such as Contacts and Accounts). Each option is checked as stored in Related Information; without a
+     * stored choice all are checked, because the portal then shows every related portal module
+     * (Api_PortalPolicy_Model::getRelatedModuleNames()).
+     *
+     * @param string $sourceModule Portal module
+     * @return array List of ['name' => module name, 'label' => translated name, 'value' => 1 checked or 0]
+     */
+    public function getRelatedModuleOptions(string $sourceModule): array
+    {
+        $stored = $this->getRelatedModules($sourceModule)[$sourceModule] ?? null;
+        $storedValues = [];
+
+        foreach (is_array($stored) ? $stored : [] as $item) {
+            $storedValues[(string)($item['name'] ?? '')] = (int)($item['value'] ?? 0) === 1 ? 1 : 0;
+        }
+
+        $portalModuleNames = [];
+
+        foreach ($this->getModulesList() as $moduleModel) {
+            $portalModuleNames[$moduleModel->getName()] = true;
+        }
+
+        $options = [];
+
+        foreach (Vtiger_Relation_Model::getAllRelations(Vtiger_Module_Model::getInstance($sourceModule)) as $relationModel) {
+            $moduleName = $relationModel->getRelationModuleName();
+
+            if (isset($options[$moduleName]) || $moduleName === $sourceModule || !isset($portalModuleNames[$moduleName])
+                || in_array($moduleName, self::EXCLUDED_PORTAL_MODULES, true) || !vtlib_isModuleActive($moduleName)) {
+                continue;
+            }
+
+            $options[$moduleName] = [
+                'name' => $moduleName,
+                'label' => vtranslate($moduleName, $moduleName),
+                'value' => is_array($stored) ? ($storedValues[$moduleName] ?? 0) : 1,
+            ];
+        }
+
+        return array_values($options);
     }
 
     public function getRelatedModules($sourceModule)

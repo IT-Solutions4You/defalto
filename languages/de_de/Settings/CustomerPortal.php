@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Der Benutzername %s gehört einem Administrator oder einem inaktiven Benutzer. Benennen Sie diesen Benutzer um oder wählen Sie einen anderen Portalbenutzer.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Rechte des API-Benutzers des Kundenportals: Portalmodule anzeigen, erstellen und bearbeiten, wo das Portal es erlaubt, niemals löschen.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Diese Portal-E-Mail-Adressen werden von mehreren Kontakten mit Portalzugang verwendet. Diese Kunden können sich nicht anmelden und ihr Passwort nicht zurücksetzen, bis nur noch ein Kontakt die E-Mail-Adresse hat:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Änderungsverlauf',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Kunden sehen im Datensatz, wer welche sichtbaren Felder wann geändert hat, einschließlich der Namen der Mitarbeiter.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Das Modul wurde zum Portal hinzugefügt.',

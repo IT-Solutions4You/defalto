@@ -57,7 +57,6 @@ class Settings_CustomerPortal_Index_View extends Settings_Vtiger_Index_View
         $viewer->assign('PORTAL_LOGIN_COLLISIONS', $loginCollisions);
         // The General tab is marked while one of its warnings is shown.
         $viewer->assign('PORTAL_SETTINGS_WARNING', !$portalUserId || $privateSharingModules || $loginCollisions);
-        $viewer->assign('PORTAL_SHOW_HISTORY', $moduleModel->isHistoryEnabled());
         $viewer->assign('CURRENT_DEFAULT_ASSIGNEE', $moduleModel->getCurrentDefaultAssignee());
         $default_shortcuts = $dashboardInfo['shortcuts'];
         $announcement = $dashboardInfo['announcement'];

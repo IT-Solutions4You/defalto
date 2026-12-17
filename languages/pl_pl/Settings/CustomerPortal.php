@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Nazwa użytkownika %s należy do administratora lub nieaktywnego użytkownika. Zmień nazwę tego użytkownika lub wybierz innego użytkownika portalu.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Uprawnienia użytkownika API portalu klienta: przeglądanie modułów portalu, tworzenie i edycja tam, gdzie portal na to pozwala, nigdy usuwanie.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Te adresy e-mail portalu są używane przez kilka kontaktów z dostępem do portalu. Ci klienci nie mogą się zalogować ani zresetować hasła, dopóki adres nie pozostanie tylko przy jednym kontakcie:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Historia zmian',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Klienci widzą w szczegółach rekordu, kto i kiedy zmienił widoczne pola, łącznie z nazwiskami pracowników.',
 ];
 
 $jsLanguageStrings = [

@@ -147,8 +147,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Användarnamnet %s tillhör en administratör eller en inaktiv användare. Byt namn på den användaren eller välj en annan portalanvändare.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Behörigheter för kundportalens API-användare: visa portalens moduler, skapa och redigera där portalen tillåter det, aldrig ta bort.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Dessa portal-e-postadresser används av flera kontakter med portalåtkomst. Dessa kunder kan inte logga in eller återställa lösenordet förrän bara en kontakt har adressen kvar:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Ändringshistorik',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Kunderna ser i posten vem som ändrade vilka synliga fält och när, inklusive medarbetarnas namn.',
 ];
 
 $jsLanguageStrings = [

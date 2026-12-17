@@ -133,8 +133,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Používateľské meno %s patrí administrátorovi alebo neaktívnemu používateľovi. Premenujte tohto používateľa alebo vyberte iného používateľa portálu.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Práva používateľa API zákazníckeho portálu: zobraziť moduly portálu, vytvárať a upravovať tam, kde to portál dovoľuje, nikdy nemazať.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Tieto portálové e-maily má viac kontaktov s prístupom do portálu. Títo zákazníci sa nemôžu prihlásiť ani obnoviť heslo, kým e-mail neostane len jednému kontaktu:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'História zmien',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Zákazník v detaile záznamu uvidí, kto a kedy zmenil viditeľné polia, vrátane mien zamestnancov.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Modul bol pridaný do portálu.',

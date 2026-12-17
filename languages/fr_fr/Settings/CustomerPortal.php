@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'Le nom d\'utilisateur %s appartient à un administrateur ou à un utilisateur inactif. Renommez cet utilisateur ou sélectionnez un autre utilisateur du portail.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Droits de l\'utilisateur API du portail client : voir les modules du portail, créer et modifier là où le portail le permet, ne jamais supprimer.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Ces adresses e-mail du portail sont utilisées par plusieurs contacts ayant accès au portail. Ces clients ne peuvent ni se connecter ni réinitialiser leur mot de passe tant qu\'un seul contact ne conserve pas l\'adresse :',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Historique des modifications',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Les clients voient dans le détail de l\'enregistrement qui a modifié quels champs visibles et quand, y compris les noms des employés.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'Le module a été ajouté au portail.',

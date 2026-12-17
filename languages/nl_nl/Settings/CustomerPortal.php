@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'De gebruikersnaam %s hoort bij een beheerder of een inactieve gebruiker. Hernoem die gebruiker of selecteer een andere portaalgebruiker.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Rechten van de API-gebruiker van het klantenportaal: portaalmodules bekijken, aanmaken en bewerken waar het portaal dat toestaat, nooit verwijderen.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Deze portaal-e-mailadressen worden door meerdere contacten met portaaltoegang gebruikt. Deze klanten kunnen niet inloggen of hun wachtwoord herstellen totdat slechts één contact het e-mailadres behoudt:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Wijzigingsgeschiedenis',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Klanten zien in het record wie welke zichtbare velden wanneer heeft gewijzigd, inclusief de namen van medewerkers.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'De module is aan het portaal toegevoegd.',

@@ -50,8 +50,6 @@ class Settings_CustomerPortal_Save_Action extends Settings_Vtiger_Index_Action
             }
 
             if ($request->has('uploadMaxSize')) {
-                // The whole settings form was sent; an unchecked switch is not part of it.
-                $moduleModel->set('showHistory', in_array((string)$request->get('showHistory'), ['1', 'on', 'true'], true));
                 $moduleModel->set('uploadMaxSize', $request->get('uploadMaxSize'));
                 $moduleModel->set('uploadMaxFiles', $request->get('uploadMaxFiles'));
                 $moduleModel->set('uploadExtensions', $request->get('uploadExtensions'));

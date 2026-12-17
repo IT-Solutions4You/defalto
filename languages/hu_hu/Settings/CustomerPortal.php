@@ -142,8 +142,6 @@ $languageStrings = [
     'LBL_PORTAL_USER_NAME_TAKEN' => 'A(z) %s felhasználónév rendszergazdáé vagy inaktív felhasználóé. Nevezze át ezt a felhasználót, vagy válasszon másik portálfelhasználót.',
     'LBL_PORTAL_PROFILE_DESCRIPTION' => 'Az ügyfélportál API-felhasználójának jogai: a portál moduljainak megtekintése, létrehozás és szerkesztés, ahol a portál engedi, törlés soha.',
     'LBL_PORTAL_LOGIN_COLLISIONS' => 'Ezeket a portál e-mail-címeket több, portálhozzáféréssel rendelkező kapcsolat használja. Ezek az ügyfelek nem tudnak bejelentkezni és jelszót visszaállítani, amíg a cím csak egy kapcsolatnál marad:',
-    'LBL_PORTAL_SHOW_HISTORY' => 'Változási előzmények',
-    'LBL_PORTAL_SHOW_HISTORY_MESSAGE' => 'Az ügyfelek a rekord részleteinél látják, ki és mikor módosította a látható mezőket, a munkatársak nevével együtt.',
 ];
 $jsLanguageStrings = [
     'JS_PORTAL_MODULE_ADDED' => 'A modul hozzá lett adva a portálhoz.',

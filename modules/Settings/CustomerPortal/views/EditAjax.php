@@ -51,11 +51,13 @@ class Settings_CustomerPortal_EditAjax_View extends Settings_Vtiger_IndexAjax_Vi
                     $decodeSelectedFields[$field] = 0;
                 }
             }
-            $relatedModules = $customerModuleModel->getRelatedModules($sourceModule);
+            $relatedModuleOptions = $customerModuleModel->getRelatedModuleOptions($sourceModule);
+            $relatedModuleValues = array_map(fn(array $option) => ['name' => $option['name'], 'value' => $option['value']], $relatedModuleOptions);
             $recordVisible = $customerModuleModel->getRecordVisiblity($moduleModel->getId());
             $recordPermissions = $customerModuleModel->getRecordPermissions(getTabid($sourceModule));
             $viewer->assign('ALLFIELDS', $fieldModels);
-            $viewer->assign('RELATED_MODULES', $relatedModules);
+            $viewer->assign('RELATED_MODULE_OPTIONS', $relatedModuleOptions);
+            $viewer->assign('RELATED_MODULE_VALUES', $relatedModuleValues);
             $viewer->assign('SELECTED_FIELDS', $decodeSelectedFields);
             $viewer->assign('RECORD_VISIBLE', $recordVisible);
             $viewer->assign('QUALIFIED_MODULE', $qualifiedName);
