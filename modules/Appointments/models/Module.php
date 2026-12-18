@@ -168,6 +168,14 @@ class Appointments_Module_Model extends Vtiger_Module_Model
     }
 
     /**
+     * Filters (custom views) and tags always belong to the records list, whatever the user's default view is.
+     */
+    public function getFilterListViewUrl(): string
+    {
+        return parent::getListViewUrl();
+    }
+
+    /**
      * @return array
      */
     public function getModuleBasicLinks(): array
