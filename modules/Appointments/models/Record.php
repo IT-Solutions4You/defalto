@@ -37,12 +37,12 @@ class Appointments_Record_Model extends Vtiger_Record_Model
     public function getTimes(): string
     {
         $isAllDay = $this->isAllDayEvent();
-        $startDatetime = $this->get('datetime_start');
-        $endDatetime = $this->get('datetime_end');
+        $startDatetime = $this->toDatabaseDateFormat((string)$this->get('datetime_start'));
+        $endDatetime = $this->toDatabaseDateFormat((string)$this->get('datetime_end'));
 
         if ($isAllDay) {
-            $startDatetime = $this->getAllDayStorageDate('datetime_start') . ' 00:00:00';
-            $endDatetime = $this->getAllDayStorageDate('datetime_end') . ' 00:00:00';
+            $startDatetime = $this->toDatabaseDateFormat($this->getAllDayStorageDate('datetime_start')) . ' 00:00:00';
+            $endDatetime = $this->toDatabaseDateFormat($this->getAllDayStorageDate('datetime_end')) . ' 00:00:00';
             $endDatetime = (new DateTimeImmutable($endDatetime))->modify('+1 day')->format('Y-m-d 00:00:00');
         }
 
@@ -50,11 +50,45 @@ class Appointments_Record_Model extends Vtiger_Record_Model
     }
 
     /**
+     * Values from list views are in the user's date format (e.g. 18/12/2026), which PHP's DateTime can not parse
+     * for formats with slashes. Convert the date part to Y-m-d and keep the time part untouched.
+     *
+     * @param string $value
+     *
+     * @return string
+     */
+    protected function toDatabaseDateFormat(string $value): string
+    {
+        $value = trim($value);
+
+        if ('' === $value || preg_match('/^\d{4}-\d{2}-\d{2}/', $value)) {
+            return $value;
+        }
+
+        [$date, $time] = array_pad(preg_split('/\s+/', $value, 2), 2, '');
+
+        return trim(DateTimeField::convertToDBFormat($date) . ' ' . $time);
+    }
+
+    /**
      * @return bool
      */
     public function isAllDayEvent(): bool
     {
-        return 'Yes' === $this->get('is_all_day') || 1 === (int)$this->get('is_all_day');
+        $value = $this->get('is_all_day');
+
+        if ('Yes' === $value || '1' === (string)$value || 1 === $value) {
+            return true;
+        }
+
+        if (empty($value) || 'No' === $value || '0' === (string)$value) {
+            return false;
+        }
+
+        // List views return the translated display value (e.g. "Áno"), so ask the database.
+        $recordId = (int)$this->getId();
+
+        return $recordId > 0 && self::isAllDay($recordId);
     }
 
     /**
