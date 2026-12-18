@@ -378,6 +378,16 @@ class Vtiger_Module_Model extends Vtiger_Module implements Core_ModuleModel_Inte
     }
 
     /**
+     * URL of the records list that custom views (filters), tags and the redirect after saving a view belong to.
+     * Unlike getListViewUrl() it always points to the list, even for modules whose list URL is replaced by another
+     * default view (e.g. the Appointments calendar).
+     */
+    public function getFilterListViewUrl(): string
+    {
+        return $this->getListViewUrl();
+    }
+
+    /**
      * Function to get listview url with all filter
      * @return <string> URL
      */

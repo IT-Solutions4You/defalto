@@ -72,7 +72,7 @@ class CustomView_SaveAjax_Action extends CustomView_Save_Action
             $response->setResult(
                 [
                     'message' => vtranslate('List columns saved successfully', $request->getModule()),
-                    'listviewurl' => $customViewModel->getModule()->getListViewUrl() . '&viewname=' . $cvid
+                    'listviewurl' => $customViewModel->getModule()->getFilterListViewUrl() . '&viewname=' . $cvid
                 ]
             );
         } else {

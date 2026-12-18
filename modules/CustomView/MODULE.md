@@ -13,6 +13,14 @@ See LICENSE-AGPLv3.txt for more details.
 - Saved-list column selection has no maximum field count: `CustomView.js` initializes Select2 without a selection limit, and `CustomView_Record_Model` persists every selected column in order in `vtiger_cvcolumnlist`.
 - Editor footer: standard `modal-footer` spacing with `container-fluid p-0`. Preserve the `modal-overlay-footer`, `customViewSubmit`, `saveButton` and `cancelLink` hooks; avoid extra padding utilities or nonbreaking spaces around the actions.
 
+## List URLs: `getFilterListViewUrl()`
+
+- `Vtiger_Module_Model::getListViewUrl()` is the module's entry URL to its records and a module may override it. `Appointments_Module_Model::getListViewUrl()` returns the Calendar URL when the user's default view is a calendar, so the setting is honoured wherever the module is opened (menu, sidebar, redirect after delete or save).
+- `Vtiger_Module_Model::getFilterListViewUrl()` is the URL of the records list that saved views (filters), tags and the redirect after saving a view belong to. By default it returns `getListViewUrl()`, so ordinary modules behave as before. A module whose `getListViewUrl()` can point to something other than the list overrides it and returns the real list URL. Appointments returns `parent::getListViewUrl()` (`view=List`).
+- Use it, and not `getListViewUrl()`, whenever the code builds a link or a redirect to a saved view or a tag filter: `CustomView_Record_Model::getListViewUrl()` (filter selector, breadcrumbs), the `listviewurl` returned by `Save` and `SaveAjax`, and `Vtiger_Tag_Model::getListViewUrl()`. Without it, a calendar-default user who switches the filter, or saves a new list, lands in the calendar (`view=Calendar&viewname=N`) instead of the list.
+- When a module needs the same distinction, override only `getFilterListViewUrl()`; keep `getListViewUrl()` for the entry URL and do not rebuild filter URLs by hand from `getListViewUrl()`.
+- The editor also builds the sort-field structure through `Vtiger_RecordStructure_Model` in detail mode without any record. Module record structures overriding `getStructure()` must therefore tolerate `getRecord()` being `false` (`Appointments_DetailRecordStructure_Model` does).
+
 ## Criteria readback
 
 - `getEditorColumnData()` prepares option groups, mandatory columns and the ordered selected columns for EditAjax. Preserve the existing new-list defaults: source-module summary/header fields only, excluding relation-path fields and display type 6. Pass the request's new/edit state explicitly because a Save as filter draft retains its source model ID. Smarty only renders the prepared options; it must not mutate selected columns.

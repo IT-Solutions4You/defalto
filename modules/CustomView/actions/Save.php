@@ -45,7 +45,7 @@ class CustomView_Save_Action extends Core_Controller_Action
              */
             $listViewSessionKey = $sourceModuleName . '_' . $cvId;
             Vtiger_ListView_Model::deleteParamsSession($listViewSessionKey, 'list_headers');
-            $response->setResult(['id' => $cvId, 'listviewurl' => $moduleModel->getListViewUrl() . '&viewname=' . $cvId]);
+            $response->setResult(['id' => $cvId, 'listviewurl' => $moduleModel->getFilterListViewUrl() . '&viewname=' . $cvId]);
         } else {
             $response->setError(vtranslate('LBL_CUSTOM_VIEW_NAME_DUPLICATES_EXIST', $moduleName));
         }

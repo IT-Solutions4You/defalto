@@ -16,12 +16,12 @@ class Appointments_DetailRecordStructure_Model extends Vtiger_DetailRecordStruct
     public function getStructure(): array
     {
         $structure = parent::getStructure();
+        $recordModel = $this->getRecord();
 
-        if (!$this->getRecord()->isAllDayEvent()) {
+        // No record exists when the structure is built for a custom view (list filter) editor.
+        if (!$recordModel instanceof Appointments_Record_Model || !$recordModel->isAllDayEvent()) {
             return $structure;
         }
-
-        $recordModel = $this->getRecord();
 
         foreach ($structure as $fields) {
             foreach ($fields as $fieldModel) {

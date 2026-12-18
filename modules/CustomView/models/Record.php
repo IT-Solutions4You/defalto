@@ -1729,7 +1729,7 @@ class CustomView_Record_Model extends Vtiger_Base_Model
      */
     public function getListViewUrl(): string
     {
-        return $this->getModule()->getListViewUrl() . '&viewname=' . $this->getId();
+        return $this->getModule()->getFilterListViewUrl() . '&viewname=' . $this->getId();
     }
 
     /**
