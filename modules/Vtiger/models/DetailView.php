@@ -396,7 +396,7 @@ class Vtiger_DetailView_Model extends Vtiger_Base_Model
 
             if (!$targetModuleModel
                 || !$targetModuleModel->isActive()
-                || !$userPrivilegesModel->hasModuleActionPermission($targetModuleModel->getId(), 'DetailView')) {
+                || !$this->isWidgetModulePermitted($targetModuleModel)) {
                 continue;
             }
 
@@ -460,6 +460,27 @@ class Vtiger_DetailView_Model extends Vtiger_Base_Model
         });
 
         return $availableWidgets;
+    }
+
+    /**
+     * Checks whether the current user may see the widgets of the given module.
+     *
+     * Profiles hold the DetailView action for entity modules only. An extension module has no action
+     * entry, so access to the module decides, as in Users_Privileges_Model::getPermission().
+     *
+     * @param Vtiger_Module_Model $widgetModuleModel
+     *
+     * @return bool
+     */
+    protected function isWidgetModulePermitted(Vtiger_Module_Model $widgetModuleModel): bool
+    {
+        $userPrivilegesModel = Users_Privileges_Model::getCurrentUserPrivilegesModel();
+
+        if ($widgetModuleModel->isEntityModule()) {
+            return $userPrivilegesModel->hasModuleActionPermission($widgetModuleModel->getId(), 'DetailView');
+        }
+
+        return $userPrivilegesModel->hasModulePermission($widgetModuleModel->getId());
     }
 
     /**
