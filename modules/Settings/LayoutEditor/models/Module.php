@@ -30,6 +30,16 @@ class Settings_LayoutEditor_Module_Model extends Vtiger_Module_Model
     }
 
     /**
+     * Active settings menu item used when it cannot be resolved from the view in the URL
+     * @param string|null $viewName
+     * @return array
+     */
+    public function getSettingsActiveBlock($viewName)
+    {
+        return ['block' => 'LBL_MODULE_MANAGER', 'menu' => 'LBL_EDIT_FIELDS'];
+    }
+
+    /**
      * Function that returns all the fields for the module
      * @return <Array of Vtiger_Field_Model> - list of field models
      */
