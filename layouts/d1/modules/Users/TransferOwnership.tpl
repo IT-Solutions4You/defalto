@@ -22,7 +22,7 @@
                             <div>
                                 <select id="transferOwnerRecord" class="select2 w-100" name="record" required>
                                     {foreach from=$USERS_MODEL key=USER_ID item=USER_MODEL}
-                                        <option value="{$USER_ID}">{$USER_MODEL->getDisplayName()|escape}</option>
+                                        <option value="{$USER_ID}">{Core_Utils_Helper::getDecodedSafeHtml($USER_MODEL->getDisplayName())}</option>
                                     {/foreach}
                                 </select>
                             </div>

@@ -24,8 +24,8 @@
         </style>
     </head>
     <body>
-    <p>{$CURRENT_USER->getName()|escape:'html'} {$MESSAGE_MENTIONED_YOU|escape:'html'}</p>
-    <h3>{$RECORD_TITLE|escape:'html'}</h3>
+    <p>{Core_Utils_Helper::getDecodedSafeHtml($CURRENT_USER->getName())} {$MESSAGE_MENTIONED_YOU|escape:'html'}</p>
+    <h3>{Core_Utils_Helper::getDecodedSafeHtml($RECORD_TITLE)}</h3>
     <p class="commentArea">{$RECORD_MESSAGE}</p>
     <a href="{$RECORD_URL|escape:'html'}">{$MESSAGE_CLICK_HERE|escape:'html'}</a>
     </body>
