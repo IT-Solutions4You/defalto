@@ -1534,7 +1534,7 @@ class Vtiger_Module_Model extends Vtiger_Module implements Core_ModuleModel_Inte
             $settingsLinks[] = [
                 'linktype'  => 'LISTVIEWSETTING',
                 'linklabel' => 'LBL_EDIT_FIELDS',
-                'linkurl'   => 'index.php?parent=Settings&module=LayoutEditor&sourceModule=' . $this->getName(),
+                'linkurl'   => 'index.php?parent=Settings&module=LayoutEditor&view=Index&sourceModule=' . $this->getName(),
                 'linkicon'  => $layoutEditorImagePath,
             ];
 
