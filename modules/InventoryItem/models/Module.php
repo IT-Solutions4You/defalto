@@ -18,6 +18,37 @@ class InventoryItem_Module_Model extends Vtiger_Module_Model
     public const SETTING_SIMPLIFIED_BLOCK = 'simplified_block';
 
     /**
+     * Automatic item discounts: JSON list of the inventory modules where they apply
+     * (missing setting = Quotes, SalesOrder, Invoice).
+     */
+    public const SETTING_DISCOUNT_MODULES = 'discount_modules';
+
+    /**
+     * Automatic item discounts: JSON {module: [status values]} in which the items of a document are not recalculated
+     * (missing setting = InventoryItem_DiscountSettings_Model::DEFAULT_LOCKED_STATES).
+     */
+    public const SETTING_DISCOUNT_LOCKED_STATES = 'discount_locked_states';
+
+    /**
+     * The scripts of the items block run on the pages of the document modules (Quotes, Invoice, ...), which export only
+     * their own JS strings: the JS strings of InventoryItem are added (the strings of the page module win).
+     *
+     * @param Vtiger_Viewer $viewer
+     *
+     * @return void
+     */
+    public static function addJSLanguageStrings(Vtiger_Viewer $viewer): void
+    {
+        $strings = $viewer->getTemplateVars('LANGUAGE_STRINGS');
+
+        if (!is_array($strings)) {
+            return;
+        }
+
+        $viewer->assign('LANGUAGE_STRINGS', array_merge(Vtiger_Language_Handler::export('InventoryItem', 'jsLanguageStrings'), $strings));
+    }
+
+    /**
      * Simplified product block: items are added and edited directly in the edit view of the document with only
      * the item name, quantity, unit, price and total. The standard block edits items in the detail view.
      *

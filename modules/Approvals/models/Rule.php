@@ -612,12 +612,13 @@ class Approvals_Rule_Model extends Core_DatabaseData_Model
      * Runs the check of the rule for a record without creating a request.
      *
      * @param Vtiger_Record_Model $recordModel
+     * @param int                 $requesterId user who asks for the approval; 0 = current user
      *
      * @return array ['required' => bool, 'reason' => string, 'rows' => array]
      * @throws Exception
      */
-    public function evaluate(Vtiger_Record_Model $recordModel): array
+    public function evaluate(Vtiger_Record_Model $recordModel, int $requesterId = 0): array
     {
-        return $this->getCheck()->evaluate($recordModel);
+        return $this->getCheck()->evaluate($recordModel, $requesterId);
     }
 }

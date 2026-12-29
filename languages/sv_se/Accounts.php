@@ -43,6 +43,8 @@ $languageStrings = [
     'Phone'                      => 'Primär Telefon',
     'Email'                      => 'Primär E-post',
     'Type'                       => 'Typ',
+    'Discount'             => 'Rabatt',
+    'Discount Exception'             => 'Rabattundantag',
 
     //Added for existing picklist entries
 

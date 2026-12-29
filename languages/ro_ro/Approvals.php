@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Cererea așteaptă decizia următorilor:',
     'LBL_RESTRICTED_IN_PHASE' => 'Indisponibil acum:',
     'LBL_ROW_PRODUCT' => 'Produs',
-    'LBL_ROW_CATEGORY' => 'Categorie',
+    'LBL_ROW_LIMIT_SOURCE' => 'Sursa limitei',
     'LBL_ROW_DISCOUNT' => 'Reducere',
     'LBL_ROW_LIMIT' => 'Limită',
     'LBL_APPROVE' => 'Aprobă',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Motiv',
     'LBL_MAIL_DECIDED_TIME' => 'decis %s',
     'LBL_MAIL_FOOTER' => 'Acest e-mail a fost trimis automat de CRM-ul %s.',
+    'Approver Role' => 'Rolul aprobatorului',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · rol %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, aprobă până la %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, aprobă fără limită',
 ];
 
 $jsLanguageStrings = [];

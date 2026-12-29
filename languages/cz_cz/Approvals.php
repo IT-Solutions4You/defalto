@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Žádost čeká na rozhodnutí:',
     'LBL_RESTRICTED_IN_PHASE' => 'Nyní není dostupné:',
     'LBL_ROW_PRODUCT' => 'Produkt',
-    'LBL_ROW_CATEGORY' => 'Kategorie',
+    'LBL_ROW_LIMIT_SOURCE' => 'Zdroj limitu',
     'LBL_ROW_DISCOUNT' => 'Sleva',
     'LBL_ROW_LIMIT' => 'Limit',
     'LBL_APPROVE' => 'Schválit',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Důvod',
     'LBL_MAIL_DECIDED_TIME' => 'rozhodnuto %s',
     'LBL_MAIL_FOOTER' => 'E-mail odeslal automaticky CRM %s.',
+    'Approver Role' => 'Role schvalovatele',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · role %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, schvaluje do %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, schvaluje bez omezení',
 ];
 
 $jsLanguageStrings = [];

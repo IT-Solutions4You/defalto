@@ -14,7 +14,7 @@
  */
 class Approvals extends CRMEntity
 {
-    public string $moduleVersion = '1.0';
+    public string $moduleVersion = '1.1';
     public string $moduleName = 'Approvals';
     public string $moduleLabel = 'Approvals';
     public string $parentName = 'SALES';

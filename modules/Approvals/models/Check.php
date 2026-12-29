@@ -52,8 +52,9 @@ abstract class Approvals_Check_Model
      * Decides whether the record needs an approval.
      *
      * @param Vtiger_Record_Model $recordModel
+     * @param int                 $requesterId user who asks for the approval (his role gives the limits); 0 = current user
      *
      * @return array ['required' => bool, 'reason' => string, 'rows' => array of detail rows]
      */
-    abstract public function evaluate(Vtiger_Record_Model $recordModel): array;
+    abstract public function evaluate(Vtiger_Record_Model $recordModel, int $requesterId = 0): array;
 }

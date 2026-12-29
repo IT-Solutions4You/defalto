@@ -14,6 +14,66 @@ class InventoryItem_Widget_View extends Core_Widget_View
     {
         parent::__construct();
         $this->exposeMethod('showItems');
+        $this->exposeMethod('showAccountDiscounts');
+    }
+
+    /**
+     * Accounts summary widget "Discounts": the discount group of the account and the discounts it gets today
+     * (InventoryItem_Discount_Model::getAccountOverview()). Record permissions are checked by requiresPermission().
+     *
+     * @param Vtiger_Request $request sourceModule = Accounts, sourceRecord = account id
+     *
+     * @return string
+     * @throws Exception
+     */
+    public function showAccountDiscounts(Vtiger_Request $request): string
+    {
+        $accountId = (int)$request->get('sourceRecord');
+
+        if ('Accounts' !== $request->get('sourceModule') || 'Accounts' !== getSalesEntityType($accountId)) {
+            throw new Exception(vtranslate('LBL_PERMISSION_DENIED'));
+        }
+
+        $available = InventoryItem_Discount_Model::hasAccountOverview();
+        $overview = $available ? InventoryItem_Discount_Model::getAccountOverview($accountId) : ['records' => [], 'rows' => []];
+        $rows = [];
+
+        foreach ($overview['rows'] as $row) {
+            $rows[] = [
+                'target_label' => decode_html($row['target_label']),
+                'discount'     => InventoryItem_SimplifiedItems_Model::formatPercentForUser($row['discount']) . ' %',
+                'source_label' => $this->getAccountDiscountSourceLabel($row),
+                'scope'        => $row['scope'],
+            ];
+        }
+
+        $viewer = $this->getViewer($request);
+        $viewer->assign('MODULE', 'InventoryItem');
+        $viewer->assign('ACCOUNT_DISCOUNT_RECORDS', $overview['records']);
+        $viewer->assign('ACCOUNT_DISCOUNT_ROWS', $rows);
+
+        return $viewer->view('AccountDiscountsWidget.tpl', 'InventoryItem', true);
+    }
+
+    /**
+     * @param array $row row of InventoryItem_Discount_Model::getAccountOverview()
+     *
+     * @return string the source label, with "from <quantity>" for a minimum quantity and "until <date>" (user's date
+     *                format) for a limited validity, e.g. "Promotion, until 31.12.2026"
+     */
+    protected function getAccountDiscountSourceLabel(array $row): string
+    {
+        $parts = [decode_html($row['source_label'])];
+
+        if (!empty($row['min_quantity'])) {
+            $parts[] = vtranslate('LBL_ACCOUNT_DISCOUNTS_FROM_QUANTITY', 'InventoryItem', InventoryItem_DiscountInput_Helper::formatQuantity((float)$row['min_quantity']));
+        }
+
+        if (!empty($row['valid_to'])) {
+            $parts[] = vtranslate('LBL_ACCOUNT_DISCOUNTS_UNTIL', 'InventoryItem', DateTimeField::convertToUserFormat($row['valid_to']));
+        }
+
+        return implode(', ', $parts);
     }
 
     public function showItems(Vtiger_Request $request): string

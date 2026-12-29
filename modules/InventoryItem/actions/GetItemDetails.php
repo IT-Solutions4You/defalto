@@ -81,13 +81,17 @@ class InventoryItem_GetItemDetails_Action extends Core_Controller_Action
         }
 
         $decimals = InventoryItem_Utils_Helper::fetchDecimals();
+        $discountAccountId = $this->getDiscountAccountId($request);
+        // The posted quantity of the item being edited (volume discounts; returned as the quantity), otherwise 1; the exceptions are valid on the date of the document
+        $discountQuantity = $this->getDiscountQuantity($request);
+        $discountDate = null === $discountAccountId ? '' : InventoryItem_Discount_Model::getDocumentDate($this->getDiscountParentId($request), $request);
         $info = [];
 
         foreach ($idList as $id) {
             $resultData = [
                 'id'              => $id,
                 'name'            => $namesList[$id],
-                'quantity'        => number_format(1, $decimals['quantity'], '.', ''),
+                'quantity'        => number_format($discountQuantity, $decimals['quantity'], '.', ''),
                 'taxes'           => $taxesList[$id],
                 'listprice'       => number_format($listPricesList[$id], $decimals['price'], '.', ''),
                 'purchaseCost'    => $request->get('sourceModule') === 'PurchaseOrder' ? number_format(
@@ -103,11 +107,74 @@ class InventoryItem_GetItemDetails_Action extends Core_Controller_Action
                 'pricebookid'     => $setPriceBookId[$id],
             ];
 
+            if (null !== $discountAccountId) {
+                $resultData += InventoryItem_Discount_Model::getItemDetails((int)$id, $discountAccountId, (string)$request->get('sourceModule'), $discountQuantity, $discountDate);
+            }
+
             $info[] = [$id => $resultData];
         }
 
         $response = new Vtiger_Response();
         $response->setResult($info);
         $response->emit();
+    }
+
+    /**
+     * @param Vtiger_Request $request
+     *
+     * @return float the posted `quantity` (a decimal point or comma, no grouping) of the item for the automatic discount;
+     *               1 when it is missing, empty or not a positive number
+     */
+    protected function getDiscountQuantity(Vtiger_Request $request): float
+    {
+        $quantity = str_replace(',', '.', trim((string)$request->get('quantity')));
+
+        return is_numeric($quantity) && (float)$quantity > 0 ? (float)$quantity : 1.0;
+    }
+
+    /**
+     * Account for the automatic discount: the posted `account_id` (edit view, also a document not saved yet), otherwise
+     * the account of the saved document `source_record`. Records the user cannot view are not used.
+     *
+     * @param Vtiger_Request $request
+     *
+     * @return int|null null when the request does not identify the document (no `sourceModule`, or neither `account_id`
+     *                  nor `source_record`), so the item data has no automatic discount keys
+     */
+    protected function getDiscountAccountId(Vtiger_Request $request): ?int
+    {
+        $parentModule = (string)$request->get('sourceModule');
+        $parentId = (int)$request->get('source_record');
+
+        if ('' === $parentModule || (!$parentId && !$request->has(InventoryItem_Discount_Model::PARENT_ACCOUNT_FIELD))) {
+            return null;
+        }
+
+        $parentId = $this->getDiscountParentId($request);
+
+        $accountId = InventoryItem_Discount_Model::getAccountIdForRequest($request, $parentId);
+
+        if ($accountId && !Users_Privileges_Model::isPermitted('Accounts', 'DetailView', $accountId)) {
+            return 0;
+        }
+
+        return $accountId;
+    }
+
+    /**
+     * @param Vtiger_Request $request
+     *
+     * @return int the saved document `source_record` when it is a record of `sourceModule` the user can view; 0 otherwise
+     */
+    protected function getDiscountParentId(Vtiger_Request $request): int
+    {
+        $parentModule = (string)$request->get('sourceModule');
+        $parentId = (int)$request->get('source_record');
+
+        if ($parentId && (getSalesEntityType($parentId) !== $parentModule || !Users_Privileges_Model::isPermitted($parentModule, 'DetailView', $parentId))) {
+            return 0;
+        }
+
+        return $parentId;
     }
 }

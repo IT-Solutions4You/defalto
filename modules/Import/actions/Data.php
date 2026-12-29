@@ -144,11 +144,16 @@ class Import_Data_Action extends Core_Controller_Action
         if ($this->user->is_admin == 'off') {
             Vtiger_Field_Model::preFetchModuleFieldPermission($moduleModel->getId());
         }
+        // Imported items keep their discounts as in the file (no automatic discounts)
+        InventoryItem_Discount_Model::setSuspended(true);
+
         if (method_exists($focus, 'createRecords')) {
             $focus->createRecords($this);
         } else {
             $this->createRecords();
         }
+
+        InventoryItem_Discount_Model::setSuspended(false);
     }
 
     public function initializeImport()

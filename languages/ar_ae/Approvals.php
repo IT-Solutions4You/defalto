@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'ينتظر الطلب قرار:',
     'LBL_RESTRICTED_IN_PHASE' => 'غير متاح حاليًا:',
     'LBL_ROW_PRODUCT' => 'المنتج',
-    'LBL_ROW_CATEGORY' => 'الفئة',
+    'LBL_ROW_LIMIT_SOURCE' => 'مصدر الحد',
     'LBL_ROW_DISCOUNT' => 'الخصم',
     'LBL_ROW_LIMIT' => 'الحد',
     'LBL_APPROVE' => 'موافقة',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'السبب',
     'LBL_MAIL_DECIDED_TIME' => 'تم القرار %s',
     'LBL_MAIL_FOOTER' => 'تم إرسال هذا البريد تلقائيًا من نظام CRM لدى %s.',
+    'Approver Role' => 'دور المعتمِد',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · الدور %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s، يعتمد حتى %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s، يعتمد دون حد',
 ];
 
 $jsLanguageStrings = [];

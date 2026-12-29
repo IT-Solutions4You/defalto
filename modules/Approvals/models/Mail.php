@@ -42,13 +42,13 @@ class Approvals_Mail_Model
     /**
      * Notifies the approvers about a new request.
      *
-     * @param Vtiger_Record_Model  $request
-     * @param Vtiger_Record_Model  $recordModel
-     * @param Approvals_Rule_Model $rule
+     * @param Vtiger_Record_Model $request
+     * @param Vtiger_Record_Model $recordModel
+     * @param array               $approverIds users who decide (Approvals_Process_Model::getRequestApproverIds())
      *
      * @return void
      */
-    public function sendRequest(Vtiger_Record_Model $request, Vtiger_Record_Model $recordModel, Approvals_Rule_Model $rule): void
+    public function sendRequest(Vtiger_Record_Model $request, Vtiger_Record_Model $recordModel, array $approverIds): void
     {
         $subject = sprintf(vtranslate('LBL_MAIL_REQUEST_SUBJECT', 'Approvals'), decode_html((string)$request->get('subject')));
         $requester = trim(decode_html(getUserFullName(Approvals_Process_Model::getInstance()->getRequesterId($request))));
@@ -66,7 +66,7 @@ class Approvals_Mail_Model
         ], 'strlen')));
         $body = $this->getBody($data);
 
-        foreach ($rule->getApproverIds() as $userId) {
+        foreach ($approverIds as $userId) {
             $this->sendToUser($userId, $subject, $body, (int)$recordModel->getId());
         }
     }
@@ -148,6 +148,7 @@ class Approvals_Mail_Model
             'col_product' => vtranslate('LBL_ROW_PRODUCT', 'Approvals'),
             'col_discount' => vtranslate('LBL_ROW_DISCOUNT', 'Approvals'),
             'col_limit' => vtranslate('LBL_ROW_LIMIT', 'Approvals'),
+            'col_limit_source' => vtranslate('LBL_ROW_LIMIT_SOURCE', 'Approvals'),
             'reason' => '',
             'reason_title' => vtranslate('Approval Reason', 'Approvals'),
             'note' => '',
@@ -232,9 +233,10 @@ class Approvals_Mail_Model
         $rows = [];
 
         foreach ((array)json_decode(decode_html((string)$request->get('approval_details')), true) as $row) {
+            // Rows of Approvals 1.0 have the grid row and column instead of the limit source
             $rows[] = [
                 'product' => (string)($row['product'] ?? ''),
-                'category' => implode(' · ', array_filter([(string)($row['row'] ?? ''), (string)($row['column'] ?? '')], 'strlen')),
+                'limit_source' => Approvals_ItemDiscountCheck_Model::getLimitSource((array)$row),
                 'discount' => Approvals_ItemDiscountCheck_Model::formatPercent((float)($row['discount'] ?? 0)) . ' %',
                 'limit' => Approvals_ItemDiscountCheck_Model::formatPercent((float)($row['limit'] ?? 0)) . ' %',
             ];

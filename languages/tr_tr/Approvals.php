@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Talep şu kişilerin kararını bekliyor:',
     'LBL_RESTRICTED_IN_PHASE' => 'Şu anda kullanılamaz:',
     'LBL_ROW_PRODUCT' => 'Ürün',
-    'LBL_ROW_CATEGORY' => 'Kategori',
+    'LBL_ROW_LIMIT_SOURCE' => 'Limit kaynağı',
     'LBL_ROW_DISCOUNT' => 'İndirim',
     'LBL_ROW_LIMIT' => 'Limit',
     'LBL_APPROVE' => 'Onayla',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Neden',
     'LBL_MAIL_DECIDED_TIME' => 'karar verildi %s',
     'LBL_MAIL_FOOTER' => 'Bu e-posta %s CRM tarafından otomatik olarak gönderildi.',
+    'Approver Role' => 'Onaylayıcı rolü',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · rol %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, %%%s oranına kadar onaylar',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, sınırsız onaylar',
 ];
 
 $jsLanguageStrings = [];

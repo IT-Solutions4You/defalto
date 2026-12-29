@@ -70,4 +70,46 @@ Above the items the simplified block has the **Currency**, **Tax Region** and **
 
 The first total is called **Total without VAT** when taxes are defined. The amounts use your own currency settings (symbol before or after the number, decimal and thousands separator). While the simplified product block is on, the **Fields** tab in Settings > Inventory Items only shows the fields and cannot be changed (the simplified block has fixed columns); switch to the standard product block to change them.
 
-Switching the setting does not change the stored items. Existing items stay on the document; the discounts of older items are kept and applied in the row totals, but they cannot be changed in the simplified block.
+With a document approval rule using the check "Item discount over the limit" (Document Approvals), a row whose discount is over the limit gets the mark **Over limit** next to its discount; point at it to see the discount, the limit, where the limit comes from and who would approve it. Below the items a line says how many items are over the limit and who will approve them. You can still save the document; it goes for approval when it is sent.
+
+Switching the setting does not change the stored items. Existing items stay on the document; the discounts of older items are kept and applied in the row totals. A discount given as an amount (not a percentage) is kept until you write a percentage into the **Discount** column of the row.
+
+## Automatic discounts
+
+The CRM can propose the discount of an item automatically, from the product or service and the organization of the document.
+
+### Setting up
+
+1. In the module **Discounts** create a discount (for example "Wholesale") and fill in its tab **Discount definition**: the automatic and the maximum discount of each product and service category. The fields **Default Discount** and **Default Max. Discount** apply to all other categories.
+2. If a customer has special prices, create a record in **Discount exceptions** and list the products or services with their discount, validity and minimum quantity.
+3. Open the organization and choose its **Discount** and **Discount Exception**. An organization without them gets no automatic discount.
+
+Which discount a line gets:
+
+- An exception for the product always wins, even when it is lower. It must be valid on the date of the document (the invoice date of an invoice, the creation date of other documents) and the line must reach its minimum quantity. When more rows of the exception apply, the highest discount is used.
+- Otherwise the discount of the category of the product or service is used, or the default discount of the record when the category has no percentages.
+- Without any of them the discount is 0 %.
+
+**Volume discounts** are rows of an exception with a minimum quantity (for example 50 pieces 5 %, 100 pieces 8 %). They follow the quantity: when the quantity of a line with an automatic discount is changed, the discount is decided again, also downwards. A manual discount is kept; only its hint shows the automatic value.
+
+Changing a discount does not change saved documents; the new values are used for lines added later and when the discounts are recalculated.
+
+### Settings (administrators)
+
+Open **Settings > Inventory Items > Discounts**:
+
+- **Documents with automatic discounts:** tick the documents that use them (Quotes, Sales Orders and Invoices by default). With nothing ticked, automatic discounts are off.
+- **Locked states:** the status values in which the document is locked for automatic discounts. A locked document has no **Recalculate automatic discounts** button, changing its organization does not offer the recalculation, and its existing lines are never recalculated. New lines still get the automatic discount. By default these are Accepted and Rejected quotes, Delivered and Cancelled sales orders, and Cancel, Sent, Credit Invoice and Paid invoices.
+
+With Document Approvals active, the tab **Role limits** sets the limit of each role (only the automatic discount, the maximum discount, or the maximum + percentage points) and up to what discount a role approves for the roles below.
+
+The summary of an organization has a **Discounts** widget: its discount and discount exception, and the discounts it gets today with what they apply to, the percentage and the source. It is shown only when automatic discounts are set up.
+
+### Working with automatic discounts
+
+- When you add a product or service, or change the product of a line, the line gets the automatic discount for the organization of the document. If you may edit discounts, you can still change it; your value is kept.
+- In the item window a badge under the discount shows **Automatic** (blue) with the automatic percentage, or **Manual** (yellow) with the automatic value the line would have. Point at the badge to see the discount and the category, or the exception and the product, it comes from.
+- In the simplified product block, the **Discount** column shows the percentage of each line, in the same colours. You can type a percentage if you may edit discounts; otherwise it is shown read-only. Users who may not see discounts do not get the column.
+- When you change the organization of a document (in the edit view or directly in the detail view), the CRM asks whether to recalculate the discounts, with an example of the change. **Recalculate discounts** updates only the lines with an automatic discount; manual discounts are kept, and their hint shows the automatic value for the new organization (if that value is the same as the manual discount, the line becomes automatic). In the edit view the lines show the new discounts at once, but they are saved only when you save the document; if you cancel the edit, nothing changes. In the detail view the recalculation is saved immediately. **Keep discounts** leaves all lines as they are. Editing a document without changing its organization (for example its date or status) never changes the discounts. When no line would change, nothing is asked.
+- To recalculate the discounts without changing the organization (for example after the discount or the discount exception was changed), click **Recalculate automatic discounts** under the items. In the detail view the CRM shows how many lines would change and saves the recalculation after you confirm it; when nothing would change, it says the discounts are up to date. In the edit view of a saved document (simplified product block) the button uses the organization and status selected in the form, updates the lines after you confirm and saves them together with the document. Only lines with an automatic discount change. The button is shown only when automatic discounts are on for the document, at least one discount exists, you may edit the items and the document is not in a locked state; it is not offered for a new or duplicated document.
+- Lines created through the API without a discount also get the automatic discount. An import keeps the lines exactly as they are in the file: no automatic discount and no recalculation. When a document is created from another document with the standard product block, the lines are copied with their discounts. With the simplified product block, copied lines with an automatic discount get the automatic discount for the organization of the new document, manual discounts are kept.

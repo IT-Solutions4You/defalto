@@ -91,6 +91,9 @@ class Install_Utils_Model
         'SalesOrder',
         'Invoice',
         'InventoryItem',
+        // Discounts and DiscountExceptions must be after Accounts, whose reference fields their related lists use
+        'Discounts',
+        'DiscountExceptions',
         // Approvals must be after the inventory modules, InventoryItem and ITS4YouEmails it hooks into
         'Approvals',
         'DragAndDrop',

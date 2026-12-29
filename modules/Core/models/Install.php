@@ -1022,7 +1022,6 @@ abstract class Core_Install_Model extends Core_DatabaseData_Model
 
         self::logSuccess('Install tables');
 
-        $currentUser = Users_Record_Model::getCurrentUserModel();
         $moduleName = $this->getModuleName();
 
         self::logSuccess('Module create');
@@ -1056,72 +1055,8 @@ abstract class Core_Install_Model extends Core_DatabaseData_Model
                         continue;
                     }
 
-                    self::logSuccess('Field create: ' . $fieldName);
-
                     $fieldSequence++;
-                    $fieldParams['sequence'] = $fieldParams['sequence'] ?? $fieldSequence;
-                    $fieldParams['table'] = $fieldParams['table'] ?? $moduleInstance->basetable;
-                    $fieldParams['block'] = $blockInstance;
-                    $fieldParams['module'] = $moduleInstance;
-
-                    $fieldExistsBeforeInstall = (bool)$this->getFieldInstance($fieldName)->getId();
-                    $fieldInstance = $this->createField($fieldName, $fieldParams);
-
-                    self::logSuccess($fieldInstance);
-
-                    if (!empty($fieldParams['picklist_values'])) {
-                        $picklistValues = $fieldParams['picklist_values'];
-
-                        self::logSuccess('Picklist values create: ' . $fieldName);
-                        self::logSuccess($picklistValues);
-
-                        $picklistTable = 'vtiger_' . $fieldName;
-                        $currentPicklistValues = [];
-                        $overwritePicklistValues = !empty($fieldParams['picklist_overwrite']);
-
-                        if (!$this->shouldAddPicklistValues($fieldExistsBeforeInstall, $overwritePicklistValues)) {
-                            self::logInfo('Picklist values skipped during upgrade: ' . $fieldName);
-                        } elseif ($overwritePicklistValues) {
-                            $fieldInstance->deletePicklistValues();
-                            $fieldInstance->setPicklistValues($picklistValues);
-                        } else {
-                            // Required current user disable for install
-                            if ($currentUser->getId() && Vtiger_Utils::checkTable($picklistTable)) {
-                                $currentPicklistValues = $fieldInstance->getPicklistValues();
-                            }
-
-                            foreach ($picklistValues as $picklistKey => $picklistValue) {
-                                $picklistName = is_array($picklistValue) ? $picklistValue[0] : $picklistValue;
-
-                                if (!isset($currentPicklistValues[$picklistName])) {
-                                    $fieldInstance->setPicklistValues([$picklistKey => $picklistValue]);
-                                }
-                            }
-                        }
-                    }
-
-                    if (!empty($fieldParams['related_modules'])) {
-                        $relatedModules = $fieldParams['related_modules'];
-
-                        self::logSuccess('Related modules create: ' . $fieldName . ' - ' . implode(',', $relatedModules));
-
-                        foreach ($relatedModules as $relatedModule => $relatedLabel) {
-                            if (!is_numeric($relatedModule)) {
-                                $relModule = Vtiger_Module::getInstance($relatedModule);
-
-                                $relModule->unsetRelatedList($moduleInstance, $relatedLabel, 'get_dependents_list');
-                            }
-
-                            $fieldInstance->setRelatedModules([$relatedModule => $relatedLabel]);
-                        }
-                    }
-
-                    if (isset($fieldParams['filter'])) {
-                        self::logSuccess('Filter field config: ' . $fieldName);
-
-                        $filterSequence = $fieldParams['filter_sequence'] ?: 0;
-                        $this->setFilterField('All', $fieldInstance, $filterSequence);
-                    }
+                    $fieldInstance = $this->installField($fieldName, $fieldParams, $blockInstance, $moduleInstance, $fieldSequence);
 
                     if (isset($fieldParams['entity_identifier'])) {
                         self::logSuccess('Entity Identifier: ' . $fieldName);
@@ -1142,6 +1077,145 @@ abstract class Core_Install_Model extends Core_DatabaseData_Model
 
         self::logSuccess('Module result: ' . $moduleName);
         self::logSuccess($moduleInstance);
+    }
+
+    /**
+     * Creates or updates one configured field with its picklist values, related modules and filter column.
+     *
+     * @param string         $fieldName
+     * @param array          $fieldParams
+     * @param Vtiger_Block   $blockInstance
+     * @param Vtiger_Module  $moduleInstance
+     * @param int|null       $fieldSequence default sequence in the block; null appends a new field at the end of the block
+     *
+     * @return Vtiger_Field_Model|bool
+     * @throws Exception
+     */
+    protected function installField(string $fieldName, array $fieldParams, Vtiger_Block $blockInstance, Vtiger_Module $moduleInstance, ?int $fieldSequence): Vtiger_Field_Model|bool
+    {
+        self::logSuccess('Field create: ' . $fieldName);
+
+        if (null !== $fieldSequence) {
+            $fieldParams['sequence'] = $fieldParams['sequence'] ?? $fieldSequence;
+        }
+
+        $fieldParams['table'] = $fieldParams['table'] ?? $moduleInstance->basetable;
+        $fieldParams['block'] = $blockInstance;
+        $fieldParams['module'] = $moduleInstance;
+
+        $fieldExistsBeforeInstall = (bool)$this->getFieldInstance($fieldName)->getId();
+        $fieldInstance = $this->createField($fieldName, $fieldParams);
+
+        self::logSuccess($fieldInstance);
+
+        if (!empty($fieldParams['picklist_values'])) {
+            $picklistValues = $fieldParams['picklist_values'];
+
+            self::logSuccess('Picklist values create: ' . $fieldName);
+            self::logSuccess($picklistValues);
+
+            $picklistTable = 'vtiger_' . $fieldName;
+            $currentPicklistValues = [];
+            $overwritePicklistValues = !empty($fieldParams['picklist_overwrite']);
+
+            if (!$this->shouldAddPicklistValues($fieldExistsBeforeInstall, $overwritePicklistValues)) {
+                self::logInfo('Picklist values skipped during upgrade: ' . $fieldName);
+            } elseif ($overwritePicklistValues) {
+                $fieldInstance->deletePicklistValues();
+                $fieldInstance->setPicklistValues($picklistValues);
+            } else {
+                // Required current user disable for install
+                if (Users_Record_Model::getCurrentUserModel()->getId() && Vtiger_Utils::checkTable($picklistTable)) {
+                    $currentPicklistValues = $fieldInstance->getPicklistValues();
+                }
+
+                foreach ($picklistValues as $picklistKey => $picklistValue) {
+                    $picklistName = is_array($picklistValue) ? $picklistValue[0] : $picklistValue;
+
+                    if (!isset($currentPicklistValues[$picklistName])) {
+                        $fieldInstance->setPicklistValues([$picklistKey => $picklistValue]);
+                    }
+                }
+            }
+        }
+
+        if (!empty($fieldParams['related_modules'])) {
+            $relatedModules = $fieldParams['related_modules'];
+
+            self::logSuccess('Related modules create: ' . $fieldName . ' - ' . implode(',', $relatedModules));
+
+            foreach ($relatedModules as $relatedModule => $relatedLabel) {
+                if (!is_numeric($relatedModule)) {
+                    $relModule = Vtiger_Module::getInstance($relatedModule);
+
+                    $relModule->unsetRelatedList($moduleInstance, $relatedLabel, 'get_dependents_list');
+                }
+
+                $fieldInstance->setRelatedModules([$relatedModule => $relatedLabel]);
+            }
+        }
+
+        if (isset($fieldParams['filter'])) {
+            self::logSuccess('Filter field config: ' . $fieldName);
+
+            $filterSequence = $fieldParams['filter_sequence'] ?: 0;
+            $this->setFilterField('All', $fieldInstance, $filterSequence);
+        }
+
+        return $fieldInstance;
+    }
+
+    /**
+     * Creates the fields of getBlocks() named in $fieldNames that do not exist yet, in their configured block (it must exist),
+     * with their picklist values and related modules. Existing fields, blocks, filters, links and the module version are not
+     * changed, so a migration can add new fields to an existing installation without the full module update.
+     *
+     * @param array $fieldNames
+     *
+     * @return void
+     * @throws Exception
+     */
+    public function installNewFields(array $fieldNames): void
+    {
+        $moduleName = $this->getModuleName();
+        $moduleInstance = Vtiger_Module::getInstance($moduleName);
+
+        if (!$moduleInstance) {
+            self::logError($moduleName . ': module is not installed, fields skipped');
+
+            return;
+        }
+
+        if ($this->isRequiredInstallTables()) {
+            $this->installTables();
+        }
+
+        $cachedModuleInstance = self::$modules[$moduleName] ?? null;
+        self::$modules[$moduleName] = $cachedModuleInstance ?? $moduleInstance;
+        $this->retrieveBlocks();
+
+        foreach ($this->getFieldsConfig() as $blockName => $fields) {
+            foreach ($fields as $fieldName => $fieldParams) {
+                if (!in_array($fieldName, $fieldNames, true) || $this->getFieldInstance($fieldName)->getId()) {
+                    continue;
+                }
+
+                $blockInstance = Vtiger_Block::getInstance($blockName, $moduleInstance);
+
+                if (!$blockInstance) {
+                    self::logError($moduleName . ': block ' . $blockName . ' does not exist, field ' . $fieldName . ' skipped');
+                    continue;
+                }
+
+                $this->installField($fieldName, $fieldParams, $blockInstance, $moduleInstance, null);
+            }
+        }
+
+        if (null === $cachedModuleInstance) {
+            unset(self::$modules[$moduleName]);
+        }
+
+        Vtiger_Cache::delete('module', $moduleName);
     }
 
     /**

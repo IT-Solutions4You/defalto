@@ -33,7 +33,7 @@ Settings_Vtiger_Index_Js('Settings_Approvals_Edit_Js', {}, {
     },
 
     /**
-     * The value lists depend on the status field and the grid fields: a change posts the form back to the edit view,
+     * The value lists depend on the status field: a change posts the form back to the edit view,
      * which renders it with the new fields and keeps the values already entered (nothing is saved).
      */
     registerReloadFields() {

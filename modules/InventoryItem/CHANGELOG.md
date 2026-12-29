@@ -1,7 +1,19 @@
 # Changelog
 
-## 1.12 - 2026-12-14
+## 1.12 - 2026-12-29
 
+- Automatic item discounts: new items (and items whose product is changed) get the discount of the organization of the document. The percentages are defined in the new modules Discounts (per product or service category, with a default discount for the rest) and Discount exceptions (per product or service, with a validity and a minimum quantity) and assigned to organizations. An exception for a product wins over its category; an organization without a discount gets 0 %.
+- Settings > Inventory Items > Discounts: the documents that use automatic discounts (Quotes, Sales Orders and Invoices by default) and the statuses in which the existing lines of a document are never recalculated (by default Accepted and Rejected quotes, Delivered and Cancelled sales orders, and Cancel, Sent, Credit Invoice and Paid invoices). New lines still get the automatic discount.
+- The item window shows whether the discount of a line is automatic or manual (with the automatic value); a user who may edit discounts keeps the discount they enter.
+- The simplified product block has a Discount column: a percentage per line, editable by users who may edit discounts, coloured by automatic or manual discount. A discount given as an amount on older items is kept until a percentage is entered.
+- When the organization of a document is changed in the edit view or in the detail view, the user is asked whether to recalculate the automatic discounts; manual discounts are kept and their hint shows the automatic value for the new organization. In the edit view the recalculation is saved together with the document; in the detail view it is saved at once. Other edits of a document never change the discounts.
+- New button Recalculate automatic discounts under the items: it shows how many lines would change and recalculates only the automatic discounts after a confirmation. It is not offered for documents in a locked status.
+- Volume discounts follow the quantity: changing the quantity of a line with an automatic discount decides the discount again for the new quantity and the date of the document. Manual discounts are kept.
+- Lines created through the API without a discount get the automatic discount (an import keeps the lines exactly as in the file); the automatic discount fields cannot be set through the API.
+- Organizations have a Discounts widget in the summary: the assigned discount and discount exception and the discounts the organization gets today. It is shown only when automatic discounts are set up.
+- The maximum discount of a category is the limit of the document approval check "Item discount over the limit"; an exception with a higher discount raises it.
+- Settings > Inventory Items has a new tab Role limits (shown while Document Approvals is active): the own discount limit of each role and the discount it approves for the roles below, inherited from the parent role when a role has no settings of its own.
+- Simplified product block: with an active document approval rule "Item discount over the limit" the rows over the discount limit get the badge "Over limit" and a line below the block says how many items will need an approval. Saving is not blocked.
 - Documents saved again at the end of the same request (for example a status change by the document approval) no longer save the rows of the simplified product block twice.
 
 ## 1.11 - 2026-11-26

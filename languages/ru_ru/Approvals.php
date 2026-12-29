@@ -72,7 +72,7 @@ $languageStrings = [
     'LBL_PENDING_INFO' => 'Заявка ожидает решения:',
     'LBL_RESTRICTED_IN_PHASE' => 'Сейчас недоступно:',
     'LBL_ROW_PRODUCT' => 'Товар',
-    'LBL_ROW_CATEGORY' => 'Категория',
+    'LBL_ROW_LIMIT_SOURCE' => 'Источник лимита',
     'LBL_ROW_DISCOUNT' => 'Скидка',
     'LBL_ROW_LIMIT' => 'Лимит',
     'LBL_APPROVE' => 'Согласовать',
@@ -102,6 +102,10 @@ $languageStrings = [
     'LBL_MAIL_REJECT_REASON' => 'Причина',
     'LBL_MAIL_DECIDED_TIME' => 'решено %s',
     'LBL_MAIL_FOOTER' => 'Это письмо отправлено автоматически CRM %s.',
+    'Approver Role' => 'Роль утверждающего',
+    'LBL_LIMIT_SOURCE_ROLE' => '%s · роль %s',
+    'LBL_APPROVER_ROLE_INFO' => '%s, утверждает до %s %%',
+    'LBL_APPROVER_ROLE_UNLIMITED' => '%s, утверждает без ограничений',
 ];
 
 $jsLanguageStrings = [];

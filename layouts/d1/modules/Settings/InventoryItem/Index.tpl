@@ -8,8 +8,14 @@
  *}
 
 {assign var=ACTIVE_TAB value='fields'}
-{if isset($smarty.request.mode) && ($smarty.request.mode eq 'decimals' || $smarty.request.mode eq 'conversions' || $smarty.request.mode eq 'block')}
+{if isset($smarty.request.mode) && ($smarty.request.mode eq 'decimals' || $smarty.request.mode eq 'conversions' || $smarty.request.mode eq 'block' || $smarty.request.mode eq 'discounts')}
     {assign var=ACTIVE_TAB value=$smarty.request.mode}
+{/if}
+{if isset($smarty.request.tab) && $smarty.request.tab eq 'discounts'}
+    {assign var=ACTIVE_TAB value='discounts'}
+{/if}
+{if isset($smarty.request.tab) && $smarty.request.tab eq 'roleLimits' && $ROLE_LIMITS_AVAILABLE}
+    {assign var=ACTIVE_TAB value='roleLimits'}
 {/if}
 <div class="listViewPageDiv detailViewContainer px-4 pb-4" id="listViewContent">
     <div class="bg-body rounded" id="InventoryItemsContainer">
@@ -38,6 +44,18 @@
                         <strong>{vtranslate('LBL_CONVERSIONS', $QUALIFIED_MODULE)}</strong>
                     </a>
                 </li>
+                <li class="tab-item discountsTab {if $ACTIVE_TAB eq 'discounts'}active{/if} ms-3">
+                    <a class="nav-link {if $ACTIVE_TAB eq 'discounts'}active{/if}" data-bs-toggle="tab" href="#discounts">
+                        <strong>{vtranslate('LBL_DISCOUNTS', $QUALIFIED_MODULE)}</strong>
+                    </a>
+                </li>
+                {if $ROLE_LIMITS_AVAILABLE}
+                    <li class="tab-item roleLimitsTab {if $ACTIVE_TAB eq 'roleLimits'}active{/if} ms-3">
+                        <a class="nav-link {if $ACTIVE_TAB eq 'roleLimits'}active{/if}" data-bs-toggle="tab" href="#roleLimits">
+                            <strong>{vtranslate('LBL_ROLE_LIMITS', $QUALIFIED_MODULE)}</strong>
+                        </a>
+                    </li>
+                {/if}
             </ul>
             <div class="tab-content layoutContent pb-3 overflowVisible">
                 <div class="tab-pane {if $ACTIVE_TAB eq 'block'}active{/if}" id="block">
@@ -224,6 +242,71 @@
                         </div>
                     </form>
                 </div>
+                <div class="tab-pane {if $ACTIVE_TAB eq 'discounts'}active{/if}" id="discounts">
+                    <form name="discountsForm" id="discountsForm" method="POST">
+                        <div class="detailViewInfo container-fluid pt-3 px-3">
+                            <h5>{vtranslate('LBL_DISCOUNT_MODULES', $QUALIFIED_MODULE)}</h5>
+                            <div class="pb-3">
+                                <table class="table table-borderless align-middle mb-1 discountModulesTable">
+                                    <thead>
+                                    <tr class="border-bottom">
+                                        <th class="fw-bold w-25">{vtranslate('LBL_DISCOUNT_DOCUMENT', $QUALIFIED_MODULE)}</th>
+                                        <th class="fw-bold">{vtranslate('LBL_DISCOUNT_LOCKED_STATES', $QUALIFIED_MODULE)}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {foreach item=DISCOUNT_MODULE_LABEL key=DISCOUNT_MODULE_NAME from=$DISCOUNT_MODULES}
+                                        <tr>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input discountModule" type="checkbox" id="discountModule{$DISCOUNT_MODULE_NAME}" value="{$DISCOUNT_MODULE_NAME}" {if in_array($DISCOUNT_MODULE_NAME, $DISCOUNT_ENABLED_MODULES)}checked{/if}>
+                                                    <label class="form-check-label" for="discountModule{$DISCOUNT_MODULE_NAME}">{$DISCOUNT_MODULE_LABEL}</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {if !empty($DISCOUNT_STATUS_VALUES[$DISCOUNT_MODULE_NAME])}
+                                                    <select class="inputElement discountLockedStates" multiple data-module="{$DISCOUNT_MODULE_NAME}" aria-label="{vtranslate('LBL_DISCOUNT_LOCKED_STATES', $QUALIFIED_MODULE)} – {$DISCOUNT_MODULE_LABEL}">
+                                                        {foreach item=STATUS_LABEL key=STATUS_VALUE from=$DISCOUNT_STATUS_VALUES[$DISCOUNT_MODULE_NAME]}
+                                                            <option value="{Vtiger_Util_Helper::toSafeHTML($STATUS_VALUE)}" {if in_array($STATUS_VALUE, $DISCOUNT_LOCKED_STATES[$DISCOUNT_MODULE_NAME]|default:[], true)}selected{/if}>{$STATUS_LABEL|escape:'html'}</option>
+                                                        {/foreach}
+                                                    </select>
+                                                {else}
+                                                    <span class="text-secondary">{vtranslate('LBL_DISCOUNT_NO_STATUS_FIELD', $QUALIFIED_MODULE)}</span>
+                                                {/if}
+                                            </td>
+                                        </tr>
+                                    {/foreach}
+                                    </tbody>
+                                </table>
+                                <div class="form-text">{vtranslate('LBL_DISCOUNT_LOCKED_STATES_HELP', $QUALIFIED_MODULE)}</div>
+                            </div>
+                            <div class="alert alert-info mb-0">{vtranslate('LBL_DISCOUNT_HELP', $QUALIFIED_MODULE)}</div>
+                        </div>
+                        <div class="container-fluid py-3">
+                            <div class="row">
+                                <div class="col text-center"><button type="submit" class="btn btn-primary active saveButton">{vtranslate('LBL_SAVE', $MODULE)}</button></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                {if $ROLE_LIMITS_AVAILABLE}
+                    <div class="tab-pane {if $ACTIVE_TAB eq 'roleLimits'}active{/if}" id="roleLimits">
+                        <form name="roleLimitsForm" id="roleLimitsForm" method="POST">
+                            <div class="detailViewInfo container-fluid pt-3 px-3">
+                                <h5>{vtranslate('LBL_ROLE_LIMITS', $QUALIFIED_MODULE)}</h5>
+                                <div class="roleLimitsContainer">
+                                    {include file="RoleLimits.tpl"|vtemplate_path:$QUALIFIED_MODULE}
+                                </div>
+                                <div class="alert alert-info mt-3 mb-0">{vtranslate('LBL_ROLE_LIMITS_HELP', $QUALIFIED_MODULE)}</div>
+                            </div>
+                            <div class="container-fluid py-3">
+                                <div class="row">
+                                    <div class="col text-center"><button type="submit" class="btn btn-primary active saveButton">{vtranslate('LBL_SAVE', $MODULE)}</button></div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                {/if}
             </div>
         </div>
     </div>

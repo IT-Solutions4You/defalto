@@ -47,6 +47,7 @@ class VtigerModuleOperation extends WebserviceEntityOperation
 
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
         $this->requireWritableInventoryItem(0, $element);
+        $automaticDiscount = $this->applyInventoryItemAutomaticDiscount($element);
         $this->logCurrencyDebug('create_sanitized', $elementType, $element);
         $element = $this->ensureCurrencyId($element);
         $this->logCurrencyDebug('create_currency', $elementType, $element);
@@ -63,6 +64,10 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         }
 
         $id = $crmObject->getObjectId();
+
+        if (null !== $automaticDiscount) {
+            InventoryItem_Discount_Model::saveAutoDiscount((int)$id, $automaticDiscount);
+        }
 
         // Bulk Save Mode
         if (CRMEntity::isBulkSaveMode()) {
@@ -105,6 +110,64 @@ class VtigerModuleOperation extends WebserviceEntityOperation
 
         if (!InventoryItem_ParentEntity_Model::isItemWritable($itemId, $newParentId)) {
             throw new WebServiceException(WebServiceErrorCode::$ACCESSDENIED, 'Permission to edit the parent document is denied');
+        }
+    }
+
+    /**
+     * A new InventoryItem created without a discount (webservice create, import) gets the automatic discount of its
+     * product and parent document (InventoryItem_Discount_Model::applyToItemWithoutDiscount()). The item editors and
+     * conversions do not create items through this operation. Other modules are not affected.
+     *
+     * @param array $element sanitized element of a new record (crm ids)
+     *
+     * @return array|null applied decision, to be stored with InventoryItem_Discount_Model::saveAutoDiscount() after the save
+     */
+    protected function applyInventoryItemAutomaticDiscount(array &$element): ?array
+    {
+        if ('InventoryItem' !== $this->webserviceObject->getEntityName()) {
+            return null;
+        }
+
+        $this->removeInventoryItemAutomaticDiscountFields($element);
+
+        return InventoryItem_Discount_Model::applyToItemWithoutDiscount($element);
+    }
+
+    /**
+     * Update or revise of an existing InventoryItem that changes its quantity (same product): the automatic discount is
+     * decided again for the new quantity (InventoryItem_Discount_Model::applyQuantityChangeForParent(), not on a locked
+     * document). An automatic item gets the new discount unless the element sets another discount (an explicit discount
+     * wins), a manual item only the automatic fields. Other modules are not affected.
+     *
+     * @param int   $itemId
+     * @param array $element sanitized element (crm ids), may carry only the changed fields
+     *
+     * @return array|null applied decision, to be stored with InventoryItem_Discount_Model::saveAutoDiscount() after the save
+     * @throws Exception
+     */
+    protected function applyInventoryItemQuantityDiscount(int $itemId, array &$element): ?array
+    {
+        if ('InventoryItem' !== $this->webserviceObject->getEntityName() || !array_key_exists('quantity', $element)) {
+            return null;
+        }
+
+        $storedItem = Vtiger_Record_Model::getInstanceById($itemId, 'InventoryItem')->getData();
+
+        return InventoryItem_Discount_Model::applyQuantityChangeForParent($element, $storedItem);
+    }
+
+    /**
+     * The automatic discount fields of an InventoryItem are set by the system only; posted values are ignored
+     * (update and revise keep the stored values, they read the record before applying the element).
+     *
+     * @param array $element
+     *
+     * @return void
+     */
+    protected function removeInventoryItemAutomaticDiscountFields(array &$element): void
+    {
+        if ('InventoryItem' === $this->webserviceObject->getEntityName()) {
+            unset($element['auto_discount'], $element['auto_discount_source']);
         }
     }
 
@@ -258,6 +321,8 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         $ids = vtws_getIdComponents($element["id"]);
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
         $this->requireWritableInventoryItem((int)$ids[1], $element);
+        $this->removeInventoryItemAutomaticDiscountFields($element);
+        $automaticDiscount = $this->applyInventoryItemQuantityDiscount((int)$ids[1], $element);
 
         $crmObject = new VtigerCRMObject($this->tabId, true);
         $crmObject->setObjectId($ids[1]);
@@ -273,6 +338,10 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         }
 
         $id = $crmObject->getObjectId();
+
+        if (null !== $automaticDiscount) {
+            InventoryItem_Discount_Model::saveAutoDiscount((int)$id, $automaticDiscount);
+        }
 
         $error = $crmObject->read($id);
         if (!$error) {
@@ -293,6 +362,8 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         $ids = vtws_getIdComponents($element["id"]);
         $element = DataTransform::sanitizeForInsert($element, $this->meta);
         $this->requireWritableInventoryItem((int)$ids[1], $element);
+        $this->removeInventoryItemAutomaticDiscountFields($element);
+        $automaticDiscount = $this->applyInventoryItemQuantityDiscount((int)$ids[1], $element);
 
         $crmObject = new VtigerCRMObject($this->tabId, true);
         $crmObject->setObjectId($ids[1]);
@@ -308,6 +379,10 @@ class VtigerModuleOperation extends WebserviceEntityOperation
         }
 
         $id = $crmObject->getObjectId();
+
+        if (null !== $automaticDiscount) {
+            InventoryItem_Discount_Model::saveAutoDiscount((int)$id, $automaticDiscount);
+        }
 
         $error = $crmObject->read($id);
         if (!$error) {

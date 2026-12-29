@@ -211,6 +211,13 @@ class InventoryItem_PopupItemEdit_View extends Vtiger_Footer_View
         $viewer->assign('DISCOUNT_VIEWABLE', $discountViewable);
         $viewer->assign('DISCOUNT_EDITABLE', InventoryItem_ParentEntity_Model::isDiscountEditable());
         $viewer->assign('OVERALL_DISCOUNT_VIEWABLE', $overallDiscountViewable);
+        // Automatic discount of the saved item for the badge next to the discount; the auto_discount fields themselves are not in the form
+        $autoDiscount = $itemData['auto_discount'] ?? null;
+        $viewer->assign('AUTO_DISCOUNT', null === $autoDiscount || '' === $autoDiscount ? '' : (string)(float)$autoDiscount);
+        $viewer->assign('AUTO_DISCOUNT_LABEL', InventoryItem_Discount_Model::getSourceLabel($itemData['auto_discount_source'] ?? null));
+        // A change of the quantity asks for the automatic discount again (volume discounts), not on a locked document
+        $viewer->assign('AUTO_DISCOUNT_REFRESH', InventoryItem_Discount_Model::isEnabledForModule((string)$request->get('source_module'))
+            && !InventoryItem_Discount_Model::isParentLocked((int)$request->get('source_record')));
 
         Core_Modifiers_Model::modifyForClass(get_class($this), 'process', $request->getModule(), $viewer, $request);
 

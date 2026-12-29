@@ -11,7 +11,7 @@
         <thead>
             <tr>
                 <th>{vtranslate('LBL_ROW_PRODUCT', 'Approvals')}</th>
-                <th>{vtranslate('LBL_ROW_CATEGORY', 'Approvals')}</th>
+                <th>{vtranslate('LBL_ROW_LIMIT_SOURCE', 'Approvals')}</th>
                 <th class="text-end">{vtranslate('LBL_ROW_DISCOUNT', 'Approvals')}</th>
                 <th class="text-end">{vtranslate('LBL_ROW_LIMIT', 'Approvals')}</th>
             </tr>
@@ -20,7 +20,7 @@
             {foreach from=$APPROVAL_ROWS item=APPROVAL_ROW}
                 <tr>
                     <td>{$APPROVAL_ROW['product']|escape}</td>
-                    <td>{$APPROVAL_ROW['row']|escape}{if $APPROVAL_ROW['column']} / {$APPROVAL_ROW['column']|escape}{/if}</td>
+                    <td>{Approvals_ItemDiscountCheck_Model::getLimitSource($APPROVAL_ROW)|escape}</td>
                     <td class="text-end text-nowrap fw-semibold">{Approvals_ItemDiscountCheck_Model::formatPercent($APPROVAL_ROW['discount'])} %</td>
                     <td class="text-end text-nowrap">{Approvals_ItemDiscountCheck_Model::formatPercent($APPROVAL_ROW['limit'])} %</td>
                 </tr>

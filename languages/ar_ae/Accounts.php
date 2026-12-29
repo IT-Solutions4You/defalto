@@ -44,6 +44,8 @@ $languageStrings = [
     'Phone'                      => 'الهاتف الرئيسي',
     'Email'                      => 'البريد الالكتروني الرئيسي',
     'Type'                       => 'النوع',
+    'Discount'             => 'الخصم',
+    'Discount Exception'             => 'استثناء الخصم',
     //Added for existing picklist entries
 
     'Analyst'                   => 'محلل',

@@ -401,6 +401,38 @@ class Accounts_Install_Model extends Core_Install_Model
                         'PriceBooks',
                     ],
                 ],
+                'discountid' => [
+                    'uitype' => 10,
+                    'table' => 'vtiger_account',
+                    'label' => 'Discount',
+                    'readonly' => 0,
+                    'presence' => 2,
+                    'typeofdata' => 'I~O',
+                    'quickcreate' => 1,
+                    'displaytype' => 1,
+                    'masseditable' => 1,
+                    'summaryfield' => 0,
+                    'columntype' => 'int(19) DEFAULT NULL',
+                    'related_modules' => [
+                        'Discounts',
+                    ],
+                ],
+                'discountexceptionid' => [
+                    'uitype' => 10,
+                    'table' => 'vtiger_account',
+                    'label' => 'Discount Exception',
+                    'readonly' => 0,
+                    'presence' => 2,
+                    'typeofdata' => 'I~O',
+                    'quickcreate' => 1,
+                    'displaytype' => 1,
+                    'masseditable' => 1,
+                    'summaryfield' => 0,
+                    'columntype' => 'int(19) DEFAULT NULL',
+                    'related_modules' => [
+                        'DiscountExceptions',
+                    ],
+                ],
             ],
             'LBL_CUSTOM_INFORMATION' => [],
             'LBL_ADDRESS_INFORMATION' => [
@@ -617,6 +649,8 @@ class Accounts_Install_Model extends Core_Install_Model
             ->createColumn('accountname', 'varchar(100) NOT NULL')
             ->createColumn('account_id', 'int(19) DEFAULT 0')
             ->createColumn('accounttype', 'varchar(200) DEFAULT NULL')
+            ->createColumn('discountid', self::$COLUMN_INT)
+            ->createColumn('discountexceptionid', self::$COLUMN_INT)
             ->createColumn('annual_revenue', self::$COLUMN_DECIMAL)
             ->createColumn('phone', 'varchar(30) DEFAULT NULL')
             ->createColumn('otherphone', 'varchar(30) DEFAULT NULL')
