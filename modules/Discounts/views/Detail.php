@@ -17,7 +17,7 @@ class Discounts_Detail_View extends Vtiger_Detail_View
     }
 
     /**
-     * Definition tab: the percentages of the product and service categories and of the other items.
+     * Definition tab: the percentages of the product and service categories.
      *
      * @param Vtiger_Request $request
      *

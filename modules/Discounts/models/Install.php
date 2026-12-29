@@ -30,14 +30,21 @@ class Discounts_Install_Model extends Core_Install_Model
             '',
             ['Discounts'],
         ],
+        [
+            ['vtiger.entity.beforesave'],
+            'modules/Discounts/handlers/DefaultDiscount.php',
+            'Discounts_DefaultDiscount_Handler',
+            '',
+            ['Discounts'],
+        ],
     ];
 
-    public array $blocksHeaderFields = ['discounts_no', 'assigned_user_id'];
-    public array $blocksSummaryFields = ['discounts_no', 'discountname', 'assigned_user_id', 'description'];
-    public array $blocksListFields = ['discounts_no', 'discountname', 'description', 'assigned_user_id'];
-    public array $blocksQuickCreateFields = ['discountname', 'assigned_user_id', 'description'];
-    public array $relatedListFields = [['discounts_no', 'discountname', 'assigned_user_id'], 'discountname', 'ASC'];
-    public array $popupFields = ['discounts_no', 'discountname', 'assigned_user_id'];
+    public array $blocksHeaderFields = ['discounts_no', 'default_discount', 'default_max_discount', 'assigned_user_id'];
+    public array $blocksSummaryFields = ['discounts_no', 'discountname', 'default_discount', 'default_max_discount', 'assigned_user_id', 'description'];
+    public array $blocksListFields = ['discounts_no', 'discountname', 'default_discount', 'default_max_discount', 'description', 'assigned_user_id'];
+    public array $blocksQuickCreateFields = ['discountname', 'default_discount', 'default_max_discount', 'assigned_user_id', 'description'];
+    public array $relatedListFields = [['discounts_no', 'discountname', 'default_discount', 'default_max_discount', 'assigned_user_id'], 'discountname', 'ASC'];
+    public array $popupFields = ['discounts_no', 'discountname', 'default_discount', 'default_max_discount', 'assigned_user_id'];
 
     protected string $moduleNumbering = 'DIS';
 
@@ -86,6 +93,26 @@ class Discounts_Install_Model extends Core_Install_Model
                     'entity_identifier' => 1,
                     'filter' => 1,
                     'filter_sequence' => 2,
+                ],
+                'default_discount' => [
+                    'uitype' => 9,
+                    'column' => 'default_discount',
+                    'table' => 'df_discounts',
+                    'label' => 'Default Discount',
+                    'typeofdata' => 'N~O',
+                    'masseditable' => 0,
+                    'filter' => 1,
+                    'filter_sequence' => 5,
+                ],
+                'default_max_discount' => [
+                    'uitype' => 9,
+                    'column' => 'default_max_discount',
+                    'table' => 'df_discounts',
+                    'label' => 'Default Max Discount',
+                    'typeofdata' => 'N~O',
+                    'masseditable' => 0,
+                    'filter' => 1,
+                    'filter_sequence' => 6,
                 ],
                 'assigned_user_id' => [
                     'uitype' => 53,
@@ -148,6 +175,8 @@ class Discounts_Install_Model extends Core_Install_Model
             ->createTable('discountsid')
             ->createColumn('discounts_no', 'varchar(100) DEFAULT NULL')
             ->createColumn('discountname', 'varchar(255) DEFAULT NULL')
+            ->createColumn('default_discount', 'decimal(5,2) DEFAULT NULL')
+            ->createColumn('default_max_discount', 'decimal(5,2) DEFAULT NULL')
             ->createKey('PRIMARY KEY IF NOT EXISTS (`discountsid`)')
             ->createKey('CONSTRAINT `fk_crmid_df_discounts` FOREIGN KEY IF NOT EXISTS (`discountsid`) REFERENCES `vtiger_crmentity` (`crmid`) ON DELETE CASCADE');
 

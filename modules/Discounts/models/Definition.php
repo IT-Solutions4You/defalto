@@ -14,8 +14,12 @@
  */
 class Discounts_Definition_Model extends Core_DatabaseData_Model
 {
-    /** Category of the row for the items without a row of their own category; its item_module is '' */
-    public const OTHER_CATEGORY = '__default__';
+    /** Id of the default row, which is not stored in the table: it consists of the fields of the discount */
+    public const DEFAULT_ROW_ID = 0;
+
+    /** Fields of the discount for the categories without a row */
+    public const DEFAULT_DISCOUNT_FIELD = 'default_discount';
+    public const DEFAULT_MAX_DISCOUNT_FIELD = 'default_max_discount';
 
     /** Item modules and their category picklist */
     public const CATEGORY_FIELDS = ['Products' => 'productcategory', 'Services' => 'servicecategory'];
@@ -45,7 +49,7 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
     }
 
     /**
-     * @param string $itemModule Products, Services or '' for the other items
+     * @param string $itemModule Products or Services
      * @param string $category
      *
      * @return string
@@ -88,19 +92,44 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
     }
 
     /**
-     * Row of a discount for an item: the row of its category, otherwise the row of the other items.
+     * Default discount of the record, used by the categories without a row.
+     *
+     * @param int $discountId
+     *
+     * @return array|null see getRows(), with DEFAULT_ROW_ID and an empty item_module and category; null when both fields are empty
+     */
+    public function getDefaultRow(int $discountId): ?array
+    {
+        $discount = InventoryItem_DiscountRecord_Model::getRecordFieldValue($discountId, 'Discounts', self::DEFAULT_DISCOUNT_FIELD);
+        $maxDiscount = InventoryItem_DiscountRecord_Model::getRecordFieldValue($discountId, 'Discounts', self::DEFAULT_MAX_DISCOUNT_FIELD);
+
+        if ('' === $discount && '' === $maxDiscount) {
+            return null;
+        }
+
+        return [
+            'id'           => self::DEFAULT_ROW_ID,
+            'item_module'  => '',
+            'category'     => '',
+            'discount'     => (float)$discount,
+            'max_discount' => '' === $maxDiscount ? null : (float)$maxDiscount,
+        ];
+    }
+
+    /**
+     * Row of a discount for an item: the row of its category, otherwise the default discount.
      *
      * @param int    $discountId
      * @param string $itemModule Products or Services
      * @param string $category   category of the item, '' without one
      *
-     * @return array|null see getRows(); null when the discount has neither of the rows
+     * @return array|null see getRows(); null when the discount has neither of them
      */
     public function getItemRow(int $discountId, string $itemModule, string $category): ?array
     {
         $rows = $this->getRows($discountId);
 
-        return $rows[self::getRowKey($itemModule, $category)] ?? $rows[self::getRowKey('', self::OTHER_CATEGORY)] ?? null;
+        return $rows[self::getRowKey($itemModule, $category)] ?? $this->getDefaultRow($discountId);
     }
 
     /**
@@ -111,6 +140,10 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
      */
     public function getRowById(int $discountId, int $rowId): ?array
     {
+        if (self::DEFAULT_ROW_ID === $rowId) {
+            return $this->getDefaultRow($discountId);
+        }
+
         foreach ($this->getRows($discountId) as $row) {
             if ($row['id'] === $rowId) {
                 return $row;
@@ -121,18 +154,17 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
     }
 
     /**
-     * @param array $row see getRows()
+     * @param array $row see getRows() and getDefaultRow()
      *
-     * @return string translated category, or the label of the other items
+     * @return string translated category, or the label of the default discount
      */
     public static function getRowLabel(array $row): string
     {
-        return self::OTHER_CATEGORY === $row['category'] ? vtranslate('LBL_OTHER_ITEMS', 'Discounts') : vtranslate($row['category'], $row['item_module']);
+        return self::DEFAULT_ROW_ID === $row['id'] ? vtranslate('Default Discount', 'Discounts') : vtranslate($row['category'], $row['item_module']);
     }
 
     /**
-     * Rows of the definition tab: every value of the category picklists and the other items, with the stored percentages
-     * in the format of the user.
+     * Rows of the definition tab: every value of the category picklists with the stored percentages in the format of the user.
      *
      * @param int $discountId
      *
@@ -152,8 +184,6 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
             $sections[] = ['label' => vtranslate($itemModule, $itemModule), 'rows' => $rows];
         }
 
-        $sections[] = ['label' => vtranslate('LBL_OTHER_ITEMS', 'Discounts'), 'rows' => [$this->getDisplayRow($discountId, '', self::OTHER_CATEGORY)]];
-
         return $sections;
     }
 
@@ -171,15 +201,15 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
         return [
             'item_module'  => $itemModule,
             'category'     => $category,
-            'label'        => self::getRowLabel(['item_module' => $itemModule, 'category' => $category]),
+            'label'        => vtranslate($category, $itemModule),
             'discount'     => InventoryItem_DiscountInput_Helper::formatPercent($row['discount'] ?? null),
             'max_discount' => InventoryItem_DiscountInput_Helper::formatPercent($row['max_discount'] ?? null),
         ];
     }
 
     /**
-     * Validates all posted rows and saves them. A row without percentages is deleted, so its items use the row of the other
-     * items. Rows which are not posted stay unchanged and an updated row keeps its id (the items store it as their source).
+     * Validates all posted rows and saves them. A row without percentages is deleted, so its items use the default
+     * discount. Rows which are not posted stay unchanged and an updated row keeps its id (the items store it as their source).
      *
      * @param int   $discountId
      * @param array $rows list of ['item_module', 'category', 'discount', 'max_discount'], percentages in the format of the user
@@ -259,14 +289,10 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
      * @param string $itemModule
      * @param string $category
      *
-     * @return bool the row of the other items or a value of the category picklist of the module
+     * @return bool a value of the category picklist of the module
      */
     protected static function isCategory(string $itemModule, string $category): bool
     {
-        if ('' === $itemModule) {
-            return self::OTHER_CATEGORY === $category;
-        }
-
         return isset(self::CATEGORY_FIELDS[$itemModule])
             && in_array($category, array_map('strval', Vtiger_Util_Helper::getPickListValues(self::CATEGORY_FIELDS[$itemModule])), true);
     }
@@ -290,6 +316,39 @@ class Discounts_Definition_Model extends Core_DatabaseData_Model
         }
 
         return $percent;
+    }
+
+    /**
+     * @param mixed $discount    value of the field default_discount as it is saved (decimal point)
+     * @param mixed $maxDiscount value of the field default_max_discount as it is saved (decimal point)
+     *
+     * @return void
+     * @throws Exception with a translated message on invalid percentages
+     */
+    public static function checkDefaultPercentages(mixed $discount, mixed $maxDiscount): void
+    {
+        $discount = InventoryItem_DiscountRecord_Model::getTrimmedString($discount);
+        $maxDiscount = InventoryItem_DiscountRecord_Model::getTrimmedString($maxDiscount);
+
+        foreach ([$discount, $maxDiscount] as $percent) {
+            if ('' !== $percent && !self::isPercent($percent)) {
+                throw new Exception(vtranslate('LBL_INVALID_PERCENT', 'Discounts'));
+            }
+        }
+
+        if ('' !== $maxDiscount && (float)$maxDiscount < (float)$discount) {
+            throw new Exception(vtranslate('LBL_MAXIMUM_LOWER', 'Discounts'));
+        }
+    }
+
+    /**
+     * @param string $value number with a decimal point
+     *
+     * @return bool a number from 0 to 100
+     */
+    protected static function isPercent(string $value): bool
+    {
+        return is_numeric($value) && (float)$value >= 0 && (float)$value <= 100;
     }
 
     /**

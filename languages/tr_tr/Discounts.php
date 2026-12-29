@@ -16,12 +16,13 @@ $languageStrings = [
     'LBL_DISCOUNT_INFORMATION' => 'İndirim bilgileri',
     'Discount Name' => 'İndirim adı',
     'Discount No' => 'İndirim no',
+    'Default Discount' => 'Varsayılan indirim',
+    'Default Max Discount' => 'Varsayılan azami indirim',
     'LBL_DEFINITION' => 'İndirim tanımı',
-    'LBL_DEFINITION_HELP' => 'Otomatik indirim kategorinin kalemleri için önerilir, azami değer onay limitidir. Yüzdesi olmayan bir kategori Diğer kalemler satırını kullanır. İndirimi olmayan bir müşteri otomatik indirim almaz.',
+    'LBL_DEFINITION_HELP' => 'Otomatik indirim kategorinin kalemleri için önerilir, azami değer onay limitidir. Yüzdesi olmayan bir kategori kaydın varsayılan indirimini kullanır. İndirimi olmayan bir müşteri otomatik indirim almaz.',
     'LBL_CATEGORY' => 'Kategori',
     'LBL_AUTOMATIC_DISCOUNT' => 'Otomatik indirim',
     'LBL_MAXIMUM_DISCOUNT' => 'Azami indirim',
-    'LBL_OTHER_ITEMS' => 'Diğer kalemler',
     'LBL_INVALID_CATEGORY' => 'Kategoriyi seçin.',
     'LBL_INVALID_PERCENT' => '0 ile 100 arasında bir yüzde girin.',
     'LBL_MAXIMUM_LOWER' => 'Maksimum indirim otomatik indirimden düşük olamaz.',
@@ -29,4 +30,6 @@ $languageStrings = [
 
 $jsLanguageStrings = [
     'JS_DEFINITION_SAVED' => 'İndirim tanımı kaydedildi',
+    'JS_INVALID_PERCENT' => '0 ile 100 arasında bir yüzde girin.',
+    'JS_MAXIMUM_LOWER' => 'Maksimum indirim otomatik indirimden düşük olamaz.',
 ];

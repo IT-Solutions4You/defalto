@@ -16,12 +16,13 @@ $languageStrings = [
     'LBL_DISCOUNT_INFORMATION' => 'Rabattinformation',
     'Discount Name' => 'Rabattnamn',
     'Discount No' => 'Rabattnr',
+    'Default Discount' => 'Standardrabatt',
+    'Default Max Discount' => 'Max. standardrabatt',
     'LBL_DEFINITION' => 'Rabattdefinition',
-    'LBL_DEFINITION_HELP' => 'Den automatiska rabatten föreslås för artiklar i kategorin, maximum är gränsen för godkännanden. En kategori utan procentsatser använder raden Övriga artiklar. En organisation utan rabatt får ingen automatisk rabatt.',
+    'LBL_DEFINITION_HELP' => 'Den automatiska rabatten föreslås för artiklar i kategorin, maximum är gränsen för godkännanden. En kategori utan procentsatser använder postens standardrabatt. En organisation utan rabatt får ingen automatisk rabatt.',
     'LBL_CATEGORY' => 'Kategori',
     'LBL_AUTOMATIC_DISCOUNT' => 'Automatisk rabatt',
     'LBL_MAXIMUM_DISCOUNT' => 'Maximal rabatt',
-    'LBL_OTHER_ITEMS' => 'Övriga artiklar',
     'LBL_INVALID_CATEGORY' => 'Välj kategorin.',
     'LBL_INVALID_PERCENT' => 'Ange en procentsats mellan 0 och 100.',
     'LBL_MAXIMUM_LOWER' => 'Den maximala rabatten får inte vara lägre än den automatiska rabatten.',
@@ -29,4 +30,6 @@ $languageStrings = [
 
 $jsLanguageStrings = [
     'JS_DEFINITION_SAVED' => 'Rabattdefinitionen har sparats',
+    'JS_INVALID_PERCENT' => 'Ange en procentsats mellan 0 och 100.',
+    'JS_MAXIMUM_LOWER' => 'Den maximala rabatten får inte vara lägre än den automatiska rabatten.',
 ];

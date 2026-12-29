@@ -16,12 +16,13 @@ $languageStrings = [
     'LBL_DISCOUNT_INFORMATION' => 'Informations sur la remise',
     'Discount Name' => 'Nom de la remise',
     'Discount No' => 'N° de remise',
+    'Default Discount' => 'Remise par défaut',
+    'Default Max Discount' => 'Remise max. par défaut',
     'LBL_DEFINITION' => 'Définition des remises',
-    'LBL_DEFINITION_HELP' => 'La remise automatique est proposée pour les articles de la catégorie, le maximum est la limite pour les approbations. Une catégorie sans pourcentages utilise la ligne Autres articles. Un compte sans remise n\'obtient aucune remise automatique.',
+    'LBL_DEFINITION_HELP' => 'La remise automatique est proposée pour les articles de la catégorie, le maximum est la limite pour les approbations. Une catégorie sans pourcentages utilise la remise par défaut de la fiche. Un compte sans remise n\'obtient aucune remise automatique.',
     'LBL_CATEGORY' => 'Catégorie',
     'LBL_AUTOMATIC_DISCOUNT' => 'Remise automatique',
     'LBL_MAXIMUM_DISCOUNT' => 'Remise maximale',
-    'LBL_OTHER_ITEMS' => 'Autres articles',
     'LBL_INVALID_CATEGORY' => 'Choisissez la catégorie.',
     'LBL_INVALID_PERCENT' => 'Saisissez un pourcentage entre 0 et 100.',
     'LBL_MAXIMUM_LOWER' => 'La remise maximale ne doit pas être inférieure à la remise automatique.',
@@ -29,4 +30,6 @@ $languageStrings = [
 
 $jsLanguageStrings = [
     'JS_DEFINITION_SAVED' => 'Définition des remises enregistrée',
+    'JS_INVALID_PERCENT' => 'Saisissez un pourcentage entre 0 et 100.',
+    'JS_MAXIMUM_LOWER' => 'La remise maximale ne doit pas être inférieure à la remise automatique.',
 ];
