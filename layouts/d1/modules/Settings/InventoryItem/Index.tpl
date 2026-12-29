@@ -245,21 +245,7 @@
                 <div class="tab-pane {if $ACTIVE_TAB eq 'discounts'}active{/if}" id="discounts">
                     <form name="discountsForm" id="discountsForm" method="POST">
                         <div class="detailViewInfo container-fluid pt-3 px-3">
-                            <h5>{vtranslate('LBL_DISCOUNT_FIELDS', $QUALIFIED_MODULE)}</h5>
-                            <div class="row">
-                                {foreach item=FIELD_LABEL key=FIELD_KEY from=['product_field' => 'LBL_DISCOUNT_PRODUCT_FIELD', 'service_field' => 'LBL_DISCOUNT_SERVICE_FIELD', 'account_field' => 'LBL_DISCOUNT_ACCOUNT_FIELD']}
-                                    <div class="col-md-4 pb-3">
-                                        <label class="fieldLabel form-label" for="discount_{$FIELD_KEY}">{vtranslate($FIELD_LABEL, $QUALIFIED_MODULE)}</label>
-                                        <select class="select2 inputElement discountField" id="discount_{$FIELD_KEY}" name="{$FIELD_KEY}">
-                                            <option value="">{vtranslate('LBL_DISCOUNT_NO_FIELD', $QUALIFIED_MODULE)}</option>
-                                            {foreach item=OPTION_LABEL key=OPTION_NAME from=$DISCOUNT_FIELD_OPTIONS[$FIELD_KEY]}
-                                                <option value="{$OPTION_NAME}" {if $DISCOUNT_FIELDS[$FIELD_KEY] eq $OPTION_NAME}selected{/if}>{$OPTION_LABEL}</option>
-                                            {/foreach}
-                                        </select>
-                                    </div>
-                                {/foreach}
-                            </div>
-                            <h5 class="pt-2">{vtranslate('LBL_DISCOUNT_MODULES', $QUALIFIED_MODULE)}</h5>
+                            <h5>{vtranslate('LBL_DISCOUNT_MODULES', $QUALIFIED_MODULE)}</h5>
                             <div class="pb-3">
                                 <table class="table table-borderless align-middle mb-1 discountModulesTable">
                                     <thead>
@@ -294,14 +280,7 @@
                                 </table>
                                 <div class="form-text">{vtranslate('LBL_DISCOUNT_LOCKED_STATES_HELP', $QUALIFIED_MODULE)}</div>
                             </div>
-                            <h5 class="pt-2">
-                                {vtranslate('LBL_DISCOUNT_MATRIX', $QUALIFIED_MODULE)}
-                                <small class="fw-normal text-secondary ms-2">{vtranslate('LBL_DISCOUNT_MATRIX_LEGEND', $QUALIFIED_MODULE)} {vtranslate('LBL_DISCOUNT_AUTO', $QUALIFIED_MODULE)} / <span class="text-danger-emphasis">{vtranslate('LBL_DISCOUNT_MAX', $QUALIFIED_MODULE)}</span></small>
-                            </h5>
-                            <div class="discountMatrixContainer">
-                                {include file="DiscountMatrix.tpl"|vtemplate_path:$QUALIFIED_MODULE}
-                            </div>
-                            <div class="alert alert-info mt-3 mb-0">{vtranslate('LBL_DISCOUNT_HELP', $QUALIFIED_MODULE)}</div>
+                            <div class="alert alert-info mb-0">{vtranslate('LBL_DISCOUNT_HELP', $QUALIFIED_MODULE)}</div>
                         </div>
                         <div class="container-fluid py-3">
                             <div class="row">
@@ -309,21 +288,6 @@
                             </div>
                         </div>
                     </form>
-                    <div class="container-fluid border-top pt-3 px-3 pb-3 discountExceptions" data-prefill-scope="{Vtiger_Util_Helper::toSafeHTML($DISCOUNT_EXCEPTION_PREFILL_SCOPE)}" data-prefill-account="{Vtiger_Util_Helper::toSafeHTML($DISCOUNT_EXCEPTION_PREFILL_ACCOUNT)}">
-                        <div class="d-flex flex-wrap align-items-center gap-2 pb-2">
-                            <h5 class="m-0 me-auto">{vtranslate('LBL_DISCOUNT_EXCEPTIONS', $QUALIFIED_MODULE)}</h5>
-                            <label class="form-label m-0 text-secondary" for="discountExceptionFilter">{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER', $QUALIFIED_MODULE)}</label>
-                            <select class="form-select form-select-sm w-auto discountExceptionFilter" id="discountExceptionFilter">
-                                <option value="active" {if $DISCOUNT_EXCEPTION_FILTER eq 'active'}selected{/if}>{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER_ACTIVE', $QUALIFIED_MODULE)}</option>
-                                <option value="all" {if $DISCOUNT_EXCEPTION_FILTER eq 'all'}selected{/if}>{vtranslate('LBL_DISCOUNT_EXCEPTION_FILTER_ALL', $QUALIFIED_MODULE)}</option>
-                            </select>
-                            <button type="button" class="btn btn-outline-secondary btn-sm addDiscountException"><i class="fa fa-plus"></i> {vtranslate('LBL_DISCOUNT_EXCEPTION_ADD', $QUALIFIED_MODULE)}</button>
-                        </div>
-                        <div class="discountExceptionsContainer">
-                            {include file="DiscountExceptions.tpl"|vtemplate_path:$QUALIFIED_MODULE}
-                        </div>
-                        <div class="form-text">{vtranslate('LBL_DISCOUNT_EXCEPTIONS_HELP', $QUALIFIED_MODULE)}</div>
-                    </div>
                 </div>
                 {if $ROLE_LIMITS_AVAILABLE}
                     <div class="tab-pane {if $ACTIVE_TAB eq 'roleLimits'}active{/if}" id="roleLimits">

@@ -31,7 +31,7 @@ class InventoryItem_DetailView_Modifier implements Core_Modifier_Interface
     public function modifyShowModuleDetailView(Vtiger_Viewer $viewer, Vtiger_Request $request)
     {
         $recordId = (int)$request->get('record');
-        // Button Recalculate automatic discounts: enabled module, filled matrix, editable items and no locked status
+        // Button Recalculate automatic discounts: enabled module, discounts in use, editable items and no locked status
         $viewer->assign('AUTO_DISCOUNTS_RECALCULABLE', InventoryItem_Discount_Model::isRecalculationAvailable($recordId));
 
         if (InventoryItem_Module_Model::isSimplifiedBlock()) {

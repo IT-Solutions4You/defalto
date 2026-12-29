@@ -35,7 +35,7 @@ class InventoryItem_Widget_View extends Core_Widget_View
         }
 
         $available = InventoryItem_Discount_Model::hasAccountOverview();
-        $overview = $available ? InventoryItem_Discount_Model::getAccountOverview($accountId) : ['group' => '', 'rows' => []];
+        $overview = $available ? InventoryItem_Discount_Model::getAccountOverview($accountId) : ['records' => [], 'rows' => []];
         $rows = [];
 
         foreach ($overview['rows'] as $row) {
@@ -43,23 +43,14 @@ class InventoryItem_Widget_View extends Core_Widget_View
                 'target_label' => decode_html($row['target_label']),
                 'discount'     => InventoryItem_SimplifiedItems_Model::formatPercentForUser($row['discount']) . ' %',
                 'source_label' => $this->getAccountDiscountSourceLabel($row),
-                'note'         => decode_html($row['note']),
                 'scope'        => $row['scope'],
             ];
         }
 
-        $exceptionUrl = '';
-
-        if ($available && InventoryItem_Discount_Model::isExceptionManagementPermitted()) {
-            $exceptionUrl = 'index.php?module=InventoryItem&parent=Settings&view=Index&tab=discounts&exception_scope=account&exception_account=' . $accountId;
-        }
-
         $viewer = $this->getViewer($request);
         $viewer->assign('MODULE', 'InventoryItem');
-        $viewer->assign('ACCOUNT_DISCOUNT_GROUP_LABEL', InventoryItem_Discount_Model::getAccountFieldLabel());
-        $viewer->assign('ACCOUNT_DISCOUNT_GROUP', decode_html($overview['group']));
+        $viewer->assign('ACCOUNT_DISCOUNT_RECORDS', $overview['records']);
         $viewer->assign('ACCOUNT_DISCOUNT_ROWS', $rows);
-        $viewer->assign('ACCOUNT_DISCOUNT_EXCEPTION_URL', $exceptionUrl);
 
         return $viewer->view('AccountDiscountsWidget.tpl', 'InventoryItem', true);
     }
@@ -75,7 +66,7 @@ class InventoryItem_Widget_View extends Core_Widget_View
         $parts = [decode_html($row['source_label'])];
 
         if (!empty($row['min_quantity'])) {
-            $parts[] = vtranslate('LBL_ACCOUNT_DISCOUNTS_FROM_QUANTITY', 'InventoryItem', Settings_InventoryItem_DiscountExceptions_View::formatQuantity((float)$row['min_quantity']));
+            $parts[] = vtranslate('LBL_ACCOUNT_DISCOUNTS_FROM_QUANTITY', 'InventoryItem', InventoryItem_DiscountInput_Helper::formatQuantity((float)$row['min_quantity']));
         }
 
         if (!empty($row['valid_to'])) {

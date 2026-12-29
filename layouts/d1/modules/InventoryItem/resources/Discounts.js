@@ -8,7 +8,7 @@
  */
 
 /**
- * Automatic discounts of the items (matrix of discounts): shared by the item popup, the simplified block, the account change
+ * Automatic discounts of the items (discount or exception of the account): shared by the item popup, the simplified block, the account change
  * and the Recalculate button.
  *
  * @var InventoryItem_Discounts_Js

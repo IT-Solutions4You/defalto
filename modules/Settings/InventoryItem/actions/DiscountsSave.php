@@ -9,9 +9,8 @@
  */
 
 /**
- * Saves the Discounts tab: `modules` (JSON list of parent modules), `matrix` (JSON, shape of InventoryItem_Discount_Model::getMatrix())
- * and optional `locked_states` (JSON {module: [status values]}, statuses in which the automatic discounts are not recalculated).
- * The locked states and the matrix are validated before anything is saved, so invalid values change nothing.
+ * Saves the Discounts tab: `modules` (JSON list of parent modules) and optional `locked_states` (JSON {module: [status values]}, statuses in which the automatic discounts are not recalculated).
+ * The locked states are validated before anything is saved, so invalid values change nothing.
  */
 class Settings_InventoryItem_DiscountsSave_Action extends Settings_Vtiger_Index_Action
 {
@@ -21,10 +20,9 @@ class Settings_InventoryItem_DiscountsSave_Action extends Settings_Vtiger_Index_
     public function process(Vtiger_Request $request): void
     {
         $modules = $request->get('modules');
-        $matrix = $request->get('matrix');
         $lockedStates = $request->has('locked_states') ? $request->get('locked_states') : null;
 
-        if (!is_array($modules) || !is_array($matrix) || (null !== $lockedStates && !is_array($lockedStates))) {
+        if (!is_array($modules) || (null !== $lockedStates && !is_array($lockedStates))) {
             throw new Exception(vtranslate('LBL_DISCOUNT_INVALID_REQUEST', $request->getModule(false)));
         }
 
@@ -32,8 +30,6 @@ class Settings_InventoryItem_DiscountsSave_Action extends Settings_Vtiger_Index_
         if (null !== $lockedStates) {
             InventoryItem_Discount_Model::getNormalizedLockedStates($lockedStates);
         }
-
-        InventoryItem_Discount_Model::saveMatrix($matrix);
 
         if (null !== $lockedStates) {
             InventoryItem_Discount_Model::saveLockedStates($lockedStates);

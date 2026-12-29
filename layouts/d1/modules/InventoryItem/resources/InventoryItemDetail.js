@@ -1189,7 +1189,7 @@ Vtiger_Index_Js('InventoryItem_InventoryItemDetail_Js', {}, {
     },
 
     /**
-     * The selected product or service gets its automatic discount (if the matrix of discounts gives one) as a percentage.
+     * The selected product or service gets its automatic discount (if automatic discounts apply) as a percentage.
      *
      * @param {jQuery} container
      * @param {Object} recordData item details of GetItemDetails

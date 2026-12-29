@@ -27,6 +27,20 @@ class InventoryItem_DiscountSettings_Model
         'PurchaseOrder' => 'postatus',
     ];
 
+    /**
+     * Locked states until an administrator saves the settings.
+     */
+    public const DEFAULT_LOCKED_STATES = [
+        'Quotes'     => ['Accepted', 'Rejected'],
+        'SalesOrder' => ['Delivered', 'Cancelled'],
+        'Invoice'    => ['Cancel', 'Sent', 'Credit Invoice', 'Paid'],
+    ];
+
+    /**
+     * Uitypes of the single-value picklists.
+     */
+    protected const PICKLIST_UITYPES = [15, 16];
+
     protected static ?array $enabledModules = null;
 
     protected static ?array $lockedStates = null;
@@ -68,7 +82,7 @@ class InventoryItem_DiscountSettings_Model
     }
 
     /**
-     * Parent modules where the matrix is applied; without the setting Quotes, SalesOrder and Invoice.
+     * Parent modules where the automatic discounts apply; without the setting Quotes, SalesOrder and Invoice.
      * The settings are read through PearDatabase, which HTML-encodes values ($doconvert), hence decode_html() before json_decode().
      *
      * @return array
@@ -118,7 +132,20 @@ class InventoryItem_DiscountSettings_Model
     {
         $fieldName = self::STATUS_FIELDS[$module] ?? '';
 
-        return '' !== $fieldName && InventoryItem_DiscountMatrix_Model::isPicklistField($module, $fieldName) ? $fieldName : '';
+        return '' !== $fieldName && self::isPicklistField($module, $fieldName) ? $fieldName : '';
+    }
+
+    /**
+     * @param string $module
+     * @param string $fieldName
+     *
+     * @return bool an active single-value picklist field of the module
+     */
+    protected static function isPicklistField(string $module, string $fieldName): bool
+    {
+        $field = InventoryItem_DiscountRecord_Model::getFieldStorage($module, $fieldName);
+
+        return null !== $field && in_array($field['uitype'], self::PICKLIST_UITYPES, true);
     }
 
     /**
@@ -143,7 +170,7 @@ class InventoryItem_DiscountSettings_Model
     }
 
     /**
-     * Status values in which the items of a document are not recalculated; without the setting none.
+     * Status values in which the items of a document are not recalculated; without the setting DEFAULT_LOCKED_STATES.
      *
      * @return array module => list of status values
      */
@@ -154,7 +181,7 @@ class InventoryItem_DiscountSettings_Model
         }
 
         $value = InventoryItem_Module_Model::getSetting(InventoryItem_Module_Model::SETTING_DISCOUNT_LOCKED_STATES);
-        $lockedStates = '' === $value ? [] : json_decode(decode_html($value), true);
+        $lockedStates = '' === $value ? self::DEFAULT_LOCKED_STATES : json_decode(decode_html($value), true);
         self::$lockedStates = [];
 
         foreach (is_array($lockedStates) ? $lockedStates : [] as $module => $states) {

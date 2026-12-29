@@ -73,7 +73,7 @@ class InventoryItem_SimplifiedItems_Model extends Vtiger_Base_Model
                 'discount_amount' => $isText ? 0 : (float)$item['discount_amount'],
                 // Value of the discount input of the row: the percentage; empty for another type of discount, which stays until the user writes a percentage
                 'discount_input' => !$isText && 'Percentage' === (string)$item['discount_type'] ? self::formatPercent((float)$item['discount']) : '',
-                // Automatic discount of the item ('' when there is none) and the cell of the matrix it comes from
+                // Automatic discount of the item ('' when there is none) and the discount or exception it comes from
                 'auto_discount' => $isText || null === $item['auto_discount'] || '' === $item['auto_discount'] ? '' : self::formatPercent((float)$item['auto_discount']),
                 'auto_discount_label' => $isText ? '' : InventoryItem_Discount_Model::getSourceLabel($item['auto_discount_source'] ?? null),
                 'purchase_cost' => $isText ? '' : number_format((float)$item['purchase_cost'], $decimals['price'] ?? 2, '.', ''),

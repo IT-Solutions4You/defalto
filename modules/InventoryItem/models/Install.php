@@ -256,7 +256,7 @@ class InventoryItem_Install_Model extends Core_Install_Model
                     'masseditable'  => 0,
                     'summaryfield'  => 0,
                 ],
-                // Automatic discount proposed by the discount matrix (InventoryItem_Discount_Model) and its source cell.
+                // Automatic discount from the discount or the discount exception of the account (InventoryItem_Discount_Model) and its source.
                 // Displaytype 3: saved with the item, never edited in the item editor and not offered as a column of the items block.
                 'auto_discount'                => [
                     'name'          => 'auto_discount',
@@ -660,11 +660,10 @@ class InventoryItem_Install_Model extends Core_Install_Model
             ->createKey('PRIMARY KEY IF NOT EXISTS (`tabid`)')
             ->createKey('CONSTRAINT `fk_1_df_inventoryitem_modules` FOREIGN KEY IF NOT EXISTS (`tabid`) REFERENCES `vtiger_tab` (`tabid`) ON DELETE CASCADE');
 
-        $this->installDiscountExceptionsTable();
     }
 
     /**
-     * Exceptions of the automatic item discounts (InventoryItem_DiscountException_Model). Idempotent: an existing table
+     * Exceptions of the automatic item discounts (former exceptions, called only by migration 20261214100000). Idempotent: an existing table
      * keeps its rows, columns and indexes are completed.
      *
      * @return void

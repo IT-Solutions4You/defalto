@@ -301,7 +301,7 @@ Vtiger.Class('InventoryItem_InventoryItemEdit_Js', {
 
     /**
      * The button is shown for a saved document whose selected status is not locked; it is rendered only when the user
-     * may recalculate the discounts (enabled module, filled matrix, editable items)
+     * may recalculate the discounts (enabled module, discounts in use, editable items)
      */
     registerRecalculateDiscountsButton: function () {
         const self = this,

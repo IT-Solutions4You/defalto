@@ -9,104 +9,73 @@
  */
 
 /**
- * Discounts of an account for the Accounts summary widget (exceptions and matrix rows) and the permissions of the widget
- * and of the exception management link.
+ * Discounts of an account for the Accounts summary widget: the assigned discount and exception with their rows.
  */
 class InventoryItem_DiscountAccountOverview_Model
 {
     /**
-     * Discounts of an account for the Accounts widget: its discount group, for each matrix row the cell decide() would use
-     * for the account (getMatrixCell(): row × column, row × default, default × column, default × default) when its
-     * automatic discount is non-zero (the default row included, skipped rows left out, both sections) and the active
-     * exceptions valid for the account on the date.
-     *
      * @param int    $accountId
      * @param string $date Y-m-d; '' = today
      *
-     * @return array ['group' => translated group value ('' without one), 'rows' => list of ['target_label', 'discount'
-     *               (float), 'source_label', 'min_quantity' (float|null), 'valid_to' (Y-m-d|null), 'valid_from', 'source'
-     *               ('matrix:…' or 'exception:<id>'), 'scope' ('matrix', 'account', 'group' or 'all'), 'note']]; the
-     *               exceptions first in their priority order (higher discount first inside a level), then the matrix
+     * @return array ['records' => list of assigned records (getAssignedRecord()), 'rows' => list of ['target_label',
+     *               'discount' (float), 'source_label', 'min_quantity' (float|null), 'valid_to' (Y-m-d|null), 'scope'
+     *               ('exception' or 'discount')]]; first the exceptions valid on the date, then the categories, the other items last
      */
     public static function getAccountOverview(int $accountId, string $date = ''): array
     {
-        $accountId = $accountId > 0 && 'Accounts' === InventoryItem_DiscountRecord_Model::getRecordModule($accountId) ? $accountId : 0;
-        $group = InventoryItem_DiscountMatrix_Model::getAccountGroup($accountId);
-        $exceptions = InventoryItem_DiscountExceptions_Model::getExceptions(['active' => true, 'account_id' => $accountId, 'date' => InventoryItem_DiscountDocument_Model::getNormalizedDate($date) ?: InventoryItem_DiscountDocument_Model::getToday()]);
-        $rank = static fn(array $exception) => [
-            array_search($exception['scope'], InventoryItem_DiscountExceptions_Model::EXCEPTION_SCOPES, true),
-            array_search($exception['target'], InventoryItem_DiscountExceptions_Model::EXCEPTION_TARGETS, true),
-            -$exception['discount'],
-            $exception['id'],
-        ];
-        usort($exceptions, static fn(array $a, array $b) => $rank($a) <=> $rank($b));
-        $rows = [];
-
-        foreach ($exceptions as $exception) {
-            $rows[] = [
-                'target_label' => InventoryItem_DiscountExceptions_Model::getExceptionTargetLabel($exception),
-                'discount'     => $exception['discount'],
-                'source_label' => InventoryItem_DiscountExceptions_Model::getExceptionSourceLabel($exception),
-                'min_quantity' => $exception['min_quantity'],
-                'valid_to'     => $exception['valid_to'],
-                'valid_from'   => $exception['valid_from'],
-                'source'       => InventoryItem_DiscountResolver_Model::SOURCE_EXCEPTION . $exception['id'],
-                'scope'        => $exception['scope'],
-                'note'         => $exception['note'],
-            ];
-        }
+        $date = InventoryItem_DiscountDocument_Model::getNormalizedDate($date) ?: InventoryItem_DiscountDocument_Model::getToday();
+        $discountId = InventoryItem_DiscountResolver_Model::getAssignedId($accountId, 'Discounts');
+        $exceptionId = InventoryItem_DiscountResolver_Model::getAssignedId($accountId, 'DiscountExceptions');
 
         return [
-            'group' => '' === $group ? '' : vtranslate($group, 'Accounts'),
-            'rows'  => array_merge($rows, self::getAccountMatrixRows($accountId, $group)),
+            'records' => [
+                self::getAssignedRecord($discountId, 'Discounts'),
+                self::getAssignedRecord($exceptionId, 'DiscountExceptions'),
+            ],
+            'rows'    => array_merge(
+                $exceptionId ? self::getExceptionRows($exceptionId, $date) : [],
+                $discountId ? self::getDiscountRows($discountId) : []
+            ),
         ];
     }
 
     /**
-     * @param int    $accountId a valid account or 0
-     * @param string $group     getAccountGroup() of the account
+     * @param int    $recordId 0 without an assigned record
+     * @param string $module   Discounts or DiscountExceptions
      *
-     * @return array rows of getAccountOverview() for the matrix
+     * @return array ['field_label' => string, 'name' => string ('' without a record), 'url' => string ('' without a
+     *               permission to see the record)]
      */
-    protected static function getAccountMatrixRows(int $accountId, string $group): array
+    protected static function getAssignedRecord(int $recordId, string $module): array
+    {
+        $isViewable = $recordId > 0 && Users_Privileges_Model::isPermitted($module, 'DetailView', $recordId);
+
+        return [
+            'field_label' => vtranslate('SINGLE_' . $module, $module),
+            'name'        => $recordId > 0 ? InventoryItem_DiscountRecord_Model::getRecordLabel($recordId, $module) : '',
+            'url'         => $isViewable ? 'index.php?module=' . $module . '&view=Detail&record=' . $recordId . '&mode=showDefinition' : '',
+        ];
+    }
+
+    /**
+     * @param int    $exceptionId
+     * @param string $date Y-m-d
+     *
+     * @return array rows of getAccountOverview()
+     */
+    protected static function getExceptionRows(int $exceptionId, string $date): array
     {
         $rows = [];
 
-        if ($accountId <= 0 || InventoryItem_DiscountMatrix_Model::isMatrixEmpty()) {
-            return $rows;
-        }
-
-        $matrix = InventoryItem_DiscountMatrix_Model::getMatrix();
-        $columnKey = InventoryItem_DiscountMatrix_Model::isMatrixKey($group) ? $group : InventoryItem_DiscountMatrix_Model::DEFAULT_KEY;
-
-        foreach (InventoryItem_DiscountMatrix_Model::getSectionFieldKeys() as $section => $fieldKey) {
-            if ('' === $matrix[$fieldKey]) {
-                continue;
-            }
-
-            foreach (array_keys($matrix['cells'][$section]) as $rowKey) {
-                $rowKey = (string)$rowKey;
-
-                if (in_array($rowKey, $matrix['skip_rows'][$section], true)) {
-                    continue;
-                }
-
-                $cell = InventoryItem_DiscountMatrix_Model::getMatrixCell($section, $rowKey, $columnKey);
-
-                if (null === $cell || $cell['auto'] < InventoryItem_DiscountApplier_Model::DISCOUNT_TOLERANCE) {
-                    continue;
-                }
-
+        foreach (DiscountExceptions_Item_Model::getInstance()->getRows($exceptionId) as $row) {
+            if (DiscountExceptions_Item_Model::isValidOn($row, $date)) {
                 $rows[] = [
-                    'target_label' => InventoryItem_DiscountMatrix_Model::DEFAULT_KEY === $rowKey ? vtranslate('LBL_DISCOUNT_TARGET_OTHER_' . strtoupper($section), 'InventoryItem') : vtranslate($rowKey, $section),
-                    'discount'     => $cell['auto'],
-                    'source_label' => vtranslate('LBL_DISCOUNT_SOURCE_MATRIX', 'InventoryItem'),
-                    'min_quantity' => null,
-                    'valid_to'     => null,
-                    'valid_from'   => null,
-                    'source'       => sprintf('%s%s|%s|%s', InventoryItem_DiscountResolver_Model::SOURCE_MATRIX, $section, $cell['row'], $cell['column']),
-                    'scope'        => 'matrix',
-                    'note'         => '',
+                    'target_label' => DiscountExceptions_Item_Model::getRowLabel($row),
+                    'discount'     => $row['discount'],
+                    'source_label' => vtranslate('SINGLE_DiscountExceptions', 'DiscountExceptions'),
+                    'min_quantity' => $row['min_quantity'],
+                    'valid_to'     => $row['valid_to'],
+                    'scope'        => 'exception',
                 ];
             }
         }
@@ -115,23 +84,41 @@ class InventoryItem_DiscountAccountOverview_Model
     }
 
     /**
-     * @return string translated label of the matrix account field (the discount group field); '' when the matrix has none
+     * @param int $discountId
+     *
+     * @return array rows of getAccountOverview()
      */
-    public static function getAccountFieldLabel(): string
+    protected static function getDiscountRows(int $discountId): array
     {
-        $fieldName = InventoryItem_DiscountMatrix_Model::getMatrix()['account_field'];
-        $fieldModel = '' === $fieldName ? false : Vtiger_Field_Model::getInstance($fieldName, Vtiger_Module_Model::getInstance('Accounts'));
+        $rows = [];
+        $otherRows = [];
 
-        return $fieldModel ? vtranslate($fieldModel->get('label'), 'Accounts') : '';
+        foreach (Discounts_Definition_Model::getInstance()->getRows($discountId) as $row) {
+            $overviewRow = [
+                'target_label' => Discounts_Definition_Model::getRowLabel($row),
+                'discount'     => $row['discount'],
+                'source_label' => vtranslate('SINGLE_Discounts', 'Discounts'),
+                'min_quantity' => null,
+                'valid_to'     => null,
+                'scope'        => 'discount',
+            ];
+
+            if (Discounts_Definition_Model::OTHER_CATEGORY === $row['category']) {
+                $otherRows[] = $overviewRow;
+            } else {
+                $rows[] = $overviewRow;
+            }
+        }
+
+        return array_merge($rows, $otherRows);
     }
 
     /**
-     * @return bool automatic discounts are switched on for a document module and the matrix or an active exception is
-     *              configured (the Accounts widget is shown)
+     * @return bool automatic discounts are switched on for a document module and used (the Accounts widget is shown)
      */
     public static function hasAccountOverview(): bool
     {
-        return !empty(InventoryItem_DiscountSettings_Model::getEnabledModules()) && (!InventoryItem_DiscountMatrix_Model::isMatrixEmpty() || !empty(InventoryItem_DiscountExceptions_Model::getExceptions(['active' => true])));
+        return !empty(InventoryItem_DiscountSettings_Model::getEnabledModules()) && InventoryItem_DiscountResolver_Model::isConfigured();
     }
 
     /**
@@ -144,13 +131,5 @@ class InventoryItem_DiscountAccountOverview_Model
     public static function isAccountWidgetPermitted(Vtiger_LinkData $linkData): bool
     {
         return self::hasAccountOverview();
-    }
-
-    /**
-     * @return bool the current user may manage the discount exceptions (Settings > Inventory Items is admin only)
-     */
-    public static function isExceptionManagementPermitted(): bool
-    {
-        return Users_Record_Model::getCurrentUserModel()->isAdminUser();
     }
 }

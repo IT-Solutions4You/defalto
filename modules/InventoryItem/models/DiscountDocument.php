@@ -76,7 +76,7 @@ class InventoryItem_DiscountDocument_Model
 
     /**
      * The user may recalculate the automatic discounts of the saved document (button): the feature is enabled for its
-     * module, the matrix is not empty and the user can edit the document and the items. The locked state is not checked.
+     * module, discounts are used (isConfigured()) and the user can edit the document and the items. The locked state is not checked.
      *
      * @param int $parentId
      *
@@ -88,7 +88,7 @@ class InventoryItem_DiscountDocument_Model
 
         return '' !== $module
             && InventoryItem_DiscountSettings_Model::isEnabledForModule($module)
-            && !InventoryItem_DiscountMatrix_Model::isMatrixEmpty()
+            && InventoryItem_DiscountResolver_Model::isConfigured()
             && Users_Privileges_Model::isPermitted('InventoryItem', 'EditView')
             && InventoryItem_ParentEntity_Model::isParentEditable($parentId);
     }

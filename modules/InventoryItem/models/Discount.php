@@ -12,29 +12,23 @@
  * Automatic item discounts, kept for backward compatibility: every public constant and method delegates to the classes
  * that own the feature, which new code should use directly:
  * - InventoryItem_DiscountSettings_Model: enabled modules, status fields, locked states, suspension;
- * - InventoryItem_DiscountMatrix_Model: the discount matrix and its cell lookup;
- * - InventoryItem_DiscountExceptions_Model: exceptions (cache, validation, saving, labels, matching);
  * - InventoryItem_DiscountResolver_Model: the decision of an item and its approval limit;
  * - InventoryItem_DiscountDocument_Model: account, date and locked state of the parent document;
  * - InventoryItem_DiscountApplier_Model: automatic fields of items and the recalculation;
  * - InventoryItem_DiscountAccountOverview_Model: the Accounts widget;
  * - InventoryItem_DiscountRecord_Model: cached record and field values.
+ * The discounts themselves are records of the modules Discounts (Discounts_Definition_Model) and DiscountExceptions
+ * (DiscountExceptions_Item_Model), assigned to the accounts.
  * The class name and isAccountWidgetPermitted() are also the stored link handler of the Accounts widget.
  */
 class InventoryItem_Discount_Model
 {
-    public const SECTION_PRODUCTS = InventoryItem_DiscountMatrix_Model::SECTION_PRODUCTS;
-    public const SECTION_SERVICES = InventoryItem_DiscountMatrix_Model::SECTION_SERVICES;
-    public const DEFAULT_KEY = InventoryItem_DiscountMatrix_Model::DEFAULT_KEY;
     public const DEFAULT_MODULES = InventoryItem_DiscountSettings_Model::DEFAULT_MODULES;
     public const PARENT_ACCOUNT_FIELD = InventoryItem_DiscountDocument_Model::PARENT_ACCOUNT_FIELD;
     public const REQUEST_RECALCULATE = InventoryItem_DiscountApplier_Model::REQUEST_RECALCULATE;
     public const STATUS_FIELDS = InventoryItem_DiscountSettings_Model::STATUS_FIELDS;
-    public const SOURCE_MATRIX = InventoryItem_DiscountResolver_Model::SOURCE_MATRIX;
+    public const SOURCE_DISCOUNT = InventoryItem_DiscountResolver_Model::SOURCE_DISCOUNT;
     public const SOURCE_EXCEPTION = InventoryItem_DiscountResolver_Model::SOURCE_EXCEPTION;
-    public const EXCEPTION_SCOPES = InventoryItem_DiscountExceptions_Model::EXCEPTION_SCOPES;
-    public const EXCEPTION_TARGETS = InventoryItem_DiscountExceptions_Model::EXCEPTION_TARGETS;
-    public const EXCEPTION_STATES = InventoryItem_DiscountExceptions_Model::EXCEPTION_STATES;
     public const DATE_FIELDS = InventoryItem_DiscountDocument_Model::DATE_FIELDS;
     public const REQUEST_DOCUMENT_DATE = InventoryItem_DiscountDocument_Model::REQUEST_DOCUMENT_DATE;
 
@@ -76,22 +70,6 @@ class InventoryItem_Discount_Model
     public static function saveEnabledModules(array $modules): void
     {
         InventoryItem_DiscountSettings_Model::saveEnabledModules($modules);
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::getMatrix()
-     */
-    public static function getMatrix(): array
-    {
-        return InventoryItem_DiscountMatrix_Model::getMatrix();
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::saveMatrix()
-     */
-    public static function saveMatrix(array $matrix): void
-    {
-        InventoryItem_DiscountMatrix_Model::saveMatrix($matrix);
     }
 
     /**
@@ -199,99 +177,11 @@ class InventoryItem_Discount_Model
     }
 
     /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptions()
-     */
-    public static function getExceptions(array $filter = []): array
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptions($filter);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getException()
-     */
-    public static function getException(int $id): ?array
-    {
-        return InventoryItem_DiscountExceptions_Model::getException($id);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::saveException()
-     */
-    public static function saveException(array $data): int
-    {
-        return InventoryItem_DiscountExceptions_Model::saveException($data);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::deleteException()
-     */
-    public static function deleteException(int $id): void
-    {
-        InventoryItem_DiscountExceptions_Model::deleteException($id);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::setExceptionActive()
-     */
-    public static function setExceptionActive(int $id, bool $active): void
-    {
-        InventoryItem_DiscountExceptions_Model::setExceptionActive($id, $active);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptionState()
-     */
-    public static function getExceptionState(array $exception, string $date = ''): string
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptionState($exception, $date);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptionLabel()
-     */
-    public static function getExceptionLabel(array $exception): string
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptionLabel($exception);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptionScopeLabel()
-     */
-    public static function getExceptionScopeLabel(array $exception): string
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptionScopeLabel($exception);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptionTargetLabel()
-     */
-    public static function getExceptionTargetLabel(array $exception): string
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptionTargetLabel($exception);
-    }
-
-    /**
-     * @see InventoryItem_DiscountExceptions_Model::getExceptionSourceLabel()
-     */
-    public static function getExceptionSourceLabel(array $exception): string
-    {
-        return InventoryItem_DiscountExceptions_Model::getExceptionSourceLabel($exception);
-    }
-
-    /**
      * @see InventoryItem_DiscountAccountOverview_Model::getAccountOverview()
      */
     public static function getAccountOverview(int $accountId, string $date = ''): array
     {
         return InventoryItem_DiscountAccountOverview_Model::getAccountOverview($accountId, $date);
-    }
-
-    /**
-     * @see InventoryItem_DiscountAccountOverview_Model::getAccountFieldLabel()
-     */
-    public static function getAccountFieldLabel(): string
-    {
-        return InventoryItem_DiscountAccountOverview_Model::getAccountFieldLabel();
     }
 
     /**
@@ -308,14 +198,6 @@ class InventoryItem_Discount_Model
     public static function isAccountWidgetPermitted(Vtiger_LinkData $linkData): bool
     {
         return InventoryItem_DiscountAccountOverview_Model::isAccountWidgetPermitted($linkData);
-    }
-
-    /**
-     * @see InventoryItem_DiscountAccountOverview_Model::isExceptionManagementPermitted()
-     */
-    public static function isExceptionManagementPermitted(): bool
-    {
-        return InventoryItem_DiscountAccountOverview_Model::isExceptionManagementPermitted();
     }
 
     /**
@@ -444,37 +326,5 @@ class InventoryItem_Discount_Model
     public static function getSourceLabel(?string $source): string
     {
         return InventoryItem_DiscountResolver_Model::getSourceLabel($source);
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::isMatrixEmpty()
-     */
-    public static function isMatrixEmpty(): bool
-    {
-        return InventoryItem_DiscountMatrix_Model::isMatrixEmpty();
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::isPicklistField()
-     */
-    public static function isPicklistField(string $module, string $fieldName): bool
-    {
-        return InventoryItem_DiscountMatrix_Model::isPicklistField($module, $fieldName);
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::getPicklistFields()
-     */
-    public static function getPicklistFields(string $module): array
-    {
-        return InventoryItem_DiscountMatrix_Model::getPicklistFields($module);
-    }
-
-    /**
-     * @see InventoryItem_DiscountMatrix_Model::getSectionFieldKeys()
-     */
-    public static function getSectionFieldKeys(): array
-    {
-        return InventoryItem_DiscountMatrix_Model::getSectionFieldKeys();
     }
 }

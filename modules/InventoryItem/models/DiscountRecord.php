@@ -81,6 +81,19 @@ class InventoryItem_DiscountRecord_Model
 
     /**
      * @param string $module
+     *
+     * @return bool the module has a record, also one in the recycle bin
+     */
+    public static function hasModuleRecord(string $module): bool
+    {
+        $db = PearDatabase::getInstance();
+        $result = $db->pquery('SELECT 1 FROM vtiger_crmentity WHERE setype = ? LIMIT 1', [$module]);
+
+        return $db->num_rows($result) > 0;
+    }
+
+    /**
+     * @param string $module
      * @param string $fieldName
      *
      * @return array|null ['uitype' => int, 'table' => string, 'column' => string, 'index' => string] of an active field

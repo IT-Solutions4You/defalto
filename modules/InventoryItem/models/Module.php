@@ -18,19 +18,14 @@ class InventoryItem_Module_Model extends Vtiger_Module_Model
     public const SETTING_SIMPLIFIED_BLOCK = 'simplified_block';
 
     /**
-     * Automatic item discounts: JSON list of the inventory modules where the discount matrix is applied
+     * Automatic item discounts: JSON list of the inventory modules where they apply
      * (missing setting = Quotes, SalesOrder, Invoice).
      */
     public const SETTING_DISCOUNT_MODULES = 'discount_modules';
 
     /**
-     * Automatic item discounts: JSON discount matrix (sections with rows and columns of percentages).
-     */
-    public const SETTING_DISCOUNT_MATRIX = 'discount_matrix';
-
-    /**
      * Automatic item discounts: JSON {module: [status values]} in which the items of a document are not recalculated
-     * (missing setting = no locked states).
+     * (missing setting = InventoryItem_DiscountSettings_Model::DEFAULT_LOCKED_STATES).
      */
     public const SETTING_DISCOUNT_LOCKED_STATES = 'discount_locked_states';
 

@@ -155,7 +155,7 @@ class InventoryItem_DiscountApplier_Model
     {
         return $productId > 0
             && $productId === (int)($storedItem['productid'] ?? 0)
-            && abs($quantity - (float)($storedItem['quantity'] ?? 0)) >= InventoryItem_DiscountExceptions_Model::QUANTITY_TOLERANCE;
+            && abs($quantity - (float)($storedItem['quantity'] ?? 0)) >= DiscountExceptions_Item_Model::QUANTITY_TOLERANCE;
     }
 
     /**
@@ -255,7 +255,7 @@ class InventoryItem_DiscountApplier_Model
     /**
      * Recalculates the automatic items of a document, e.g. after its account changed. Only items that are still
      * automatic (isAutomatic()) get the new decision; items with a manual discount, text items and items for which
-     * decide() returns null (feature not applicable, row skipped, no account) keep their values. A changed item is saved
+     * decide() returns null (feature not applicable) keep their values; an account without a discount gives 0 %. A changed item is saved
      * through its record model (recalculate() of the row), then the totals of the document are updated.
      * A manual item keeps its discount, only its automatic discount fields (the hint "automatic would be") get the new
      * decision; when decide() returns null they are kept, the same as for an automatic item. When the new automatic

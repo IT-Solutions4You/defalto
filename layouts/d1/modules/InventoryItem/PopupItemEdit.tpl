@@ -221,7 +221,7 @@
                                    class="{$FIELD_NAME} inputElement form-control textAlignRight allowOnlyNumbers replaceCommaWithDot" {if !$DISCOUNT_EDITABLE}readonly="readonly"{/if}/>
                             <span class="input-group-addon input-group-text discountSymbol">{if isset($DATA.discount_type) && ($DATA.discount_type eq 'Percentage' || $DATA.discount_type eq 'Percent')}%{else}{$CURRENCY_SYMBOL}{/if}</span>
                         </div>
-                        {* Automatic discount of the item (matrix of discounts): the script writes the text and the colour of the badge and asks again when the quantity changes (data-refresh) *}
+                        {* Automatic discount of the item (discount or exception of the organization): the script writes the text and the colour of the badge and asks again when the quantity changes (data-refresh) *}
                         <div class="autoDiscountInfo mt-1{if $AUTO_DISCOUNT eq ''} d-none{/if}" data-auto-discount="{$AUTO_DISCOUNT}" data-refresh="{if !empty($AUTO_DISCOUNT_REFRESH)}1{else}0{/if}">
                             <span class="badge rounded-pill fw-semibold autoDiscountBadge" title="{$AUTO_DISCOUNT_LABEL|escape}"></span>
                         </div>
