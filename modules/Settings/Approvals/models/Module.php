@@ -46,11 +46,11 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
     }
 
     /**
-     * @return string URL of the discount settings of InventoryItem (matrix with the limits of the item discount check)
+     * @return string URL of the list of the discounts, whose definitions hold the limits of the item discount check
      */
-    public function getDiscountSettingsUrl(): string
+    public function getDiscountsUrl(): string
     {
-        return 'index.php?module=InventoryItem&parent=Settings&view=Index&tab=discounts';
+        return 'index.php?module=Discounts&view=List';
     }
 
     /**
@@ -170,7 +170,7 @@ class Settings_Approvals_Module_Model extends Settings_Vtiger_Module_Model
             $config['restrictions'][$phase] = $this->getList((array)($data['restrictions'] ?? []), $phase);
         }
 
-        // The item discount check takes its limits from the discount matrix of InventoryItem; it has no settings of its own
+        // The item discount check takes its limits from the discounts of the accounts; it has no settings of its own
         $config['check_config'] = [];
 
         return $config;

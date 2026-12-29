@@ -708,7 +708,7 @@ class Approvals_Process_Model
      *                        date (Y-m-d), adjustment, items_total (sum of the item totals after the overall discount)
      *
      * @return array ['checked' => bool, 'over' => bool, 'message' => string, 'limit' => float|null,
-     *               'limit_source' => string (origin of the limit in the discount matrix and the role),
+     *               'limit_source' => string (origin of the limit in the discounts and the role),
      *               'discount' => float|null, 'approver' => string (role or approvers of the rule that would decide)]
      * @throws Exception
      */

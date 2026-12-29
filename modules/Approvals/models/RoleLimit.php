@@ -12,11 +12,11 @@
  * Discount limits of the roles (df_approval_role_limits).
  *
  * Own limit: the discount a user of the role gives without an approval – none (the automatic discount only), matrix
- * (the max of the discount matrix) or matrix + X percentage points. Approve limit: the discount a user of the role
- * approves for others – no, matrix + Y percentage points or unlimited.
+ * (the maximum of the discount) or matrix_plus (the maximum + X percentage points). Approve limit: the discount a user of the role
+ * approves for others – no, matrix_plus (the maximum + Y percentage points) or unlimited.
  *
  * A role without a row inherits the row of its nearest parent role (vtiger_role.parentrole); without any row up to the
- * root the default applies: own limit matrix, approves nothing. The matrix values of an item come from
+ * root the default applies: own limit matrix, approves nothing. The maximum of an item comes from
  * InventoryItem_Discount_Model::getItemLimit() (base = the max, auto = the automatic discount).
  */
 class Approvals_RoleLimit_Model extends Core_DatabaseData_Model
@@ -214,7 +214,7 @@ class Approvals_RoleLimit_Model extends Core_DatabaseData_Model
      * Discount of an item that a user of the role approves.
      *
      * @param string $roleId
-     * @param float  $base the matrix limit of the item (base of InventoryItem_Discount_Model::getItemLimit())
+     * @param float  $base the maximum of the item (base of InventoryItem_Discount_Model::getItemLimit())
      *
      * @return float|null null: approves nothing; INF: unlimited
      */

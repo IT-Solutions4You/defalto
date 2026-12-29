@@ -130,8 +130,8 @@
                         <p class="text-secondary mb-2">{vtranslate('LBL_ITEM_DISCOUNT_INFO', $QUALIFIED_MODULE)}</p>
                         <p class="text-secondary mb-2">{vtranslate('LBL_ITEM_DISCOUNT_LIMITS_INFO', $QUALIFIED_MODULE)}</p>
                         <p class="text-secondary mb-2">{vtranslate('LBL_ZERO_PRICE_INFO', $QUALIFIED_MODULE)}</p>
-                        <a class="btn btn-outline-secondary btn-sm" href="{$MODULE_MODEL->getDiscountSettingsUrl()}">
-                            <i class="fa-solid fa-table-cells me-2"></i>{vtranslate('LBL_DISCOUNT_MATRIX_LINK', $QUALIFIED_MODULE)}
+                        <a class="btn btn-outline-secondary btn-sm" href="{$MODULE_MODEL->getDiscountsUrl()}">
+                            <i class="fa-solid fa-percent me-2"></i>{vtranslate('LBL_DISCOUNTS_LINK', $QUALIFIED_MODULE)}
                         </a>
                     </div>
 

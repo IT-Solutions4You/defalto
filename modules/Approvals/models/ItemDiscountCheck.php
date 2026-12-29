@@ -9,18 +9,18 @@
  */
 
 /**
- * Item discount over a limit: the limit of an item comes from the discount matrix of InventoryItem
- * (InventoryItem_Discount_Model::getItemLimit(): the max % of the matrix cell of the item and the account group, raised
- * by an exception or promotion), for the account and the date of the document, and is adjusted by the own limit of the
- * role of the requester (Approvals_RoleLimit_Model::getOwnLimit(); without role settings it is the matrix max).
+ * Item discount over a limit: the limit of an item comes from the discount of the account of the document
+ * (InventoryItem_Discount_Model::getItemLimit(): the maximum of the item category, raised by a discount exception), for
+ * the date of the document, and is adjusted by the own limit of the role of the requester
+ * (Approvals_RoleLimit_Model::getOwnLimit(); without role settings it is the maximum).
  *
  * Effective discount of an item = 1 − (item total after the item and the overall discount) / (list price × quantity).
  * It covers a lowered unit price, every discount type and the overall discount of the document. A negative adjustment of
  * the document is a discount too: it is split among the items in proportion to their totals (getAdjustmentFactor()).
  * A positive adjustment (a fee) does not lower the discounts and is ignored.
  *
- * Not checked: documents of a module without automatic discounts, products without a list price, items whose matrix cell
- * has no max and no exception applies. The check has no settings of its own (check_config of the rule is ignored).
+ * Not checked: documents of a module without automatic discounts, products without a list price, items without
+ * a maximum and without an exception (so also accounts without a discount). The check has no settings of its own (check_config of the rule is ignored).
  */
 class Approvals_ItemDiscountCheck_Model extends Approvals_Check_Model
 {
@@ -67,7 +67,7 @@ class Approvals_ItemDiscountCheck_Model extends Approvals_Check_Model
      *
      * @return array|null null when the item is not checked, otherwise product, discount, limit (own limit of the
      *                    requester), difference, limit_source (label of the origin of the limit and the role),
-     *                    matrix_limit (max of the matrix, for the approve limits of the roles) and over (true when the
+     *                    matrix_limit (the maximum before the role, for the approve limits of the roles) and over (true when the
      *                    discount is over the limit)
      * @throws Exception
      */
@@ -192,7 +192,7 @@ class Approvals_ItemDiscountCheck_Model extends Approvals_Check_Model
     /**
      * @param Vtiger_Record_Model $recordModel
      *
-     * @return string date of the document for the exceptions of the matrix (InventoryItem_Discount_Model::getDocumentDate())
+     * @return string date of the document for the discount exceptions (InventoryItem_Discount_Model::getDocumentDate())
      */
     protected function getDocumentDate(Vtiger_Record_Model $recordModel): string
     {

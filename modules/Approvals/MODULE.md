@@ -18,14 +18,14 @@
   $requesterId = 0)` (0 = current user) returns `['required' => bool, 'reason' => string, 'rows' => array]`.
   - `Always` – every record in a status that needs an approval is approved by an approver.
   - `ItemDiscount` – effective item discount `1 − price_after_overall_discount / (list price × quantity)` against the
-    limit of the InventoryItem discount matrix: `InventoryItem_Discount_Model::getItemLimit()` for the document's
-    `account_id` and `getDocumentDate()` – max % of the matrix cell (product row × account group), raised by the
-    discount of an exception / promotion (`decide()`). Not checked: documents of a module without automatic discounts
-    (`isEnabledForModule()`, e.g. PurchaseOrder), products without a list price, items without a cell max and without
-    an exception. List price from `InventoryItem_Utils_Helper::decideItemPriceAndPriceBook()`. The limit of an item is
+    limit of the discount of the account: `InventoryItem_Discount_Model::getItemLimit()` for the document's
+    `account_id` and `getDocumentDate()` – the maximum of the item category in the assigned Discounts record, raised by
+    the discount of its DiscountExceptions record (`decide()`). Not checked: documents of a module without automatic discounts
+    (`isEnabledForModule()`, e.g. PurchaseOrder), products without a list price, items without a maximum and without
+    an exception (so also accounts without a discount). List price from `InventoryItem_Utils_Helper::decideItemPriceAndPriceBook()`. The limit of an item is
     the own limit of the requester's role (`Approvals_RoleLimit_Model::getOwnLimit()`, see Role limits). Result rows:
-    `product`, `discount`, `limit`, `difference`, `limit_source` (label of the cell or the exception + " · role
-    <role>", `LBL_LIMIT_SOURCE_ROLE`), `matrix_limit` (max of the matrix before the role); rows stored by 1.0 have
+    `product`, `discount`, `limit`, `difference`, `limit_source` (label of the discount row or the exception + " · role
+    <role>", `LBL_LIMIT_SOURCE_ROLE`), `matrix_limit` (the maximum before the role; the key and the modes `matrix`, `matrix_plus` keep their stored names); rows stored by 1.0 have
     `row` / `column` instead – `Approvals_ItemDiscountCheck_Model::getLimitSource()` reads both. The check has no
     settings: `check_config` is saved empty, the 1.0 grid keys (`row_field`, `column_field`, `column_module`, `limits`,
     `default_row`, `default_column`, `skip_rows`, `skip_services`) are dropped on the next save of the rule (no
@@ -34,9 +34,9 @@
 - Role limits: `Approvals_RoleLimit_Model` on `df_approval_role_limits` (`roleid` PK, `own_mode` none | matrix |
   matrix_plus, `own_plus`, `approve_mode` no | matrix_plus | unlimited, `approve_plus`; percentage points 0–100).
   A role without a row inherits the row of the nearest parent role (`vtiger_role.parentrole`); without any row up to
-  the root: own limit = matrix, approves nothing (`DEFAULT_LIMITS`) – so with an empty table the check behaves as
+  the root: own limit = the maximum, approves nothing (`DEFAULT_LIMITS`) – so with an empty table the check behaves as
   before. Own limit: none = the automatic discount (`auto` of `getItemLimit()`), matrix = the max, matrix_plus = max
-  + X (at most 100). Approve limit (`getApproveLimit()`): null, matrix max + Y or INF. Settings: Settings > Inventory
+  + X (at most 100). Approve limit (`getApproveLimit()`): null, the maximum + Y or INF. Settings: Settings > Inventory
   Items, tab "Role limits" (`Settings_InventoryItem_RoleLimits_View`, `Settings_InventoryItem_RoleLimitsSave_Action`,
   admin, CSRF), shown only while Approvals is active; the save replaces all rows (`saveLimits()`, roles not sent
   inherit).
@@ -124,7 +124,7 @@
   status must be set and must not need an approval); saving reprocesses the records with Approvals restrictions
   (`Core_RecordActionPermission_Model::getSourceRecordIds()`); a change of the status field posts the form back with
   `reload=1` (nothing saved, values kept). The item discount check has no settings in the form, only a link to the
-  discount matrix (`getDiscountSettingsUrl()`). Disabling or uninstalling the module removes its restrictions.
+  list of Discounts (`getDiscountsUrl()`). Disabling or uninstalling the module removes its restrictions.
 - Scaling: documents in preparation and pending carry their restrictions as rows of `df_record_action_permission`
   (about 3 per document with the default settings); the core loads the ids of records with rules once per request.
   Abandoned drafts keep their rows – a dynamic check in the core would replace them for large volumes.
