@@ -35,7 +35,7 @@ class Settings_MenuEditor_Module_Model extends Settings_Vtiger_Module_Model
         'HOME'      => ['Home', 'Leads', 'Accounts', 'Contacts', 'Potentials', 'Appointments', 'Documents'],
         'MARKETING' => ['Campaigns',],
         'SALES'     => ['Leads', 'Accounts', 'Contacts', 'Potentials', 'Quotes', 'SalesOrder', 'Invoice', 'PriceBooks',],
-        'INVENTORY' => ['Products', 'Services', 'Assets', 'Vendors', 'PurchaseOrder',],
+        'INVENTORY' => ['Products', 'Services', 'Assets', 'Vendors', 'PurchaseOrder', 'Discounts', 'DiscountExceptions',],
         'SUPPORT'   => ['HelpDesk', 'Faq', 'ServiceContracts',],
         'PROJECT'   => ['Project', 'ProjectTask', 'ProjectMilestone'],
         'ANALYTICS'   => ['Reporting'],

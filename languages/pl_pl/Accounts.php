@@ -41,7 +41,8 @@ $languageStrings = [
     'Ownership'                  => 'Właściciel',
     'Other Email'                => 'Drugi mail',
     'Type'                       => 'Rodzaj',
-    'Discount group'             => 'Grupa rabatowa',
+    'Discount'             => 'Rabat',
+    'Discount Exception'             => 'Wyjątek rabatowy',
 
     //Added for existing picklist entries
 

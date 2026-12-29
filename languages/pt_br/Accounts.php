@@ -43,7 +43,8 @@ $languageStrings = [
     'Phone'                      => 'Telefone',
     'Email'                      => 'Email',
     'Type'                       => 'Tipo',
-    'Discount group'             => 'Grupo de desconto',
+    'Discount'             => 'Desconto',
+    'Discount Exception'             => 'Exceção de desconto',
 
     //Added for existing picklist entries
     'Analyst'                    => 'Analista',
