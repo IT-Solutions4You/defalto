@@ -69,7 +69,7 @@ and the document is checked again. Other fields (notes, dates, assignment) can b
 With the check "Item discount over the limit" the discount of every item is compared with its price list price – a
 lowered unit price and the overall discount count too. The maximum discount comes from the discount assigned to the
 organization (module Discounts, tab Discount definition): the column **Maximum discount** of the category of the product
-or service, or of Other items. A discount exception that gives the organization a higher discount raises the limit to
+or service, or the field Default Max. Discount when the category has no percentages. A discount exception that gives the organization a higher discount raises the limit to
 that discount. A discount up to the limit is fine, a higher one needs an approval; the column "Limit source" shows where
 the limit comes from. Not checked: products priced on request, items without a maximum and without an exception
 (therefore also organizations without a discount), and documents of modules without automatic discounts (e.g. purchase
