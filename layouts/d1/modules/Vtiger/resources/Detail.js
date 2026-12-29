@@ -139,7 +139,7 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
         handler.pending = true;
 
-        return app.helper.showConfirmationBox({message: app.vtranslate('LBL_DELETE_CONFIRMATION')}).then(function () {
+        return app.helper.showDeleteConfirmationBox(params, app.vtranslate('LBL_DELETE_CONFIRMATION')).then(function () {
             // The handler's target can disappear or change while confirmation remains open.
             if (handler.hasRecord && !handler.hasRecord(params)) {
                 handler.pending = false;
@@ -1224,6 +1224,11 @@ Vtiger.Class("Vtiger_Detail_Js", {
                 fieldInfo = uimeta.field.get(fieldName);
             }
 
+            if (fieldInfo && fieldInfo.amount_currencies) {
+                fieldInfo['amount_currency_id'] = jQuery('.currencyValue', detailViewValue).data('currency-id');
+                fieldInfo['amount_currency_symbol'] = jQuery('.currencyValue', detailViewValue).data('currency-symbol');
+            }
+
             if ('boolean' === fieldType) {
                 if (0 == rawValue) {
                     fieldInfo['value'] = "No";
@@ -1375,9 +1380,12 @@ Vtiger.Class("Vtiger_Detail_Js", {
             }
 
             var fieldValue = ajaxEditNewValue;
+            // An amount with its own currency (uitype 35) also saves its currency select
+            const amountCurrencySelect = jQuery('.amountCurrencySelect', editElement),
+                isAmountCurrencyChanged = amountCurrencySelect.length > 0 && String(amountCurrencySelect.val()) !== String(amountCurrencySelect.data('value'));
 
             //Before saving ajax edit values we need to check if the value is changed then only we have to save
-            if (previousValue === ajaxEditNewValue || undefined === ajaxEditNewValue) {
+            if ((previousValue === ajaxEditNewValue || undefined === ajaxEditNewValue) && !isAmountCurrencyChanged) {
                 detailViewValue.css('display', 'inline-block');
                 editElement.addClass('hide');
                 editElement.removeClass('ajaxEdited');
@@ -1391,6 +1399,10 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
                 fieldNameValueMap['value'] = fieldValue;
                 fieldNameValueMap['field'] = fieldName;
+
+                if (amountCurrencySelect.length) {
+                    fieldNameValueMap[amountCurrencySelect.attr('name')] = amountCurrencySelect.val();
+                }
 
                 if (recordElement.length) {
                     fieldNameValueMap['record'] = recordElement.val();
@@ -1461,7 +1473,18 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
                                 detailViewValue.html(picklistHtml);
                             } else if (fieldBasicData.data('type') == 'currency' && app.getModuleName() != 'Users') {
-                                detailViewValue.find('.currencyValue').html(postSaveRecordDetails[fieldName].display_value);
+                                const currencyElement = detailViewValue.find('.currencyValue');
+
+                                if (isAmountCurrencyChanged) {
+                                    amountCurrencySelect.data('value', amountCurrencySelect.val());
+                                    currencyElement
+                                        .attr('data-currency-symbol', amountCurrencySelect.attr('data-symbol'))
+                                        .attr('data-currency-id', amountCurrencySelect.val())
+                                        .data('currency-id', amountCurrencySelect.val());
+                                }
+
+                                // The detail shows the amount with the symbol of its currency, as CurrencyField::appendCurrencySymbol()
+                                currencyElement.html(self.appendCurrencySymbol(postSaveRecordDetails[fieldName].display_value, currencyElement.attr('data-currency-symbol')));
                             } else if (!isHeaderProgress) {
                                 detailViewValue.html(postSaveRecordDetails[fieldName].display_value);
                             }
@@ -1469,7 +1492,8 @@ Vtiger.Class("Vtiger_Detail_Js", {
                             self.updateHeaderFieldValue(fieldName, detailViewValue.html(), postSaveRecordDetails[fieldName], isHeaderProgress ? detailViewValue : null);
 
                             fieldBasicData.data('displayvalue', postSaveRecordDetails[fieldName].display_value);
-                            fieldBasicData.data('value', postSaveRecordDetails[fieldName].value);
+                            // edit_value: the value in the edit format of the form (Vtiger_Field_Model::getInlineEditValue())
+                            fieldBasicData.data('value', undefined !== postSaveRecordDetails[fieldName].edit_value ? postSaveRecordDetails[fieldName].edit_value : postSaveRecordDetails[fieldName].value);
                             jQuery(currentTdElement).find('.input-group-addon').removeClass("disabled");
 
                             detailViewValue.css('display', 'inline-block');
@@ -1531,6 +1555,20 @@ Vtiger.Class("Vtiger_Detail_Js", {
                 valueElement.html(fieldValue);
             }
         });
+    },
+    /**
+     * Places a currency symbol by the user's symbol placement, like CurrencyField::appendCurrencySymbol():
+     * an empty value stays empty, a zero gets the symbol.
+     * @param {string} value Formatted amount
+     * @param {string} symbol Currency symbol
+     * @returns {string}
+     */
+    appendCurrencySymbol: function (value, symbol) {
+        if (null === value || undefined === value || '' === String(value).trim() || !symbol) {
+            return null === value || undefined === value ? '' : String(value);
+        }
+
+        return '1.0$' === app.getUserCurrencySymbolPlacement() ? value + ' ' + symbol : symbol + ' ' + value;
     },
     handlePickListDependencyMap: function (sourcePicklistName) {
         var container = this.getForm();
@@ -1847,17 +1885,14 @@ Vtiger.Class("Vtiger_Detail_Js", {
 
         container.off('click' + eventNamespace, '.createRecord').on('click' + eventNamespace, '.createRecord', function (e) {
             let currentElement = jQuery(e.currentTarget),
-                form = currentElement.closest('form'),
-                recordElement = form.find('[name=record]'),
-                moduleElement = form.find('[name=module]'),
                 summaryWidgetContainer = currentElement.closest('.summaryWidgetContainer');
 
             self.setWidgetContainer(summaryWidgetContainer);
 
             let referenceModuleName = self.getWidgetRelatedModule(summaryWidgetContainer),
                 referenceFieldName = summaryWidgetContainer.find('[name="relatedField"]').val(),
-                recordId = recordElement.val() ?? self.getRecordId(),
-                module = moduleElement.val() ?? self.getModuleName(),
+                recordId = app.getRecordId(),
+                module = app.getModuleName(),
                 quickCreateNode = jQuery('#quickCreateModules').find('[data-name="' + referenceModuleName + '"]'),
                 fieldName = referenceFieldName ?? self.referenceFieldNames[module],
                 customUrl = currentElement.data('url'),
@@ -1867,7 +1902,9 @@ Vtiger.Class("Vtiger_Detail_Js", {
                 customParams = app.convertUrlToDataParams(customUrl);
             }
 
-            customParams[fieldName] = recordId;
+            if (fieldName) {
+                customParams[fieldName] = recordId;
+            }
 
             if (quickCreateNode.length <= 0) {
                 app.helper.showErrorMessage(app.vtranslate('JS_NO_CREATE_OR_NOT_QUICK_CREATE_ENABLED'));
@@ -3634,7 +3671,11 @@ Vtiger.Class("Vtiger_Detail_Js", {
         }
 
         app.helper.showConfirmationBox({message: app.vtranslate(self.getDeleteMessageKey())}).then(function (e) {
+            const relationId = relatedController.getSelectedTabElement().data('relationId');
+
             app.request.post({data: data}).then(function (error, data) {
+                // The deleted record leaves the relation, so the count badge in the navigation is refreshed too.
+                relatedController.updateRelatedRecordsCount(relationId);
                 relatedController.loadRelatedList().then(function () {
                     relatedController.triggerRelationAdditionalActions();
                 });
