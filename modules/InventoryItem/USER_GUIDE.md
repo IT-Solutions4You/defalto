@@ -80,14 +80,14 @@ The CRM can propose the discount of an item automatically, from the product or s
 
 ### Setting up
 
-1. In the module **Discounts** create a discount (for example "Wholesale") and fill in its tab **Discount definition**: the automatic and the maximum discount of each product and service category, and of **Other items**.
+1. In the module **Discounts** create a discount (for example "Wholesale") and fill in its tab **Discount definition**: the automatic and the maximum discount of each product and service category. The fields **Default Discount** and **Default Max. Discount** apply to all other categories.
 2. If a customer has special prices, create a record in **Discount exceptions** and list the products or services with their discount, validity and minimum quantity.
 3. Open the organization and choose its **Discount** and **Discount Exception**. An organization without them gets no automatic discount.
 
 Which discount a line gets:
 
 - An exception for the product always wins, even when it is lower. It must be valid on the date of the document (the invoice date of an invoice, the creation date of other documents) and the line must reach its minimum quantity. When more rows of the exception apply, the highest discount is used.
-- Otherwise the discount of the category of the product or service is used, or the row **Other items** when the category has no percentages.
+- Otherwise the discount of the category of the product or service is used, or the default discount of the record when the category has no percentages.
 - Without any of them the discount is 0 %.
 
 **Volume discounts** are rows of an exception with a minimum quantity (for example 50 pieces 5 %, 100 pieces 8 %). They follow the quantity: when the quantity of a line with an automatic discount is changed, the discount is decided again, also downwards. A manual discount is kept; only its hint shows the automatic value.

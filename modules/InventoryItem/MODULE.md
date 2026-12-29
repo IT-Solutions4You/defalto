@@ -94,8 +94,8 @@
 - `decide($productId, $accountId, $parentModule, $quantity = 1.0, $date = '')` returns `['discount', 'source', 'label', 'max']` or null. `$date` is the document date (Y-m-d, `''` = today), `$quantity` the item quantity (only the minimum quantity of exceptions uses it). Order:
   1. the row of the product in the exception of the account (valid on the date, minimum quantity reached, the highest discount), also when it is lower than the discount;
   2. the row of the category of the item (`Discounts_Definition_Model::CATEGORY_FIELDS`: Products `productcategory`, Services `servicecategory`) in the discount of the account;
-  3. the row of the other items of that discount;
-  4. 0 %: without a matching row (source `discount:<id>|0`) and without a discount (source `none`).
+  3. the default discount of that record (`Discounts_Definition_Model::getDefaultRow()`, source `discount:<id>|0`);
+  4. 0 %: without a matching row and default discount (source `discount:<id>|0`) and without a discount (source `none`).
 - Invariant: an account without a discount gives 0 %, never null. Null means "automatic discounts do not apply" (suspended, not configured, module not enabled, not a product/service) and the recalculation keeps such items; a null after a change of the account would leave the discount of the former account on the items.
 - `source` is `discount:<record>|<row>`, `discountexception:<record>|<row>` or `none` (constants `SOURCE_*`). The rows keep their ids when they are edited, so stored sources stay valid. `getSourceLabel()` builds "<record> × <category or product>"; a deleted row leaves the name of the record. The former formats `matrix:` and `exception:` have no label until the next recalculation.
 - `max`: the maximum of the row of the discount (null without one), raised to the discount of the exception; nothing in InventoryItem enforces it.

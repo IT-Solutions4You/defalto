@@ -663,35 +663,6 @@ class InventoryItem_Install_Model extends Core_Install_Model
     }
 
     /**
-     * Exceptions of the automatic item discounts (former exceptions, called only by migration 20261214100000). Idempotent: an existing table
-     * keeps its rows, columns and indexes are completed.
-     *
-     * @return void
-     * @throws Exception
-     */
-    public function installDiscountExceptionsTable(): void
-    {
-        $this->getTable('df_inventoryitem_discount_exceptions', null)
-            ->createTable('id', 'int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY')
-            ->createColumn('scope', 'varchar(20) NOT NULL')
-            ->createColumn('scope_value', "varchar(255) NOT NULL DEFAULT ''")
-            ->createColumn('target', 'varchar(20) NOT NULL')
-            ->createColumn('target_module', "varchar(50) NOT NULL DEFAULT ''")
-            ->createColumn('target_value', "varchar(255) NOT NULL DEFAULT ''")
-            ->createColumn('discount', 'decimal(5,2) NOT NULL DEFAULT 0')
-            ->createColumn('valid_from', 'date DEFAULT NULL')
-            ->createColumn('valid_to', 'date DEFAULT NULL')
-            ->createColumn('min_quantity', 'decimal(25,3) DEFAULT NULL')
-            ->createColumn('note', "varchar(255) NOT NULL DEFAULT ''")
-            ->createColumn('active', 'tinyint(1) NOT NULL DEFAULT 1')
-            ->createColumn('created_by', 'int(19) DEFAULT NULL')
-            ->createColumn('created_time', 'datetime DEFAULT NULL')
-            ->createColumn('modified_time', 'datetime DEFAULT NULL')
-            ->createKey('INDEX IF NOT EXISTS `inventoryitem_discount_exceptions_scope_idx` (`scope`, `scope_value`)')
-            ->createKey('INDEX IF NOT EXISTS `inventoryitem_discount_exceptions_target_idx` (`target`, `target_module`, `target_value`)');
-    }
-
-    /**
      * Registers the default inventory modules on the first install and completes the parentid relations;
      * runs on install and on every module update.
      *

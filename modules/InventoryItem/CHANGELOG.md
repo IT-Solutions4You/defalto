@@ -2,7 +2,7 @@
 
 ## 1.12 - 2026-12-29
 
-- Automatic item discounts: new items (and items whose product is changed) get the discount of the organization of the document. The percentages are defined in the new modules Discounts (per product or service category, with a row for other items) and Discount exceptions (per product or service, with a validity and a minimum quantity) and assigned to organizations. An exception for a product wins over its category; an organization without a discount gets 0 %.
+- Automatic item discounts: new items (and items whose product is changed) get the discount of the organization of the document. The percentages are defined in the new modules Discounts (per product or service category, with a default discount for the rest) and Discount exceptions (per product or service, with a validity and a minimum quantity) and assigned to organizations. An exception for a product wins over its category; an organization without a discount gets 0 %.
 - Settings > Inventory Items > Discounts: the documents that use automatic discounts (Quotes, Sales Orders and Invoices by default) and the statuses in which the existing lines of a document are never recalculated (by default Accepted and Rejected quotes, Delivered and Cancelled sales orders, and Cancel, Sent, Credit Invoice and Paid invoices). New lines still get the automatic discount.
 - The item window shows whether the discount of a line is automatic or manual (with the automatic value); a user who may edit discounts keeps the discount they enter.
 - The simplified product block has a Discount column: a percentage per line, editable by users who may edit discounts, coloured by automatic or manual discount. A discount given as an amount on older items is kept until a percentage is entered.

@@ -90,11 +90,11 @@ class InventoryItem_DiscountAccountOverview_Model
      */
     protected static function getDiscountRows(int $discountId): array
     {
+        $definition = Discounts_Definition_Model::getInstance();
         $rows = [];
-        $otherRows = [];
 
-        foreach (Discounts_Definition_Model::getInstance()->getRows($discountId) as $row) {
-            $overviewRow = [
+        foreach (array_filter([...array_values($definition->getRows($discountId)), $definition->getDefaultRow($discountId)]) as $row) {
+            $rows[] = [
                 'target_label' => Discounts_Definition_Model::getRowLabel($row),
                 'discount'     => $row['discount'],
                 'source_label' => vtranslate('SINGLE_Discounts', 'Discounts'),
@@ -102,15 +102,9 @@ class InventoryItem_DiscountAccountOverview_Model
                 'valid_to'     => null,
                 'scope'        => 'discount',
             ];
-
-            if (Discounts_Definition_Model::OTHER_CATEGORY === $row['category']) {
-                $otherRows[] = $overviewRow;
-            } else {
-                $rows[] = $overviewRow;
-            }
         }
 
-        return array_merge($rows, $otherRows);
+        return $rows;
     }
 
     /**
