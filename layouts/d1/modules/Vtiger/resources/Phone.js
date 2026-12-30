@@ -561,7 +561,10 @@ jQuery(function () {
         return;
     }
 
+    // A widget without registerEvents must not stop the other document ready handlers of the page
     vtUtils.eachFieldWidget(function (widget) {
-        widget.registerEvents();
+        if (typeof widget.registerEvents === 'function') {
+            widget.registerEvents();
+        }
     });
 });

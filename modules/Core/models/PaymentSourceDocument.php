@@ -141,7 +141,7 @@ class Core_PaymentSourceDocument_Model
      *
      * @param Vtiger_Record_Model $targetRecord Target document
      * @param bool|null           $isReceived   true for received payments only, null for all payments
-     * @return array<int, array{id: int, module: string, amount: float, paid: float, link: string}>
+     * @return array<int, array{id: int, module: string, amount: float, paid: float, deducted: float, link: string}>
      * @throws Exception
      */
     public function getSourceAllocations(Vtiger_Record_Model $targetRecord, ?bool $isReceived): array
@@ -153,7 +153,7 @@ class Core_PaymentSourceDocument_Model
             $amount = $this->getAllocation($sourceModule, $sourceId, $isReceived)[$targetId] ?? 0.0;
 
             if (!Core_PaymentCalculation_Helper::isSameAmount($amount, 0.0)) {
-                $allocations[] = ['id' => $sourceId, 'module' => $sourceModule, 'amount' => $amount, 'paid' => $amount, 'link' => ''];
+                $allocations[] = ['id' => $sourceId, 'module' => $sourceModule, 'amount' => $amount, 'paid' => $amount, 'deducted' => 0.0, 'link' => ''];
             }
         }
 
@@ -171,13 +171,14 @@ class Core_PaymentSourceDocument_Model
     /**
      * Returns the payments of a source document that a target linked from its field counts, in the target currency:
      * a tax document counts them up to the source total, a final invoice only the part above the source total,
-     * because it deducted the source total by an item.
+     * because it deducted the source total by an item. deducted is the part of the paid amount that the item deducts
+     * (at most the source total, 0 for a tax document), so paid = deducted + amount while nothing is overpaid.
      *
      * @param Vtiger_Record_Model $sourceRecord Source document (proforma invoice)
      * @param string              $link         LINK_RECEIPT or LINK_DEDUCTED
      * @param Vtiger_Record_Model $targetRecord Target document
      * @param bool|null           $isReceived   true for received payments only, null for all payments
-     * @return array{id: int, module: string, amount: float, paid: float, link: string}
+     * @return array{id: int, module: string, amount: float, paid: float, deducted: float, link: string}
      * @throws Exception
      */
     public function getLinkAllocation(Vtiger_Record_Model $sourceRecord, string $link, Vtiger_Record_Model $targetRecord, ?bool $isReceived): array
@@ -187,12 +188,14 @@ class Core_PaymentSourceDocument_Model
         $paid = Core_PaymentDocumentBalance_Model::getInstance()->getOwnNetAmount($sourceRecord, $isReceived);
         $total = $this->getDocumentTotal($sourceRecord);
         $counted = self::LINK_RECEIPT === $link ? min($paid, $total) : $paid - $total;
+        $deducted = self::LINK_DEDUCTED === $link ? max(0.0, min($paid, $total)) : 0.0;
 
         return [
             'id' => (int)$sourceRecord->getId(),
             'module' => $sourceRecord->getModuleName(),
             'amount' => Core_PaymentCalculation_Helper::convertBetweenCurrencies(max(0.0, $counted), $sourceRate, $targetRate),
             'paid' => Core_PaymentCalculation_Helper::convertBetweenCurrencies($paid, $sourceRate, $targetRate),
+            'deducted' => Core_PaymentCalculation_Helper::convertBetweenCurrencies($deducted, $sourceRate, $targetRate),
             'link' => $link,
         ];
     }

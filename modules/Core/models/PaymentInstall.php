@@ -489,7 +489,7 @@ abstract class Core_PaymentInstall_Model extends Core_Install_Model
                     'table' => $table,
                     'columntype' => 'date',
                     'label' => 'Due Date',
-                    'typeofdata' => 'D~M',
+                    'typeofdata' => 'D~O',
                     'quickcreate' => 2,
                     'summaryfield' => 1,
                     'filter' => 1,

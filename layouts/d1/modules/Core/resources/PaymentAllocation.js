@@ -17,6 +17,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
     form: null,
     container: null,
     timer: null,
+    initialFormData: null,
 
     /**
      * Starts the split in a payment form that has the Reference field (jQuery.Class calls init from the constructor).
@@ -28,6 +29,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
         }
 
         this.form = form;
+        this.initialFormData = form.serialize();
         this.container = jQuery('<div class="paymentAllocation mt-2"></div>');
         form.find('input[name="reference_id"]').closest('.js-multireference-field').after(this.container);
         this.registerEvents();
@@ -100,9 +102,18 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
             body.append(tr);
         });
 
+        const isUntouched = null !== this.initialFormData && this.form.serialize() === this.initialFormData;
+
         table.append(body);
         this.container.empty().append(table).append('<div class="form-text paymentAllocationRemaining"></div>');
         this.updateRemaining();
+
+        // The loaded split is not a user change: an untouched form must not ask about unsaved changes on leaving
+        if (isUntouched) {
+            app.helper.registerLeavePageWithoutSubmit(this.form);
+        }
+
+        this.initialFormData = null;
     },
 
     /**

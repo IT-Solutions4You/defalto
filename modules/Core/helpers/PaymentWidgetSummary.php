@@ -36,8 +36,9 @@ class Core_PaymentWidgetSummary_Helper
      * total, paid and balance from the document fields of the paying module, expected as the payments minus the
      * refunds not received yet. sourcePayments lists the received payments of source documents (the sales order of
      * an invoice) that fall on the document, and the paid advances (proforma invoices) deducted by an item of the
-     * document, each with its translation key in label. Payments the current user may not see are left out; the
-     * totals still count them.
+     * document, each with its translation key in label. A deducted advance also has deducted (the part its item
+     * deducts) and counted (the overpayment counted on this document) as formatted amounts; other rows have them
+     * empty. Payments the current user may not see are left out; the totals still count them.
      *
      * @param string[] $paymentModules Payment module names
      * @param string   $sourceModule   Document module name
@@ -87,6 +88,8 @@ class Core_PaymentWidgetSummary_Helper
                 'number' => Core_PaymentValues_Helper::getRecordNumber(Vtiger_Record_Model::getInstanceById($allocation['id'], $allocation['module'])),
                 'url' => 'index.php?module=' . $allocation['module'] . '&view=Detail&record=' . $allocation['id'],
                 'amount' => Core_PaymentCalculation_Helper::formatAmount($isDeducted ? $allocation['paid'] : $allocation['amount'], $currencyId),
+                'deducted' => $isDeducted ? Core_PaymentCalculation_Helper::formatAmount($allocation['deducted'], $currencyId) : '',
+                'counted' => $isDeducted ? Core_PaymentCalculation_Helper::formatAmount($allocation['amount'], $currencyId) : '',
             ];
         }
 

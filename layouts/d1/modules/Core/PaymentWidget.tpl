@@ -40,6 +40,8 @@
                     </tbody>
                 </table>
             </div>
+        {elseif !empty($SUMMARY.sourcePayments)}
+            <p class="text-body-secondary mb-2">{vtranslate('LBL_NO_DIRECT_PAYMENTS', $MODULE_NAME)}</p>
         {else}
             <p class="text-body-secondary mb-2">{vtranslate('LBL_NO_PAYMENTS', $MODULE_NAME)}</p>
         {/if}
@@ -50,6 +52,16 @@
                         <span>{vtranslate($SOURCE_PAYMENT.label, $MODULE_NAME)} <a class="btn-link" href="{$SOURCE_PAYMENT.url}">{$SOURCE_PAYMENT.number|escape}</a></span>
                         <span>{$SOURCE_PAYMENT.amount|escape}</span>
                     </li>
+                    {if $SOURCE_PAYMENT.deducted neq ''}
+                        <li class="d-flex justify-content-between ps-3 text-body-secondary">
+                            <span>{vtranslate('LBL_ADVANCE_DEDUCTED', $MODULE_NAME)}</span>
+                            <span>{$SOURCE_PAYMENT.deducted|escape}</span>
+                        </li>
+                        <li class="d-flex justify-content-between ps-3 text-body-secondary">
+                            <span>{vtranslate('LBL_ADVANCE_COUNTED', $MODULE_NAME)}</span>
+                            <span>{$SOURCE_PAYMENT.counted|escape}</span>
+                        </li>
+                    {/if}
                 {/foreach}
             </ul>
         {/if}

@@ -16,6 +16,11 @@ jQuery.Class('Vtiger_AttachmentUpload_Js', {
         return this.instance;
     },
 }, {
+    /**
+     * The field widget registry calls this once per page; attachment fields need no document-level events.
+     */
+    registerEvents: function () {
+    },
     initEdit: function (container) {
         if (typeof DataTransfer === 'undefined') {
             return;
