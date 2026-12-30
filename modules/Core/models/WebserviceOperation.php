@@ -49,6 +49,15 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
             'prelogin' => 0,
             'params' => [],
         ],
+        'assignable_owners' => [
+            'include' => 'include/Webservices/AssignableOwners.php',
+            'handler' => 'vtws_assignable_owners',
+            'type' => 'GET',
+            'prelogin' => 0,
+            'params' => [
+                'module' => 'String',
+            ],
+        ],
         'pdf_templates' => [
             'include' => 'include/Webservices/Pdf.php',
             'handler' => 'vtws_pdf_templates',
