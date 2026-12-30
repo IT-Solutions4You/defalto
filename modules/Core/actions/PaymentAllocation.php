@@ -30,7 +30,10 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
 
     /**
      * Returns one row per document the user may see, in split order (due date, see getOrderedDocuments()): number,
-     * name and the suggested or stored amount of this payment (in the payment currency, edit format).
+     * name and the suggested or stored amount of this payment (in the payment currency, edit format). Documents of
+     * switched-off integrations the edited payment is linked to come as locked rows with their stored amounts; the
+     * documents of the form share the rest. lockedAmount is the stored amount of hidden documents the user may not
+     * see, which the form counts without a row. Fewer than two rows give an empty list.
      *
      * @param Vtiger_Request $request module, record (edited payment), amount (user format), currency_id, document_ids
      * @return void
@@ -48,28 +51,43 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
         $paymentId = (int)$request->get('record');
         $amount = (float)CurrencyField::convertToDBFormat((string)$request->get('amount'), null, true);
         $currencyId = (int)$request->get('currency_id') ?: (int)CurrencyField::getDBCurrencyId();
-        $documentIds = $this->getDocumentIds($request->get('document_ids'));
         $allocation = Core_PaymentAllocation_Model::getInstance($config);
         $rate = Core_PaymentCalculation_Helper::getConversionRate($currencyId);
         $stored = $paymentId > 0 ? $config->getAssociatedModel()->fetchAmounts($paymentId) : [];
-        $amounts = $this->isStoredSplit($stored, $documentIds, $amount)
-            ? $stored
-            : $allocation->getSuggestedAmounts($amount, $currencyId, $rate, $documentIds, $paymentId);
+        $allHiddenIds = $paymentId > 0 ? Core_PaymentValues_Helper::getHiddenDocumentIds(Vtiger_Record_Model::getInstanceById($paymentId, $paymentModule)) : [];
+        $hiddenIds = $this->getDocumentIds($allHiddenIds);
+        $documentIds = array_values(array_diff($this->getDocumentIds($request->get('document_ids')), $allHiddenIds));
+        // hidden documents (switched-off integrations) keep their stored amounts, also those the user may not see;
+        // the form documents share the rest
+        $hiddenAmounts = array_intersect_key($stored, array_flip($allHiddenIds));
+        $visibleStored = array_diff_key($stored, $hiddenAmounts);
+        $visibleAmount = max(0.0, $amount - array_sum($hiddenAmounts));
+        $amounts = $this->isStoredSplit($visibleStored, $documentIds, $visibleAmount)
+            ? $visibleStored
+            : ($documentIds ? $allocation->getSuggestedAmounts($visibleAmount, $currencyId, $rate, $documentIds, $paymentId) : []);
+        $amounts += $hiddenAmounts;
+        $lockedAmount = array_sum(array_diff_key($hiddenAmounts, array_flip($hiddenIds)));
         $rows = [];
 
-        // in split order, so the last row is the document that takes a part left over
-        foreach ($allocation->getOrderedDocuments($documentIds) as $document) {
+        // in split order; a part left over goes to the last row that is not locked
+        foreach ($allocation->getOrderedDocuments(array_merge($documentIds, $hiddenIds)) as $document) {
             $documentId = (int)$document->getId();
             $rows[] = [
                 'id' => $documentId,
                 'number' => Core_PaymentValues_Helper::getRecordNumber($document),
                 'name' => decode_html((string)$document->getName()),
                 'amount' => Core_PaymentCalculation_Helper::formatEditAmount((float)($amounts[$documentId] ?? 0.0)),
+                'locked' => in_array($documentId, $hiddenIds, true),
             ];
         }
 
+        // one document takes the whole amount, there is nothing to split
+        if (count($rows) < 2) {
+            $rows = [];
+        }
+
         $response = new Vtiger_Response();
-        $response->setResult(['rows' => $rows]);
+        $response->setResult(['rows' => $rows, 'lockedAmount' => $rows ? Core_PaymentCalculation_Helper::formatEditAmount($lockedAmount) : '0']);
         $response->emit();
     }
 

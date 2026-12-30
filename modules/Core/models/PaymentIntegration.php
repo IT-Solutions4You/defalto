@@ -201,6 +201,21 @@ abstract class Core_PaymentIntegration_Model extends Core_DatabaseData_Model
     }
 
     /**
+     * Tells whether the configuration row of a document module pays it, also while the integration is switched off:
+     * the row is not a refund and has a total field. Payments already linked to a switched-off source document keep
+     * counting on the documents created from it (Core_PaymentDocumentBalance_Model::getSourcePayingModule()).
+     *
+     * @param string $module Document module name
+     * @return bool
+     */
+    public function isPayingRow(string $module): bool
+    {
+        $row = $this->retrieveByModule($module);
+
+        return !$this->isRefundRow($row) && (string)$row['total_field'] !== '';
+    }
+
+    /**
      * Returns the modules with an active integration.
      *
      * @return array module names

@@ -20,6 +20,8 @@
  *   The final invoice already deducts the proforma total by a minus item (ProformaInvoice extension), so it shows the
  *   advance but counts only what was paid above the proforma total (LINK_DEDUCTED); while the advance is paid, the
  *   final invoice counts as paid when its own balance is within the underpayment threshold.
+ * Payments already linked to a source keep counting on its targets after the integration of the source module was
+ * switched off (Core_PaymentDocumentBalance_Model::getSourceNetAmount()); the switch only stops new payments on it.
  */
 class Core_PaymentSourceDocument_Model
 {
@@ -92,6 +94,23 @@ class Core_PaymentSourceDocument_Model
         }
 
         return false;
+    }
+
+    /**
+     * Tells whether a document module is a source whose integration is switched off while the given payment module
+     * still pays the documents linked to it (Core_PaymentDocumentBalance_Model::getSourcePayingModule()). Saving,
+     * deleting or restoring such a source still recalculates its targets.
+     *
+     * @param string $moduleName    Document module name
+     * @param string $paymentModule Payment module name
+     * @return bool
+     * @throws Exception
+     */
+    public static function isSwitchedOffSource(string $moduleName, string $paymentModule): bool
+    {
+        return self::isSourceModule($moduleName)
+            && Core_PaymentDocumentBalance_Model::getPayingModule($moduleName) === ''
+            && Core_PaymentDocumentBalance_Model::getSourcePayingModule($moduleName) === $paymentModule;
     }
 
     /**
@@ -185,7 +204,7 @@ class Core_PaymentSourceDocument_Model
     {
         $sourceRate = Core_PaymentCalculation_Helper::getRecordRate($sourceRecord);
         $targetRate = Core_PaymentCalculation_Helper::getRecordRate($targetRecord);
-        $paid = Core_PaymentDocumentBalance_Model::getInstance()->getOwnNetAmount($sourceRecord, $isReceived);
+        $paid = Core_PaymentDocumentBalance_Model::getInstance()->getSourceNetAmount($sourceRecord, $isReceived);
         $total = $this->getDocumentTotal($sourceRecord);
         $counted = self::LINK_RECEIPT === $link ? min($paid, $total) : $paid - $total;
         $deducted = self::LINK_DEDUCTED === $link ? max(0.0, min($paid, $total)) : 0.0;
@@ -219,7 +238,7 @@ class Core_PaymentSourceDocument_Model
             }
 
             $hasAdvance = true;
-            $paid = Core_PaymentDocumentBalance_Model::getInstance()->getOwnNetAmount($sourceRecord, true);
+            $paid = Core_PaymentDocumentBalance_Model::getInstance()->getSourceNetAmount($sourceRecord, true);
 
             if (!$this->isDocumentPaid($sourceRecord, $paid)) {
                 return false;
@@ -262,16 +281,17 @@ class Core_PaymentSourceDocument_Model
     }
 
     /**
-     * Tells whether a document is paid by the given net amount with the underpayment threshold of its paying module.
+     * Tells whether a source document is paid by the given net amount with the underpayment threshold of its paying
+     * module, also while its integration is switched off (Core_PaymentDocumentBalance_Model::getSourcePayingModule()).
      *
-     * @param Vtiger_Record_Model $recordModel Document record
+     * @param Vtiger_Record_Model $recordModel Source document record
      * @param float               $paid        Net paid amount in the document currency
      * @return bool
      * @throws Exception
      */
     protected function isDocumentPaid(Vtiger_Record_Model $recordModel, float $paid): bool
     {
-        $payingModule = Core_PaymentDocumentBalance_Model::getPayingModule($recordModel->getModuleName());
+        $payingModule = Core_PaymentDocumentBalance_Model::getSourcePayingModule($recordModel->getModuleName());
 
         if ($payingModule === '') {
             return false;
@@ -301,7 +321,7 @@ class Core_PaymentSourceDocument_Model
         $balanceModel = Core_PaymentDocumentBalance_Model::getInstance();
         $sourceRecord = Vtiger_Record_Model::getInstanceById($sourceId, $sourceModule);
         $sourceRate = Core_PaymentCalculation_Helper::getRecordRate($sourceRecord);
-        $remaining = $balanceModel->getOwnNetAmount($sourceRecord, $isReceived);
+        $remaining = $balanceModel->getSourceNetAmount($sourceRecord, $isReceived);
         $targets = $this->getTargetRecords($sourceRecord);
         $lastIndex = count($targets) - 1;
         $allocation = [];
@@ -520,8 +540,8 @@ class Core_PaymentSourceDocument_Model
     }
 
     /**
-     * Returns the total of a document from the total field of its paying module, in the document currency;
-     * 0 when no active payment module pays it.
+     * Returns the total of a document from the total field of its paying module, in the document currency; for a
+     * source document also while its integration is switched off; 0 when no integration row pays it.
      *
      * @param Vtiger_Record_Model $recordModel Document record
      * @return float
@@ -530,7 +550,7 @@ class Core_PaymentSourceDocument_Model
     protected function getDocumentTotal(Vtiger_Record_Model $recordModel): float
     {
         $moduleName = $recordModel->getModuleName();
-        $payingModule = Core_PaymentDocumentBalance_Model::getPayingModule($moduleName);
+        $payingModule = Core_PaymentDocumentBalance_Model::getSourcePayingModule($moduleName);
 
         if ($payingModule === '') {
             return 0.0;

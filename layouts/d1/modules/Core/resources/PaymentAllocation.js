@@ -21,6 +21,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
     timer: null,
     initialFormData: null,
     lastNumber: '',
+    lockedAmount: 0,
 
     /**
      * Starts the split in a payment form that has the Reference field (jQuery.Class calls init from the constructor).
@@ -114,7 +115,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
      */
     getSplitSum: function () {
         const self = this;
-        let sum = 0;
+        let sum = this.lockedAmount || 0;
 
         this.container.find('input[name^="payment_allocation"]').each(function () {
             sum += Math.max(0, self.parseAmount(jQuery(this).val()));
@@ -143,9 +144,11 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
      */
     refresh: function () {
         const self = this,
-            documentIds = this.getReferenceIds();
+            documentIds = this.getReferenceIds(),
+            recordId = this.form.find('[name="record"]').val();
 
-        if (documentIds.length < 2) {
+        // an edited payment may be linked to documents the form does not show (switched-off integrations)
+        if (documentIds.length < 2 && !recordId) {
             this.container.empty();
 
             return;
@@ -155,19 +158,27 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
             data: {
                 module: this.form.find('[name="module"]').val(),
                 action: 'PaymentAllocation',
-                record: this.form.find('[name="record"]').val(),
+                record: recordId,
                 amount: this.form.find('[name="payment_amount"]').val(),
                 currency_id: this.form.find('[name="payment_amount_currency_id"]').val(),
                 document_ids: documentIds.join(';')
             }
         }).then(function (error, data) {
             if (error === null && data && data.rows) {
+                // stored amount of hidden documents the user may not see, counted without a row
+                self.lockedAmount = self.parseAmount(String(data.lockedAmount || '0'));
                 self.render(data.rows);
             }
         });
     },
 
     render: function (rows) {
+        if (rows.length < 2) {
+            this.container.empty();
+
+            return;
+        }
+
         const table = jQuery('<table class="table table-sm align-middle mb-1"></table>'),
             body = jQuery('<tbody></tbody>');
 
@@ -175,7 +186,11 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
         table.find('th').eq(0).text(app.vtranslate('JS_PAYMENT_SPLIT'));
         table.find('th').eq(1).text(app.vtranslate('JS_PAYMENT_SPLIT_AMOUNT'));
 
-        this.lastNumber = rows.length ? String(rows[rows.length - 1].number) : '';
+        // the last row that is not locked takes a part left over (Core_PaymentSave_Action::addHiddenAmounts())
+        const openRows = jQuery.grep(rows, function (row) {
+            return !row.locked;
+        });
+        this.lastNumber = openRows.length ? String(openRows[openRows.length - 1].number) : '';
 
         jQuery.each(rows, function (index, row) {
             const tr = jQuery('<tr></tr>'),
@@ -183,6 +198,12 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
 
             // plain number with a dot (Core_PaymentCalculation_Helper::formatEditAmount()), read back by a (float) cast
             input.attr('name', 'payment_allocation[' + row.id + ']').val(row.amount);
+
+            // a document of a switched-off integration keeps its stored amount
+            if (row.locked) {
+                input.prop('readonly', true);
+                tr.addClass('text-muted');
+            }
             tr.append(jQuery('<td></td>').text(row.number + ' – ' + row.name));
             tr.append(jQuery('<td class="w-25"></td>').append(input));
             body.append(tr);

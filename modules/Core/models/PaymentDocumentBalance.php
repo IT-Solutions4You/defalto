@@ -54,6 +54,33 @@ class Core_PaymentDocumentBalance_Model
     }
 
     /**
+     * Returns the payment module whose payments a source document (sales order, proforma invoice) passes on to the
+     * documents created from it: the active paying module, else the active payment module whose switched-off
+     * integration row pays the document module. Payments already linked to a source keep counting on its targets
+     * after its integration was switched off; an empty string when no row pays it.
+     *
+     * @param string $documentModule Source document module name
+     * @return string
+     * @throws Exception
+     */
+    public static function getSourcePayingModule(string $documentModule): string
+    {
+        $payingModule = self::getPayingModule($documentModule);
+
+        if ($payingModule !== '') {
+            return $payingModule;
+        }
+
+        foreach (Core_PaymentConfig_Helper::getActiveModules() as $paymentModule) {
+            if (Core_PaymentConfig_Helper::getInstance($paymentModule)->getIntegrationModel()->isPayingRow($documentModule)) {
+                return $paymentModule;
+            }
+        }
+
+        return '';
+    }
+
+    /**
      * Returns the active payment modules whose payments are refunds of a document module.
      *
      * @param string $documentModule Document module name
@@ -78,8 +105,9 @@ class Core_PaymentDocumentBalance_Model
     /**
      * Recalculates the paid amount, balance and status of a document: received payments of the paying module minus
      * received refunds of the other modules plus the received payments of its source documents that fall on it,
-     * each converted into the document currency. Nothing happens when no active payment module pays the document
-     * module. A source document (sales order) recalculates its target documents (invoices) afterwards. A final
+     * each converted into the document currency. When no active payment module pays the document module, the
+     * document is left as it is. A source document (sales order, proforma invoice) recalculates its target documents
+     * (invoices) afterwards, also while its own integration is switched off. A final
      * invoice covered by its paid advances counts as paid (Core_PaymentSourceDocument_Model::isCoveredByAdvance()).
      *
      * @param string $documentModule Document module name
@@ -97,6 +125,11 @@ class Core_PaymentDocumentBalance_Model
         $payingModule = self::getPayingModule($documentModule);
 
         if ($payingModule === '') {
+            // the payments of a source whose integration is switched off still count on its targets
+            if (Core_PaymentSourceDocument_Model::isSourceModule($documentModule)) {
+                Core_PaymentSourceDocument_Model::getInstance()->recalculateTargets($documentModule, $recordId);
+            }
+
             return;
         }
 
@@ -202,6 +235,42 @@ class Core_PaymentDocumentBalance_Model
 
         foreach (self::getRefundModules($documentModule) as $refundModule) {
             $amount -= $this->getModuleAmount($refundModule, $recordModel, $isReceived);
+        }
+
+        return $amount;
+    }
+
+    /**
+     * Returns the net payments of a source document that its target documents count, in the source currency: the
+     * own net amount while the source is integrated; after its integration was switched off, the payments of the
+     * module whose row pays it minus the refunds of the modules with an active refund row, as before the switch, so
+     * the payments already linked to the source keep counting (Core_PaymentSourceDocument_Model).
+     *
+     * @param Vtiger_Record_Model $sourceRecord Source document (sales order, proforma invoice)
+     * @param bool|null           $isReceived   true for received payments, false for the others, null for all
+     * @return float
+     * @throws Exception
+     */
+    public function getSourceNetAmount(Vtiger_Record_Model $sourceRecord, ?bool $isReceived): float
+    {
+        $documentModule = $sourceRecord->getModuleName();
+
+        if (self::getPayingModule($documentModule) !== '') {
+            return $this->getOwnNetAmount($sourceRecord, $isReceived);
+        }
+
+        $payingModule = self::getSourcePayingModule($documentModule);
+
+        if ($payingModule === '') {
+            return 0.0;
+        }
+
+        $amount = $this->getModuleAmount($payingModule, $sourceRecord, $isReceived);
+
+        foreach (self::getRefundModules($documentModule) as $refundModule) {
+            if ($refundModule !== $payingModule) {
+                $amount -= $this->getModuleAmount($refundModule, $sourceRecord, $isReceived);
+            }
         }
 
         return $amount;

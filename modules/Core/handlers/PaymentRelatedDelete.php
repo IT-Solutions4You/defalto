@@ -44,7 +44,9 @@ abstract class Core_PaymentRelatedDelete_Handler extends VTEventHandler
             return;
         }
 
-        if (!$this->getConfig()->getIntegrationModel()->isActive($moduleName)) {
+        // A switched-off sales order or proforma still passes its linked payments on to its invoices
+        if (!$this->getConfig()->getIntegrationModel()->isActive($moduleName)
+            && !Core_PaymentSourceDocument_Model::isSwitchedOffSource($moduleName, $this->getConfig()::MODULE)) {
             return;
         }
 

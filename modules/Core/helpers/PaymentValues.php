@@ -38,6 +38,35 @@ class Core_PaymentValues_Helper
     }
 
     /**
+     * Returns the linked documents of a payment whose modules the reference field no longer lists, because their
+     * integration was switched off. The payment form neither shows nor submits them, but they stay linked and keep
+     * their stored amounts (Core_PaymentSave_Action, Core_PaymentAllocation_Action).
+     *
+     * @param Vtiger_Record_Model $payment Payment record
+     * @return int[]
+     * @throws Exception
+     */
+    public static function getHiddenDocumentIds(Vtiger_Record_Model $payment): array
+    {
+        $fieldModel = $payment->getModule()->getField(Core_PaymentConfig_Helper::FIELD_RELATION);
+
+        if (!$fieldModel) {
+            return [];
+        }
+
+        $referenceModules = $fieldModel->getReferenceList(false);
+        $hiddenIds = [];
+
+        foreach (self::getDocumentIds($payment) as $documentId) {
+            if (!in_array((string)getSalesEntityType($documentId), $referenceModules, true)) {
+                $hiddenIds[] = $documentId;
+            }
+        }
+
+        return $hiddenIds;
+    }
+
+    /**
      * Returns the existing documents of the reference field of a payment, in the stored order.
      *
      * @param Vtiger_Record_Model $payment Payment record
