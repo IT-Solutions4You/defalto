@@ -10,7 +10,8 @@
 
 /**
  * Suggests the split of a payment over its documents for the payment form
- * (index.php?module=<payment module>&action=PaymentAllocation). Read only; the split is stored on save.
+ * (index.php?module=<payment module>&action=PaymentAllocation). Read only; the split is stored on save. Without
+ * document_ids it returns the rows of the saved payment, which the payment detail uses (Core_PaymentDetail_Js).
  */
 class Core_PaymentAllocation_Action extends Core_Controller_Action
 {
@@ -23,7 +24,7 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
     public function requiresPermission(Vtiger_Request $request): array
     {
         $permissions = parent::requiresPermission($request);
-        $permissions[] = ['module_parameter' => 'module', 'action' => 'DetailView'];
+        $permissions[] = ['module_parameter' => 'module', 'action' => 'DetailView', 'record_parameter' => 'record'];
 
         return $permissions;
     }
@@ -33,9 +34,11 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
      * name and the suggested or stored amount of this payment (in the payment currency, edit format). Documents of
      * switched-off integrations the edited payment is linked to come as locked rows with their stored amounts; the
      * documents of the form share the rest. lockedAmount is the stored amount of hidden documents the user may not
-     * see, which the form counts without a row. Fewer than two rows give an empty list.
+     * see, which the form counts without a row. Fewer than two rows give an empty list. documentCount is the number
+     * of all linked documents of the saved payment, also those the user may not see (0 for a new payment).
      *
      * @param Vtiger_Request $request module, record (edited payment), amount (user format), currency_id, document_ids
+     *                                (missing: the documents of the saved payment)
      * @return void
      * @throws Exception
      */
@@ -54,15 +57,18 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
         $allocation = Core_PaymentAllocation_Model::getInstance($config);
         $rate = Core_PaymentCalculation_Helper::getConversionRate($currencyId);
         $stored = $paymentId > 0 ? $config->getAssociatedModel()->fetchAmounts($paymentId) : [];
-        $allHiddenIds = $paymentId > 0 ? Core_PaymentValues_Helper::getHiddenDocumentIds(Vtiger_Record_Model::getInstanceById($paymentId, $paymentModule)) : [];
+        $payment = $paymentId > 0 ? Vtiger_Record_Model::getInstanceById($paymentId, $paymentModule) : null;
+        $allHiddenIds = $payment ? Core_PaymentValues_Helper::getHiddenDocumentIds($payment) : [];
         $hiddenIds = $this->getDocumentIds($allHiddenIds);
-        $documentIds = array_values(array_diff($this->getDocumentIds($request->get('document_ids')), $allHiddenIds));
+        // without document_ids the rows of the saved payment (payment detail, Core_PaymentDetail_Js)
+        $requestedIds = $request->has('document_ids') || !$payment ? $request->get('document_ids') : Core_PaymentValues_Helper::getDocumentIds($payment);
+        $documentIds = array_values(array_diff($this->getDocumentIds($requestedIds), $allHiddenIds));
         // hidden documents (switched-off integrations) keep their stored amounts, also those the user may not see;
         // the form documents share the rest
         $hiddenAmounts = array_intersect_key($stored, array_flip($allHiddenIds));
         $visibleStored = array_diff_key($stored, $hiddenAmounts);
         $visibleAmount = max(0.0, $amount - array_sum($hiddenAmounts));
-        $amounts = $this->isStoredSplit($visibleStored, $documentIds, $visibleAmount)
+        $amounts = $this->isStoredSplit($visibleStored, $documentIds)
             ? $visibleStored
             : ($documentIds ? $allocation->getSuggestedAmounts($visibleAmount, $currencyId, $rate, $documentIds, $paymentId) : []);
         $amounts += $hiddenAmounts;
@@ -87,7 +93,11 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
         }
 
         $response = new Vtiger_Response();
-        $response->setResult(['rows' => $rows, 'lockedAmount' => $rows ? Core_PaymentCalculation_Helper::formatEditAmount($lockedAmount) : '0']);
+        $response->setResult([
+            'rows' => $rows,
+            'lockedAmount' => $rows ? Core_PaymentCalculation_Helper::formatEditAmount($lockedAmount) : '0',
+            'documentCount' => $payment ? count(Core_PaymentValues_Helper::getDocumentIds($payment)) : 0,
+        ]);
         $response->emit();
     }
 
@@ -113,20 +123,20 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
     }
 
     /**
-     * Tells whether the stored split of the edited payment still fits: same documents, same amount.
+     * Tells whether the stored split of the edited payment stays: the form has the same documents. A changed amount
+     * keeps it too, the form then shows the part left over or the excess (Core_PaymentAllocation_Model::getDocumentAmounts()).
      *
      * @param array<int, float> $stored      Stored amounts [document id => amount]
      * @param int[]             $documentIds Documents in the form
-     * @param float             $amount      Amount in the form
      * @return bool
      */
-    protected function isStoredSplit(array $stored, array $documentIds, float $amount): bool
+    protected function isStoredSplit(array $stored, array $documentIds): bool
     {
         $storedIds = array_keys($stored);
         sort($storedIds);
         $formIds = $documentIds;
         sort($formIds);
 
-        return $stored && $storedIds === $formIds && Core_PaymentCalculation_Helper::isSameAmount(array_sum($stored), $amount);
+        return $stored && $storedIds === $formIds;
     }
 }

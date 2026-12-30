@@ -13,7 +13,9 @@
  * stored per document in the association table of the payment module (partial_amount).
  * - Amounts entered in the payment form (setRequestedAmounts()) win; a part left over goes to the last document.
  *   Entered amounts above the payment amount are refused (validateRequestedSplit()), never reduced silently.
- * - Otherwise the stored amounts stay while the documents and the amount are unchanged (e.g. the status cron).
+ * - Otherwise the stored amounts stay while the documents are unchanged (status cron, a changed amount in the detail,
+ *   a workflow): a higher amount adds the difference to the last document; a lowered amount below them is refused
+ *   before the save (validateStoredSplit()). Stored amounts above an unchanged amount (old data) are split anew.
  * - Otherwise the amount is split by due date (the earliest first, without a due date last, then by creation): each
  *   document gets at most what it still misses (for a refund: what was paid), the last one gets the rest.
  */
@@ -67,6 +69,44 @@ class Core_PaymentAllocation_Model
     }
 
     /**
+     * Tells whether amounts entered in the form wait for the next save of a payment of the module.
+     *
+     * @param string $paymentModule Payment module name
+     * @return bool
+     */
+    public static function hasRequestedAmounts(string $paymentModule): bool
+    {
+        return !empty(self::$requestedAmounts[$paymentModule]);
+    }
+
+    /**
+     * Refuses a save that keeps the documents of a payment but lowers its amount below the stored split, for example
+     * a change of the amount in the detail, a workflow or an import. The stored split stays the split of the payment,
+     * so the user corrects the amounts in the full form instead of the CRM moving them between the documents. Only a
+     * lowered amount is checked, so a payment whose old stored split exceeds an unchanged amount still saves.
+     *
+     * @param int   $paymentId   Saved payment record id
+     * @param int[] $documentIds Documents of the payment after the save
+     * @param float $amount      Payment amount after the save
+     * @param float $oldAmount   Payment amount before the save
+     * @param int   $currencyId  Payment currency
+     * @return void
+     * @throws Exception when the stored split exceeds the lowered payment amount
+     */
+    public function validateStoredSplit(int $paymentId, array $documentIds, float $amount, float $oldAmount, int $currencyId): void
+    {
+        if ($amount >= $oldAmount - Core_PaymentCalculation_Helper::EPSILON) {
+            return;
+        }
+
+        $stored = $this->config->getAssociatedModel()->fetchAmounts($paymentId);
+
+        if ($this->isSameDocumentSet(array_keys($stored), $documentIds)) {
+            $this->validateRequestedSplit($stored, $documentIds, $amount, $currencyId);
+        }
+    }
+
+    /**
      * Returns the amount the saved payment applies to each of its documents.
      *
      * @param Vtiger_Record_Model $payment Saved payment record
@@ -100,8 +140,13 @@ class Core_PaymentAllocation_Model
 
         $stored = $this->config->getAssociatedModel()->fetchAmounts($paymentId);
 
-        if ($this->isSameDocumentSet(array_keys($stored), $documentIds) && Core_PaymentCalculation_Helper::isSameAmount(array_sum($stored), $amount)) {
-            return $this->sortByDocuments($stored, $documentIds);
+        // the stored split of the same documents stays when the amount changes: a higher amount adds the difference
+        // to the last document by due date that is not hidden (as in the full form), a lower one below the split was
+        // refused before the save (validateStoredSplit()); old stored amounts above the amount are split anew
+        if ($this->isSameDocumentSet(array_keys($stored), $documentIds) && self::getExceedingAmount($stored, $documentIds, $amount) === 0.0) {
+            $split = $this->getRequestedSplit($stored, $documentIds, $amount, $currencyId, Core_PaymentValues_Helper::getHiddenDocumentIds($payment));
+
+            return $this->sortByDocuments($split, $documentIds);
         }
 
         return $this->getSuggestedAmounts($amount, $currencyId, $rate, $documentIds, $paymentId);
@@ -229,10 +274,11 @@ class Core_PaymentAllocation_Model
      * @param int[]             $documentIds Documents of the payment
      * @param float             $amount      Payment amount
      * @param int               $currencyId  Payment currency
+     * @param int[]             $lockedIds   Documents that keep their amount (switched-off integrations) while another one can take the rest
      * @return array<int, float>
      * @throws Exception when the entered amounts exceed the payment amount
      */
-    protected function getRequestedSplit(array $requested, array $documentIds, float $amount, int $currencyId): array
+    protected function getRequestedSplit(array $requested, array $documentIds, float $amount, int $currencyId, array $lockedIds = []): array
     {
         $this->validateRequestedSplit($requested, $documentIds, $amount, $currencyId);
         $split = [];
@@ -241,7 +287,8 @@ class Core_PaymentAllocation_Model
             $split[$documentId] = Core_PaymentCalculation_Helper::roundStoredAmount(max(0.0, (float)($requested[$documentId] ?? 0.0)));
         }
 
-        $documents = $this->getOrderedDocuments($documentIds);
+        $openIds = array_values(array_diff($documentIds, $lockedIds));
+        $documents = $this->getOrderedDocuments($openIds ?: $documentIds);
         $lastId = (int)end($documents)->getId();
         $split[$lastId] = Core_PaymentCalculation_Helper::roundStoredAmount(max(0.0, $split[$lastId] + $amount - array_sum($split)));
 

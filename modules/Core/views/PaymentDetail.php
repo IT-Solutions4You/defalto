@@ -39,4 +39,15 @@ abstract class Core_PaymentDetail_View extends Vtiger_Detail_View
 
         parent::preProcess($request, $display);
     }
+
+    /**
+     * Adds the script that opens the full form from the pencil of the amount of a split payment.
+     *
+     * @param Vtiger_Request $request
+     * @return array
+     */
+    public function getHeaderScripts(Vtiger_Request $request): array
+    {
+        return array_merge(parent::getHeaderScripts($request), $this->checkAndConvertJsScripts(['modules.Core.resources.PaymentDetail']));
+    }
 }
