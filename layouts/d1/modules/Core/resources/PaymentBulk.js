@@ -11,7 +11,9 @@
  * Bulk payment of documents selected in a list. The list action (Core_PaymentConfig_Helper::getBulkPaymentUrl())
  * opens the window of Core_PaymentBulk_View. The amount is split over the documents in their order, documents
  * marked Pay Off first, each up to its open amount converted into the payment currency; the rest stays not split
- * and the save adds it to the last document. Loaded on every page as a header script of the payment modules.
+ * and the save adds it to the last document (the last row, the rows come by due date). Amounts above the payment
+ * amount block the save and offer to set the amount to their sum. Loaded on every page as a header script of the
+ * payment modules.
  */
 /** @var Core_PaymentBulk_Js */
 jQuery.Class('Core_PaymentBulk_Js', {
@@ -60,8 +62,15 @@ jQuery.Class('Core_PaymentBulk_Js', {
      * @returns {number}
      */
     parseAmount: function (value) {
-        const text = String(value || '').replace(/\s/g, '').replace(',', '.').replace(/[^0-9.-]/g, ''),
-            amount = parseFloat(text);
+        let text = String(value || '').replace(/[\s']/g, '');
+        const decimalAt = Math.max(text.lastIndexOf(','), text.lastIndexOf('.'));
+
+        // with both a comma and a dot the last one is the decimal separator
+        if (text.indexOf(',') !== -1 && text.indexOf('.') !== -1) {
+            text = text.slice(0, decimalAt).replace(/[.,]/g, '') + '.' + text.slice(decimalAt + 1);
+        }
+
+        const amount = parseFloat(text.replace(',', '.').replace(/[^0-9.-]/g, ''));
 
         return isNaN(amount) ? 0 : amount;
     },
@@ -161,21 +170,97 @@ jQuery.Class('Core_PaymentBulk_Js', {
         this.updateRemaining();
     },
 
-    updateRemaining: function () {
-        const self = this,
-            label = this.modal.find('.paymentBulkRemaining');
-        let remaining = this.parseAmount(this.modal.find('.paymentBulkAmount').val());
+    /**
+     * Formats an amount with the symbol of the payment currency chosen in the window.
+     * @param {number} amount
+     * @returns {string}
+     */
+    formatPaymentAmount: function (amount) {
+        const value = this.formatAmount(amount),
+            symbol = this.modal.find('.amountCurrencyToggle').first().text().trim();
+
+        if (symbol === '') {
+            return value;
+        }
+
+        return app.getUserCurrencySymbolPlacement() === '1.0$' ? value + ' ' + symbol : symbol + ' ' + value;
+    },
+
+    /**
+     * Returns the sum of the entered amounts.
+     * @returns {number}
+     */
+    getSplitSum: function () {
+        const self = this;
+        let sum = 0;
 
         this.modal.find('.paymentBulkPart').each(function () {
-            remaining -= self.parseAmount(jQuery(this).val());
+            sum += Math.max(0, self.parseAmount(jQuery(this).val()));
         });
 
-        label.text(label.data('label') + ': ' + this.formatAmount(remaining));
+        return sum;
+    },
+
+    /**
+     * Returns how much the entered amounts exceed the payment amount, in cents precision; 0 within one cent
+     * (Core_PaymentAllocation_Model::SPLIT_TOLERANCE), as the save checks it. One document takes the whole amount.
+     * @returns {number}
+     */
+    getExceedingAmount: function () {
+        if (this.modal.find('.paymentBulkRow').length < 2) {
+            return 0;
+        }
+
+        const excess = Math.round((this.getSplitSum() - this.parseAmount(this.modal.find('.paymentBulkAmount').val())) * 100) / 100;
+
+        return excess > 0.01 ? excess : 0;
+    },
+
+    /**
+     * Shows whether the amounts match the payment amount: fully split, the part left over and the document the save
+     * adds it to (the last row), or the excess with a button that sets the amount to the sum.
+     */
+    updateRemaining: function () {
+        const label = this.modal.find('.paymentBulkRemaining'),
+            button = this.modal.find('.paymentBulkSetAmount'),
+            sum = this.getSplitSum(),
+            excess = this.getExceedingAmount(),
+            remaining = Math.round((this.parseAmount(this.modal.find('.paymentBulkAmount').val()) - sum) * 100) / 100;
+
+        label.removeClass('text-danger fw-semibold');
+        button.addClass('d-none');
+
+        if (excess > 0) {
+            label.addClass('text-danger fw-semibold').text(label.data('exceeds') + ' ' + this.formatPaymentAmount(excess));
+            button.text(label.data('setAmount') + ' ' + this.formatPaymentAmount(sum)).removeClass('d-none');
+        } else if (remaining > 0.01) {
+            label.text(label.data('label') + ': ' + this.formatPaymentAmount(remaining) + ' – ' + label.data('addedTo') + ' ' + this.modal.find('.paymentBulkRow').last().data('number'));
+        } else {
+            label.text(label.data('done'));
+        }
+    },
+
+    /**
+     * Sets the amount to the sum of the entered amounts without a new split (no change event).
+     */
+    setAmountToSum: function () {
+        this.modal.find('.paymentBulkAmount').val(this.formatAmount(this.getSplitSum()));
+        this.updateRemaining();
     },
 
     save: function (listInstance) {
         const self = this,
-            form = this.modal.find('.paymentBulkForm');
+            form = this.modal.find('.paymentBulkForm'),
+            excess = this.getExceedingAmount(),
+            label = this.modal.find('.paymentBulkRemaining');
+
+        // the entered amounts stay for a correction; the save refuses them too (Core_PaymentAllocation_Model)
+        if (excess > 0) {
+            this.updateRemaining();
+            app.helper.showErrorNotification({message: label.data('exceeds') + ' ' + this.formatPaymentAmount(excess) + '. ' + label.data('correct')});
+
+            return;
+        }
 
         this.normalizeAmounts();
         app.helper.showProgress();
@@ -224,6 +309,9 @@ jQuery.Class('Core_PaymentBulk_Js', {
         });
         modal.on('input', '.paymentBulkPart', function () {
             self.updateRemaining();
+        });
+        modal.on('click', '.paymentBulkSetAmount', function () {
+            self.setAmountToSum();
         });
         modal.on('submit', '.paymentBulkForm', function (event) {
             event.preventDefault();

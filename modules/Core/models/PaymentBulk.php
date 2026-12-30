@@ -149,7 +149,7 @@ class Core_PaymentBulk_Model
      * @param string            $paymentDate Payment date in the user format; empty for none
      * @param array<int, float> $amounts     Entered split [document id => amount in the payment currency]
      * @return int
-     * @throws Exception
+     * @throws Exception when the documents cannot be paid together or the entered split exceeds the amount
      */
     public function createPayment(array $documentIds, float $amount, int $currencyId, string $paymentDate, array $amounts): int
     {
@@ -168,6 +168,7 @@ class Core_PaymentBulk_Model
             $payment->set(Core_PaymentConfig_Helper::FIELD_RELATED_TO, $documents[0]['account']);
         }
 
+        Core_PaymentAllocation_Model::getInstance($this->config)->validateRequestedSplit($amounts, array_column($documents, 'id'), $amount, $currencyId);
         Core_PaymentAllocation_Model::setRequestedAmounts($paymentModule, $amounts);
         $payment->save();
 

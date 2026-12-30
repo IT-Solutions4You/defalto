@@ -29,8 +29,8 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
     }
 
     /**
-     * Returns one row per document the user may see: number, name, what the document can still take (in its
-     * currency) and the suggested or stored amount of this payment (in the payment currency, edit format).
+     * Returns one row per document the user may see, in split order (due date, see getOrderedDocuments()): number,
+     * name and the suggested or stored amount of this payment (in the payment currency, edit format).
      *
      * @param Vtiger_Request $request module, record (edited payment), amount (user format), currency_id, document_ids
      * @return void
@@ -57,9 +57,9 @@ class Core_PaymentAllocation_Action extends Core_Controller_Action
             : $allocation->getSuggestedAmounts($amount, $currencyId, $rate, $documentIds, $paymentId);
         $rows = [];
 
-        foreach ($documentIds as $documentId) {
-            $module = (string)getSalesEntityType($documentId);
-            $document = Vtiger_Record_Model::getInstanceById($documentId, $module);
+        // in split order, so the last row is the document that takes a part left over
+        foreach ($allocation->getOrderedDocuments($documentIds) as $document) {
+            $documentId = (int)$document->getId();
             $rows[] = [
                 'id' => $documentId,
                 'number' => Core_PaymentValues_Helper::getRecordNumber($document),

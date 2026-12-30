@@ -11,14 +11,19 @@
 /**
  * Split of a payment over the documents of its Reference field. The amounts are in the payment currency and are
  * stored per document in the association table of the payment module (partial_amount).
- * - Amounts entered in the payment form (setRequestedAmounts()) win; their difference to the payment amount goes to
- *   the last document.
+ * - Amounts entered in the payment form (setRequestedAmounts()) win; a part left over goes to the last document.
+ *   Entered amounts above the payment amount are refused (validateRequestedSplit()), never reduced silently.
  * - Otherwise the stored amounts stay while the documents and the amount are unchanged (e.g. the status cron).
  * - Otherwise the amount is split by due date (the earliest first, without a due date last, then by creation): each
  *   document gets at most what it still misses (for a refund: what was paid), the last one gets the rest.
  */
 class Core_PaymentAllocation_Model
 {
+    /**
+     * Rounding tolerance of an entered split above the payment amount: one cent passes, two cents are refused.
+     */
+    public const SPLIT_TOLERANCE = 0.01;
+
     /**
      * Amounts entered in the payment form for the next save, per payment module: [module => [document id => amount]].
      *
@@ -90,7 +95,7 @@ class Core_PaymentAllocation_Model
 
         // an empty list means nothing was entered, the stored or suggested split applies
         if (!empty($requested)) {
-            return $this->getRequestedSplit($requested, $documentIds, $amount);
+            return $this->getRequestedSplit($requested, $documentIds, $amount, $currencyId);
         }
 
         $stored = $this->config->getAssociatedModel()->fetchAmounts($paymentId);
@@ -168,17 +173,68 @@ class Core_PaymentAllocation_Model
     }
 
     /**
+     * Returns how much the entered amounts of the payment's documents exceed the payment amount, rounded to cents;
+     * 0 within SPLIT_TOLERANCE. Negative amounts count as 0 and amounts of other documents are ignored.
+     *
+     * @param array<int, float> $requested   Entered amounts [document id => amount in the payment currency]
+     * @param int[]             $documentIds Documents of the payment
+     * @param float             $amount      Payment amount
+     * @return float
+     */
+    public static function getExceedingAmount(array $requested, array $documentIds, float $amount): float
+    {
+        $sum = 0.0;
+
+        foreach ($documentIds as $documentId) {
+            $sum += max(0.0, (float)($requested[$documentId] ?? 0.0));
+        }
+
+        $excess = round($sum - $amount, 2);
+
+        return $excess > self::SPLIT_TOLERANCE ? $excess : 0.0;
+    }
+
+    /**
+     * Refuses entered amounts above the payment amount before the payment is saved; the message names the
+     * difference in the payment currency. A payment with one document takes the whole amount, so it is not checked.
+     *
+     * @param array<int, float> $requested   Entered amounts [document id => amount in the payment currency]
+     * @param int[]             $documentIds Documents of the payment
+     * @param float             $amount      Payment amount
+     * @param int               $currencyId  Payment currency
+     * @return void
+     * @throws Exception when the entered amounts exceed the payment amount
+     */
+    public function validateRequestedSplit(array $requested, array $documentIds, float $amount, int $currencyId): void
+    {
+        if (count($documentIds) < 2) {
+            return;
+        }
+
+        $excess = self::getExceedingAmount($requested, $documentIds, $amount);
+
+        if ($excess > 0.0) {
+            $module = $this->config::MODULE;
+
+            throw new Exception(vtranslate('LBL_PAYMENT_SPLIT_EXCEEDS_BY', $module) . ' ' . Core_PaymentCalculation_Helper::formatAmount($excess, $currencyId) . '. ' . vtranslate('LBL_PAYMENT_SPLIT_CORRECT', $module));
+        }
+    }
+
+    /**
      * Applies the amounts entered in the form: only the payment's documents, no negative amounts, documents without
-     * an amount get 0, and the difference to the payment amount goes to the last document by due date.
+     * an amount get 0, and a part left over goes to the last document by due date. Amounts above the payment amount
+     * are refused, so no entered amount is reduced.
      *
      * @param array<int, float> $requested   Entered amounts [document id => amount]
      * @param int[]             $documentIds Documents of the payment
      * @param float             $amount      Payment amount
+     * @param int               $currencyId  Payment currency
      * @return array<int, float>
-     * @throws Exception
+     * @throws Exception when the entered amounts exceed the payment amount
      */
-    protected function getRequestedSplit(array $requested, array $documentIds, float $amount): array
+    protected function getRequestedSplit(array $requested, array $documentIds, float $amount, int $currencyId): array
     {
+        $this->validateRequestedSplit($requested, $documentIds, $amount, $currencyId);
         $split = [];
 
         foreach ($documentIds as $documentId) {

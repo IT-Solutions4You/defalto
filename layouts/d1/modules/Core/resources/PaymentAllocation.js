@@ -9,8 +9,10 @@
 
 /**
  * Split of a payment over several documents in the full payment form. Below the Reference field it lists the
- * documents with the amount of this payment for each, suggested by Core_PaymentAllocation_Action (by due date) and
- * editable; the inputs payment_allocation[document id] are saved by Core_PaymentSave_Action.
+ * documents in split order (by due date) with the amount of this payment for each, suggested by
+ * Core_PaymentAllocation_Action and editable; the inputs payment_allocation[document id] are saved by
+ * Core_PaymentSave_Action. A part left over goes to the last row; amounts above the payment amount block the save
+ * and offer to set the payment amount to their sum.
  */
 /** @var Core_PaymentAllocation_Js */
 jQuery.Class('Core_PaymentAllocation_Js', {}, {
@@ -18,6 +20,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
     container: null,
     timer: null,
     initialFormData: null,
+    lastNumber: '',
 
     /**
      * Starts the split in a payment form that has the Reference field (jQuery.Class calls init from the constructor).
@@ -43,16 +46,96 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
     },
 
     /**
-     * Converts an amount in the user format into a number.
+     * Converts a typed amount into a number. The amount field and the split inputs hold plain numbers with a dot,
+     * as the save reads them with a (float) cast (CurrencyField::convertToDBFormat()); a typed comma counts as the
+     * decimal separator, and with both a comma and a dot the last one is the decimal separator.
      * @param {string} value
      * @returns {number}
      */
     parseAmount: function (value) {
-        let text = String(value || '').split(app.getGroupingSeparator()).join('');
-        text = text.replace(app.getDecimalSeparator(), '.').replace(/[^0-9.-]/g, '');
-        const amount = parseFloat(text);
+        let text = String(value || '').replace(/[\s']/g, '');
+        const decimalAt = Math.max(text.lastIndexOf(','), text.lastIndexOf('.'));
+
+        if (text.indexOf(',') !== -1 && text.indexOf('.') !== -1) {
+            text = text.slice(0, decimalAt).replace(/[.,]/g, '') + '.' + text.slice(decimalAt + 1);
+        }
+
+        const amount = parseFloat(text.replace(',', '.').replace(/[^0-9.-]/g, ''));
 
         return isNaN(amount) ? 0 : amount;
+    },
+
+    /**
+     * Formats an amount as a plain number with a dot and the user's decimals, as the amount field and the save
+     * expect it (no grouping, never a comma).
+     * @param {number} amount
+     * @returns {string}
+     */
+    formatEditAmount: function (amount) {
+        const decimals = parseInt(app.getNumberOfDecimals());
+
+        return (Number(amount) || 0).toFixed(isNaN(decimals) ? 2 : decimals);
+    },
+
+    /**
+     * Rewrites typed split amounts as plain numbers before the save, so the (float) cast reads what the user sees.
+     */
+    normalizeAmounts: function () {
+        const self = this;
+
+        this.container.find('input[name^="payment_allocation"]').each(function () {
+            const input = jQuery(this);
+
+            if (input.val().trim() !== '') {
+                input.val(self.formatEditAmount(self.parseAmount(input.val())));
+            }
+        });
+    },
+
+    /**
+     * Formats an amount with the symbol of the payment currency chosen in the amount field.
+     * @param {number} amount
+     * @returns {string}
+     */
+    formatPaymentAmount: function (amount) {
+        const value = app.convertCurrencyToUserFormat(amount),
+            symbol = this.form.find('[name="payment_amount"]').closest('.input-group').find('.amountCurrencyToggle').text().trim();
+
+        if (symbol === '') {
+            return value;
+        }
+
+        return app.getUserCurrencySymbolPlacement() === '1.0$' ? value + ' ' + symbol : symbol + ' ' + value;
+    },
+
+    /**
+     * Returns the sum of the entered amounts.
+     * @returns {number}
+     */
+    getSplitSum: function () {
+        const self = this;
+        let sum = 0;
+
+        this.container.find('input[name^="payment_allocation"]').each(function () {
+            sum += Math.max(0, self.parseAmount(jQuery(this).val()));
+        });
+
+        return sum;
+    },
+
+    /**
+     * Returns how much the entered amounts exceed the payment amount, in cents precision; 0 within one cent
+     * (Core_PaymentAllocation_Model::SPLIT_TOLERANCE), as the save checks it.
+     * @returns {number}
+     */
+    getExceedingAmount: function () {
+        if (!this.container.find('input[name^="payment_allocation"]').length) {
+            return 0;
+        }
+
+        const excess = Math.round((this.getSplitSum() - this.parseAmount(this.form.find('[name="payment_amount"]').val())) * 100) / 100;
+
+        return excess > 0.01 ? excess : 0;
     },
 
     /**
@@ -92,11 +175,14 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
         table.find('th').eq(0).text(app.vtranslate('JS_PAYMENT_SPLIT'));
         table.find('th').eq(1).text(app.vtranslate('JS_PAYMENT_SPLIT_AMOUNT'));
 
+        this.lastNumber = rows.length ? String(rows[rows.length - 1].number) : '';
+
         jQuery.each(rows, function (index, row) {
             const tr = jQuery('<tr></tr>'),
                 input = jQuery('<input type="text" class="form-control form-control-sm text-end">');
 
-            input.attr('name', 'payment_allocation[' + row.id + ']').val(app.convertCurrencyToUserFormat(row.amount));
+            // plain number with a dot (Core_PaymentCalculation_Helper::formatEditAmount()), read back by a (float) cast
+            input.attr('name', 'payment_allocation[' + row.id + ']').val(row.amount);
             tr.append(jQuery('<td></td>').text(row.number + ' – ' + row.name));
             tr.append(jQuery('<td class="w-25"></td>').append(input));
             body.append(tr);
@@ -106,6 +192,7 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
 
         table.append(body);
         this.container.empty().append(table).append('<div class="form-text paymentAllocationRemaining"></div>');
+        this.container.append(jQuery('<button type="button" class="btn btn-sm btn-outline-primary mt-1 paymentAllocationSetAmount d-none"></button>'));
         this.updateRemaining();
 
         // The loaded split is not a user change: an untouched form must not ask about unsaved changes on leaving
@@ -117,17 +204,55 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
     },
 
     /**
-     * Shows the part of the payment amount that is not split; the save adds it to the last document.
+     * Shows whether the amounts match the payment amount: fully split, the part left over and the document the save
+     * adds it to (the last row), or the excess with a button that sets the payment amount to the sum.
      */
     updateRemaining: function () {
-        const self = this;
-        let remaining = this.parseAmount(this.form.find('[name="payment_amount"]').val());
+        const label = this.container.find('.paymentAllocationRemaining'),
+            button = this.container.find('.paymentAllocationSetAmount'),
+            sum = this.getSplitSum(),
+            excess = this.getExceedingAmount(),
+            remaining = Math.round((this.parseAmount(this.form.find('[name="payment_amount"]').val()) - sum) * 100) / 100;
 
-        this.container.find('input[name^="payment_allocation"]').each(function () {
-            remaining -= self.parseAmount(jQuery(this).val());
-        });
+        label.removeClass('text-danger fw-semibold');
+        button.addClass('d-none');
 
-        this.container.find('.paymentAllocationRemaining').text(app.vtranslate('JS_PAYMENT_SPLIT_REMAINING') + ' ' + app.convertCurrencyToUserFormat(remaining));
+        if (excess > 0) {
+            label.addClass('text-danger fw-semibold').text(app.vtranslate('JS_PAYMENT_SPLIT_EXCEEDS_BY') + ' ' + this.formatPaymentAmount(excess));
+            button.text(app.vtranslate('JS_PAYMENT_SET_AMOUNT') + ' ' + this.formatPaymentAmount(sum)).removeClass('d-none');
+        } else if (remaining > 0.01) {
+            label.text(app.vtranslate('JS_PAYMENT_SPLIT_REMAINING') + ' ' + this.formatPaymentAmount(remaining) + ' – ' + app.vtranslate('JS_PAYMENT_SPLIT_ADDED_TO') + ' ' + this.lastNumber);
+        } else {
+            label.text(app.vtranslate('JS_PAYMENT_SPLIT_DONE'));
+        }
+    },
+
+    /**
+     * Sets the payment amount to the sum of the entered amounts. The change event is not triggered, so the entered
+     * amounts are not replaced by a new suggestion.
+     */
+    setAmountToSum: function () {
+        this.form.find('[name="payment_amount"]').val(this.formatEditAmount(this.getSplitSum()));
+        this.updateRemaining();
+    },
+
+    /**
+     * Stops the save while the amounts exceed the payment amount; the entered amounts stay for a correction.
+     * Otherwise rewrites the typed amounts as plain numbers for the save.
+     * @param {jQuery.Event} event Pre.Record.Save event of the edit form
+     */
+    checkBeforeSave: function (event) {
+        const excess = this.getExceedingAmount();
+
+        if (excess <= 0) {
+            this.normalizeAmounts();
+
+            return;
+        }
+
+        event.preventDefault();
+        this.updateRemaining();
+        app.helper.showErrorNotification({message: app.vtranslate('JS_PAYMENT_SPLIT_EXCEEDS_BY') + ' ' + this.formatPaymentAmount(excess) + '. ' + app.vtranslate('JS_PAYMENT_SPLIT_CORRECT')});
     },
 
     registerEvents: function () {
@@ -143,6 +268,18 @@ jQuery.Class('Core_PaymentAllocation_Js', {}, {
         this.container.on('input', 'input', function () {
             self.updateRemaining();
         });
+        this.form.on('input', '[name="payment_amount"]', function () {
+            self.updateRemaining();
+        });
+        this.container.on('click', '.paymentAllocationSetAmount', function () {
+            self.setAmountToSum();
+        });
+
+        if (typeof Vtiger_Edit_Js !== 'undefined') {
+            app.event.on(Vtiger_Edit_Js.recordPresaveEvent, function (event) {
+                self.checkBeforeSave(event);
+            });
+        }
     }
 });
 

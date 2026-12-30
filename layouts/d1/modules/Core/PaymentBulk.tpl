@@ -61,7 +61,7 @@
                             </thead>
                             <tbody>
                                 {foreach item=DOCUMENT from=$DOCUMENTS}
-                                    <tr class="paymentBulkRow" data-open="{$DOCUMENT.open}" data-rate="{$DOCUMENT.rate}">
+                                    <tr class="paymentBulkRow" data-open="{$DOCUMENT.open}" data-rate="{$DOCUMENT.rate}" data-number="{$DOCUMENT.number|escape}">
                                         <td>{$DOCUMENT.number|escape} – {$DOCUMENT.name|escape}</td>
                                         <td>{$DOCUMENT.dueDate|escape}</td>
                                         <td class="text-end">{Core_PaymentCalculation_Helper::formatAmount($DOCUMENT.open, $DOCUMENT.currencyId)|escape}</td>
@@ -72,7 +72,11 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="form-text text-end paymentBulkRemaining" data-label="{vtranslate('LBL_NOT_SPLIT', $MODULE)|escape}"></div>
+                    {* Rows come in split order (due date), so the last row takes a part left over *}
+                    <div class="form-text text-end paymentBulkRemaining" data-label="{vtranslate('LBL_NOT_SPLIT', $MODULE)|escape}" data-added-to="{vtranslate('LBL_PAYMENT_SPLIT_ADDED_TO', $MODULE)|escape}" data-done="{vtranslate('LBL_PAYMENT_SPLIT_DONE', $MODULE)|escape}" data-exceeds="{vtranslate('LBL_PAYMENT_SPLIT_EXCEEDS_BY', $MODULE)|escape}" data-correct="{vtranslate('LBL_PAYMENT_SPLIT_CORRECT', $MODULE)|escape}" data-set-amount="{vtranslate('LBL_PAYMENT_SET_AMOUNT', $MODULE)|escape}"></div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-1 paymentBulkSetAmount d-none"></button>
+                    </div>
                 {/if}
             </div>
             {if $ERROR eq ''}
