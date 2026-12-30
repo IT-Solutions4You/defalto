@@ -66,7 +66,9 @@ class Vtiger_Install_Model extends Core_Install_Model
         $this->updateCron();
         $this->updateFieldTypes();
         $this->updateEventHandler();
-        (new Core_WebserviceOperation_Model())->registerOperations();
+        $operationModel = new Core_WebserviceOperation_Model();
+        $operationModel->registerOperations();
+        $operationModel->correctOperations();
     }
 
     /**
@@ -90,7 +92,9 @@ class Vtiger_Install_Model extends Core_Install_Model
     public function migrate()
     {
         // Registered first so that a failure in a later migration step cannot leave the operations missing.
-        (new Core_WebserviceOperation_Model())->registerOperations();
+        $operationModel = new Core_WebserviceOperation_Model();
+        $operationModel->registerOperations();
+        $operationModel->correctOperations();
         self::logSuccess('Webservice operations registered');
 
         $fieldTable = (new Vtiger_Field_Model())->getFieldTable();

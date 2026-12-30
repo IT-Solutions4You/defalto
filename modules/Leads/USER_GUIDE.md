@@ -30,5 +30,5 @@ On conversion, the lead's documents, products, related records, campaigns and co
 
 - Use **Lead Source** consistently so you can compare campaigns and acquisition channels.
 - Keep the status current; it is the quickest way to separate new, active, qualified, and unusable leads.
-- Check for an existing contact before converting, because conversion always creates a new Contact. If duplicate checking finds a matching record, the conversion stops with an explanatory message.
+- Check for an existing contact before converting, because conversion always creates a new Contact. If duplicate checking finds a matching record, the conversion stops with an explanatory message. Records already created by the stopped conversion are removed; an existing organization stays unchanged.
 - Add a clear next activity before leaving a lead in an active status.

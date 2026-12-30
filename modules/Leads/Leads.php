@@ -22,7 +22,7 @@
  */
 class Leads extends CRMEntity
 {
-    public string $moduleVersion = '1.1';
+    public string $moduleVersion = '1.2';
     public string $moduleName = 'Leads';
     public string $parentName = 'HOME';
 

@@ -208,6 +208,22 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
     ];
 
     /**
+     * Inherited operations whose stored handler cannot be called with the stored parameters:
+     * name => [replaced handler function, new handler function, parameters].
+     *
+     * @var array<string, array{replaces: string, handler: string, params: array<string, string>}>
+     */
+    public array $correctedOperations = [
+        'convertlead' => [
+            'replaces' => 'vtws_convertlead',
+            'handler' => 'vtws_convertlead_element',
+            'params' => [
+                'element' => 'Encoded',
+            ],
+        ],
+    ];
+
+    /**
      * Returns the configured table object for vtiger_ws_operation.
      *
      * @return self
@@ -226,6 +242,48 @@ class Core_WebserviceOperation_Model extends Core_DatabaseData_Model
     public function hasOperation(string $name): bool
     {
         return (bool)$this->getWebserviceOperationTable()->selectData(['operationid'], ['name' => $name]);
+    }
+
+    /**
+     * Returns the configured table object for vtiger_ws_operation_parameters.
+     *
+     * @return self
+     */
+    public function getWebserviceOperationParametersTable(): self
+    {
+        return $this->getTable('vtiger_ws_operation_parameters', $this->tableId);
+    }
+
+    /**
+     * Corrects the handler and parameters of the operations from $correctedOperations. Operations that are missing,
+     * already corrected or customized (another handler) are left unchanged. The handler is written last, so an
+     * interrupted correction is repeated by the next run.
+     *
+     * @return void
+     * @throws Exception When the stored operation cannot be read or updated.
+     */
+    public function correctOperations(): void
+    {
+        require_once 'include/Webservices/Utils.php';
+
+        foreach ($this->correctedOperations as $name => $operation) {
+            $search = ['name' => $name, 'handler_method' => $operation['replaces']];
+            $data = $this->getWebserviceOperationTable()->selectData(['operationid'], $search);
+
+            if (empty($data['operationid'])) {
+                continue;
+            }
+
+            $operationId = (int)$data['operationid'];
+            $this->getWebserviceOperationParametersTable()->deleteData(['operationid' => $operationId]);
+            $sequence = 1;
+
+            foreach ($operation['params'] as $paramName => $paramType) {
+                vtws_addWebserviceOperationParam($operationId, $paramName, $paramType, $sequence++);
+            }
+
+            $this->getWebserviceOperationTable()->updateData(['handler_method' => $operation['handler']], ['operationid' => $operationId]);
+        }
     }
 
     /**
