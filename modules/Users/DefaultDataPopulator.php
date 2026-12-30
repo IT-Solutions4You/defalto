@@ -620,15 +620,11 @@ class DefaultDataPopulator extends CRMEntity
                 "include"  => [
                     "include/Webservices/ConvertLead.php",
                 ],
-                "handler"  => "vtws_convertlead",
+                "handler"  => "vtws_convertlead_element",
                 "prelogin" => 0,
                 "type"     => "POST",
                 'params'   => [
-                    'leadId'         => 'String',
-                    'assignedTo'     => 'String',
-                    'accountName'    => 'String',
-                    'avoidPotential' => 'Boolean',
-                    'potential'      => 'Encoded',
+                    'element' => 'Encoded',
                 ],
             ],
             "revise"         => [

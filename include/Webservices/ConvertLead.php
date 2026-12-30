@@ -26,6 +26,27 @@ require_once 'include/Webservices/DescribeObject.php';
 vimport('includes.runtime.Globals');
 vimport('includes.runtime.BaseModel');
 
+/**
+ * Webservice operation `convertlead`: converts a lead into an organization, a contact and optionally an opportunity.
+ *
+ * @param array $element Conversion data, see Leads_Webservice_Model::convertLead().
+ * @param Users $user Session user.
+ * @return array<string, string> Module name => webservice id of the created or reused record.
+ * @throws Exception On access, parameter or save errors.
+ */
+function vtws_convertlead_element($element, $user)
+{
+    return Leads_Webservice_Model::getInstance()->convertLead((array)$element, $user);
+}
+
+/**
+ * Converts a lead without checking permissions or input. Callers outside the CRM go through vtws_convertlead_element().
+ *
+ * @param array $entityvalues Lead id, owner, target of the related records and values of the created records.
+ * @param Users $user Current user.
+ * @return array|null Module name => webservice id, null when the lead was not converted.
+ * @throws Exception When a record cannot be created.
+ */
 function vtws_convertlead($entityvalues, $user)
 {
     global $adb, $log;
@@ -72,6 +93,7 @@ function vtws_convertlead($entityvalues, $user)
         $imageAttachmentId = $entityvalues['imageAttachmentId'];
     }
     $entityIds = [];
+    $createdIds = [];
 
     $availableModules = ['Accounts', 'Contacts', 'Potentials'];
 
@@ -142,16 +164,15 @@ function vtws_convertlead($entityvalues, $user)
                     $entityObjectValues['isconvertedfromlead'] = 1;
                     $entityRecord = vtws_create($entityvalue['name'], $entityObjectValues, $activeAdminUser);
                     $entityIds[$entityName] = $entityRecord['id'];
-                    if ($leadHasImage && in_array($entityName, ['Accounts', 'Contacts'])) {
-                        $idComponents = explode('x', $entityIds[$entityName]);
-                        $crmId = $idComponents[1];
-                        $adb->pquery('UPDATE vtiger_seattachmentsrel SET crmid = ? WHERE attachmentsid = ?', [$crmId, $imageAttachmentId]);
-                        $adb->pquery('UPDATE vtiger_crmentity SET setype = ? WHERE crmid = ?', [$entityName . ' Image', $imageAttachmentId]);
-                    }
+                    $createdIds[$entityName] = $entityRecord['id'];
                 }
             } catch (DuplicateException $e) {
+                vtws_deleteConvertLeadRecords($createdIds, $activeAdminUser);
+
                 throw $e;
             } catch (Exception $e) {
+                vtws_deleteConvertLeadRecords($createdIds, $activeAdminUser);
+
                 throw new WebServiceException(
                     WebServiceErrorCode::$UNKNOWNOPERATION,
                     $e->getMessage() . ' : ' . $entityvalue['name']
@@ -197,10 +218,17 @@ function vtws_convertlead($entityvalues, $user)
         $relatedIdComponents = vtws_getIdComponents($entityIds[$entityvalues['transferRelatedRecordsTo']]);
         Appointments_ConvertLead_Helper::convertAppointments((int)$leadIdComponents[1], (int)$accountId, (int)$contactId, (int)$potentialId);
         vtws_updateConvertLeadStatus($entityIds, $entityvalues['leadId'], $user);
-    } catch (Exception $e) {
-        foreach ($entityIds as $entity => $id) {
-            vtws_delete($id, $user);
+
+        // The image is moved last, so a failed conversion leaves it on the lead.
+        $imageModule = isset($createdIds['Contacts']) ? 'Contacts' : 'Accounts';
+
+        if ($leadHasImage && isset($createdIds[$imageModule])) {
+            $crmId = vtws_getIdComponents($createdIds[$imageModule])[1];
+            $adb->pquery('UPDATE vtiger_seattachmentsrel SET crmid = ? WHERE attachmentsid = ?', [$crmId, $imageAttachmentId]);
+            $adb->pquery('UPDATE vtiger_crmentity SET setype = ? WHERE crmid = ?', [$imageModule . ' Image', $imageAttachmentId]);
         }
+    } catch (Exception $e) {
+        vtws_deleteConvertLeadRecords($createdIds, $activeAdminUser);
 
         return null;
     }
@@ -218,6 +246,22 @@ function vtws_convertlead($entityvalues, $user)
     }
 
     return $entityIds;
+}
+
+/**
+ * Removes the records created by a failed conversion. An existing organization reused by the conversion is never passed here.
+ * The module handler is called directly: vtws_delete() checks the session user, who may create but not delete records.
+ *
+ * @param string[] $recordIds Webservice ids of the created records.
+ * @param Users $user User who created the records.
+ * @return void
+ * @throws WebServiceException When a record cannot be deleted.
+ */
+function vtws_deleteConvertLeadRecords($recordIds, $user)
+{
+    foreach ($recordIds as $recordId) {
+        vtws_getModuleHandlerFromId($recordId, $user)->delete($recordId);
+    }
 }
 
 /*

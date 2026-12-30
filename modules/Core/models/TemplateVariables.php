@@ -380,6 +380,10 @@ class Core_TemplateVariables_Model extends Vtiger_Base_Model
             $group[$this->getVariable('COMPANY_' . $name, 'company-' . $name)] = $label;
         }
 
+        // Replaced by Core_TemplateContent_Helper::getCompanyFields() besides the fields above; the default templates use them.
+        $group[$this->getVariable('COMPANY_COUNTRY', 'company-country')] = vtranslate('LBL_COMPANY_COUNTRY', 'EMAILMaker');
+        $group[$this->getVariable('COMPANY_FAX', 'company-fax')] = vtranslate('LBL_COMPANY_FAX', 'EMAILMaker');
+
         return $group;
     }
 
